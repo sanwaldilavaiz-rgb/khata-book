@@ -621,16 +621,231 @@
       const [searchQuery, setSearchQuery] = useState('');
       const [toast, setToast] = useState(null);
 
+      // Report States
+      const [reportType, setReportType] = useState('account');
+      const [selectedAccountCode, setSelectedAccountCode] = useState('31-01-001');
+      const [selectedPartyName, setSelectedPartyName] = useState('ALL');
+      const [selectedVoucherId, setSelectedVoucherId] = useState('VCH-31-001');
+
+      // New COA Form State
+      const [newCoaForm, setNewCoaForm] = useState({
+        code: '',
+        title: '',
+        description: '',
+        type: 'Expense',
+        level: 'Account',
+        sonOf: '',
+        phone: '',
+        address: '',
+      });
+
       const [editingAccount, setEditingAccount] = useState(null);
       const [mergingAccount, setMergingAccount] = useState(null);
       const [mergeTargetRowNo, setMergeTargetRowNo] = useState('');
       const [mergeTargetSearch, setMergeTargetSearch] = useState('');
       const [voucherAccountSearch, setVoucherAccountSearch] = useState('');
 
-      // Inline Quick COA Creation Modal directly from Voucher Entry
       const [quickCoaModal, setQuickCoaModal] = useState(null);
-      // Editing existing voucher ID (null when creating new)
       const [editingVoucherId, setEditingVoucherId] = useState(null);
+      const fileInputRef = useRef(null);
+
+      // Persist state to localStorage
+      useEffect(() => { writeStorage(STORAGE_KEYS.ACCOUNTS, accounts); }, [accounts]);
+      useEffect(() => { writeStorage(STORAGE_KEYS.VOUCHERS, vouchers); }, [vouchers]);
+      useEffect(() => { writeStorage(STORAGE_KEYS.SNAPSHOTS, snapshots); }, [snapshots]);
+      useEffect(() => {
+        writeStorage(STORAGE_KEYS.THEME, darkMode);
+        if (darkMode) document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      }, [darkMode]);
+      useEffect(() => { writeStorage(STORAGE_KEYS.LANG, lang); }, [lang]);
+      useEffect(() => { writeStorage(STORAGE_KEYS.REVIEWED_FLAGS, reviewedFlags); }, [reviewedFlags]);
+      useEffect(() => { writeStorage(STORAGE_KEYS.VAULT_LOCKED, vaultLocked); }, [vaultLocked]);
+      useEffect(() => { writeStorage(STORAGE_KEYS.PIN_CODE, pinCode); }, [pinCode]);
+      useEffect(() => { writeStorage(STORAGE_KEYS.AUTH_USER, authUser); }, [authUser]);
+
+      const notify = (message, tone = 'success') => {
+        setToast({ message, tone, id: Date.now() });
+      };
+
+      useEffect(() => {
+        if (!toast) return;
+        const timer = setTimeout(() => setToast(null), 3600);
+        return () => clearTimeout(timer);
+      }, [toast]);
+
+      const appendSnapshot = (action, voucherId = '') => {
+        setSnapshots((prev) => [
+          {
+            snapId: `SNP-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+            timestamp: new Date().toISOString(),
+            actor: authUser?.name || 'Muhammad Abbas Talib',
+            action,
+            voucherId,
+          },
+          ...prev.slice(0, 99),
+        ]);
+      };
+
+      // Central Ledger Engine computing Head, Code, and Party Balances
+      const ledgerEngine = useMemo(() => {
+        const accountMap = {};
+        accounts.forEach((acc) => {
+          if (!accountMap[acc.code]) accountMap[acc.code] = acc;
+        });
+
+        const codeStats = {};
+        const headStats = {
+          '30': { debit: 0, credit: 0, net: 0, leya: 0, deya: 0, count: 0 },
+          '31': { debit: 0, credit: 0, net: 0, leya: 0, deya: 0, count: 0 },
+          '40': { debit: 0, credit: 0, net: 0, leya: 0, deya: 0, count: 0 },
+          '41': { debit: 0, credit: 0, net: 0, leya: 0, deya: 0, count: 0 },
+          '50': { debit: 0, credit: 0, net: 0, leya: 0, deya: 0, count: 0 },
+        };
+        const partyMap = {};
+        const flatTransactions = [];
+        let grandDebit = 0;
+        let grandCredit = 0;
+
+        // Pre-seed contacts from 50-05-xxx into partyMap
+        accounts.forEach((acc) => {
+          if (acc.code && acc.code.startsWith('50-05') && acc.level === 'Account') {
+            partyMap[acc.title] = {
+              partyName: acc.title,
+              sonOf: acc.sonOf || '',
+              phone: acc.phone || '',
+              address: acc.address || '',
+              debit: 0,
+              credit: 0,
+              leya: 0,
+              deya: 0,
+              net: 0,
+              txCount: 0,
+            };
+          }
+        });
+
+        const chronologicalVouchers = [...vouchers].reverse();
+        chronologicalVouchers.forEach((v) => {
+          (v.lines || []).forEach((ln, idx) => {
+            const dr = Number(ln.debit) || 0;
+            const cr = Number(ln.credit) || 0;
+            const code = ln.code || '30-01-001';
+            const prefix = getMainHeadPrefix(code);
+            const accObj = accountMap[code];
+            const accountTitle = ln.title || accObj?.title || code;
+
+            grandDebit += dr;
+            grandCredit += cr;
+
+            if (!codeStats[code]) {
+              codeStats[code] = { debit: 0, credit: 0, net: 0, leya: 0, deya: 0, entries: [] };
+            }
+            codeStats[code].debit += dr;
+            codeStats[code].credit += cr;
+            const isCreditNormal = prefix === '31' || (prefix === '50' && getNeundraFlow(code, accObj?.type) === 'Leya');
+            codeStats[code].net += isCreditNormal ? cr - dr : dr - cr;
+
+            if (prefix === '50') {
+              codeStats[code].leya += cr;
+              codeStats[code].deya += dr;
+            }
+
+            codeStats[code].entries.push({
+              txKey: `${v.id}-${ln.lineId || idx}`,
+              date: v.date,
+              voucherId: v.id,
+              partyName: ln.partyName || v.partyName || '',
+              memo: ln.memo || v.narration || '',
+              debit: dr,
+              credit: cr,
+              runningBalance: codeStats[code].net,
+            });
+
+            if (headStats[prefix]) {
+              headStats[prefix].debit += dr;
+              headStats[prefix].credit += cr;
+              headStats[prefix].net += prefix === '31' ? cr - dr : dr - cr;
+              headStats[prefix].count += 1;
+              if (prefix === '50') {
+                headStats[prefix].leya += cr;
+                headStats[prefix].deya += dr;
+              }
+            }
+
+            const pName = (ln.partyName || v.partyName || '').trim();
+            if (pName) {
+              if (!partyMap[pName]) {
+                partyMap[pName] = {
+                  partyName: pName,
+                  sonOf: v.sonOf || '',
+                  phone: v.phone || '',
+                  address: v.address || '',
+                  debit: 0,
+                  credit: 0,
+                  leya: 0,
+                  deya: 0,
+                  net: 0,
+                  txCount: 0,
+                };
+              }
+              partyMap[pName].debit += dr;
+              partyMap[pName].credit += cr;
+              if (prefix === '50') {
+                partyMap[pName].leya += cr;
+                partyMap[pName].deya += dr;
+              }
+              partyMap[pName].net += cr - dr;
+              partyMap[pName].txCount += 1;
+            }
+
+            flatTransactions.push({
+              voucherId: v.id,
+              date: v.date,
+              voucherType: v.voucherType,
+              code,
+              accountTitle,
+              prefix,
+              partyName: pName,
+              debit: dr,
+              credit: cr,
+              paymentMode: v.paymentMode,
+              narration: v.narration,
+              memo: ln.memo,
+            });
+          });
+        });
+
+        const partyList = Object.values(partyMap).sort(
+          (a, b) => b.txCount - a.txCount || Math.abs(b.net) - Math.abs(a.net)
+        );
+
+        return {
+          accountMap,
+          codeStats,
+          headStats,
+          partyList,
+          flatTransactions,
+          grandDebit,
+          grandCredit,
+        };
+      }, [accounts, vouchers]);
+
+      // Detect duplicate / overlapping COA codes
+      const duplicateCodeGroups = useMemo(() => {
+        const byCode = {};
+        accounts.forEach((acc) => {
+          if (!byCode[acc.code]) byCode[acc.code] = [];
+          byCode[acc.code].push(acc);
+        });
+        return Object.entries(byCode)
+          .filter(([, rows]) => rows.length > 1)
+          .map(([code, rows]) => ({
+            key: `dup_${code}`,
+            code,
+            rows,
+          }));
+      }, [accounts]);
 
       const accountOptions = useMemo(() => accounts.filter((a) => a.level === 'Account'), [accounts]);
 
@@ -655,12 +870,10 @@
           debit,
           credit,
           memo: '',
-          // Project 40/41 purchase fields
           materialName: '',
           qty: '',
           uom: 'Bags (بوری)',
           rate: '',
-          // Neundra 50 event item fields
           neundraCategory: 'neundra',
           itemType: '',
           flowDirection: 'Leya',
@@ -677,12 +890,10 @@
         address: '',
         paymentMode: 'Cash',
         narration: '',
-        // Project 40/41 vendor & payment settlement fields
         vendorCode: '41-01-101',
         paymentStatus: 'Paid',
         paidAmount: '',
         expenseSettlementCode: '30-01-001',
-        // Neundra 50 Event selection
         eventCode: '50-01-001',
         lines: [
           makeBlankLine(1, '30-01-001', 0, 0),
@@ -907,7 +1118,6 @@
         notify('Last voucher line balanced automatically.', 'info');
       };
 
-      // Compute smart next available COA code hint for any prefix/subhead
       const computeSuggestedCoaHint = (prefixOrSub = '41') => {
         const cleanPref = (prefixOrSub || '30').slice(0, 2);
         const matching = accounts.filter((a) => a.code.startsWith(`${cleanPref}-`) && a.level === 'Account');
@@ -1041,7 +1251,6 @@
         let extraMeta = {};
 
         if (isProjectHead) {
-          // 40 or 41 Project Material Purchase + Vendor Payment -> 30 Expense
           const validItems = voucherForm.lines.filter(
             (l) => (Number(l.debit) || 0) > 0 || (l.materialName && l.materialName.trim())
           );
@@ -1066,7 +1275,6 @@
           const paidNow = voucherTotals.paidNow || 0;
           const remainingPayable = voucherTotals.remainingPayable || 0;
 
-          // 1. Project Material Debit Lines (40 / 41)
           validItems.forEach((item, idx) => {
             const itemAmt = Number(item.debit) || 0;
             const descParts = [
@@ -1090,7 +1298,6 @@
             });
           });
 
-          // 2. Paid Portion goes to 30-xx-xxx Expense Account
           if (paidNow > 0) {
             finalLines.push({
               lineId: `L-PAID-${Date.now()}`,
@@ -1103,7 +1310,6 @@
             });
           }
 
-          // 3. Remaining Unpaid / Partial Payable stays on Vendor Account Credit
           if (remainingPayable > 0) {
             finalLines.push({
               lineId: `L-PAYABLE-${Date.now() + 1}`,
@@ -1126,7 +1332,6 @@
             expenseSettlementCode: expAcc.code,
           };
         } else if (isNeundraHead) {
-          // 50 Neundrajaat Event Voucher with 7 item categories
           const validEntries = voucherForm.lines.filter(
             (l) => (Number(l.debit) || 0) > 0 || (Number(l.credit) || 0) > 0
           );
@@ -1156,7 +1361,6 @@
               .filter(Boolean)
               .join(' | ');
 
-            // Entry on Contact / Guest account
             finalLines.push({
               lineId: item.lineId || `L-ND-${idx + 1}`,
               code: contactAcc ? contactAcc.code : eventAcc.code,
@@ -1172,7 +1376,6 @@
               flowDirection: item.flowDirection,
             });
 
-            // Counter-balancing line on Event Account so double-entry stays 100% balanced
             finalLines.push({
               lineId: `L-EVT-${idx + 1}-${Date.now()}`,
               code: eventAcc.code,
@@ -1189,7 +1392,6 @@
             eventTitle: eventAcc.title,
           };
         } else {
-          // 30 Expenses & 31 Income standard double-entry
           const validLines = voucherForm.lines.filter(
             (l) => l.code && ((Number(l.debit) || 0) > 0 || (Number(l.credit) || 0) > 0)
           );
@@ -2485,7 +2687,6 @@
                       </div>
                     </div>
 
-                    {/* ==================== MODE A: 40-00-000 & 41-00-000 PROJECT PURCHASE & VENDOR PAYMENT ==================== */}
                     {isProjectHead && (
                       <div className="space-y-4 p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-800/60">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2722,7 +2923,6 @@
                       </div>
                     )}
 
-                    {/* ==================== MODE B: 50-00-000 EVENT & NEUNDRAJAAT VOUCHER ==================== */}
                     {isNeundraHead && (
                       <div className="space-y-4 p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/60">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2943,7 +3143,6 @@
                       </div>
                     )}
 
-                    {/* ==================== MODE C: 30-00-000 & 31-00-000 STANDARD COA MULTI-LINE ==================== */}
                     {!isProjectHead && !isNeundraHead && (
                       <>
                         <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -3306,547 +3505,4 @@
                   <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                       <div>
-                        <h3 className="font-bold text-base sm:text-lg">
-                          Chart of Accounts ({filteredAccounts.length} / {accounts.length} rows)
-                        </h3>
-                        <p className="text-xs text-slate-500">
-                          Manage accounts: Edit (Code/Name/Description), Merge into another account, or Delete
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="overflow-x-auto max-h-[560px]">
-                      <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                        <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 z-10">
-                          <tr>
-                            <th className="py-2.5 px-3">Row</th>
-                            <th className="py-2.5 px-3">Code</th>
-                            <th className="py-2.5 px-3">Name & Description (تفصیل)</th>
-                            <th className="py-2.5 px-3">Level</th>
-                            <th className="py-2.5 px-3 text-right">Debit</th>
-                            <th className="py-2.5 px-3 text-right">Credit</th>
-                            <th className="py-2.5 px-3 text-right">Balance</th>
-                            <th className="py-2.5 px-3 text-right">Actions (Edit / Merge / Delete)</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                          {filteredAccounts.map((acc) => {
-                            const st = ledgerEngine.codeStats[acc.code] || { debit: 0, credit: 0, net: 0 };
-                            return (
-                              <tr key={`${acc.rowNo}-${acc.code}`} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                                <td className="py-2 px-3 text-slate-400">{acc.rowNo}</td>
-                                <td className="py-2 px-3 font-mono font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
-                                  {acc.code}
-                                </td>
-                                <td className="py-2 px-3 max-w-xs">
-                                  <div className="font-semibold">{acc.title}</div>
-                                  {acc.description && (
-                                    <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                                      {acc.description}
-                                    </div>
-                                  )}
-                                  <div className="text-[11px] text-slate-400">
-                                    {acc.mainHead}
-                                    {acc.sonOf ? ` • s/o ${acc.sonOf}` : ''}
-                                  </div>
-                                </td>
-                                <td className="py-2 px-3 whitespace-nowrap">
-                                  <span className="text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
-                                    {acc.level}
-                                  </span>
-                                </td>
-                                <td className="py-2 px-3 text-right font-mono">{formatPKR(st.debit)}</td>
-                                <td className="py-2 px-3 text-right font-mono">{formatPKR(st.credit)}</td>
-                                <td className="py-2 px-3 text-right font-bold font-mono">{formatPKR(st.net)}</td>
-                                <td className="py-2 px-3 text-right whitespace-nowrap">
-                                  <div className="inline-flex items-center gap-1.5">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        setEditingAccount({
-                                          ...acc,
-                                          originalCode: acc.code,
-                                          originalTitle: acc.title,
-                                        })
-                                      }
-                                      className="px-2 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 hover:bg-sky-100 text-xs font-semibold inline-flex items-center gap-1"
-                                      title="Edit Code, Name & Description"
-                                    >
-                                      <Icons.Edit />
-                                      <span>Edit</span>
-                                    </button>
-
-                                    <button
-                                      type="button"
-                                      onClick={() => handleOpenMergeModal(acc)}
-                                      className="px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 hover:bg-amber-100 text-xs font-semibold inline-flex items-center gap-1"
-                                      title="Merge this account into another account"
-                                    >
-                                      <Icons.Merge />
-                                      <span>Merge</span>
-                                    </button>
-
-                                    <button
-                                      type="button"
-                                      onClick={() => handleDeleteAccount(acc)}
-                                      className="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 text-xs font-semibold inline-flex items-center gap-1"
-                                      title="Delete Account"
-                                    >
-                                      <Icons.Trash />
-                                    </button>
-
-                                    <button
-                                      type="button"
-                                      onClick={() => handlePrintReport('account', acc.code)}
-                                      className="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-xs font-semibold"
-                                    >
-                                      PDF
-                                    </button>
-                                  </div>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'reports' && (
-                <div className="space-y-6">
-                  <div className="no-print bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h3 className="font-bold text-base sm:text-lg">
-                          Printable & PDF Ledger Reports (پرنٹ ایبل رپورٹس)
-                        </h3>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          Select any COA Account Ledger, Party Ledger, Multi-Line Voucher Slip, or Full Head Summary and click Print / Save as PDF.
-                        </p>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => window.print()}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs"
-                      >
-                        <Icons.Reports />
-                        <span>Print / Save as PDF</span>
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                      <div>
-                        <label className="block text-xs font-semibold mb-1">Report Scope</label>
-                        <select
-                          value={reportType}
-                          onChange={(e) => setReportType(e.target.value)}
-                          className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-                        >
-                          <option value="account">Individual COA Account Ledger</option>
-                          <option value="party">Party / Contact Ledger</option>
-                          <option value="voucher">Single Voucher Slip</option>
-                          <option value="heads">All Main Heads Summary (30-50)</option>
-                        </select>
-                      </div>
-
-                      {reportType === 'account' && (
-                        <div className="lg:col-span-3">
-                          <label className="block text-xs font-semibold mb-1">Select COA Account</label>
-                          <select
-                            value={selectedAccountCode}
-                            onChange={(e) => setSelectedAccountCode(e.target.value)}
-                            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-                          >
-                            {accountOptions.map((acc) => (
-                              <option key={`${acc.rowNo}-${acc.code}`} value={acc.code}>
-                                {acc.code} — {acc.title} ({acc.mainHead})
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
-
-                      {reportType === 'party' && (
-                        <div className="lg:col-span-3">
-                          <label className="block text-xs font-semibold mb-1">Select Party / Contact</label>
-                          <select
-                            value={selectedPartyName}
-                            onChange={(e) => setSelectedPartyName(e.target.value)}
-                            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-                          >
-                            <option value="ALL">All Parties & Contacts ({ledgerEngine.partyList.length})</option>
-                            {ledgerEngine.partyList.map((p) => (
-                              <option key={p.partyName} value={p.partyName}>
-                                {p.partyName} {p.sonOf ? `(s/o ${p.sonOf})` : ''}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
-
-                      {reportType === 'voucher' && (
-                        <div className="lg:col-span-3">
-                          <label className="block text-xs font-semibold mb-1">Select Voucher</label>
-                          <select
-                            value={selectedVoucherId}
-                            onChange={(e) => setSelectedVoucherId(e.target.value)}
-                            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-                          >
-                            {vouchers.map((v) => (
-                              <option key={v.id} value={v.id}>
-                                {v.id} • {v.date} • {v.partyName} ({v.lines.length} lines)
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-7 space-y-5">
-                    {reportType === 'account' && activeAccountReport && (
-                      <>
-                        <div className="flex flex-wrap justify-between items-start gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
-                          <div>
-                            <span className="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-400">
-                              Account Ledger Statement
-                            </span>
-                            <h4 className="text-lg sm:text-xl font-extrabold mt-0.5">
-                              [{activeAccountReport.code}] {activeAccountReport.title}
-                            </h4>
-                            {activeAccountReport.description && (
-                              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                                {activeAccountReport.description}
-                              </p>
-                            )}
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
-                              Main Head: {activeAccountReport.mainHead} • Level: {activeAccountReport.level}
-                              {activeAccountReport.address ? ` • ${activeAccountReport.address}` : ''}
-                            </p>
-                          </div>
-                          <div className="text-left sm:text-right text-xs sm:text-sm space-y-0.5">
-                            <div>
-                              Total Debit: <strong>{formatPKR(activeAccountStats.debit)}</strong>
-                            </div>
-                            <div>
-                              Total Credit: <strong>{formatPKR(activeAccountStats.credit)}</strong>
-                            </div>
-                            <div className="text-emerald-700 dark:text-emerald-400 font-extrabold">
-                              Closing Balance: {formatPKR(activeAccountStats.net)}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                            <thead>
-                              <tr className="bg-slate-100 dark:bg-slate-800">
-                                <th className="py-2 px-3">Date</th>
-                                <th className="py-2 px-3">Voucher ID</th>
-                                <th className="py-2 px-3">Party / Memo</th>
-                                <th className="py-2 px-3 text-right">Debit</th>
-                                <th className="py-2 px-3 text-right">Credit</th>
-                                <th className="py-2 px-3 text-right">Running Balance</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                              {activeAccountStats.entries.length === 0 ? (
-                                <tr>
-                                  <td colSpan="6" className="py-6 text-center text-slate-500">
-                                    No voucher entries posted to {activeAccountReport.code} yet.
-                                  </td>
-                                </tr>
-                              ) : (
-                                activeAccountStats.entries.map((tx) => (
-                                  <tr key={tx.txKey}>
-                                    <td className="py-2 px-3 whitespace-nowrap">{tx.date}</td>
-                                    <td className="py-2 px-3 font-mono text-xs">{tx.voucherId}</td>
-                                    <td className="py-2 px-3">
-                                      {tx.partyName}
-                                      {tx.memo ? ` — ${tx.memo}` : ''}
-                                    </td>
-                                    <td className="py-2 px-3 text-right font-mono">{formatPKR(tx.debit)}</td>
-                                    <td className="py-2 px-3 text-right font-mono">{formatPKR(tx.credit)}</td>
-                                    <td className="py-2 px-3 text-right font-bold font-mono">
-                                      {formatPKR(tx.runningBalance)}
-                                    </td>
-                                  </tr>
-                                ))
-                              )}
-                            </tbody>
-                          </table>
-                        </div>
-                      </>
-                    )}
-
-                    {reportType === 'party' && (
-                      <>
-                        <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
-                          <h4 className="text-lg sm:text-xl font-extrabold">
-                            Party & Neundra Contact Ledger Report
-                          </h4>
-                          <p className="text-xs text-slate-500">
-                            Includes Son Of, Phone, Address, Leya (Income), Deya (Expense), and Net Balance
-                          </p>
-                        </div>
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                            <thead>
-                              <tr className="bg-slate-100 dark:bg-slate-800">
-                                <th className="py-2 px-3">Party Name</th>
-                                <th className="py-2 px-3">Son Of / Contact</th>
-                                <th className="py-2 px-3 text-right">Debit</th>
-                                <th className="py-2 px-3 text-right">Credit</th>
-                                <th className="py-2 px-3 text-right">Leya / Deya</th>
-                                <th className="py-2 px-3 text-right">Net</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                              {ledgerEngine.partyList
-                                .filter((p) => selectedPartyName === 'ALL' || p.partyName === selectedPartyName)
-                                .map((p) => (
-                                  <tr key={p.partyName}>
-                                    <td className="py-2 px-3 font-bold">{p.partyName}</td>
-                                    <td className="py-2 px-3 text-xs">
-                                      {p.sonOf ? `s/o ${p.sonOf}` : '-'}
-                                      {p.phone ? ` • ${p.phone}` : ''}
-                                      {p.address ? ` • ${p.address}` : ''}
-                                    </td>
-                                    <td className="py-2 px-3 text-right font-mono">{formatPKR(p.debit)}</td>
-                                    <td className="py-2 px-3 text-right font-mono">{formatPKR(p.credit)}</td>
-                                    <td className="py-2 px-3 text-right font-mono text-xs">
-                                      L: {formatPKR(p.leya)} / D: {formatPKR(p.deya)}
-                                    </td>
-                                    <td className="py-2 px-3 text-right font-bold font-mono">{formatPKR(p.net)}</td>
-                                  </tr>
-                                ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      </>
-                    )}
-
-                    {reportType === 'voucher' && activeVoucherReport && (
-                      <>
-                        <div className="flex flex-wrap justify-between items-start gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
-                          <div>
-                            <span className="text-xs font-bold uppercase text-emerald-700">
-                              Voucher Slip
-                            </span>
-                            <h4 className="text-lg sm:text-xl font-extrabold font-mono">
-                              {activeVoucherReport.id}
-                            </h4>
-                            <p className="text-xs text-slate-500">
-                              Date: {activeVoucherReport.date} • Type: {activeVoucherReport.voucherType} • Mode:{' '}
-                              {activeVoucherReport.paymentMode}
-                            </p>
-                          </div>
-                          <div className="text-xs sm:text-sm text-right">
-                            <div>
-                              Party: <strong>{activeVoucherReport.partyName}</strong>
-                            </div>
-                            <div className="text-slate-500">{activeVoucherReport.narration}</div>
-                          </div>
-                        </div>
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                            <thead>
-                              <tr className="bg-slate-100 dark:bg-slate-800">
-                                <th className="py-2 px-3">COA Code</th>
-                                <th className="py-2 px-3">Account Title</th>
-                                <th className="py-2 px-3">Party / Memo</th>
-                                <th className="py-2 px-3 text-right">Debit</th>
-                                <th className="py-2 px-3 text-right">Credit</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                              {activeVoucherReport.lines.map((ln) => (
-                                <tr key={ln.lineId}>
-                                  <td className="py-2 px-3 font-mono font-bold">{ln.code}</td>
-                                  <td className="py-2 px-3 font-semibold">{ln.title}</td>
-                                  <td className="py-2 px-3 text-xs">
-                                    {ln.partyName || '-'}
-                                    {ln.memo ? ` (${ln.memo})` : ''}
-                                  </td>
-                                  <td className="py-2 px-3 text-right font-mono">{formatPKR(ln.debit)}</td>
-                                  <td className="py-2 px-3 text-right font-mono">{formatPKR(ln.credit)}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      </>
-                    )}
-
-                    {reportType === 'heads' && (
-                      <>
-                        <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
-                          <h4 className="text-lg sm:text-xl font-extrabold">
-                            Main Heads Summary Report (30, 31, 40, 41, 50)
-                          </h4>
-                        </div>
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                            <thead>
-                              <tr className="bg-slate-100 dark:bg-slate-800">
-                                <th className="py-2 px-3">Head Code</th>
-                                <th className="py-2 px-3">Main Head Title</th>
-                                <th className="py-2 px-3 text-right">Total Debit</th>
-                                <th className="py-2 px-3 text-right">Total Credit</th>
-                                <th className="py-2 px-3 text-right">Net Impact</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                              {Object.values(MAIN_HEAD_META).map((m) => {
-                                const st = ledgerEngine.headStats[m.prefix] || { debit: 0, credit: 0, net: 0 };
-                                return (
-                                  <tr key={m.prefix}>
-                                    <td className="py-2 px-3 font-mono font-bold">{m.code}</td>
-                                    <td className="py-2 px-3 font-bold">
-                                      {m.title} ({m.urdu})
-                                    </td>
-                                    <td className="py-2 px-3 text-right font-mono">{formatPKR(st.debit)}</td>
-                                    <td className="py-2 px-3 text-right font-mono">{formatPKR(st.credit)}</td>
-                                    <td className="py-2 px-3 text-right font-bold font-mono">{formatPKR(st.net)}</td>
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                          </table>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'backup' && (
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-                      <h3 className="font-bold text-base sm:text-lg">Export & Restore (PC & Android)</h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Export all {accounts.length} COA accounts, multi-line vouchers, and audit snapshots as JSON or CSV.
-                      </p>
-                      <div className="flex flex-wrap gap-2.5">
-                        <button
-                          type="button"
-                          onClick={handleExportJSON}
-                          className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold"
-                        >
-                          Download JSON
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleExportCSV}
-                          className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 text-white text-xs sm:text-sm font-bold"
-                        >
-                          Export CSV Lines
-                        </button>
-                        <input
-                          ref={fileInputRef}
-                          type="file"
-                          accept=".json,application/json"
-                          onChange={handleImportJSON}
-                          className="hidden"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => fileInputRef.current && fileInputRef.current.click()}
-                          className="px-4 py-2.5 rounded-xl border border-emerald-500 text-emerald-700 dark:text-emerald-400 text-xs sm:text-sm font-bold"
-                        >
-                          Restore JSON
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-                      <h3 className="font-bold text-base sm:text-lg">Account & PIN Security</h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-xs font-semibold mb-1">Account Email / Label</label>
-                          <input
-                            type="text"
-                            value={authUser.email}
-                            onChange={(e) => setAuthUser({ ...authUser, email: e.target.value })}
-                            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-semibold mb-1">Vault PIN</label>
-                          <input
-                            type="text"
-                            value={pinCode}
-                            onChange={(e) => setPinCode(e.target.value)}
-                            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-                    <h3 className="font-bold text-base sm:text-lg">Immutable Activity & Snapshot Log</h3>
-                    {snapshots.length === 0 ? (
-                      <p className="text-xs text-slate-500">
-                        New voucher postings, account edits, merges, and deletions will appear here automatically.
-                      </p>
-                    ) : (
-                      <div className="space-y-2 max-h-60 overflow-y-auto">
-                        {snapshots.map((s) => (
-                          <div
-                            key={s.snapId}
-                            className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs flex flex-wrap items-center justify-between gap-2"
-                          >
-                            <span>
-                              <strong>{s.action}</strong> {s.voucherId ? `(${s.voucherId})` : ''} • by {s.actor}
-                            </span>
-                            <span className="text-slate-400 font-mono">
-                              {new Date(s.timestamp).toLocaleString()}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </main>
-          </div>
-
-          <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1 py-1.5">
-            <div className="grid grid-cols-5 gap-1">
-              {navItems.map((item) => {
-                const IconComp = item.icon;
-                const active = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveTab(item.id)}
-                    className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold transition ${
-                      active
-                        ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50'
-                        : 'text-slate-500 dark:text-slate-400'
-                    }`}
-                  >
-                    <IconComp />
-                    <span className="mt-0.5 truncate max-w-full">{item.label.split(' ')[0]}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
-        </div>
-      );
-    }
-
-    const rootElement = document.getElementById('root');
-    const root = ReactDOM.createRoot(rootElement);
-    root.render(<App />);
-  </script>
-</body>
-</html>
+                        <h3 className="font-bold
