@@ -1,0 +1,15 @@
+{
+  "name": "9-Digit Khata & COA Suite",
+  "short_name": "9-Digit Khata",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "file_000000004818820ba7f01b202c118e32.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
