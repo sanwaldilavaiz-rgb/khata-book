@@ -758,6 +758,26 @@
       .panel { box-shadow: none !important; border: 1px solid #94a3b8 !important; border-radius: 6px !important; }
       body { background: #fff !important; color: #000 !important; }
     }
+
+    /* Khalis Nastaliq Urdu PDF Mode */
+    .urdu-pdf-mode {
+      direction: rtl;
+      text-align: right;
+      font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+      line-height: 2.25;
+    }
+    .urdu-pdf-mode table { text-align: right; }
+    .urdu-pdf-mode th, .urdu-pdf-mode td {
+      font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+      padding: 12px 10px;
+      line-height: 2.2;
+      text-align: right;
+    }
+    .urdu-pdf-mode .mono-num {
+      font-family: "JetBrains Mono", monospace;
+      direction: ltr;
+      display: inline-block;
+    }
   </style>
 </head>
 <body>
@@ -1266,7 +1286,10 @@
                 <h3 class="panel-title">Printable & PDF Ledger Reports</h3>
                 <p class="panel-sub">Select Account Ledger, Party/Guest Ledger, Voucher Slip, or Main Head Summary</p>
               </div>
-              <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+              <div class="btn-group">
+                <button type="button" class="btn" onclick="printEnglishPDF()">🖨️ English PDF</button>
+                <button type="button" class="btn btn-primary urdu" style="padding:4px 14px;" onclick="printUrduNastaliqPDF()">🖨️ خالص نستعلیق اردو PDF</button>
+              </div>
             </div>
             <div class="form-grid">
               <div class="field">
@@ -1341,10 +1364,6 @@
   <script>
     // =========================================================================
     // 1. STORAGE KEYS & HEAD METADATA (9-DIGIT FORMAT: XX-YY-ZZ-AAA)
-    //    01 = Income (includes Neundra Leya 01-05-xx-xxx)
-    //    02 = Expenses (includes Neundra Deya 02-07-xx-xxx)
-    //    03 = Project Pull Dhool
-    //    04 = Project Sanwal Home
     // =========================================================================
     var KEYS = {
       ACCOUNTS: 'kb_9digit_coa_v1',
@@ -1363,7 +1382,6 @@
 
     function buildInitial367COA() {
       var base = [
-        // 01 - INCOME (Including Neundra Leya 01-05)
         [1, '01-00-00-000', 'Income', 'Main Head for salary, business, rental & Neundra received (Leya)', 'Income', 'Main Head', '', '', ''],
         [2, '01-01-00-000', 'Salary & Professional Income', 'Regular monthly salary and allowances', 'Income', 'Sub Head', '', '', ''],
         [3, '01-01-01-001', 'Monthly Salary — Muhammad Abbas Talib', 'Primary monthly salary credit', 'Income', 'Account', '', '', ''],
@@ -1378,7 +1396,6 @@
         [12, '01-05-01-003', 'Wedding - Nazia Abbas (Leya)', 'Wedding Neundra received', 'Income', 'Account', '', '', ''],
         [13, '01-05-01-004', 'Circumcision - Muhammad Aun (Leya)', 'Khatna ceremony Neundra received', 'Income', 'Account', '', '', ''],
 
-        // 02 - EXPENSES (Including Neundra Deya 02-07)
         [14, '02-00-00-000', 'Expenses', 'Main Head for household, bills, instalments & Neundra given (Deya)', 'Expense', 'Main Head', '', '', ''],
         [15, '02-01-00-000', 'Utility Bills', 'Electricity, gas, internet and telecom bills', 'Expense', 'Sub Head', '', '', ''],
         [16, '02-01-01-001', 'WAPDA / Electricity Bill', 'LESCO / WAPDA domestic electricity meters', 'Expense', 'Account', '', 'Pattoki / Sahjowal', ''],
@@ -1404,7 +1421,6 @@
         [36, '02-06-01-004', 'Makkah Electronic Pattoki', 'Home appliances instalment account', 'Expense', 'Account', '', 'Pattoki', ''],
         [37, '02-06-01-005', 'Motorcycle / Appliance Instalment', 'Vehicle & electronics monthly qist', 'Expense', 'Account', '', '', ''],
 
-        // 02-07 - NEUNDRAJAAT & GIFTS GIVEN (DEYA)
         [38, '02-07-00-000', 'Neundrajaat & Gifts Given (Deya)', 'All Neundra, Salami & Gifts given on weddings/events', 'Expense', 'Sub Head', '', '', ''],
         [39, '02-07-01-001', 'Ayesha Birthday (Deya)', 'Gift/Neundra given', 'Expense', 'Account', '', '', ''],
         [40, '02-07-01-002', 'Birth of Zohaib (Deya)', 'Childbirth gift given', 'Expense', 'Account', '', '', ''],
@@ -1417,7 +1433,6 @@
         [47, '02-07-01-009', 'Umrah - Shamah (Deya)', 'Umrah gift given', 'Expense', 'Account', '', '', ''],
         [48, '02-07-01-010', 'Other Gifts & Neundra (Deya)', 'Miscellaneous Neundra Deya', 'Expense', 'Account', '', '', ''],
 
-        // 03 - PROJECT PULL DHOOL
         [49, '03-00-00-000', 'Project Pull Dhool', 'Construction & development ledger for Pull Dhool', 'Expense', 'Main Head', '', 'Pull Dhool', ''],
         [50, '03-01-00-000', 'Pull Dhool Material & Supplies', 'Building material purchased for Pull Dhool', 'Expense', 'Sub Head', '', 'Pull Dhool', ''],
         [51, '03-01-01-001', 'Cement, Bricks, Bajri & Sand — Pull Dhool', 'Core grey structure material', 'Expense', 'Account', '', 'Pull Dhool', ''],
@@ -1426,7 +1441,6 @@
         [54, '03-02-01-001', 'Mason, Mazdoor & Labour — Pull Dhool', 'Daily & weekly labour wages', 'Expense', 'Account', '', 'Pull Dhool', ''],
         [55, '03-02-01-002', 'Cartage, Loading & Misc — Pull Dhool', 'Tractor trolley & loading unloading charges', 'Expense', 'Account', '', 'Pull Dhool', ''],
 
-        // 04 - PROJECT SANWAL HOME
         [56, '04-00-00-000', 'Project Sanwal Home', 'Complete construction ledger for Sanwal Home', 'Expense', 'Main Head', '', 'Sanwal Home', ''],
         [57, '04-01-00-000', 'Sanwal Home Building Material', 'Material suppliers for Sanwal Home', 'Expense', 'Sub Head', '', 'Sanwal Home', ''],
         [58, '04-01-01-001', 'Arif Building Material Store Habibabad', 'Cement, bricks, sand and crush supplier', 'Expense', 'Account', '', 'Habibabad', ''],
@@ -1479,7 +1493,6 @@
         });
       }
 
-      // Contacts under 01-05-02-xxx (Neundra Contacts & Relatives)
       list.push({
         rowNo: nextRow++, code: '01-05-02-000', title: 'Neundrajaat Relatives & Contacts Directory',
         description: 'Community & family contacts directory', type: 'Income', level: 'Sub-Sub Head',
@@ -2019,7 +2032,6 @@
       renderAll();
     }
 
-    // Neundra Voucher Logic (Leya -> 01-05 Income, Deya -> 02-07 Expense)
     function populateNeundraEvents() {
       var flow = document.getElementById('ndFlow').value;
       var pref = (flow === 'Leya') ? '01-05-' : '02-07-';
@@ -2124,7 +2136,6 @@
       renderAll();
     }
 
-    // Material Purchase Voucher (03 Pull Dhool / 04 Sanwal Home)
     function populateMaterialDropdowns() {
       var projAccs = state.accounts.filter(function(a) {
         return a.level === 'Account' && (a.code.indexOf('03-') === 0 || a.code.indexOf('04-') === 0);
@@ -2488,7 +2499,7 @@
     }
 
     // =========================================================================
-    // 8. REPORTS & PRINT / PDF
+    // 8. REPORTS & PRINT / PDF (ENGLISH + KHALIS NASTALIQ URDU)
     // =========================================================================
     function openAccountReport(code) {
       switchTab('reports');
@@ -2514,6 +2525,7 @@
       var selWrap = document.getElementById('repSelectorWrap');
       var sel = document.getElementById('repSelector');
       var out = document.getElementById('reportOutputPanel');
+      out.classList.remove('urdu-pdf-mode');
 
       if (rType === 'heads') {
         selWrap.style.display = 'none';
@@ -2581,6 +2593,147 @@
           '<div>Party: <strong>' + escHtml(vObj.partyName) + '</strong></div></div>' +
           '<div class="table-wrap"><table><thead><tr><th>9-Digit Code</th><th>Account Title</th><th>Memo</th><th class="text-right">Debit</th><th class="text-right">Credit</th></tr></thead><tbody>' + vRows + '</tbody></table></div>';
       }
+    }
+
+    // Khalis Nastaliq Urdu PDF Generator (Pure Urdu Text + English Digits 1234567890)
+    var URDU_DICT = {
+      'Income': 'آمدنی',
+      'Expenses': 'اخراجات',
+      'Project Pull Dhool': 'پروجیکٹ پل دھول',
+      'Project Sanwal Home': 'پروجیکٹ سنول ہوم',
+      'Monthly Salary': 'ماہانہ تنخواہ',
+      'Muhammad Abbas Talib': 'محمد عباس طالب',
+      'WAPDA / Electricity Bill': 'واپڈا / بجلی کا بل',
+      'SNGPL / Gas & Fuel': 'سوئی گیس اور ایندھن',
+      'Monthly Ration & Kiryana': 'ماہانہ راشن اور کریانہ',
+      'Umrah - Abbas Talib (Leya)': 'عمرہ - عباس طالب (نیوندرا لیا)',
+      'Wedding': 'شادی',
+      'Circumcision': 'ختنہ تقریب',
+      'Engagement': 'منگنی',
+      'Birthday': 'سالگرہ',
+      'Leya': 'لیا (وصولی)',
+      'Deya': 'دیا (ادائیگی)',
+      'Cash': 'نقد رقم',
+      'Bank': 'بینک ٹرانسفر',
+      'Salami': 'سلامی',
+      'Mala': 'مالا / ہار',
+      'Sugar': 'چینی',
+      'Suji': 'سوجی',
+      'Gift': 'تحفہ / گفٹ',
+      'Cloth': 'کپڑا / سوٹ',
+      'Cement': 'سیمنٹ',
+      'Bricks': 'اینٹیں',
+      'Sand': 'ریت',
+      'Bajri': 'بجری',
+      'Steel': 'سریا / سٹیل',
+      'Mason': 'مستری',
+      'Labour': 'مزدور / مزدوری',
+      'Paid': 'مکمل ادا شدہ',
+      'Unpaid': 'غیر ادا شدہ (ادھار)',
+      'Partial Paid': 'جزوی ادائیگی',
+      'Standard Dr/Cr Voucher': 'عام ڈیبٹ / کریڈٹ واؤچر',
+      'Miscellaneous Receipts': 'متفرق وصولیاں',
+      'Expense Payment Clearing': 'اخراجات ادائیگی کھاتہ',
+      'General Account': 'عمومی کھاتہ',
+      'Family Guest': 'خاندانی مہمان',
+      'Voucher': 'واؤچر',
+      'Qty': 'تعداد',
+      'Bags': 'بوریاں',
+      'Pcs': 'عدد',
+      'Kg': 'کلوگرام',
+      'Suit': 'سوٹ',
+      'Box': 'ڈبہ',
+      'Trolley': 'ٹرالی'
+    };
+
+    function formatUrduAmt(num) {
+      var n = Math.round(Number(num) || 0);
+      var sign = n < 0 ? '-' : '';
+      return '<span class="mono-num">' + sign + Math.abs(n).toLocaleString('en-US') + '</span> روپے';
+    }
+
+    function toKhalisUrdu(text) {
+      if (!text) return '';
+      var out = String(text);
+      Object.keys(URDU_DICT).sort(function(a, b) { return b.length - a.length; }).forEach(function(eng) {
+        var re = new RegExp(eng.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+        out = out.replace(re, URDU_DICT[eng]);
+      });
+      return out;
+    }
+
+    function printEnglishPDF() {
+      document.getElementById('reportOutputPanel').classList.remove('urdu-pdf-mode');
+      renderReportsTab();
+      setTimeout(function() { window.print(); }, 150);
+    }
+
+    function printUrduNastaliqPDF() {
+      var ledger = computeLedger();
+      var rType = document.getElementById('repType').value;
+      var sel = document.getElementById('repSelector');
+      var out = document.getElementById('reportOutputPanel');
+      out.classList.add('urdu-pdf-mode');
+
+      var headerBanner = '<div style="border-bottom:2px solid #059669;padding-bottom:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">' +
+        '<div><h2 style="font-size:20px;color:#059669;margin:0;">کھاتہ بک و حسابات — محمد عباس طالب</h2>' +
+        '<div style="font-size:13px;color:#64748b;">سہجووال، تحصیل پتوکی، ضلع قصور</div></div>' +
+        '<div style="font-size:13px;">تاریخِ پرنٹ: <span class="mono-num">' + new Date().toISOString().slice(0, 10) + '</span></div></div>';
+
+      if (rType === 'heads') {
+        var rows = ['01', '02', '03', '04'].map(function(p) {
+          var m = HEAD_META[p];
+          var st = ledger.headStats[p];
+          return '<tr><td class="mono-num">' + m.code + '</td><td><strong>' + m.urdu + '</strong></td>' +
+            '<td>' + formatUrduAmt(st.debit) + '</td>' +
+            '<td>' + formatUrduAmt(st.credit) + '</td>' +
+            '<td><strong>' + formatUrduAmt(st.net) + '</strong></td></tr>';
+        }).join('');
+        out.innerHTML = headerBanner + '<h3 style="margin-bottom:10px;">مرکزی کھاتوں کا مجموعی خلاصہ (01 تا 04)</h3>' +
+          '<div class="table-wrap"><table><thead><tr><th>کوڈ</th><th>مرکزی کھاتہ</th><th>ڈیبٹ (بنام)</th><th>کریڈٹ (جمع)</th><th>صافی بیلنس</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+      } else if (rType === 'account') {
+        var chosen = sel.value;
+        var acc = ledger.accMap[chosen] || { code: chosen, title: chosen };
+        var st = ledger.codeStats[chosen] || { debit: 0, credit: 0, net: 0, entries: [] };
+        var eRows = st.entries.length ? st.entries.map(function(e) {
+          return '<tr><td class="mono-num">' + e.date + '</td><td class="mono-num">' + e.voucherId + '</td>' +
+            '<td>' + escHtml(toKhalisUrdu(e.partyName + ' — ' + e.memo)) + '</td>' +
+            '<td>' + formatUrduAmt(e.debit) + '</td><td>' + formatUrduAmt(e.credit) + '</td>' +
+            '<td><strong>' + formatUrduAmt(e.running) + '</strong></td></tr>';
+        }).join('') : '<tr><td colspan="6" style="text-align:center;">اس کھاتے میں ابھی کوئی اندراج موجود نہیں ہے۔</td></tr>';
+
+        out.innerHTML = headerBanner +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+            '<div><h3>کھاتہ لیجر: ' + escHtml(toKhalisUrdu(acc.title)) + ' (<span class="mono-num">' + escHtml(acc.code) + '</span>)</h3></div>' +
+            '<div>مجموعی بیلنس: <strong>' + formatUrduAmt(st.net) + '</strong></div>' +
+          '</div>' +
+          '<div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>واؤچر نمبر</th><th>تفصیل و فریق</th><th>ڈیبٹ (بنام)</th><th>کریڈٹ (جمع)</th><th>بقایا بیلنس</th></tr></thead><tbody>' + eRows + '</tbody></table></div>';
+      } else if (rType === 'party') {
+        var pSel = sel.value;
+        var pRows = ledger.parties.filter(function(p) { return pSel === 'ALL' || p.partyName === pSel; }).map(function(p) {
+          return '<tr><td><strong>' + escHtml(toKhalisUrdu(p.partyName)) + '</strong></td>' +
+            '<td>' + escHtml(toKhalisUrdu((p.sonOf ? 'ولد ' + p.sonOf + ' • ' : '') + p.address)) + '</td>' +
+            '<td>' + formatUrduAmt(p.leya) + '</td><td>' + formatUrduAmt(p.deya) + '</td>' +
+            '<td><strong>' + formatUrduAmt(p.net) + '</strong></td></tr>';
+        }).join('');
+        out.innerHTML = headerBanner + '<h3 style="margin-bottom:10px;">فریقین و مہمانوں کا کھاتہ (نیوندرا لیا بمقابلہ دیا)</h3>' +
+          '<div class="table-wrap"><table><thead><tr><th>نام فریق / مہمان</th><th>پتہ و ولدیت</th><th>نیوندرا لیا (آمدنی)</th><th>نیوندرا دیا (خرچہ)</th><th>صافی فرق</th></tr></thead><tbody>' + pRows + '</tbody></table></div>';
+      } else if (rType === 'voucher') {
+        var vObj = state.vouchers.find(function(v) { return v.id === sel.value; });
+        if (vObj) {
+          var vRows = (vObj.lines || []).map(function(l) {
+            return '<tr><td class="mono-num">' + escHtml(l.code) + '</td><td>' + escHtml(toKhalisUrdu(l.title)) + '</td><td>' + escHtml(toKhalisUrdu(l.memo)) + '</td>' +
+              '<td>' + formatUrduAmt(l.debit) + '</td><td>' + formatUrduAmt(l.credit) + '</td></tr>';
+          }).join('');
+          out.innerHTML = headerBanner +
+            '<div style="display:flex;justify-content:space-between;margin-bottom:12px;">' +
+              '<div><h3>واؤچر سلپ: <span class="mono-num">' + escHtml(vObj.id) + '</span></h3><div>قسم: ' + escHtml(toKhalisUrdu(vObj.voucherType)) + ' • تاریخ: <span class="mono-num">' + escHtml(vObj.date) + '</span></div></div>' +
+              '<div>فریق: <strong>' + escHtml(toKhalisUrdu(vObj.partyName)) + '</strong></div>' +
+            '</div>' +
+            '<div class="table-wrap"><table><thead><tr><th>9 ہندسی کوڈ</th><th>نام کھاتہ</th><th>تفصیل</th><th>ڈیبٹ (بنام)</th><th>کریڈٹ (جمع)</th></tr></thead><tbody>' + vRows + '</tbody></table></div>';
+        }
+      }
+      setTimeout(function() { window.print(); }, 250);
     }
 
     // =========================================================================
