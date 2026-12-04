@@ -6,6 +6,8 @@
   <title>Khata Book & 9-Digit COA Suite — Muhammad Abbas Talib</title>
   <link rel="icon" type="image/png" href="file_000000004818820ba7f01b202c118e32.png" />
   <link rel="apple-touch-icon" href="file_000000004818820ba7f01b202c118e32.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#059669" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Nastaliq+Urdu:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1795,7 +1797,7 @@
         var m = HEAD_META[pref];
         var st = ledger.headStats[pref];
         var displayBal = (pref === '01') ? (st.credit - st.debit) : (st.debit - st.credit);
-        cardsHtml += '<div class="head-card ' + m.css + '" onclick="setHeadFilter('' + pref + '');switchTab('coa')">' +
+        cardsHtml += '<div class="head-card ' + m.css + '" onclick="setHeadFilter(\'' + pref + '\');switchTab(\'coa\')">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;">' +
             '<span class="code-tag mono">' + m.code + '</span>' +
             '<span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.16);padding:2px 8px;border-radius:99px;">' + st.count + ' lines</span>' +
@@ -1821,7 +1823,7 @@
               '<div><strong style="font-size:13.5px;">' + escHtml(p.partyName) + '</strong>' +
               '<div class="panel-sub">' + escHtml(p.sonOf ? 's/o ' + p.sonOf + ' • ' : '') + escHtml(p.phone || p.address || '') + '</div></div>' +
               '<div class="text-right"><div class="mono" style="font-weight:800;font-size:13px;margin-bottom:4px;">' + formatPKR(Math.abs(p.net)) + '</div>' +
-              '<button type="button" class="btn btn-sm no-print" onclick="openPartyReport('' + escHtml(p.partyName).replace(/'/g, "\'") + '')">Ledger PDF</button></div>' +
+              '<button type="button" class="btn btn-sm no-print" onclick="openPartyReport(\'' + escHtml(p.partyName).replace(/'/g, "\\'") + '\')">Ledger PDF</button></div>' +
             '</div>' +
           '</div>';
         });
@@ -1838,14 +1840,14 @@
           return '<span class="vch-tag mono">' + escHtml(l.code) + ' (' + side + ')</span>';
         }).join('');
         var delBtn = allowDelete
-          ? ' <button type="button" class="btn btn-sm btn-rose" onclick="deleteVoucher('' + v.id + '')">Delete</button>'
+          ? ' <button type="button" class="btn btn-sm btn-rose" onclick="deleteVoucher(\'' + v.id + '\')">Delete</button>'
           : '';
         return '<div class="vch-item">' +
           '<div class="vch-top">' +
             '<div><span class="mono" style="font-weight:800;color:var(--emerald);">' + escHtml(v.id) + '</span> ' +
             '<span class="panel-sub">• ' + escHtml(v.date) + ' • <strong>' + escHtml(v.voucherType) + '</strong></span></div>' +
             '<div><strong class="mono" style="margin-right:8px;">' + formatPKR(totalDr) + '</strong>' +
-            '<button type="button" class="btn btn-sm no-print" onclick="openVoucherSlipReport('' + v.id + '')">Slip PDF</button>' + delBtn + '</div>' +
+            '<button type="button" class="btn btn-sm no-print" onclick="openVoucherSlipReport(\'' + v.id + '\')">Slip PDF</button>' + delBtn + '</div>' +
           '</div>' +
           '<div style="font-size:12.5px;margin-top:5px;">' + escHtml(v.narration || '') + ' • Party: <strong>' + escHtml(v.partyName) + '</strong></div>' +
           '<div class="vch-tags">' + tags + '</div>' +
@@ -1918,12 +1920,12 @@
       var html = state.stdLines.map(function(ln, idx) {
         return '<div class="line-box">' +
           '<div class="field"><label>Line #' + (idx + 1) + ' Account (9-Digit)</label>' +
-            '<select onchange="updateStdLine(' + idx + ', 'code', this.value)">' +
+            '<select onchange="updateStdLine(' + idx + ', \'code\', this.value)">' +
               opts.replace('value="' + ln.code + '"', 'value="' + ln.code + '" selected') +
             '</select></div>' +
-          '<div class="field"><label>Memo / Remarks</label><input type="text" value="' + escHtml(ln.memo) + '" oninput="updateStdLine(' + idx + ', 'memo', this.value)" placeholder="Details..." /></div>' +
-          '<div class="field"><label>Debit (Dr)</label><input type="number" min="0" value="' + ln.debit + '" oninput="updateStdLine(' + idx + ', 'debit', this.value)" /></div>' +
-          '<div class="field"><label>Credit (Cr)</label><input type="number" min="0" value="' + ln.credit + '" oninput="updateStdLine(' + idx + ', 'credit', this.value)" /></div>' +
+          '<div class="field"><label>Memo / Remarks</label><input type="text" value="' + escHtml(ln.memo) + '" oninput="updateStdLine(' + idx + ', \'memo\', this.value)" placeholder="Details..." /></div>' +
+          '<div class="field"><label>Debit (Dr)</label><input type="number" min="0" value="' + ln.debit + '" oninput="updateStdLine(' + idx + ', \'debit\', this.value)" /></div>' +
+          '<div class="field"><label>Credit (Cr)</label><input type="number" min="0" value="' + ln.credit + '" oninput="updateStdLine(' + idx + ', \'credit\', this.value)" /></div>' +
           '<button type="button" class="btn btn-sm btn-rose" onclick="removeStdLine(' + idx + ')">✕</button>' +
         '</div>';
       }).join('');
@@ -2035,11 +2037,11 @@
     function renderNeundraItems() {
       var html = state.ndItems.map(function(it, idx) {
         return '<div class="mat-box">' +
-          '<div class="field"><label>#' + (idx + 1) + ' Item</label><input type="text" value="' + escHtml(it.name) + '" oninput="updateNdItem(' + idx + ','name',this.value)" /></div>' +
-          '<div class="field"><label>Type</label><input type="text" value="' + escHtml(it.type) + '" oninput="updateNdItem(' + idx + ','type',this.value)" /></div>' +
-          '<div class="field"><label>Qty</label><input type="text" value="' + escHtml(it.qty) + '" oninput="updateNdItem(' + idx + ','qty',this.value)" /></div>' +
-          '<div class="field"><label>UOM</label><input type="text" value="' + escHtml(it.uom) + '" oninput="updateNdItem(' + idx + ','uom',this.value)" /></div>' +
-          '<div class="field"><label>Amount (PKR)</label><input type="number" min="0" value="' + it.amount + '" oninput="updateNdItem(' + idx + ','amount',this.value)" /></div>' +
+          '<div class="field"><label>#' + (idx + 1) + ' Item</label><input type="text" value="' + escHtml(it.name) + '" oninput="updateNdItem(' + idx + ',\'name\',this.value)" /></div>' +
+          '<div class="field"><label>Type</label><input type="text" value="' + escHtml(it.type) + '" oninput="updateNdItem(' + idx + ',\'type\',this.value)" /></div>' +
+          '<div class="field"><label>Qty</label><input type="text" value="' + escHtml(it.qty) + '" oninput="updateNdItem(' + idx + ',\'qty\',this.value)" /></div>' +
+          '<div class="field"><label>UOM</label><input type="text" value="' + escHtml(it.uom) + '" oninput="updateNdItem(' + idx + ',\'uom\',this.value)" /></div>' +
+          '<div class="field"><label>Amount (PKR)</label><input type="number" min="0" value="' + it.amount + '" oninput="updateNdItem(' + idx + ',\'amount\',this.value)" /></div>' +
           '<button type="button" class="btn btn-sm btn-rose" onclick="removeNdItem(' + idx + ')">✕</button>' +
         '</div>';
       }).join('');
@@ -2140,11 +2142,11 @@
     function renderMaterialItems() {
       var html = state.matItems.map(function(it, idx) {
         return '<div class="mat-box">' +
-          '<div class="field"><label>#' + (idx + 1) + ' Material</label><input type="text" value="' + escHtml(it.name) + '" oninput="updateMatItem(' + idx + ','name',this.value)" /></div>' +
-          '<div class="field"><label>Qty</label><input type="number" min="0" value="' + it.qty + '" oninput="updateMatItem(' + idx + ','qty',this.value)" /></div>' +
-          '<div class="field"><label>UOM</label><input type="text" value="' + escHtml(it.uom) + '" oninput="updateMatItem(' + idx + ','uom',this.value)" /></div>' +
-          '<div class="field"><label>Rate</label><input type="number" min="0" value="' + it.rate + '" oninput="updateMatItem(' + idx + ','rate',this.value)" /></div>' +
-          '<div class="field"><label>Amount</label><input type="number" min="0" value="' + it.amount + '" oninput="updateMatItem(' + idx + ','amount',this.value)" /></div>' +
+          '<div class="field"><label>#' + (idx + 1) + ' Material</label><input type="text" value="' + escHtml(it.name) + '" oninput="updateMatItem(' + idx + ',\'name\',this.value)" /></div>' +
+          '<div class="field"><label>Qty</label><input type="number" min="0" value="' + it.qty + '" oninput="updateMatItem(' + idx + ',\'qty\',this.value)" /></div>' +
+          '<div class="field"><label>UOM</label><input type="text" value="' + escHtml(it.uom) + '" oninput="updateMatItem(' + idx + ',\'uom\',this.value)" /></div>' +
+          '<div class="field"><label>Rate</label><input type="number" min="0" value="' + it.rate + '" oninput="updateMatItem(' + idx + ',\'rate\',this.value)" /></div>' +
+          '<div class="field"><label>Amount</label><input type="number" min="0" value="' + it.amount + '" oninput="updateMatItem(' + idx + ',\'amount\',this.value)" /></div>' +
           '<button type="button" class="btn btn-sm btn-rose" onclick="removeMatItem(' + idx + ')">✕</button>' +
         '</div>';
       }).join('');
@@ -2295,7 +2297,7 @@
           '<td class="text-right" style="white-space:nowrap;">' +
             '<button type="button" class="btn btn-sm" onclick="openEditCoaModal(' + a.rowNo + ')">Edit</button> ' +
             '<button type="button" class="btn btn-sm" onclick="openMergeCoaModal(' + a.rowNo + ')">Merge</button> ' +
-            '<button type="button" class="btn btn-sm" onclick="openAccountReport('' + escHtml(a.code) + '')">PDF</button> ' +
+            '<button type="button" class="btn btn-sm" onclick="openAccountReport(\'' + escHtml(a.code) + '\')">PDF</button> ' +
             '<button type="button" class="btn btn-sm btn-rose" onclick="deleteCoaAccount(' + a.rowNo + ')">✕</button>' +
           '</td>' +
         '</tr>';
@@ -2600,8 +2602,7 @@
           rows.push([v.id, v.date, v.voucherType, l.code, l.title, l.partyName || v.partyName, l.debit, l.credit, l.memo]);
         });
       });
-      var csv = rows.map(function(r) { return r.map(function(c) { return '"' + String(c || '').replace(/"/g, '""') + '"'; }).join(','); }).join('
-');
+      var csv = rows.map(function(r) { return r.map(function(c) { return '"' + String(c || '').replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
       var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -2659,12 +2660,14 @@
       renderAll();
     })();
   </script>
-  <link rel="manifest" href="./manifest.json">
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js');
-  }
-</script>
 
+  <!-- PWA Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+  </script>
 </body>
 </html>
