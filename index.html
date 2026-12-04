@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
 
@@ -24,9 +24,13 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'Noto Nastaliq Urdu', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'Inter', 'Noto Nastaliq Urdu', 'system-ui', '-apple-system', 'sans-serif'],
             urdu: ['Noto Nastaliq Urdu', 'Inter', 'sans-serif'],
           },
+          boxShadow: {
+            'soft': '0 10px 35px -10px rgba(15, 23, 42, 0.08)',
+            'glow': '0 10px 25px -5px rgba(16, 185, 129, 0.35)',
+          }
         },
       },
     };
@@ -34,13 +38,18 @@
 
   <style>
     body {
-      font-family: 'Inter', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
     }
 
     .urdu-label {
       font-family: 'Noto Nastaliq Urdu', 'Inter', sans-serif;
-      line-height: 1.9;
+      line-height: 2;
+    }
+
+    .glass-card {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
     ::-webkit-scrollbar {
@@ -51,16 +60,24 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(100, 116, 139, 0.35);
+      background: rgba(16, 185, 129, 0.3);
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
       background: rgba(16, 185, 129, 0.65);
     }
 
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+
     @media (max-width: 767px) {
       .mobile-bottom-spacer {
-        padding-bottom: 5.5rem;
+        padding-bottom: 5.8rem;
       }
     }
 
@@ -103,7 +120,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+<body class="bg-slate-100/80 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
   <div id="root"></div>
 
   <script type="text/babel">
@@ -123,10 +140,10 @@
     };
 
     const MAIN_HEAD_META = {
-      '01': { prefix: '01', code: '01-00-00-000', title: 'Expenses & Neundra Paid', urdu: 'اخراجات و نیوندرا ادا' },
-      '02': { prefix: '02', code: '02-00-00-000', title: 'Income & Events Leya', urdu: 'آمدنی و نیوندرا وصول' },
-      '04': { prefix: '04', code: '04-00-00-000', title: 'Building Construction', urdu: 'تعمیراتی پروجیکٹس' },
-      '20': { prefix: '20', code: '20-00-00-000', title: 'Vendors & Suppliers', urdu: 'سپلائرز / وینڈرز' },
+      '01': { prefix: '01', code: '01-00-00-000', title: 'Expenses & Neundra Paid', urdu: 'اخراجات و نیوندرا ادا', accent: 'from-rose-500 to-orange-500', badge: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20' },
+      '02': { prefix: '02', code: '02-00-00-000', title: 'Income & Events Leya', urdu: 'آمدنی و نیوندرا وصول', accent: 'from-emerald-500 to-teal-500', badge: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' },
+      '04': { prefix: '04', code: '04-00-00-000', title: 'Building Construction', urdu: 'تعمیراتی پروجیکٹس', accent: 'from-amber-500 to-yellow-500', badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20' },
+      '20': { prefix: '20', code: '20-00-00-000', title: 'Vendors & Suppliers', urdu: 'سپلائرز / وینڈرز', accent: 'from-sky-500 to-indigo-500', badge: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20' },
     };
 
     function isEventAccountCode(code) {
@@ -682,16 +699,6 @@
           <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
         </svg>
       ),
-      Edit: () => (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-        </svg>
-      ),
-      Merge: () => (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-        </svg>
-      ),
       Sun: () => (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -717,15 +724,26 @@
           <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       ),
+      Sparkle: () => (
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+        </svg>
+      ),
     };
 
     function App() {
-      const [accounts, setAccounts] = useState(() => readStorage(STORAGE_KEYS.ACCOUNTS, INITIAL_COA_9DIGIT));
-      const [vouchers, setVouchers] = useState(() => readStorage(STORAGE_KEYS.VOUCHERS, INITIAL_VOUCHERS_9DIGIT));
+      // Safe state initialization with guaranteed non-empty COA fallback
+      const [accounts, setAccounts] = useState(() => {
+        const saved = readStorage(STORAGE_KEYS.ACCOUNTS, null);
+        return Array.isArray(saved) && saved.length > 0 ? saved : INITIAL_COA_9DIGIT;
+      });
+      const [vouchers, setVouchers] = useState(() => {
+        const saved = readStorage(STORAGE_KEYS.VOUCHERS, null);
+        return Array.isArray(saved) ? saved : INITIAL_VOUCHERS_9DIGIT;
+      });
       const [snapshots, setSnapshots] = useState(() => readStorage(STORAGE_KEYS.SNAPSHOTS, []));
       const [darkMode, setDarkMode] = useState(() => readStorage(STORAGE_KEYS.THEME, false));
 
-      // Always require PIN on startup / page open so unknown users cannot access
       const [vaultLocked, setVaultLocked] = useState(true);
       const [pinCode, setPinCode] = useState(() => readStorage(STORAGE_KEYS.PIN_CODE, '1234'));
       const [pinInput, setPinInput] = useState('');
@@ -733,14 +751,12 @@
         readStorage(STORAGE_KEYS.AUTH_USER, { name: 'Muhammad Abbas Talib', email: 'sanwaldilavaiz@gmail.com' })
       );
 
-      // Google Sheet Live Sync State
       const [syncUrl, setSyncUrl] = useState(() => readStorage(STORAGE_KEYS.SYNC_URL, DEFAULT_SYNC_URL));
-      const [syncStatus, setSyncStatus] = useState('idle'); // idle | syncing | synced | error
+      const [syncStatus, setSyncStatus] = useState('idle');
       const [lastSyncedAt, setLastSyncedAt] = useState(() => readStorage(STORAGE_KEYS.LAST_SYNC, ''));
       const hasHydratedCloud = useRef(false);
       const skipNextPush = useRef(false);
 
-      // PIN Confirmation Modal for Delete actions
       const [pinConfirmAction, setPinConfirmAction] = useState(null);
       const [deletePinInput, setDeletePinInput] = useState('');
 
@@ -793,7 +809,7 @@
           code: resolvedCode,
           title: found ? found.title : '',
           partyName: '',
-          direction: getDefaultDirectionForCode(resolvedCode), // 'OUT' (Expense/Paid) | 'IN' (Income/Received)
+          direction: getDefaultDirectionForCode(resolvedCode),
           amount,
           memo: '',
           ashiya: createDefaultAshiya(),
@@ -826,9 +842,10 @@
       const [reportType, setReportType] = useState('account');
       const [selectedAccountCode, setSelectedAccountCode] = useState('02-02-03-003');
       const [selectedPartyName, setSelectedPartyName] = useState('ALL');
-      const [selectedVoucherId, setSelectedVoucherId] = useState(() =>
-        (readStorage(STORAGE_KEYS.VOUCHERS, INITIAL_VOUCHERS_9DIGIT)[0] || {}).id || ''
-      );
+      const [selectedVoucherId, setSelectedVoucherId] = useState(() => {
+        const saved = readStorage(STORAGE_KEYS.VOUCHERS, INITIAL_VOUCHERS_9DIGIT);
+        return Array.isArray(saved) && saved.length > 0 ? saved[0].id : '';
+      });
 
       const fileInputRef = useRef(null);
 
@@ -853,32 +870,45 @@
       useEffect(() => writeStorage(STORAGE_KEYS.SYNC_URL, syncUrl), [syncUrl]);
       useEffect(() => writeStorage(STORAGE_KEYS.LAST_SYNC, lastSyncedAt), [lastSyncedAt]);
 
-      // Pull latest data from Google Sheet on load so Mobile & Desktop stay identical
+      // Safe Cloud Sync with strict data validation (prevents corrupted/non-array payloads from breaking the UI)
       const pullFromGoogleSheet = async (silent = false) => {
         const targetUrl = (syncUrl || DEFAULT_SYNC_URL).trim();
         if (!targetUrl) return;
         setSyncStatus('syncing');
         try {
-          const res = await fetch(`${targetUrl}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
-          const data = await res.json();
-          if (data && (Array.isArray(data.accounts) || Array.isArray(data.vouchers))) {
+          const separator = targetUrl.includes('?') ? '&' : '?';
+          const res = await fetch(`${targetUrl}${separator}t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+          const text = await res.text();
+          let data = null;
+          try {
+            data = JSON.parse(text);
+          } catch (parseErr) {
+            throw new Error('Invalid JSON response from Google Sheet');
+          }
+
+          if (data && typeof data === 'object' && (Array.isArray(data.accounts) || Array.isArray(data.vouchers))) {
             skipNextPush.current = true;
-            if (Array.isArray(data.accounts) && data.accounts.length > 0) setAccounts(data.accounts);
-            if (Array.isArray(data.vouchers)) setVouchers(data.vouchers);
+            if (Array.isArray(data.accounts) && data.accounts.length > 0) {
+              const validAccounts = data.accounts.filter((a) => a && typeof a.code === 'string' && typeof a.title === 'string');
+              if (validAccounts.length > 0) setAccounts(validAccounts);
+            }
+            if (Array.isArray(data.vouchers)) {
+              const validVouchers = data.vouchers.filter((v) => v && typeof v.id === 'string' && Array.isArray(v.lines));
+              setVouchers(validVouchers);
+            }
             if (Array.isArray(data.snapshots)) setSnapshots(data.snapshots);
             const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             setLastSyncedAt(nowStr);
             setSyncStatus('synced');
             if (!silent) notify('Google Sheet سے تازہ ریکارڈ لوڈ ہو گیا!', 'success');
           } else {
-            // Cloud is empty on first run -> push initial local data up
             setSyncStatus('synced');
             pushToGoogleSheet(accounts, vouchers, snapshots);
           }
         } catch (err) {
           console.warn('Cloud pull error:', err);
           setSyncStatus('error');
-          if (!silent) notify('Google Sheet سے رابطہ نہیں ہو سکا، انٹرنیٹ چیک کریں۔', 'error');
+          if (!silent) notify('Google Sheet سے رابطہ نہیں ہو سکا، مقامی ڈیٹا محفوظ ہے۔', 'error');
         } finally {
           hasHydratedCloud.current = true;
         }
@@ -913,7 +943,6 @@
         pullFromGoogleSheet(true);
       }, []);
 
-      // Auto-sync whenever accounts or vouchers change after initial hydration
       useEffect(() => {
         if (!hasHydratedCloud.current) return;
         if (skipNextPush.current) {
@@ -926,7 +955,6 @@
         return () => clearTimeout(timer);
       }, [accounts, vouchers]);
 
-      // Smart Enter Navigation: Skips optional / muted fields (marked data-skip-enter="true")
       const handleEnterAsTab = (e) => {
         if (e.key !== 'Enter') return;
         const target = e.target;
@@ -954,7 +982,6 @@
         }
       };
 
-      // Request PIN confirmation before any Delete action
       const requestPinBeforeDelete = (label, onAuthorized) => {
         setDeletePinInput('');
         setPinConfirmAction({ label, onAuthorized });
@@ -992,9 +1019,10 @@
         let grandCredit = 0;
 
         for (const v of vouchers) {
-          if (v.status === 'Draft') continue;
+          if (!v || v.status === 'Draft') continue;
           const lines = Array.isArray(v.lines) ? v.lines : [];
           for (const ln of lines) {
+            if (!ln) continue;
             const dr = Number(ln.debit) || 0;
             const cr = Number(ln.credit) || 0;
             const ashiyaText = summarizeAshiya(ln.ashiya);
@@ -1094,7 +1122,6 @@
         };
       }, [accounts, vouchers]);
 
-      // Simple Single-Amount Summary (Expense Paid vs Income Received)
       const simpleVoucherTotals = useMemo(() => {
         let totalPaidOut = 0;
         let totalReceivedIn = 0;
@@ -1187,15 +1214,22 @@
           lines: prev.lines.map((ln) => {
             if (ln.lineId !== lineId) return ln;
             const currentAsh = ln.ashiya || createDefaultAshiya();
-            return {
-              ...ln,
-              ashiya: {
-                ...currentAsh,
-                customItems: (currentAsh.customItems || []).map((ci) =>
-                  ci.id === itemId ? { ...ci, [field]: value } : ci
-                ),
-              },
-            };
+            const updatedCustom = (currentAsh.customItems || []).map((ci) =>
+              ci.id === itemId ? { ...ci, [field]: value } : ci
+            );
+            const updatedAsh = { ...currentAsh, customItems: updatedCustom };
+            if (field === 'amount') {
+              const sumItems =
+                (Number(updatedAsh.neundraAmount) || 0) +
+                (Number(updatedAsh.salamiAmount) || 0) +
+                (Number(updatedAsh.malaAmount) || 0) +
+                (Number(updatedAsh.cashAmount) || 0) +
+                updatedCustom.reduce((s, ci) => s + (Number(ci.amount) || 0), 0);
+              if (sumItems > 0) {
+                return { ...ln, ashiya: updatedAsh, amount: String(sumItems) };
+              }
+            }
+            return { ...ln, ashiya: updatedAsh };
           }),
         }));
       };
@@ -1271,7 +1305,6 @@
         setQuickAddTargetLineId(null);
       };
 
-      // Save Voucher with automatic balancing (No manual Debit/Credit headache)
       const handleSaveVoucher = (e) => {
         e.preventDefault();
         const validLines = voucherForm.lines.filter(
@@ -1301,7 +1334,6 @@
           };
         });
 
-        // Auto-balance Cash/Bank clearing entry silently so ledger stays 100% balanced
         const sumDr = convertedLines.reduce((s, l) => s + l.debit, 0);
         const sumCr = convertedLines.reduce((s, l) => s + l.credit, 0);
         const diff = sumDr - sumCr;
@@ -1583,25 +1615,39 @@
         setTimeout(() => window.print(), 120);
       };
 
-      // Startup PIN Lock Screen (Protects app from unknown users)
+      // Redesigned Luxurious Startup PIN Lock Screen
       if (vaultLocked) {
         return (
-          <div className="min-h-screen flex items-center justify-center p-4 bg-slate-100 dark:bg-slate-950">
-            <div className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xl space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg mx-auto">
+          <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900 relative overflow-hidden">
+            <div className="absolute -top-24 -left-24 w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-teal-400/15 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="w-full max-w-sm bg-white/95 dark:bg-slate-900/90 glass-card rounded-3xl border border-white/20 dark:border-slate-800 p-7 shadow-2xl space-y-5 animate-fade-up">
+              <div className="relative mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 text-white flex items-center justify-center font-extrabold text-2xl shadow-glow">
                 9D
+                <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black flex items-center justify-center shadow">
+                  ★
+                </span>
               </div>
-              <div className="text-center">
-                <h1 className="font-bold text-lg">Khata Book Protected</h1>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 urdu-label">
-                  ایپ کھولنے کے لیے اپنا خفیہ PIN کوڈ درج کریں
+
+              <div className="text-center space-y-1">
+                <span className="inline-block px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                  Muhammad Abbas Talib
+                </span>
+                <h1 className="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white pt-1">
+                  Khata Book & 9-Digit COA
+                </h1>
+                <p className="text-xs text-slate-500 dark:text-slate-400 urdu-label">
+                  محفوظ کھاتہ کھولنے کے لیے اپنا خفیہ PIN کوڈ درج کریں
                 </p>
               </div>
+
               {toast && (
-                <div className="p-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold text-center">
+                <div className="p-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold text-center shadow">
                   {toast.message}
                 </div>
               )}
+
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -1613,23 +1659,25 @@
                     setPinInput('');
                   }
                 }}
-                className="space-y-3"
+                className="space-y-3.5"
               >
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  maxLength="8"
-                  value={pinInput}
-                  onChange={(e) => setPinInput(e.target.value)}
-                  placeholder="PIN درج کریں"
-                  className="w-full px-4 py-2.5 text-center text-lg tracking-widest rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold"
-                  autoFocus
-                />
+                <div className="relative">
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    maxLength="8"
+                    value={pinInput}
+                    onChange={(e) => setPinInput(e.target.value)}
+                    placeholder="••••"
+                    className="w-full px-4 py-3.5 text-center text-2xl tracking-[0.45em] rounded-2xl border-2 border-slate-200 dark:border-slate-700 focus:border-emerald-500 focus:outline-none bg-slate-50 dark:bg-slate-800/90 font-extrabold transition"
+                    autoFocus
+                  />
+                </div>
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm"
+                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-glow transition transform active:scale-[0.99]"
                 >
-                  کھاتہ کھولیں (Unlock)
+                  کھاتہ کھولیں (Unlock Suite) →
                 </button>
               </form>
             </div>
@@ -1653,48 +1701,60 @@
         entries: [],
       };
       const activeVoucherReport = vouchers.find((v) => v.id === selectedVoucherId) || vouchers[0];
+      const netBalanceOverall = ledgerEngine.grandCredit - ledgerEngine.grandDebit;
 
       return (
-        <div className="min-h-screen flex flex-col md:flex-row bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+        <div className="min-h-screen flex flex-col md:flex-row bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
           {mobileSidebarOpen && (
             <div
               onClick={() => setMobileSidebarOpen(false)}
-              className="no-print md:hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs"
+              className="no-print md:hidden fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-xs"
             />
           )}
 
           {/* Left Vertical Sidebar */}
           <aside
-            className={`no-print fixed inset-y-0 left-0 z-50 w-72 bg-gradient-to-b from-slate-900 via-slate-900 to-emerald-950 text-white border-r border-slate-800 flex flex-col transition-transform duration-200 md:translate-x-0 ${
+            className={`no-print fixed inset-y-0 left-0 z-50 w-72 bg-gradient-to-b from-slate-950 via-slate-900 to-emerald-950 text-white border-r border-slate-800/80 flex flex-col shadow-2xl transition-transform duration-200 md:translate-x-0 ${
               mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
             }`}
           >
-            <div className="p-5 border-b border-slate-800/90">
+            <div className="p-5 border-b border-white/10">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-extrabold text-base shadow-lg shadow-emerald-600/30 shrink-0">
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-600 flex items-center justify-center text-white font-extrabold text-base shadow-glow shrink-0">
                     9D
                   </div>
                   <div className="min-w-0">
-                    <h1 className="font-extrabold text-base tracking-tight truncate">Khata Book Suite</h1>
+                    <h1 className="font-extrabold text-base tracking-tight truncate">Khata Book Pro</h1>
                     <p className="text-xs text-emerald-300 urdu-label font-semibold truncate">
-                      محمد عباس طالب • {accounts.length} Accounts
+                      محمد عباس طالب • {accounts.length} کھاتے
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setMobileSidebarOpen(false)}
-                  className="md:hidden p-1.5 rounded-lg bg-slate-800 text-slate-300"
+                  className="md:hidden p-1.5 rounded-lg bg-white/10 text-slate-300 hover:bg-white/20"
                 >
                   ✕
                 </button>
               </div>
 
-              <div className="mt-3.5 px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700/70 text-[11px] text-slate-300 flex items-center justify-between">
-                <span className="truncate">Google Sheet Sync</span>
+              <div className="mt-4 px-3.5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-[11px] text-slate-300 flex items-center justify-between">
+                <span className="flex items-center gap-1.5 font-medium">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      syncStatus === 'synced'
+                        ? 'bg-emerald-400 animate-pulse'
+                        : syncStatus === 'syncing'
+                        ? 'bg-amber-400 animate-ping'
+                        : 'bg-rose-400'
+                    }`}
+                  />
+                  Google Sheet Cloud
+                </span>
                 <span
-                  className={`px-2 py-0.5 rounded-full font-bold ${
+                  className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
                     syncStatus === 'synced'
                       ? 'bg-emerald-500/20 text-emerald-300'
                       : syncStatus === 'syncing'
@@ -1702,7 +1762,7 @@
                       : 'bg-rose-500/20 text-rose-300'
                   }`}
                 >
-                  {syncStatus === 'synced' ? 'Live ✓' : syncStatus === 'syncing' ? 'Syncing...' : 'Offline'}
+                  {syncStatus === 'synced' ? 'Connected ✓' : syncStatus === 'syncing' ? 'Syncing...' : 'Local Mode'}
                 </span>
               </div>
             </div>
@@ -1722,10 +1782,10 @@
                       setActiveTab(item.id);
                       setMobileSidebarOpen(false);
                     }}
-                    className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition-all ${
+                    className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all ${
                       isActive
-                        ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/50 translate-x-0.5'
-                        : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                        ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-glow translate-x-0.5'
+                        : 'text-slate-300 hover:bg-white/5 hover:text-white'
                     }`}
                   >
                     <span className="flex items-center gap-3">
@@ -1759,10 +1819,10 @@
                         setActiveTab('coa');
                         setMobileSidebarOpen(false);
                       }}
-                      className={`w-full text-left px-3.5 py-2 rounded-lg text-xs font-medium transition ${
+                      className={`w-full text-left px-3.5 py-2 rounded-xl text-xs font-medium transition ${
                         headFilter === h.id && activeTab === 'coa'
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                          : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                          : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
                       }`}
                     >
                       {h.label}
@@ -1772,17 +1832,23 @@
               </div>
             </nav>
 
-            <div className="p-4 m-3.5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Summary (خلاصہ)
+            <div className="p-4 m-3.5 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 space-y-2.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                Quick Balance (خلاصہ)
               </p>
               <div className="flex justify-between text-xs font-semibold">
-                <span className="text-slate-300">Total Paid (خرچہ):</span>
-                <span className="text-rose-400 font-mono">{formatPKR(ledgerEngine.grandDebit)}</span>
+                <span className="text-slate-300">Received (آمدنی):</span>
+                <span className="text-emerald-400 font-mono">{formatPKR(ledgerEngine.grandCredit)}</span>
               </div>
               <div className="flex justify-between text-xs font-semibold">
-                <span className="text-slate-300">Total Received (آمدنی):</span>
-                <span className="text-emerald-400 font-mono">{formatPKR(ledgerEngine.grandCredit)}</span>
+                <span className="text-slate-300">Paid (خرچہ):</span>
+                <span className="text-rose-400 font-mono">{formatPKR(ledgerEngine.grandDebit)}</span>
+              </div>
+              <div className="pt-2 border-t border-white/10 flex justify-between text-xs font-extrabold">
+                <span className="text-slate-200">Net Cash:</span>
+                <span className={`font-mono ${netBalanceOverall >= 0 ? 'text-teal-300' : 'text-amber-300'}`}>
+                  {formatPKR(netBalanceOverall)}
+                </span>
               </div>
             </div>
           </aside>
@@ -1805,23 +1871,28 @@
               </div>
             </div>
 
-            <header className="no-print sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3">
+            <header className="no-print sticky top-0 z-20 bg-white/85 dark:bg-slate-900/85 glass-card border-b border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-6 py-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
                   <button
                     type="button"
                     onClick={() => setMobileSidebarOpen(true)}
-                    className="md:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                    className="md:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-2xs"
                     aria-label="Open Left Sidebar"
                   >
                     <Icons.Menu />
                   </button>
                   <div className="min-w-0">
-                    <h2 className="text-base sm:text-lg font-bold truncate">
-                      Muhammad Abbas Talib — 9-Digit Khata & Events Suite
-                    </h2>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-base sm:text-lg font-extrabold tracking-tight truncate">
+                        Muhammad Abbas Talib — Khata Suite
+                      </h2>
+                      <span className="hidden lg:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                        <Icons.Sparkle /> 9-Digit COA
+                      </span>
+                    </div>
                     <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                      {lastSyncedAt ? `Synced with Google Sheet at ${lastSyncedAt}` : 'Connected to Google Sheet'}
+                      {lastSyncedAt ? `Last synced at ${lastSyncedAt}` : 'Ready & Protected'}
                     </p>
                   </div>
                 </div>
@@ -1830,7 +1901,7 @@
                   <button
                     type="button"
                     onClick={() => pullFromGoogleSheet(false)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition"
                     title="Refresh data from Google Sheet"
                   >
                     <Icons.Sync />
@@ -1840,7 +1911,7 @@
                   <button
                     type="button"
                     onClick={() => handlePrintReport(reportType)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-bold transition"
                   >
                     <Icons.Reports />
                     <span className="hidden sm:inline">Print / PDF</span>
@@ -1849,7 +1920,7 @@
                   <button
                     type="button"
                     onClick={() => setDarkMode((d) => !d)}
-                    className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                    className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 transition"
                     aria-label="Toggle Theme"
                   >
                     {darkMode ? <Icons.Sun /> : <Icons.Moon />}
@@ -1858,7 +1929,7 @@
                   <button
                     type="button"
                     onClick={() => setVaultLocked(true)}
-                    className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-amber-600 dark:text-amber-400"
+                    className="p-2 rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 hover:bg-amber-100 transition"
                     title="Lock App with PIN"
                   >
                     <Icons.Lock />
@@ -1867,7 +1938,7 @@
                   <button
                     type="button"
                     onClick={() => setActiveTab('voucher')}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-bold shadow-glow transition"
                   >
                     <Icons.Plus />
                     <span>New Entry</span>
@@ -1877,9 +1948,9 @@
             </header>
 
             {toast && (
-              <div className="no-print fixed top-20 right-4 z-50 max-w-sm">
+              <div className="no-print fixed top-20 right-4 z-50 max-w-sm animate-fade-up">
                 <div
-                  className={`px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold text-white ${
+                  className={`px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold text-white border border-white/15 ${
                     toast.tone === 'error'
                       ? 'bg-rose-600'
                       : toast.tone === 'info'
@@ -1894,7 +1965,7 @@
 
             {/* Delete Protection PIN Confirmation Modal */}
             {pinConfirmAction && (
-              <div className="no-print fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="no-print fixed inset-0 z-50 bg-slate-950/75 glass-card flex items-center justify-center p-4">
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -1908,13 +1979,13 @@
                       setDeletePinInput('');
                     }
                   }}
-                  className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl border border-rose-300 dark:border-rose-800 p-6 shadow-2xl space-y-4"
+                  className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl border border-rose-200 dark:border-rose-800 p-6 shadow-2xl space-y-4 animate-fade-up"
                 >
-                  <div className="text-center space-y-1">
-                    <div className="w-11 h-11 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center mx-auto font-bold">
+                  <div className="text-center space-y-1.5">
+                    <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center mx-auto font-bold">
                       <Icons.Lock />
                     </div>
-                    <h3 className="font-bold text-base text-rose-700 dark:text-rose-400">
+                    <h3 className="font-extrabold text-base text-rose-700 dark:text-rose-400">
                       حذف کرنے کی تصدیق (PIN Required)
                     </h3>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -1928,25 +1999,25 @@
                     maxLength="8"
                     value={deletePinInput}
                     onChange={(e) => setDeletePinInput(e.target.value)}
-                    placeholder="PIN کوڈ درج کریں"
-                    className="w-full px-4 py-2.5 text-center text-lg tracking-widest rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold"
+                    placeholder="••••"
+                    className="w-full px-4 py-3 text-center text-xl tracking-[0.4em] rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-extrabold"
                     autoFocus
                     required
                   />
 
-                  <div className="flex gap-2">
+                  <div className="flex gap-2.5">
                     <button
                       type="button"
                       onClick={() => setPinConfirmAction(null)}
-                      className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold"
+                      className="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800"
                     >
-                      منسوخ کریں (Cancel)
+                      منسوخ (Cancel)
                     </button>
                     <button
                       type="submit"
-                      className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"
+                      className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow"
                     >
-                      تصدیق و حذف (Delete)
+                      تصدیق و حذف
                     </button>
                   </div>
                 </form>
@@ -1955,16 +2026,16 @@
 
             {/* Quick Add New 9-Digit Code & Description Modal */}
             {quickAddTargetLineId && (
-              <div className="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="no-print fixed inset-0 z-50 bg-slate-950/65 glass-card flex items-center justify-center p-4">
                 <form
                   onSubmit={handleSaveQuickAddCode}
                   onKeyDown={handleEnterAsTab}
-                  className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xl space-y-4"
+                  className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 animate-fade-up"
                 >
                   <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                     <div>
-                      <h3 className="font-bold text-base sm:text-lg text-emerald-700 dark:text-emerald-400">
-                        + Add New 9-Digit Code & Description
+                      <h3 className="font-extrabold text-base sm:text-lg text-emerald-700 dark:text-emerald-400">
+                        + Add New 9-Digit Code
                       </h3>
                       <p className="text-xs text-slate-500">
                         محفوظ ہوتے ہی واؤچر لائن میں منتخب ہو جائے گا
@@ -1973,7 +2044,7 @@
                     <button
                       type="button"
                       onClick={() => setQuickAddTargetLineId(null)}
-                      className="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800"
+                      className="text-xs font-bold px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800"
                     >
                       ✕
                     </button>
@@ -1981,23 +2052,23 @@
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold mb-1">9-Digit Code (XX-YY-ZZ-AAA)</label>
+                      <label className="block text-xs font-bold mb-1">9-Digit Code (XX-YY-ZZ-AAA)</label>
                       <input
                         type="text"
                         value={quickAddForm.code}
                         onChange={(e) => setQuickAddForm({ ...quickAddForm, code: e.target.value })}
                         placeholder="e.g. 02-02-03-142"
-                        className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-bold"
+                        className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-bold"
                         autoFocus
                         required
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold mb-1">Account Type</label>
+                      <label className="block text-xs font-bold mb-1">Account Type</label>
                       <select
                         value={quickAddForm.type}
                         onChange={(e) => setQuickAddForm({ ...quickAddForm, type: e.target.value })}
-                        className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                        className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
                       >
                         <option value="Expense">Expense (خرچہ)</option>
                         <option value="Income">Income (آمدنی)</option>
@@ -2006,26 +2077,26 @@
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold mb-1">Account / Contact Title (نام)</label>
+                    <label className="block text-xs font-bold mb-1">Account / Contact Title (نام)</label>
                     <input
                       type="text"
                       value={quickAddForm.title}
                       onChange={(e) => setQuickAddForm({ ...quickAddForm, title: e.target.value })}
                       placeholder="Account or Person Name"
-                      className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
+                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
                       required
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold mb-1">Description (تفصیل)</label>
+                    <label className="block text-xs font-bold mb-1">Description (تفصیل)</label>
                     <input
                       type="text"
                       data-skip-enter="true"
                       value={quickAddForm.description}
                       onChange={(e) => setQuickAddForm({ ...quickAddForm, description: e.target.value })}
                       placeholder="Optional"
-                      className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                     />
                   </div>
 
@@ -2040,7 +2111,7 @@
                     <button
                       type="submit"
                       data-enter-stop="true"
-                      className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                      className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow"
                     >
                       Save & Select
                     </button>
@@ -2051,15 +2122,15 @@
 
             {/* Edit Account Modal */}
             {editingAccount && (
-              <div className="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="no-print fixed inset-0 z-50 bg-slate-950/65 glass-card flex items-center justify-center p-4">
                 <form
                   onSubmit={handleSaveEditedAccount}
                   onKeyDown={handleEnterAsTab}
-                  className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xl space-y-4"
+                  className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 animate-fade-up"
                 >
                   <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                     <div>
-                      <h3 className="font-bold text-base sm:text-lg">
+                      <h3 className="font-extrabold text-base sm:text-lg">
                         Edit 9-Digit Account (کوڈ اور تفصیل تبدیل کریں)
                       </h3>
                       <p className="text-xs text-slate-500">Row #{editingAccount.rowNo}</p>
@@ -2067,7 +2138,7 @@
                     <button
                       type="button"
                       onClick={() => setEditingAccount(null)}
-                      className="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800"
+                      className="text-xs font-bold px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800"
                     >
                       ✕
                     </button>
@@ -2075,21 +2146,21 @@
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold mb-1">9-Digit Account Code</label>
+                      <label className="block text-xs font-bold mb-1">9-Digit Account Code</label>
                       <input
                         type="text"
                         value={editingAccount.code}
                         onChange={(e) => setEditingAccount({ ...editingAccount, code: e.target.value })}
-                        className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-bold"
+                        className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-bold"
                         required
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold mb-1">Account Type</label>
+                      <label className="block text-xs font-bold mb-1">Account Type</label>
                       <select
                         value={editingAccount.type}
                         onChange={(e) => setEditingAccount({ ...editingAccount, type: e.target.value })}
-                        className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                        className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
                       >
                         <option value="Expense">Expense</option>
                         <option value="Income">Income</option>
@@ -2098,23 +2169,23 @@
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold mb-1">Account Name / Title</label>
+                    <label className="block text-xs font-bold mb-1">Account Name / Title</label>
                     <input
                       type="text"
                       value={editingAccount.title}
                       onChange={(e) => setEditingAccount({ ...editingAccount, title: e.target.value })}
-                      className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
+                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
                       required
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold mb-1">Description</label>
+                    <label className="block text-xs font-bold mb-1">Description</label>
                     <textarea
                       rows="2"
                       value={editingAccount.description || ''}
                       onChange={(e) => setEditingAccount({ ...editingAccount, description: e.target.value })}
-                      className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                      className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                     />
                   </div>
 
@@ -2129,7 +2200,7 @@
                     <button
                       type="submit"
                       data-enter-stop="true"
-                      className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                      className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow"
                     >
                       Save Changes
                     </button>
@@ -2140,27 +2211,27 @@
 
             {/* Merge Account Modal */}
             {mergingAccount && (
-              <div className="no-print fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="no-print fixed inset-0 z-50 bg-slate-950/65 glass-card flex items-center justify-center p-4">
                 <form
                   onSubmit={handleExecuteMerge}
-                  className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xl space-y-4"
+                  className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 animate-fade-up"
                 >
                   <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                     <div>
-                      <h3 className="font-bold text-base sm:text-lg text-amber-700 dark:text-amber-400">
+                      <h3 className="font-extrabold text-base sm:text-lg text-amber-700 dark:text-amber-400">
                         Merge Account (اکاؤنٹ ضم کریں)
                       </h3>
                     </div>
                     <button
                       type="button"
                       onClick={() => setMergingAccount(null)}
-                      className="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800"
+                      className="text-xs font-bold px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800"
                     >
                       ✕
                     </button>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 space-y-1">
+                  <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 space-y-1">
                     <p className="text-[11px] font-bold uppercase text-amber-800 dark:text-amber-300">
                       Source Account
                     </p>
@@ -2170,18 +2241,18 @@
                   </div>
 
                   <div className="space-y-2">
-                    <label className="block text-xs font-semibold">Select Target Account</label>
+                    <label className="block text-xs font-bold">Select Target Account</label>
                     <input
                       type="text"
                       value={mergeTargetSearch}
                       onChange={(e) => setMergeTargetSearch(e.target.value)}
                       placeholder="Filter target..."
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                      className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                     />
                     <select
                       value={mergeTargetRowNo}
                       onChange={(e) => setMergeTargetRowNo(e.target.value)}
-                      className="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
                       required
                     >
                       {mergeTargetCandidates.map((cand) => (
@@ -2202,7 +2273,7 @@
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold"
+                      className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow"
                     >
                       Confirm & Merge
                     </button>
@@ -2213,57 +2284,59 @@
 
             <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
               {activeTab === 'voucher' && (
-                <div className="space-y-6">
+                <div className="space-y-6 animate-fade-up">
                   <form
                     onSubmit={handleSaveVoucher}
                     onKeyDown={handleEnterAsTab}
-                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-5"
+                    className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-7 shadow-soft space-y-5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
                       <div>
-                        <h3 className="font-bold text-lg sm:text-xl">
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 mb-1">
+                          Quick Voucher Entry
+                        </div>
+                        <h3 className="font-extrabold text-lg sm:text-xl tracking-tight">
                           آسان کھاتہ انٹری (Simple Khata Entry)
                         </h3>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          صرف اکاؤنٹ چنیں، رقم لکھیں اور <strong>Enter ↵</strong> دبائیں — غیر ضروری خانے خود بخود بائی پاس ہو جائیں گے
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          اکاؤنٹ چنیں، رقم لکھیں اور <strong>Enter ↵</strong> دبائیں — غیر ضروری خانے خود بائی پاس ہو جائیں گے
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-2 text-xs font-bold">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
                         {simpleVoucherTotals.totalPaidOut > 0 && (
-                          <span className="px-3 py-1 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200">
+                          <span className="px-3.5 py-1.5 rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
                             خرچہ / ادا: {formatPKR(simpleVoucherTotals.totalPaidOut)}
                           </span>
                         )}
                         {simpleVoucherTotals.totalReceivedIn > 0 && (
-                          <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
+                          <span className="px-3.5 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                             آمدنی / وصول: {formatPKR(simpleVoucherTotals.totalReceivedIn)}
                           </span>
                         )}
                       </div>
                     </div>
 
-                    {/* Top Essential Row (Date + Payment Mode; Optional fields muted for Enter key) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                       <div>
-                        <label className="block text-xs font-semibold mb-1">تاریخ (Date)</label>
+                        <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">تاریخ (Date)</label>
                         <input
                           type="date"
                           data-skip-enter="true"
                           value={voucherForm.date}
                           onChange={(e) => setVoucherForm({ ...voucherForm, date: e.target.value })}
-                          className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                          className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 focus:border-emerald-500 focus:outline-none"
                           required
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold mb-1">ادائیگی / وصولی کا طریقہ</label>
+                        <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">ادائیگی / وصولی کا طریقہ</label>
                         <select
                           data-skip-enter="true"
                           value={voucherForm.paymentMode}
                           onChange={(e) => setVoucherForm({ ...voucherForm, paymentMode: e.target.value })}
-                          className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                          className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 focus:border-emerald-500 focus:outline-none"
                         >
                           <option value="Cash">Cash (نقد)</option>
                           <option value="Bank">Bank Transfer (بینک)</option>
@@ -2272,39 +2345,39 @@
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold mb-1">پارٹی / نام (اختیاری)</label>
+                        <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">پارٹی / نام (اختیاری)</label>
                         <input
                           type="text"
                           data-skip-enter="true"
                           value={voucherForm.partyName}
                           onChange={(e) => setVoucherForm({ ...voucherForm, partyName: e.target.value })}
                           placeholder="کلک کر کے لکھیں یا چھوڑ دیں"
-                          className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                          className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/80 focus:border-emerald-500 focus:outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold mb-1">فوری تلاش (Account Search)</label>
+                        <label className="block text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1">فوری تلاش (Account Search)</label>
                         <input
                           type="text"
                           data-skip-enter="true"
                           value={voucherAccountSearch}
                           onChange={(e) => setVoucherAccountSearch(e.target.value)}
                           placeholder="نام یا کوڈ لکھیں..."
-                          className="w-full px-3 py-2 text-sm rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50/40 dark:bg-slate-800"
+                          className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50/40 dark:bg-slate-800/80 focus:border-emerald-500 focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h4 className="font-bold text-sm">
+                        <h4 className="font-extrabold text-sm text-slate-700 dark:text-slate-200">
                           انٹری لائنز ({voucherForm.lines.length})
                         </h4>
                         <button
                           type="button"
                           onClick={handleAddVoucherLine}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition"
                         >
                           <Icons.Plus />
                           <span>نئی لائن شامل کریں (+ Add Line)</span>
@@ -2319,22 +2392,22 @@
                           return (
                             <div
                               key={ln.lineId}
-                              className={`p-3.5 rounded-2xl border space-y-3 ${
+                              className={`p-4 rounded-2xl border transition space-y-3 ${
                                 isEventLine
-                                  ? 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-300/80 dark:border-amber-800/60'
-                                  : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700/70'
+                                  ? 'bg-gradient-to-br from-amber-50/80 to-orange-50/40 dark:from-amber-950/25 dark:to-slate-900 border-amber-300/80 dark:border-amber-800/60'
+                                  : 'bg-slate-50/80 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700/70'
                               }`}
                             >
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex items-center gap-2">
-                                  <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700">
+                                  <span className="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700">
                                     Line #{index + 1}
                                   </span>
                                   <span
-                                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                                    className={`text-[11px] font-bold px-3 py-0.5 rounded-full border ${
                                       isOut
-                                        ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200'
-                                        : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'
+                                        ? 'bg-rose-500/10 text-rose-700 border-rose-500/20 dark:text-rose-300'
+                                        : 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-300'
                                     }`}
                                   >
                                     {isOut ? 'خرچہ / ادا کیا (Paid)' : 'آمدنی / وصول کیا (Received)'}
@@ -2346,7 +2419,7 @@
                                     type="button"
                                     tabIndex="-1"
                                     onClick={() => handleOpenQuickAddCode(ln.lineId, ln.code)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold"
+                                    className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-2xs transition"
                                   >
                                     <Icons.Plus />
                                     <span>New Code</span>
@@ -2357,7 +2430,7 @@
                                       type="button"
                                       tabIndex="-1"
                                       onClick={() => handleRemoveVoucherLine(ln.lineId)}
-                                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600"
+                                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
                                       title="Remove Line"
                                     >
                                       <Icons.Trash />
@@ -2366,17 +2439,16 @@
                                 </div>
                               </div>
 
-                              {/* Simplified Single-Amount Row */}
-                              <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
+                              <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                                 <div className="md:col-span-5">
-                                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                                     اکاؤنٹ منتخب کریں (Account)
                                   </label>
                                   <select
                                     value={ln.code}
                                     onChange={(e) => handleLineChange(ln.lineId, 'code', e.target.value)}
                                     autoFocus={index === 0}
-                                    className="w-full px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium"
+                                    className="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold focus:border-emerald-500 focus:outline-none"
                                   >
                                     {filteredVoucherAccountOptions.map((acc) => (
                                       <option key={`${acc.rowNo}-${acc.code}`} value={acc.code}>
@@ -2387,17 +2459,17 @@
                                 </div>
 
                                 <div className="md:col-span-2">
-                                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                                     قسم (Type)
                                   </label>
                                   <select
                                     data-skip-enter="true"
                                     value={ln.direction || 'OUT'}
                                     onChange={(e) => handleLineChange(ln.lineId, 'direction', e.target.value)}
-                                    className={`w-full px-2 py-2 text-xs sm:text-sm rounded-lg border font-bold ${
+                                    className={`w-full px-2.5 py-2.5 text-xs sm:text-sm rounded-xl border font-bold focus:outline-none ${
                                       isOut
-                                        ? 'border-rose-300 bg-rose-50/70 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200 dark:border-rose-800'
-                                        : 'border-emerald-300 bg-emerald-50/70 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200 dark:border-emerald-800'
+                                        ? 'border-rose-300 bg-rose-50/80 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200 dark:border-rose-800'
+                                        : 'border-emerald-300 bg-emerald-50/80 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200 dark:border-emerald-800'
                                     }`}
                                   >
                                     <option value="OUT">خرچہ / ادا</option>
@@ -2406,7 +2478,7 @@
                                 </div>
 
                                 <div className="md:col-span-2">
-                                  <label className="block text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mb-1">
+                                  <label className="block text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mb-1">
                                     رقم (Amount PKR)
                                   </label>
                                   <input
@@ -2416,12 +2488,12 @@
                                     value={ln.amount}
                                     onChange={(e) => handleLineChange(ln.lineId, 'amount', e.target.value)}
                                     placeholder="0"
-                                    className="w-full px-2.5 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-extrabold"
+                                    className="w-full px-3 py-2.5 text-sm rounded-xl border-2 border-slate-200 dark:border-slate-700 focus:border-emerald-500 focus:outline-none bg-white dark:bg-slate-900 font-extrabold"
                                   />
                                 </div>
 
                                 <div className="md:col-span-3">
-                                  <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                                     تفصیل / ریمارکس (Remarks)
                                   </label>
                                   <input
@@ -2429,14 +2501,13 @@
                                     value={ln.memo}
                                     onChange={(e) => handleLineChange(ln.lineId, 'memo', e.target.value)}
                                     placeholder="مختصر تفصیل لکھیں..."
-                                    className="w-full px-2.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                    className="w-full px-3 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 focus:border-emerald-500 focus:outline-none bg-white dark:bg-slate-900"
                                   />
                                 </div>
                               </div>
 
-                              {/* Event Ashiya Fields (01-08 & 02-02 ONLY) — Secondary remarks muted for fast Enter */}
                               {isEventLine && (
-                                <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-300/80 dark:border-amber-700/60 space-y-3">
+                                <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-amber-300/80 dark:border-amber-700/60 space-y-3 shadow-2xs">
                                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
                                     <span className="text-xs font-extrabold text-amber-800 dark:text-amber-300">
                                       Events Amount & Ashiya Details (نیوندرا، سلامی، مالا، کیش، چینی، سوجی، کپڑے)
@@ -2445,14 +2516,14 @@
                                       type="button"
                                       tabIndex="-1"
                                       onClick={() => handleAddCustomAshiyaItem(ln.lineId)}
-                                      className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200"
+                                      className="text-[11px] font-bold px-3 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 hover:bg-amber-200 transition"
                                     >
                                       + Add Item
                                     </button>
                                   </div>
 
                                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                                    <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
+                                    <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
                                       <label className="block text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
                                         1. Neundra (نیوندرا)
                                       </label>
@@ -2462,7 +2533,7 @@
                                         value={ash.neundraAmount}
                                         onChange={(e) => handleAshiyaChange(ln.lineId, 'neundraAmount', e.target.value)}
                                         placeholder="Amount (PKR)"
-                                        className="w-full px-2 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold"
+                                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold"
                                       />
                                       <input
                                         type="text"
@@ -2470,11 +2541,11 @@
                                         value={ash.neundraRemarks}
                                         onChange={(e) => handleAshiyaChange(ln.lineId, 'neundraRemarks', e.target.value)}
                                         placeholder="Remarks (Optional)"
-                                        className="w-full px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                        className="w-full px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                       />
                                     </div>
 
-                                    <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
+                                    <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
                                       <label className="block text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
                                         2. Salami (سلامی)
                                       </label>
@@ -2484,7 +2555,7 @@
                                         value={ash.salamiAmount}
                                         onChange={(e) => handleAshiyaChange(ln.lineId, 'salamiAmount', e.target.value)}
                                         placeholder="Amount (PKR)"
-                                        className="w-full px-2 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold"
+                                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold"
                                       />
                                       <input
                                         type="text"
@@ -2492,11 +2563,11 @@
                                         value={ash.salamiRemarks}
                                         onChange={(e) => handleAshiyaChange(ln.lineId, 'salamiRemarks', e.target.value)}
                                         placeholder="Remarks (Optional)"
-                                        className="w-full px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                        className="w-full px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                       />
                                     </div>
 
-                                    <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
+                                    <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
                                       <label className="block text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
                                         3. Mala / Haar (مالا / ہار)
                                       </label>
@@ -2506,7 +2577,7 @@
                                         value={ash.malaAmount}
                                         onChange={(e) => handleAshiyaChange(ln.lineId, 'malaAmount', e.target.value)}
                                         placeholder="Amount (PKR)"
-                                        className="w-full px-2 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold"
+                                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold"
                                       />
                                       <input
                                         type="text"
@@ -2514,11 +2585,11 @@
                                         value={ash.malaRemarks}
                                         onChange={(e) => handleAshiyaChange(ln.lineId, 'malaRemarks', e.target.value)}
                                         placeholder="Remarks (Optional)"
-                                        className="w-full px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                        className="w-full px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                       />
                                     </div>
 
-                                    <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
+                                    <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
                                       <label className="block text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
                                         4. Cash (نقدی)
                                       </label>
@@ -2528,7 +2599,7 @@
                                         value={ash.cashAmount}
                                         onChange={(e) => handleAshiyaChange(ln.lineId, 'cashAmount', e.target.value)}
                                         placeholder="Amount (PKR)"
-                                        className="w-full px-2 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold"
+                                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold"
                                       />
                                       <input
                                         type="text"
@@ -2536,13 +2607,13 @@
                                         value={ash.cashRemarks}
                                         onChange={(e) => handleAshiyaChange(ln.lineId, 'cashRemarks', e.target.value)}
                                         placeholder="Remarks (Optional)"
-                                        className="w-full px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                        className="w-full px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                       />
                                     </div>
                                   </div>
 
                                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
-                                    <div className="lg:col-span-3 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
+                                    <div className="lg:col-span-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
                                       <label className="block text-[11px] font-bold text-amber-700 dark:text-amber-400">
                                         5. Cheeni (چینی)
                                       </label>
@@ -2554,13 +2625,13 @@
                                           value={ash.cheeniQty}
                                           onChange={(e) => handleAshiyaChange(ln.lineId, 'cheeniQty', e.target.value)}
                                           placeholder="Qty"
-                                          className="w-1/2 px-2 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold"
+                                          className="w-1/2 px-2 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold"
                                         />
                                         <select
                                           data-skip-enter="true"
                                           value={ash.cheeniUom}
                                           onChange={(e) => handleAshiyaChange(ln.lineId, 'cheeniUom', e.target.value)}
-                                          className="w-1/2 px-1.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                          className="w-1/2 px-1.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                         >
                                           <option value="KG">KG</option>
                                           <option value="Man">Man (من)</option>
@@ -2573,11 +2644,11 @@
                                         value={ash.cheeniRemarks}
                                         onChange={(e) => handleAshiyaChange(ln.lineId, 'cheeniRemarks', e.target.value)}
                                         placeholder="Remarks (Optional)"
-                                        className="w-full px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                        className="w-full px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                       />
                                     </div>
 
-                                    <div className="lg:col-span-3 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
+                                    <div className="lg:col-span-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
                                       <label className="block text-[11px] font-bold text-amber-700 dark:text-amber-400">
                                         6. Suji (سوجی)
                                       </label>
@@ -2589,13 +2660,13 @@
                                           value={ash.sujiQty}
                                           onChange={(e) => handleAshiyaChange(ln.lineId, 'sujiQty', e.target.value)}
                                           placeholder="Qty"
-                                          className="w-1/2 px-2 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold"
+                                          className="w-1/2 px-2 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold"
                                         />
                                         <select
                                           data-skip-enter="true"
                                           value={ash.sujiUom}
                                           onChange={(e) => handleAshiyaChange(ln.lineId, 'sujiUom', e.target.value)}
-                                          className="w-1/2 px-1.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                          className="w-1/2 px-1.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                         >
                                           <option value="KG">KG</option>
                                           <option value="Man">Man (من)</option>
@@ -2608,11 +2679,11 @@
                                         value={ash.sujiRemarks}
                                         onChange={(e) => handleAshiyaChange(ln.lineId, 'sujiRemarks', e.target.value)}
                                         placeholder="Remarks (Optional)"
-                                        className="w-full px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                        className="w-full px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                       />
                                     </div>
 
-                                    <div className="lg:col-span-6 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
+                                    <div className="lg:col-span-6 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
                                       <label className="block text-[11px] font-bold text-amber-700 dark:text-amber-400">
                                         7. Dresses (سوٹ / کپڑے)
                                       </label>
@@ -2623,13 +2694,13 @@
                                           value={ash.dressesQty}
                                           onChange={(e) => handleAshiyaChange(ln.lineId, 'dressesQty', e.target.value)}
                                           placeholder="Qty"
-                                          className="col-span-4 px-2 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold"
+                                          className="col-span-4 px-2 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold"
                                         />
                                         <select
                                           data-skip-enter="true"
                                           value={ash.dressesUom}
                                           onChange={(e) => handleAshiyaChange(ln.lineId, 'dressesUom', e.target.value)}
-                                          className="col-span-4 px-1.5 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                          className="col-span-4 px-1.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                         >
                                           <option value="Suit">Suit</option>
                                           <option value="Pcs">Pcs</option>
@@ -2641,7 +2712,7 @@
                                           value={ash.dressesDetail}
                                           onChange={(e) => handleAshiyaChange(ln.lineId, 'dressesDetail', e.target.value)}
                                           placeholder="Ladies / Gents"
-                                          className="col-span-4 px-2 py-1.5 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                          className="col-span-4 px-2 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                         />
                                       </div>
                                       <input
@@ -2650,7 +2721,7 @@
                                         value={ash.dressesRemarks}
                                         onChange={(e) => handleAshiyaChange(ln.lineId, 'dressesRemarks', e.target.value)}
                                         placeholder="Remarks (Optional)"
-                                        className="w-full px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                        className="w-full px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                       />
                                     </div>
                                   </div>
@@ -2664,14 +2735,14 @@
                                             value={ci.name}
                                             onChange={(e) => handleCustomAshiyaField(ln.lineId, ci.id, 'name', e.target.value)}
                                             placeholder="Item Name"
-                                            className="px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                            className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                           />
                                           <input
                                             type="text"
                                             value={ci.qty}
                                             onChange={(e) => handleCustomAshiyaField(ln.lineId, ci.id, 'qty', e.target.value)}
                                             placeholder="Qty"
-                                            className="px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                            className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                           />
                                           <input
                                             type="text"
@@ -2679,14 +2750,14 @@
                                             value={ci.uom}
                                             onChange={(e) => handleCustomAshiyaField(ln.lineId, ci.id, 'uom', e.target.value)}
                                             placeholder="UOM"
-                                            className="px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                            className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                           />
                                           <input
                                             type="number"
                                             value={ci.amount}
                                             onChange={(e) => handleCustomAshiyaField(ln.lineId, ci.id, 'amount', e.target.value)}
                                             placeholder="Amount"
-                                            className="px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                            className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                           />
                                           <input
                                             type="text"
@@ -2694,7 +2765,7 @@
                                             value={ci.remarks}
                                             onChange={(e) => handleCustomAshiyaField(ln.lineId, ci.id, 'remarks', e.target.value)}
                                             placeholder="Remarks"
-                                            className="px-2 py-1 text-xs rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                                            className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
                                           />
                                         </div>
                                       ))}
@@ -2708,71 +2779,80 @@
                       </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-200/80 dark:border-slate-800">
                       <div className="text-xs text-slate-500">
-                        Enter ↵ دبا کر اگلی فیلڈ پر جائیں اور آخر میں محفوظ کریں
+                        تیز رفتار انٹری کے لیے <strong>Enter ↵</strong> دبائیں
                       </div>
 
                       <button
                         type="submit"
                         data-enter-stop="true"
-                        className="py-3 px-7 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition"
+                        className="py-3.5 px-8 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm shadow-glow transition transform active:scale-[0.99]"
                       >
-                        انٹری محفوظ کریں (Save Entry)
+                        انٹری محفوظ کریں (Save Entry) ✓
                       </button>
                     </div>
                   </form>
 
-                  {/* Recent Entries List */}
-                  <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
-                    <h3 className="font-bold text-base sm:text-lg">محفوظ شدہ واؤچرز (Saved Vouchers)</h3>
-                    {vouchers.map((v) => {
-                      const dr = v.lines.reduce((s, l) => s + (Number(l.debit) || 0), 0);
-                      return (
-                        <div
-                          key={v.id}
-                          className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                        >
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs font-extrabold text-emerald-700 dark:text-emerald-400">
-                                {v.id}
-                              </span>
-                              <span className="text-xs text-slate-500">{v.date}</span>
-                              <span className="text-xs font-semibold">{v.paymentMode}</span>
+                  {/* Saved Vouchers List */}
+                  <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-soft space-y-3.5">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-extrabold text-base sm:text-lg">محفوظ شدہ واؤچرز ({vouchers.length})</h3>
+                      <span className="text-xs text-slate-400">Latest Entries</span>
+                    </div>
+                    {vouchers.length === 0 ? (
+                      <p className="text-xs text-slate-500 py-4 text-center">ابھی کوئی واؤچر محفوظ نہیں ہوا۔</p>
+                    ) : (
+                      vouchers.map((v) => {
+                        const dr = (v.lines || []).reduce((s, l) => s + (Number(l.debit) || 0), 0);
+                        return (
+                          <div
+                            key={v.id}
+                            className="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-emerald-300 dark:hover:border-emerald-700 transition"
+                          >
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                                  {v.id}
+                                </span>
+                                <span className="text-xs font-semibold text-slate-500">{v.date}</span>
+                                <span className="text-[11px] px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-700 font-semibold">
+                                  {v.paymentMode}
+                                </span>
+                              </div>
+                              <p className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 mt-1.5">
+                                {v.partyName} {v.narration ? <span className="text-slate-500 font-normal">• {v.narration}</span> : ''}
+                              </p>
                             </div>
-                            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                              {v.partyName} {v.narration ? `• ${v.narration}` : ''}
-                            </p>
-                          </div>
 
-                          <div className="flex items-center gap-3">
-                            <span className="font-extrabold text-sm">{formatPKR(dr)}</span>
-                            <button
-                              type="button"
-                              onClick={() => handlePrintReport('voucher', v.id)}
-                              className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-semibold"
-                            >
-                              Print Slip
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteVoucher(v.id)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600"
-                              title="Delete (PIN Required)"
-                            >
-                              <Icons.Trash />
-                            </button>
+                            <div className="flex items-center gap-3">
+                              <span className="font-extrabold text-sm sm:text-base font-mono">{formatPKR(dr)}</span>
+                              <button
+                                type="button"
+                                onClick={() => handlePrintReport('voucher', v.id)}
+                                className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 text-xs font-bold transition"
+                              >
+                                Print Slip
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteVoucher(v.id)}
+                                className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                                title="Delete (PIN Required)"
+                              >
+                                <Icons.Trash />
+                              </button>
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })
+                    )}
                   </div>
                 </div>
               )}
 
               {activeTab === 'dashboard' && (
-                <>
+                <div className="space-y-6 animate-fade-up">
                   <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {Object.values(MAIN_HEAD_META).map((meta) => {
                       const st = ledgerEngine.headStats[meta.prefix] || { debit: 0, credit: 0, net: 0, count: 0 };
@@ -2780,23 +2860,24 @@
                       return (
                         <div
                           key={meta.prefix}
-                          className="print-card p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-2xs"
+                          className="print-card relative overflow-hidden p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between shadow-soft"
                         >
+                          <div className={`absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r ${meta.accent}`} />
                           <div>
-                            <div className="flex items-center justify-between">
-                              <span className="font-mono text-xs font-extrabold text-emerald-700 dark:text-emerald-400">
+                            <div className="flex items-center justify-between pt-1">
+                              <span className={`font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-lg border ${meta.badge}`}>
                                 {meta.code}
                               </span>
-                              <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-semibold">
+                              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">
                                 {st.count} lines
                               </span>
                             </div>
-                            <h3 className="font-bold text-sm mt-1.5">{meta.title}</h3>
+                            <h3 className="font-extrabold text-sm mt-2.5">{meta.title}</h3>
                             <p className="text-xs text-slate-500 dark:text-slate-400 urdu-label">{meta.urdu}</p>
                           </div>
 
-                          <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800">
-                            <p className="text-base font-extrabold text-slate-900 dark:text-white">
+                          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                            <p className="text-lg font-extrabold font-mono text-slate-900 dark:text-white">
                               {formatPKR(displayVal)}
                             </p>
                           </div>
@@ -2806,15 +2887,15 @@
                   </section>
 
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div className="lg:col-span-2 print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+                    <div className="lg:col-span-2 print-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-soft">
                       <div className="flex items-center justify-between mb-4">
-                        <h3 className="font-bold text-base sm:text-lg">
+                        <h3 className="font-extrabold text-base sm:text-lg">
                           Recent Vouchers ({vouchers.length})
                         </h3>
                         <button
                           type="button"
                           onClick={() => setActiveTab('voucher')}
-                          className="no-print text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                          className="no-print text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition"
                         >
                           + New Entry
                         </button>
@@ -2822,11 +2903,11 @@
 
                       <div className="space-y-3">
                         {vouchers.map((v) => {
-                          const vDr = v.lines.reduce((s, l) => s + (Number(l.debit) || 0), 0);
+                          const vDr = (v.lines || []).reduce((s, l) => s + (Number(l.debit) || 0), 0);
                           return (
                             <div
                               key={v.id}
-                              className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 space-y-2"
+                              className="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 space-y-2.5"
                             >
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex items-center gap-2">
@@ -2835,34 +2916,34 @@
                                   </span>
                                   <span className="text-xs text-slate-500">{v.date}</span>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                  <span className="text-sm font-extrabold">{formatPKR(vDr)}</span>
+                                <div className="flex items-center gap-2.5">
+                                  <span className="text-sm font-extrabold font-mono">{formatPKR(vDr)}</span>
                                   <button
                                     type="button"
                                     onClick={() => handlePrintReport('voucher', v.id)}
-                                    className="no-print text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                                    className="no-print text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
                                   >
                                     PDF / Print
                                   </button>
                                 </div>
                               </div>
-                              <div className="space-y-1 pt-1">
-                                {v.lines.map((ln) => {
+                              <div className="space-y-1.5 pt-1">
+                                {(v.lines || []).map((ln) => {
                                   const aSum = summarizeAshiya(ln.ashiya);
                                   const amt = ln.debit > 0 ? ln.debit : ln.credit;
                                   const tag = ln.debit > 0 ? 'خرچہ' : 'آمدنی';
                                   return (
-                                    <div key={ln.lineId} className="text-[11px] bg-white dark:bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                                    <div key={ln.lineId} className="text-xs bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700">
                                       <div className="flex flex-wrap justify-between gap-2">
                                         <span>
-                                          <strong>{ln.code}</strong> — {ln.title} {ln.memo ? `(${ln.memo})` : ''}
+                                          <strong className="font-mono">{ln.code}</strong> — {ln.title} {ln.memo ? `(${ln.memo})` : ''}
                                         </span>
-                                        <span className="font-bold">
+                                        <span className={`font-bold ${ln.debit > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                                           {tag}: {formatPKR(amt)}
                                         </span>
                                       </div>
                                       {aSum && (
-                                        <div className="text-amber-700 dark:text-amber-300 mt-1 font-medium">
+                                        <div className="text-amber-700 dark:text-amber-300 mt-1 font-semibold text-[11px]">
                                           Ashiya: {aSum}
                                         </div>
                                       )}
@@ -2876,9 +2957,9 @@
                       </div>
                     </div>
 
-                    <div className="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+                    <div className="print-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-soft space-y-3.5">
                       <div className="flex items-center justify-between">
-                        <h3 className="font-bold text-base sm:text-lg">Party & Neundra Ledgers</h3>
+                        <h3 className="font-extrabold text-base sm:text-lg">Party & Neundra Ledgers</h3>
                         <button
                           type="button"
                           onClick={() => {
@@ -2891,11 +2972,11 @@
                         </button>
                       </div>
 
-                      <div className="space-y-2 max-h-[450px] overflow-y-auto pr-1">
+                      <div className="space-y-2.5 max-h-[450px] overflow-y-auto pr-1">
                         {ledgerEngine.partyList.map((p) => (
                           <div
                             key={p.partyName}
-                            className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2"
+                            className="p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-2"
                           >
                             <div className="min-w-0">
                               <p className="font-bold text-xs sm:text-sm truncate">{p.partyName}</p>
@@ -2905,11 +2986,11 @@
                               </p>
                             </div>
                             <div className="text-right shrink-0">
-                              <p className="text-xs font-extrabold">{formatPKR(Math.abs(p.net))}</p>
+                              <p className="text-xs font-extrabold font-mono">{formatPKR(Math.abs(p.net))}</p>
                               <button
                                 type="button"
                                 onClick={() => handlePrintReport('party', p.partyName)}
-                                className="no-print text-[11px] text-emerald-600 dark:text-emerald-400 hover:underline"
+                                className="no-print text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
                               >
                                 Ledger PDF
                               </button>
@@ -2919,17 +3000,17 @@
                       </div>
                     </div>
                   </div>
-                </>
+                </div>
               )}
 
               {activeTab === 'coa' && (
-                <div className="space-y-6">
+                <div className="space-y-6 animate-fade-up">
                   <form
                     onSubmit={handleAddCoaAccount}
                     onKeyDown={handleEnterAsTab}
-                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3"
+                    className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-soft space-y-3.5"
                   >
-                    <h3 className="font-bold text-base sm:text-lg">
+                    <h3 className="font-extrabold text-base sm:text-lg">
                       Add New 9-Digit Account (نیا اکاؤنٹ شامل کریں)
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
@@ -2938,14 +3019,14 @@
                         value={newCoaForm.code}
                         onChange={(e) => setNewCoaForm({ ...newCoaForm, code: e.target.value })}
                         placeholder="9-Digit Code (04-02-06-000)"
-                        className="lg:col-span-2 px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono"
+                        className="lg:col-span-2 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-bold"
                       />
                       <input
                         type="text"
                         value={newCoaForm.title}
                         onChange={(e) => setNewCoaForm({ ...newCoaForm, title: e.target.value })}
                         placeholder="Account Name / Title (نام)"
-                        className="lg:col-span-3 px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                        className="lg:col-span-3 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
                       />
                       <input
                         type="text"
@@ -2953,12 +3034,12 @@
                         value={newCoaForm.description}
                         onChange={(e) => setNewCoaForm({ ...newCoaForm, description: e.target.value })}
                         placeholder="Description (Optional)"
-                        className="lg:col-span-3 px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                        className="lg:col-span-3 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                       />
                       <select
                         value={newCoaForm.type}
                         onChange={(e) => setNewCoaForm({ ...newCoaForm, type: e.target.value })}
-                        className="lg:col-span-2 px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                        className="lg:col-span-2 px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
                       >
                         <option value="Expense">Expense</option>
                         <option value="Income">Income</option>
@@ -2966,16 +3047,16 @@
                       <button
                         type="submit"
                         data-enter-stop="true"
-                        className="lg:col-span-2 py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold"
+                        className="lg:col-span-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-sm font-bold shadow"
                       >
                         + Add Account
                       </button>
                     </div>
                   </form>
 
-                  <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+                  <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-soft space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-bold text-base sm:text-lg">
+                      <h3 className="font-extrabold text-base sm:text-lg">
                         9-Digit Chart of Accounts ({filteredAccounts.length} / {accounts.length})
                       </h3>
                       <input
@@ -2983,40 +3064,40 @@
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search code, name, address..."
-                        className="px-3 py-1.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                        className="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:border-emerald-500 focus:outline-none"
                       />
                     </div>
 
-                    <div className="overflow-x-auto max-h-[580px]">
+                    <div className="overflow-x-auto max-h-[580px] rounded-2xl border border-slate-200/80 dark:border-slate-800">
                       <table className="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 z-10">
                           <tr>
-                            <th className="py-2.5 px-3">Row</th>
-                            <th className="py-2.5 px-3">9-Digit Code</th>
-                            <th className="py-2.5 px-3">Title & Details</th>
-                            <th className="py-2.5 px-3 text-right">Paid (خرچہ)</th>
-                            <th className="py-2.5 px-3 text-right">Received (آمدنی)</th>
-                            <th className="py-2.5 px-3 text-right">Actions</th>
+                            <th className="py-3 px-3">Row</th>
+                            <th className="py-3 px-3">9-Digit Code</th>
+                            <th className="py-3 px-3">Title & Details</th>
+                            <th className="py-3 px-3 text-right">Paid (خرچہ)</th>
+                            <th className="py-3 px-3 text-right">Received (آمدنی)</th>
+                            <th className="py-3 px-3 text-right">Actions</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                           {filteredAccounts.map((acc) => {
                             const st = ledgerEngine.codeStats[acc.code] || { debit: 0, credit: 0 };
                             return (
-                              <tr key={`${acc.rowNo}-${acc.code}`} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                                <td className="py-2 px-3 text-slate-400">{acc.rowNo}</td>
-                                <td className="py-2 px-3 font-mono font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+                              <tr key={`${acc.rowNo}-${acc.code}`} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+                                <td className="py-2.5 px-3 text-slate-400">{acc.rowNo}</td>
+                                <td className="py-2.5 px-3 font-mono font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
                                   {acc.code}
                                 </td>
-                                <td className="py-2 px-3 max-w-sm">
-                                  <div className="font-semibold">{acc.title}</div>
+                                <td className="py-2.5 px-3 max-w-sm">
+                                  <div className="font-bold">{acc.title}</div>
                                   {acc.description && (
                                     <div className="text-xs text-slate-500 mt-0.5">{acc.description}</div>
                                   )}
                                 </td>
-                                <td className="py-2 px-3 text-right font-mono">{formatPKR(st.debit)}</td>
-                                <td className="py-2 px-3 text-right font-mono">{formatPKR(st.credit)}</td>
-                                <td className="py-2 px-3 text-right whitespace-nowrap">
+                                <td className="py-2.5 px-3 text-right font-mono">{formatPKR(st.debit)}</td>
+                                <td className="py-2.5 px-3 text-right font-mono">{formatPKR(st.credit)}</td>
+                                <td className="py-2.5 px-3 text-right whitespace-nowrap">
                                   <div className="inline-flex items-center gap-1.5">
                                     <button
                                       type="button"
@@ -3027,21 +3108,21 @@
                                           originalTitle: acc.title,
                                         })
                                       }
-                                      className="px-2 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 text-xs font-semibold"
+                                      className="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 text-xs font-bold hover:bg-sky-100 transition"
                                     >
                                       Edit
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleOpenMergeModal(acc)}
-                                      className="px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 text-xs font-semibold"
+                                      className="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 text-xs font-bold hover:bg-amber-100 transition"
                                     >
                                       Merge
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleDeleteAccount(acc)}
-                                      className="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 text-xs font-semibold"
+                                      className="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 text-xs font-bold hover:bg-rose-100 transition"
                                       title="Delete (PIN Required)"
                                     >
                                       <Icons.Trash />
@@ -3049,7 +3130,7 @@
                                     <button
                                       type="button"
                                       onClick={() => handlePrintReport('account', acc.code)}
-                                      className="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-xs font-semibold"
+                                      className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-100 transition"
                                     >
                                       PDF
                                     </button>
@@ -3066,16 +3147,16 @@
               )}
 
               {activeTab === 'reports' && (
-                <div className="space-y-6">
-                  <div className="no-print bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
+                <div className="space-y-6 animate-fade-up">
+                  <div className="no-print bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-soft space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h3 className="font-bold text-base sm:text-lg">
+                      <h3 className="font-extrabold text-base sm:text-lg">
                         Printable & PDF Ledger Reports (رپورٹس)
                       </h3>
                       <button
                         type="button"
                         onClick={() => window.print()}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-bold shadow"
                       >
                         <Icons.Reports />
                         <span>Print / Save as PDF</span>
@@ -3084,11 +3165,11 @@
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                       <div>
-                        <label className="block text-xs font-semibold mb-1">Report Type</label>
+                        <label className="block text-xs font-bold mb-1">Report Type</label>
                         <select
                           value={reportType}
                           onChange={(e) => setReportType(e.target.value)}
-                          className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                          className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
                         >
                           <option value="account">Account Ledger</option>
                           <option value="party">Party & Event Ashiya Ledger</option>
@@ -3099,11 +3180,11 @@
 
                       {reportType === 'account' && (
                         <div className="lg:col-span-3">
-                          <label className="block text-xs font-semibold mb-1">Select Account</label>
+                          <label className="block text-xs font-bold mb-1">Select Account</label>
                           <select
                             value={selectedAccountCode}
                             onChange={(e) => setSelectedAccountCode(e.target.value)}
-                            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                            className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
                           >
                             {selectableAccounts.map((acc) => (
                               <option key={`${acc.rowNo}-${acc.code}`} value={acc.code}>
@@ -3116,11 +3197,11 @@
 
                       {reportType === 'party' && (
                         <div className="lg:col-span-3">
-                          <label className="block text-xs font-semibold mb-1">Select Party</label>
+                          <label className="block text-xs font-bold mb-1">Select Party</label>
                           <select
                             value={selectedPartyName}
                             onChange={(e) => setSelectedPartyName(e.target.value)}
-                            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                            className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
                           >
                             <option value="ALL">All Parties ({ledgerEngine.partyList.length})</option>
                             {ledgerEngine.partyList.map((p) => (
@@ -3134,11 +3215,11 @@
 
                       {reportType === 'voucher' && (
                         <div className="lg:col-span-3">
-                          <label className="block text-xs font-semibold mb-1">Select Voucher</label>
+                          <label className="block text-xs font-bold mb-1">Select Voucher</label>
                           <select
                             value={selectedVoucherId}
                             onChange={(e) => setSelectedVoucherId(e.target.value)}
-                            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                            className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold"
                           >
                             {vouchers.map((v) => (
                               <option key={v.id} value={v.id}>
@@ -3151,7 +3232,7 @@
                     </div>
                   </div>
 
-                  <div className="print-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-7 space-y-5">
+                  <div className="print-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-7 shadow-soft space-y-5">
                     {reportType === 'account' && activeAccountReport && (
                       <>
                         <div className="flex flex-wrap justify-between items-start gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
@@ -3174,12 +3255,12 @@
                           <table className="w-full text-left border-collapse text-xs sm:text-sm">
                             <thead>
                               <tr className="bg-slate-100 dark:bg-slate-800">
-                                <th className="py-2 px-3">Date</th>
-                                <th className="py-2 px-3">Voucher ID</th>
-                                <th className="py-2 px-3">Remarks & Ashiya</th>
-                                <th className="py-2 px-3 text-right">Paid</th>
-                                <th className="py-2 px-3 text-right">Received</th>
-                                <th className="py-2 px-3 text-right">Balance</th>
+                                <th className="py-2.5 px-3">Date</th>
+                                <th className="py-2.5 px-3">Voucher ID</th>
+                                <th className="py-2.5 px-3">Remarks & Ashiya</th>
+                                <th className="py-2.5 px-3 text-right">Paid</th>
+                                <th className="py-2.5 px-3 text-right">Received</th>
+                                <th className="py-2.5 px-3 text-right">Balance</th>
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -3219,11 +3300,11 @@
                         <table className="w-full text-left border-collapse text-xs sm:text-sm">
                           <thead>
                             <tr className="bg-slate-100 dark:bg-slate-800">
-                              <th className="py-2 px-3">Party Name</th>
-                              <th className="py-2 px-3">Ashiya Summary</th>
-                              <th className="py-2 px-3 text-right">Paid</th>
-                              <th className="py-2 px-3 text-right">Received</th>
-                              <th className="py-2 px-3 text-right">Net</th>
+                              <th className="py-2.5 px-3">Party Name</th>
+                              <th className="py-2.5 px-3">Ashiya Summary</th>
+                              <th className="py-2.5 px-3 text-right">Paid</th>
+                              <th className="py-2.5 px-3 text-right">Received</th>
+                              <th className="py-2.5 px-3 text-right">Net</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -3260,15 +3341,15 @@
                         <table className="w-full text-left border-collapse text-xs sm:text-sm">
                           <thead>
                             <tr className="bg-slate-100 dark:bg-slate-800">
-                              <th className="py-2 px-3">Code</th>
-                              <th className="py-2 px-3">Account</th>
-                              <th className="py-2 px-3">Remarks</th>
-                              <th className="py-2 px-3 text-right">Paid</th>
-                              <th className="py-2 px-3 text-right">Received</th>
+                              <th className="py-2.5 px-3">Code</th>
+                              <th className="py-2.5 px-3">Account</th>
+                              <th className="py-2.5 px-3">Remarks</th>
+                              <th className="py-2.5 px-3 text-right">Paid</th>
+                              <th className="py-2.5 px-3 text-right">Received</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                            {activeVoucherReport.lines.map((ln) => (
+                            {(activeVoucherReport.lines || []).map((ln) => (
                               <tr key={ln.lineId}>
                                 <td className="py-2 px-3 font-mono font-bold">{ln.code}</td>
                                 <td className="py-2 px-3">{ln.title}</td>
@@ -3286,10 +3367,10 @@
                       <table className="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
                           <tr className="bg-slate-100 dark:bg-slate-800">
-                            <th className="py-2 px-3">Head Code</th>
-                            <th className="py-2 px-3">Title</th>
-                            <th className="py-2 px-3 text-right">Total Paid</th>
-                            <th className="py-2 px-3 text-right">Total Received</th>
+                            <th className="py-2.5 px-3">Head Code</th>
+                            <th className="py-2.5 px-3">Title</th>
+                            <th className="py-2.5 px-3 text-right">Total Paid</th>
+                            <th className="py-2.5 px-3 text-right">Total Received</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -3312,27 +3393,27 @@
               )}
 
               {activeTab === 'backup' && (
-                <div className="space-y-6">
+                <div className="space-y-6 animate-fade-up">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-                      <h3 className="font-bold text-base sm:text-lg">Google Sheet Auto-Sync (موبائل و کمپیوٹر سنک)</h3>
+                    <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-soft space-y-4">
+                      <h3 className="font-extrabold text-base sm:text-lg">Google Sheet Auto-Sync (موبائل و کمپیوٹر سنک)</h3>
                       <p className="text-xs text-slate-500 dark:text-slate-400">
                         آپ کی ایپ براہِ راست Google Sheet سے جڑی ہوئی ہے تاکہ موبائل اور کمپیوٹر کا ڈیٹا ہمیشہ برابر رہے۔
                       </p>
                       <div>
-                        <label className="block text-xs font-semibold mb-1">Google Apps Script Web App URL</label>
+                        <label className="block text-xs font-bold mb-1">Google Apps Script Web App URL</label>
                         <input
                           type="text"
                           value={syncUrl}
                           onChange={(e) => setSyncUrl(e.target.value)}
-                          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono"
+                          className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono"
                         />
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <button
                           type="button"
                           onClick={() => pullFromGoogleSheet(false)}
-                          className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                          className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow"
                         >
                           Pull from Google Sheet
                         </button>
@@ -3342,32 +3423,32 @@
                             pushToGoogleSheet(accounts, vouchers, snapshots);
                             notify('ڈیٹا Google Sheet پر بھیج دیا گیا!', 'success');
                           }}
-                          className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold"
+                          className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow"
                         >
                           Push to Google Sheet
                         </button>
                       </div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-                      <h3 className="font-bold text-base sm:text-lg">PIN Security & Manual Backup</h3>
+                    <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-soft space-y-4">
+                      <h3 className="font-extrabold text-base sm:text-lg">PIN Security & Manual Backup</h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-semibold mb-1">Account Email</label>
+                          <label className="block text-xs font-bold mb-1">Account Email</label>
                           <input
                             type="text"
                             value={authUser.email}
                             onChange={(e) => setAuthUser({ ...authUser, email: e.target.value })}
-                            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                            className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold mb-1">Secret PIN (کھولنے اور حذف کرنے کا کوڈ)</label>
+                          <label className="block text-xs font-bold mb-1">Secret PIN (کھولنے اور حذف کرنے کا کوڈ)</label>
                           <input
                             type="text"
                             value={pinCode}
                             onChange={(e) => setPinCode(e.target.value)}
-                            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-bold"
+                            className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-bold"
                           />
                         </div>
                       </div>
@@ -3376,14 +3457,14 @@
                         <button
                           type="button"
                           onClick={handleExportJSON}
-                          className="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold"
+                          className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold"
                         >
                           Download JSON
                         </button>
                         <button
                           type="button"
                           onClick={handleExportCSV}
-                          className="px-4 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold"
+                          className="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold"
                         >
                           Export CSV
                         </button>
@@ -3397,7 +3478,7 @@
                         <button
                           type="button"
                           onClick={() => fileInputRef.current && fileInputRef.current.click()}
-                          className="px-4 py-2 rounded-xl border border-emerald-500 text-emerald-700 dark:text-emerald-400 text-xs font-bold"
+                          className="px-4 py-2.5 rounded-xl border border-emerald-500 text-emerald-700 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
                         >
                           Restore JSON
                         </button>
@@ -3409,7 +3490,7 @@
             </main>
           </div>
 
-          <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1 py-1.5">
+          <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 glass-card border-t border-slate-200 dark:border-slate-800 px-1.5 py-1.5 shadow-lg">
             <div className="grid grid-cols-5 gap-1">
               {navItems.map((item) => {
                 const IconComp = item.icon;
@@ -3419,9 +3500,9 @@
                     key={item.id}
                     type="button"
                     onClick={() => setActiveTab(item.id)}
-                    className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold transition ${
+                    className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-[10px] font-bold transition ${
                       active
-                        ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50'
+                        ? 'text-white bg-gradient-to-r from-emerald-600 to-teal-600 shadow'
                         : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
