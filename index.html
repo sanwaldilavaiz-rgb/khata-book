@@ -26,21 +26,14 @@
       --emerald-soft: #ecfdf5;
       --emerald-border: #a7f3d0;
       --indigo: #4f46e5;
-      --indigo-dark: #4338ca;
       --indigo-soft: #eef2ff;
       --amber: #d97706;
-      --amber-dark: #b45309;
       --amber-soft: #fffbeb;
       --rose: #e11d48;
       --rose-soft: #fff1f2;
-      --sky: #0284c7;
       --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-sm: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 4px 12px -2px rgba(15, 23, 42, 0.06);
       --shadow-lg: 0 18px 38px -8px rgba(15, 23, 42, 0.16);
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --radius-xl: 20px;
     }
 
     html.dark {
@@ -57,37 +50,19 @@
       --indigo-soft: rgba(99, 102, 241, 0.16);
       --amber-soft: rgba(245, 158, 11, 0.16);
       --rose-soft: rgba(244, 63, 94, 0.16);
-      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-      --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.35);
-      --shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.65);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    ::selection { background: var(--emerald); color: #fff; }
-
     body {
-      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
       overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
     }
 
-    .urdu {
-      font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
-      line-height: 2.05;
-    }
-
-    .mono {
-      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-variant-numeric: tabular-nums;
-    }
-
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    .urdu { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif; line-height: 2.05; }
+    .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
 
     .app-shell { display: flex; min-height: 100vh; }
 
@@ -100,696 +75,180 @@
       position: fixed;
       inset: 0 auto 0 0;
       z-index: 30;
-      box-shadow: var(--shadow-xs);
     }
 
     .brand {
       padding: 20px 18px;
       border-bottom: 1px solid var(--border);
-      background: linear-gradient(145deg, rgba(5, 150, 105, 0.11) 0%, rgba(15, 118, 110, 0.03) 100%);
+      background: linear-gradient(145deg, rgba(5, 150, 105, 0.11), rgba(15, 118, 110, 0.03));
     }
 
-    .brand-row { display: flex; align-items: center; gap: 13px; }
-
+    .brand-row { display: flex; align-items: center; gap: 12px; }
     .brand-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
-      color: #fff;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      letter-spacing: -0.5px;
-      box-shadow: 0 6px 14px rgba(5, 150, 105, 0.28);
-      flex-shrink: 0;
+      width: 44px; height: 44px; border-radius: 13px;
+      background: linear-gradient(135deg, #059669, #0d9488);
+      color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
     }
+    .brand-title { font-weight: 800; font-size: 15.5px; }
+    .brand-sub { font-size: 12px; color: var(--emerald); font-weight: 700; }
 
-    .brand-title { font-weight: 800; font-size: 15.5px; letter-spacing: -0.2px; }
-    .brand-sub { font-size: 12px; color: var(--emerald); font-weight: 700; margin-top: 1px; }
-
-    .nav-list {
-      padding: 14px 12px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      overflow-y: auto;
-    }
-
+    .nav-list { padding: 14px 12px; flex: 1; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
     .nav-btn {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text);
-      font-weight: 700;
-      font-size: 13.5px;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.18s ease;
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      padding: 11px 14px; border-radius: 12px; border: 1px solid transparent;
+      background: transparent; color: var(--text); font-weight: 700; font-size: 13.5px; cursor: pointer; text-align: left;
     }
+    .nav-btn:hover { background: var(--surface-alt); border-color: var(--border); }
+    .nav-btn.active { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; }
 
-    .nav-btn-left { display: flex; align-items: center; gap: 10px; }
-    .nav-icon { font-size: 15px; opacity: 0.85; }
+    .sidebar-footer { margin: 14px; padding: 15px; border-radius: 15px; background: #0f172a; color: #f8fafc; font-size: 12px; }
+    .sidebar-footer div { display: flex; justify-content: space-between; margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(255, 255, 255, 0.1); font-weight: 700; }
 
-    .nav-btn:hover {
-      background: var(--surface-alt);
-      border-color: var(--border);
-      transform: translateX(2px);
-    }
-
-    .nav-btn.active {
-      background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
-    }
-    .nav-btn.active .urdu { color: rgba(255, 255, 255, 0.92); }
-
-    .sidebar-footer {
-      margin: 14px;
-      padding: 15px;
-      border-radius: var(--radius-lg);
-      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
-      color: #f8fafc;
-      font-size: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .sidebar-footer-title {
-      color: #34d399;
-      font-weight: 800;
-      font-size: 10.5px;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-      display: block;
-      margin-bottom: 6px;
-    }
-
-    .sidebar-footer div {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 6px;
-      font-weight: 700;
-      padding-top: 5px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .main-area {
-      flex: 1;
-      margin-left: 272px;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
-      box-shadow: var(--shadow-xs);
-    }
-
-    html.dark .topbar {
-      background: rgba(15, 23, 42, 0.88);
-    }
-
-    .topbar-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .topbar h1 {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      background: linear-gradient(90deg, var(--emerald), #0d9488);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .topbar p {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 600;
-      margin-top: 1px;
-    }
+    .main-area { flex: 1; margin-left: 272px; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; }
+    .topbar-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .topbar h1 { font-size: 18px; font-weight: 800; color: var(--emerald); }
+    .topbar p { font-size: 12px; color: var(--text-muted); font-weight: 600; }
 
     .btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
     .btn {
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.16s ease;
-      box-shadow: var(--shadow-xs);
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
-
-    .btn:hover {
-      background: var(--surface-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn:active { transform: translateY(0); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24);
-    }
-    .btn-primary:hover { background: linear-gradient(135deg, #047857 0%, #065f46 100%); opacity: 1; }
-
-    .btn-indigo {
-      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.24);
-    }
-    .btn-indigo:hover { opacity: 0.94; }
-
-    .btn-amber {
-      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.24);
-    }
-    .btn-amber:hover { opacity: 0.94; }
-
-    .btn-rose {
-      background: var(--rose-soft);
-      color: var(--rose);
-      border-color: rgba(225, 29, 72, 0.25);
-    }
-    .btn-rose:hover { background: var(--rose); color: #fff; }
-
+    .btn:hover { background: var(--surface-hover); }
+    .btn-primary { background: #059669; color: #fff; border-color: transparent; }
+    .btn-indigo { background: #4f46e5; color: #fff; border-color: transparent; }
+    .btn-amber { background: #d97706; color: #fff; border-color: transparent; }
+    .btn-rose { background: var(--rose-soft); color: var(--rose); border-color: rgba(225, 29, 72, 0.25); }
     .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
 
-    .filter-bar {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
+    .filter-bar { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .search-wrap { position: relative; flex: 1; min-width: 240px; max-width: 460px; }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; }
+    .search-input { width: 100%; padding: 9px 12px 9px 34px; border-radius: 11px; border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 600; }
 
-    .search-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 240px;
-      max-width: 460px;
-    }
+    .pills { display: flex; gap: 6px; overflow-x: auto; }
+    .pill { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    html.dark .pill.active { background: #10b981; color: #020617; }
 
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      font-size: 13px;
-      pointer-events: none;
-    }
+    .content { padding: 24px; max-width: 1360px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 
-    .search-input {
-      width: 100%;
-      padding: 9px 12px 9px 34px;
-      border-radius: 11px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-alt);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      transition: all 0.16s ease;
-    }
-
-    .search-input:focus {
-      outline: none;
-      border-color: var(--emerald);
-      background: var(--surface);
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
-    }
-
-    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-
-    .pill {
-      padding: 6px 13px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-alt);
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.16s ease;
-    }
-
-    .pill:hover { color: var(--text); border-color: var(--text-muted); }
-
-    .pill.active {
-      background: #0f172a;
-      color: #fff;
-      border-color: #0f172a;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
-    }
-    html.dark .pill.active {
-      background: #10b981;
-      color: #020617;
-      border-color: #10b981;
-    }
-
-    .content {
-      padding: 24px;
-      max-width: 1360px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-    }
-
-    .head-card {
-      position: relative;
-      overflow: hidden;
-      padding: 18px 20px;
-      border-radius: var(--radius-lg);
-      color: #fff;
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
-    }
-
-    .head-card::after {
-      content: "";
-      position: absolute;
-      right: -24px;
-      top: -24px;
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.1);
-      pointer-events: none;
-    }
-
-    .head-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 14px 28px -6px rgba(15, 23, 42, 0.22);
-    }
-
-    .hc-01 { background: linear-gradient(135deg, #059669 0%, #047857 100%); }
-    .hc-02 { background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); }
-    .hc-03 { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); }
-    .hc-04 { background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%); }
-
-    .head-card .code-tag {
-      background: rgba(0, 0, 0, 0.22);
-      backdrop-filter: blur(4px);
-      padding: 3px 9px;
-      border-radius: 7px;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-
-    .head-card h3 { font-size: 16.5px; font-weight: 800; margin-top: 10px; letter-spacing: -0.2px; }
-    .head-card .amount {
-      font-size: 22px;
-      font-weight: 800;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.22);
-    }
+    .head-card { padding: 18px 20px; border-radius: 16px; color: #fff; cursor: pointer; box-shadow: var(--shadow-sm); }
+    .hc-01 { background: linear-gradient(135deg, #059669, #047857); }
+    .hc-02 { background: linear-gradient(135deg, #e11d48, #be123c); }
+    .hc-03 { background: linear-gradient(135deg, #0284c7, #0369a1); }
+    .hc-04 { background: linear-gradient(135deg, #4f46e5, #3730a3); }
+    .head-card .code-tag { background: rgba(0, 0, 0, 0.22); padding: 3px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 700; }
+    .head-card h3 { font-size: 16px; font-weight: 800; margin-top: 10px; }
+    .head-card .amount { font-size: 21px; font-weight: 800; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.22); }
     .head-card .sub-metrics { font-size: 11.5px; opacity: 0.92; font-weight: 600; margin-top: 4px; }
 
-    .action-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      cursor: pointer;
-      box-shadow: var(--shadow-xs);
-      transition: all 0.18s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .action-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-sm);
-      border-color: var(--border-strong);
-    }
+    .action-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
 
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .panel-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .panel-title { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
-    .panel-sub { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm); }
+    .panel-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .panel-title { font-size: 16px; font-weight: 800; }
+    .panel-sub { font-size: 12px; color: var(--text-muted); font-weight: 500; }
 
     .two-col { display: grid; grid-template-columns: 1.85fr 1.15fr; gap: 20px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
+    .field { position: relative; }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 5px; color: var(--text-muted); }
+    .field input, .field select { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 600; }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--emerald); background: var(--surface); }
+
+    /* Muted / Disabled Fields */
+    .field.muted-field { opacity: 0.4; pointer-events: none; }
+    .field input:disabled, .field select:disabled { opacity: 0.42; background: var(--border); cursor: not-allowed; border-style: dashed; }
+
+    /* Searchable COA Dropdown */
+    .coa-dropdown-list {
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px); max-height: 230px; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--emerald); border-radius: 10px; box-shadow: var(--shadow-lg); z-index: 45; display: none;
     }
+    .coa-dropdown-list.open { display: block; }
+    .coa-opt-item { padding: 8px 12px; font-size: 12.5px; cursor: pointer; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; }
+    .coa-opt-item:hover, .coa-opt-item.active-opt { background: var(--emerald-soft); }
+    .coa-opt-code { font-family: "JetBrains Mono", monospace; font-weight: 800; color: var(--emerald); font-size: 11.5px; }
 
-    .field label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 700;
-      margin-bottom: 5px;
-      color: var(--text-muted);
-      letter-spacing: 0.2px;
-    }
+    .line-box { padding: 12px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--border); display: grid; grid-template-columns: 3.1fr 1.9fr 1.2fr 1.2fr auto; gap: 10px; align-items: end; margin-bottom: 10px; }
+    .mat-box { padding: 12px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--border); display: grid; grid-template-columns: 2.4fr 1fr 1fr 1.1fr 1.2fr auto; gap: 10px; align-items: end; margin-bottom: 10px; }
 
-    .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-alt);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      transition: all 0.16s ease;
-    }
-
-    .field input:focus, .field select:focus, .field textarea:focus {
-      outline: none;
-      border-color: var(--emerald);
-      background: var(--surface);
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
-    }
-
-    .line-box {
-      padding: 13px;
-      border-radius: var(--radius-md);
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: 3fr 2fr 1.2fr 1.2fr auto;
-      gap: 10px;
-      align-items: end;
-      margin-bottom: 10px;
-      transition: border-color 0.15s ease;
-    }
-    .line-box:hover { border-color: var(--border-strong); }
-
-    .mat-box {
-      padding: 13px;
-      border-radius: var(--radius-md);
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: 2.4fr 1fr 1fr 1.1fr 1.2fr auto;
-      gap: 10px;
-      align-items: end;
-      margin-bottom: 10px;
-      transition: border-color 0.15s ease;
-    }
-    .mat-box:hover { border-color: var(--border-strong); }
-
-    .table-wrap {
-      overflow-x: auto;
-      max-height: 560px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-    }
-
+    .table-wrap { overflow-x: auto; max-height: 550px; border: 1px solid var(--border); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
-
-    th {
-      position: sticky;
-      top: 0;
-      background: var(--surface-alt);
-      padding: 11px 12px;
-      font-weight: 800;
-      font-size: 11.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--text-muted);
-      border-bottom: 1px solid var(--border-strong);
-      z-index: 5;
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-
-    tbody tr { transition: background-color 0.12s ease; }
-    tbody tr:hover { background: var(--surface-hover); }
-
+    th { position: sticky; top: 0; background: var(--surface-alt); padding: 11px 12px; font-weight: 800; font-size: 11.5px; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border-strong); z-index: 5; white-space: nowrap; }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     tr.lvl-main { background: var(--emerald-soft); font-weight: 800; }
     tr.lvl-sub { background: var(--indigo-soft); font-weight: 700; }
-
     .text-right { text-align: right; }
 
-    .badge {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; }
     .badge-inc { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
     .badge-exp { background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(225, 29, 72, 0.25); }
     .badge-lvl { background: var(--surface-alt); border: 1px solid var(--border-strong); color: var(--text-muted); }
 
-    .vch-item {
-      padding: 14px 16px;
-      border-radius: var(--radius-md);
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--emerald);
-      margin-bottom: 10px;
-      transition: all 0.16s ease;
-    }
-
-    .vch-item:hover {
-      background: var(--surface);
-      border-color: var(--border-strong);
-      box-shadow: var(--shadow-xs);
-    }
-
+    .vch-item { padding: 13px 15px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid var(--emerald); margin-bottom: 10px; }
     .vch-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    .vch-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
-    .vch-tag {
-      font-size: 11px;
-      padding: 3px 9px;
-      border-radius: 7px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      font-weight: 700;
-    }
+    .vch-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .vch-tag { font-size: 11px; padding: 3px 9px; border-radius: 7px; background: var(--surface); border: 1px solid var(--border-strong); font-weight: 700; }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.72);
-      backdrop-filter: blur(7px);
-      -webkit-backdrop-filter: blur(7px);
-      z-index: 50;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.74); backdrop-filter: blur(6px); z-index: 50; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 20px; width: 100%; max-width: 540px; padding: 22px; box-shadow: var(--shadow-lg); }
 
-    .modal-backdrop.open { display: flex; animation: fadeIn 0.16s ease-out; }
+    .toast { position: fixed; top: 20px; right: 20px; z-index: 60; padding: 12px 18px; border-radius: 12px; color: #fff; font-size: 13px; font-weight: 700; box-shadow: var(--shadow-lg); display: none; }
+    .toast.show { display: flex; align-items: center; }
 
-    .modal-card {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-xl);
-      width: 100%;
-      max-width: 550px;
-      padding: 22px;
-      box-shadow: var(--shadow-lg);
-      animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes slideUp { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-
-    .toast {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      z-index: 60;
-      padding: 12px 18px;
-      border-radius: 12px;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: var(--shadow-lg);
-      display: none;
-      animation: slideUp 0.2s ease-out;
-    }
-    .toast.show { display: flex; align-items: center; gap: 8px; }
-
-    .mobile-nav {
-      display: none;
-      position: fixed;
-      inset: auto 0 0 0;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      z-index: 40;
-      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
-    }
-    html.dark .mobile-nav { background: rgba(15, 23, 42, 0.94); }
-
+    .mobile-nav { display: none; position: fixed; inset: auto 0 0 0; background: var(--surface); border-top: 1px solid var(--border); z-index: 40; padding: 8px; }
     .mobile-nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .m-nav-btn { border: none; background: transparent; color: var(--text-muted); font-size: 11px; font-weight: 700; padding: 8px 4px; border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .m-nav-btn.active { background: #059669; color: #fff; }
 
-    .m-nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 8px 4px;
-      border-radius: 11px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      transition: all 0.15s ease;
-    }
-    .m-nav-btn.active {
-      background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
-      color: #fff;
-      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
-    }
-
-    @media (max-width: 960px) {
-      .two-col { grid-template-columns: 1fr; }
-      .line-box, .mat-box { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 768px) {
-      .sidebar { display: none; }
-      .main-area { margin-left: 0; padding-bottom: 82px; }
-      .topbar { padding: 12px 16px; }
-      .content { padding: 16px; }
-      .mobile-nav { display: block; }
-    }
+    @media (max-width: 960px) { .two-col, .line-box, .mat-box { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .sidebar { display: none; } .main-area { margin-left: 0; padding-bottom: 80px; } .mobile-nav { display: block; } }
 
     @media print {
       .no-print, .sidebar, .topbar, .mobile-nav { display: none !important; }
       .main-area { margin-left: 0 !important; padding-bottom: 0 !important; }
       .content { padding: 0 !important; max-width: 100% !important; }
-      .panel { box-shadow: none !important; border: 1px solid #94a3b8 !important; border-radius: 6px !important; }
+      .panel { box-shadow: none !important; border: 1px solid #94a3b8 !important; }
       body { background: #fff !important; color: #000 !important; }
     }
 
-    /* Khalis Nastaliq Urdu PDF Mode */
-    .urdu-pdf-mode {
-      direction: rtl;
-      text-align: right;
-      font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
-      line-height: 2.25;
-    }
+    .urdu-pdf-mode { direction: rtl; text-align: right; font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif; line-height: 2.25; }
     .urdu-pdf-mode table { text-align: right; }
-    .urdu-pdf-mode th, .urdu-pdf-mode td {
-      font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
-      padding: 12px 10px;
-      line-height: 2.2;
-      text-align: right;
-    }
-    .urdu-pdf-mode .mono-num {
-      font-family: "JetBrains Mono", monospace;
-      direction: ltr;
-      display: inline-block;
-    }
+    .urdu-pdf-mode th, .urdu-pdf-mode td { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif; padding: 12px 10px; line-height: 2.2; text-align: right; }
+    .urdu-pdf-mode .mono-num { font-family: "JetBrains Mono", monospace; direction: ltr; display: inline-block; }
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
 
-  <!-- App Startup Lock Screen -->
+  <!-- Startup Lock Screen -->
   <div id="lockScreen" class="modal-backdrop open" style="z-index: 90;">
-    <div class="modal-card" style="max-width:370px;text-align:center;">
-      <div class="brand-badge" style="margin:0 auto 14px;width:54px;height:54px;font-size:19px;">KB</div>
-      <h2 style="font-size:19px;font-weight:800;">Khata Vault Locked</h2>
-      <p style="font-size:12.5px;color:var(--text-muted);margin:6px 0 16px;">App kholne ke liye apna PIN darj karein (Default: 1234)</p>
-      <input id="unlockPinInput" type="password" inputmode="numeric" placeholder="••••" class="search-input mono" style="padding-left:12px;text-align:center;font-size:22px;letter-spacing:6px;margin-bottom:14px;" onkeydown="if(event.key==='Enter') unlockVault()" />
+    <div class="modal-card" style="max-width:360px;text-align:center;">
+      <div class="brand-badge" style="margin:0 auto 12px;width:54px;height:54px;font-size:19px;">KB</div>
+      <h2 style="font-size:18px;font-weight:800;">Khata Vault Locked</h2>
+      <p style="font-size:12.5px;color:var(--text-muted);margin:6px 0 14px;">App kholne ke liye apna PIN darj karein (Default: 1234)</p>
+      <input id="unlockPinInput" type="password" inputmode="numeric" placeholder="••••" class="search-input mono" style="padding-left:12px;text-align:center;font-size:21px;letter-spacing:6px;margin-bottom:12px;" onkeydown="if(event.key==='Enter') unlockVault()" />
       <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" onclick="unlockVault()">🔓 Unlock Khata Vault</button>
     </div>
   </div>
 
-  <!-- PIN & Confirmation Security Gate Modal (For Delete / Edit / Merge / Clear All) -->
+  <!-- PIN Security Gate Modal -->
   <div id="pinConfirmModal" class="modal-backdrop" style="z-index: 80;">
-    <div class="modal-card" style="max-width:390px;text-align:center;">
-      <div style="width:48px;height:48px;border-radius:14px;background:var(--rose-soft);color:var(--rose);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 12px;">🛡️</div>
-      <h3 id="pinConfirmTitle" style="font-size:17px;font-weight:800;">Security Verification</h3>
-      <p id="pinConfirmDesc" style="font-size:12.5px;color:var(--text-muted);margin:6px 0 14px;">Is amal ki tasdeeq ke liye apna Vault PIN darj karein:</p>
-      <input id="pinConfirmInput" type="password" inputmode="numeric" placeholder="••••" class="search-input mono" style="padding-left:12px;text-align:center;font-size:20px;letter-spacing:6px;margin-bottom:14px;" onkeydown="if(event.key==='Enter') submitPinConfirm()" />
+    <div class="modal-card" style="max-width:380px;text-align:center;">
+      <div style="width:46px;height:46px;border-radius:13px;background:var(--rose-soft);color:var(--rose);display:flex;align-items:center;justify-content:center;font-size:21px;margin:0 auto 10px;">🛡️</div>
+      <h3 id="pinConfirmTitle" style="font-size:16.5px;font-weight:800;">Security Verification</h3>
+      <p id="pinConfirmDesc" style="font-size:12.5px;color:var(--text-muted);margin:6px 0 12px;">Tasdeeq ke liye apna Vault PIN darj karein:</p>
+      <input id="pinConfirmInput" type="password" inputmode="numeric" placeholder="••••" class="search-input mono" style="padding-left:12px;text-align:center;font-size:19px;letter-spacing:6px;margin-bottom:12px;" onkeydown="if(event.key==='Enter') submitPinConfirm()" />
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn" style="flex:1;justify-content:center;" onclick="closePinConfirm()">Cancel</button>
-        <button type="button" class="btn btn-rose" style="flex:1;justify-content:center;font-weight:800;" onclick="submitPinConfirm()">✓ Confirm & Execute</button>
+        <button type="button" class="btn btn-rose" style="flex:1;justify-content:center;" onclick="submitPinConfirm()">✓ Confirm</button>
       </div>
     </div>
   </div>
@@ -798,15 +257,11 @@
   <div id="inlineCoaModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="panel-header">
-        <div>
-          <h3 class="panel-title" style="color:var(--emerald);">New 9-Digit COA Code (فوری نیا کوڈ)</h3>
-          <p class="panel-sub">Format: XX-YY-ZZ-AAA (Main - Sub - Category - Account)</p>
-        </div>
+        <div><h3 class="panel-title" style="color:var(--emerald);">New 9-Digit COA Code</h3><p class="panel-sub">Format: XX-YY-ZZ-AAA</p></div>
         <button type="button" class="btn btn-sm" onclick="closeModal('inlineCoaModal')">✕</button>
       </div>
       <div class="form-grid">
-        <div class="field">
-          <label>Main Head</label>
+        <div class="field"><label>Main Head</label>
           <select id="icPrefix" onchange="updateInlineCodeHint()">
             <option value="01">01 - Income (آمدنی + نیوندرا لیا)</option>
             <option value="02">02 - Expenses (اخراجات + نیوندرا دیا)</option>
@@ -814,28 +269,18 @@
             <option value="04">04 - Project Sanwal Home</option>
           </select>
         </div>
-        <div class="field">
-          <label>Hierarchy Level</label>
+        <div class="field"><label>Hierarchy Level</label>
           <select id="icLevel" onchange="updateInlineCodeHint()">
             <option value="Account">Detail Account (XX-YY-ZZ-AAA)</option>
             <option value="Sub-Sub Head">Category (XX-YY-ZZ-000)</option>
             <option value="Sub Head">Sub Head (XX-YY-00-000)</option>
           </select>
         </div>
-        <div class="field">
-          <label>9-Digit Code <span id="icHintBadge" class="mono" style="color:var(--amber);"></span></label>
-          <input id="icCode" type="text" class="mono" placeholder="e.g. 02-07-01-081" />
-        </div>
-        <div class="field">
-          <label>Account / Head Title (نام)</label>
-          <input id="icTitle" type="text" placeholder="e.g. Wedding - New Guest" />
-        </div>
-        <div class="field" style="grid-column: 1 / -1;">
-          <label>Description / Notes (تفصیل)</label>
-          <input id="icDesc" type="text" placeholder="Optional details, son of, address..." />
-        </div>
+        <div class="field"><label>9-Digit Code <span id="icHintBadge" class="mono" style="color:var(--amber);"></span></label><input id="icCode" type="text" class="mono" placeholder="02-07-01-081" /></div>
+        <div class="field"><label>Account Title</label><input id="icTitle" type="text" placeholder="Account Name" /></div>
+        <div class="field" style="grid-column:1/-1;"><label>Description</label><input id="icDesc" type="text" placeholder="Optional notes..." /></div>
       </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px;">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
         <button type="button" class="btn" onclick="closeModal('inlineCoaModal')">Cancel</button>
         <button type="button" class="btn btn-primary" onclick="saveInlineCoa()">Create & Use Code</button>
       </div>
@@ -846,47 +291,20 @@
   <div id="editCoaModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="panel-header">
-        <div>
-          <h3 class="panel-title">Edit Account (اکاؤنٹ میں تبدیلی)</h3>
-          <p class="panel-sub" id="editRowLabel">Row #</p>
-        </div>
+        <div><h3 class="panel-title">Edit Account</h3><p class="panel-sub" id="editRowLabel">Row #</p></div>
         <button type="button" class="btn btn-sm" onclick="closeModal('editCoaModal')">✕</button>
       </div>
       <input type="hidden" id="editRowNo" />
       <div class="form-grid">
-        <div class="field">
-          <label>9-Digit Code</label>
-          <input id="editCode" type="text" class="mono" />
-        </div>
-        <div class="field">
-          <label>Account Nature</label>
-          <select id="editType">
-            <option value="Income">Income (آمدنی)</option>
-            <option value="Expense">Expense (اخراجات)</option>
-          </select>
-        </div>
-        <div class="field" style="grid-column: 1 / -1;">
-          <label>Account Title (نام)</label>
-          <input id="editTitle" type="text" />
-        </div>
-        <div class="field" style="grid-column: 1 / -1;">
-          <label>Description (تفصیل)</label>
-          <input id="editDesc" type="text" />
-        </div>
-        <div class="field">
-          <label>Son Of (ولدیت)</label>
-          <input id="editSonOf" type="text" />
-        </div>
-        <div class="field">
-          <label>Phone</label>
-          <input id="editPhone" type="text" />
-        </div>
-        <div class="field" style="grid-column: 1 / -1;">
-          <label>Address</label>
-          <input id="editAddress" type="text" />
-        </div>
+        <div class="field"><label>9-Digit Code</label><input id="editCode" type="text" class="mono" /></div>
+        <div class="field"><label>Nature</label><select id="editType"><option value="Income">Income</option><option value="Expense">Expense</option></select></div>
+        <div class="field" style="grid-column:1/-1;"><label>Title</label><input id="editTitle" type="text" /></div>
+        <div class="field" style="grid-column:1/-1;"><label>Description</label><input id="editDesc" type="text" /></div>
+        <div class="field"><label>Son Of</label><input id="editSonOf" type="text" /></div>
+        <div class="field"><label>Phone</label><input id="editPhone" type="text" /></div>
+        <div class="field" style="grid-column:1/-1;"><label>Address</label><input id="editAddress" type="text" /></div>
       </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px;">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
         <button type="button" class="btn" onclick="closeModal('editCoaModal')">Cancel</button>
         <button type="button" class="btn btn-primary" onclick="saveEditedCoa()">Save Changes</button>
       </div>
@@ -897,25 +315,16 @@
   <div id="mergeCoaModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="panel-header">
-        <div>
-          <h3 class="panel-title" style="color:var(--amber);">Merge Account (اکاؤنٹ ضم کریں)</h3>
-          <p class="panel-sub">Move all vouchers from source account into target account</p>
-        </div>
+        <div><h3 class="panel-title" style="color:var(--amber);">Merge Account</h3><p class="panel-sub">Move vouchers into target account</p></div>
         <button type="button" class="btn btn-sm" onclick="closeModal('mergeCoaModal')">✕</button>
       </div>
       <input type="hidden" id="mergeSourceRowNo" />
-      <div style="padding:12px;border-radius:11px;background:var(--amber-soft);border:1px solid rgba(217,119,6,0.25);margin-bottom:14px;font-size:12.5px;">
-        <strong>Source Account:</strong> <span id="mergeSourceLabel" class="mono"></span>
+      <div style="padding:10px;border-radius:9px;background:var(--amber-soft);margin-bottom:12px;font-size:12px;">
+        <strong>Source:</strong> <span id="mergeSourceLabel" class="mono"></span>
       </div>
-      <div class="field" style="margin-bottom:12px;">
-        <label>Filter Target Account</label>
-        <input id="mergeSearchInput" type="text" placeholder="Search code or title..." oninput="populateMergeTargets()" />
-      </div>
-      <div class="field">
-        <label>Select Target Account</label>
-        <select id="mergeTargetSelect"></select>
-      </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px;">
+      <div class="field" style="margin-bottom:10px;"><label>Search Target</label><input id="mergeSearchInput" type="text" oninput="populateMergeTargets()" /></div>
+      <div class="field"><label>Select Target Account</label><select id="mergeTargetSelect"></select></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
         <button type="button" class="btn" onclick="closeModal('mergeCoaModal')">Cancel</button>
         <button type="button" class="btn btn-amber" onclick="executeMergeCoa()">Confirm Merge</button>
       </div>
@@ -923,47 +332,27 @@
   </div>
 
   <div class="app-shell">
-    <!-- Desktop Sidebar -->
     <aside class="sidebar no-print">
       <div class="brand">
         <div class="brand-row">
           <div class="brand-badge">KB</div>
-          <div>
-            <div class="brand-title">Khata & 9-Digit COA</div>
-            <div class="brand-sub urdu">محمد عباس طالب • 01-01-01-000</div>
-          </div>
+          <div><div class="brand-title">Khata & 9-Digit COA</div><div class="brand-sub urdu">محمد عباس طالب</div></div>
         </div>
       </div>
       <nav class="nav-list">
-        <button type="button" class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
-          <span class="nav-btn-left"><span class="nav-icon">📊</span><span>Dashboard</span></span>
-          <span class="urdu">ڈیش بورڈ</span>
-        </button>
-        <button type="button" class="nav-btn" data-tab="voucher" onclick="startFreshVoucher()">
-          <span class="nav-btn-left"><span class="nav-icon">🧾</span><span>Voucher Entry</span></span>
-          <span class="urdu">واؤچر انٹری</span>
-        </button>
-        <button type="button" class="nav-btn" data-tab="coa" onclick="switchTab('coa')">
-          <span class="nav-btn-left"><span class="nav-icon">🗂️</span><span id="navCoaLabel">COA (367)</span></span>
-          <span class="urdu">چارٹ آف اکاؤنٹس</span>
-        </button>
-        <button type="button" class="nav-btn" data-tab="reports" onclick="switchTab('reports')">
-          <span class="nav-btn-left"><span class="nav-icon">📑</span><span>PDF Reports</span></span>
-          <span class="urdu">رپورٹس</span>
-        </button>
-        <button type="button" class="nav-btn" data-tab="backup" onclick="switchTab('backup')">
-          <span class="nav-btn-left"><span class="nav-icon">☁️</span><span>Backup & Sync</span></span>
-          <span class="urdu">بیک اپ</span>
-        </button>
+        <button type="button" class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span>📊 Dashboard</span><span class="urdu">ڈیش بورڈ</span></button>
+        <button type="button" class="nav-btn" data-tab="voucher" onclick="startFreshVoucher()"><span>🧾 Voucher Entry</span><span class="urdu">واؤچر انٹری</span></button>
+        <button type="button" class="nav-btn" data-tab="coa" onclick="switchTab('coa')"><span id="navCoaLabel">🗂️ COA (367)</span><span class="urdu">اکاؤنٹس</span></button>
+        <button type="button" class="nav-btn" data-tab="reports" onclick="switchTab('reports')"><span>📑 PDF Reports</span><span class="urdu">رپورٹس</span></button>
+        <button type="button" class="nav-btn" data-tab="backup" onclick="switchTab('backup')"><span>☁️ Backup & Sync</span><span class="urdu">بیک اپ</span></button>
       </nav>
       <div class="sidebar-footer">
-        <span class="sidebar-footer-title">Overall Ledger Totals</span>
+        <span style="color:#34d399;font-weight:800;font-size:10px;text-transform:uppercase;">Overall Ledger Totals</span>
         <div><span>Total Debit:</span><span id="sideTotalDr" class="mono" style="color:#34d399;">PKR 0</span></div>
         <div><span>Total Credit:</span><span id="sideTotalCr" class="mono" style="color:#fbbf24;">PKR 0</span></div>
       </div>
     </aside>
 
-    <!-- Main Content -->
     <div class="main-area">
       <header class="topbar no-print">
         <div class="topbar-top">
@@ -972,7 +361,7 @@
             <p>01 Income (incl. Neundra Leya) • 02 Expenses (incl. Neundra Deya) • 03 Pull Dhool • 04 Sanwal Home</p>
           </div>
           <div class="btn-group">
-            <button type="button" class="btn" onclick="window.print()">🖨️ Print / PDF</button>
+            <button type="button" class="btn" onclick="window.print()">🖨️ Print</button>
             <button type="button" class="btn" onclick="toggleDarkMode()">🌓 Theme</button>
             <button type="button" class="btn" onclick="lockVault()">🔒 Lock</button>
             <button type="button" class="btn btn-primary" onclick="startFreshVoucher()">+ New Voucher</button>
@@ -981,7 +370,7 @@
         <div class="filter-bar">
           <div class="search-wrap">
             <span class="search-icon">🔍</span>
-            <input id="globalSearch" type="text" class="search-input" placeholder="Search 9-digit code (01-05-01-001), name, party, or description..." oninput="handleGlobalSearch()" />
+            <input id="globalSearch" type="text" class="search-input" placeholder="Search 9-digit code, name, party, or description..." oninput="handleGlobalSearch()" />
           </div>
           <div class="pills" id="headFilterPills">
             <button type="button" class="pill active" data-head="ALL" onclick="setHeadFilter('ALL')">All Heads</button>
@@ -997,57 +386,34 @@
         <!-- TAB 1: DASHBOARD -->
         <section id="tab-dashboard" class="tab-section">
           <div class="cards-grid" id="dashboardHeadCards"></div>
-
-          <div class="cards-grid no-print" style="margin-top:18px;">
+          <div class="cards-grid no-print" style="margin-top:16px;">
             <div class="action-card" style="border-left:4px solid var(--emerald);" onclick="openVoucherSubMode('standard')">
-              <div>
-                <span class="badge badge-inc">01 / 02 Standard</span>
-                <h4 style="font-weight:800;font-size:15px;margin-top:8px;">Income & Expense Voucher</h4>
-                <p class="panel-sub" style="margin-top:4px;">Salary, utility bills, grocery, instalments & general Dr/Cr</p>
-              </div>
-              <div style="margin-top:12px;font-size:12px;font-weight:700;color:var(--emerald);">Open Entry Form →</div>
+              <div><span class="badge badge-inc">01 / 02 Standard</span><h4 style="font-weight:800;font-size:15px;margin-top:8px;">Income & Expense Voucher</h4><p class="panel-sub">Salary, utility bills, grocery, instalments & general Dr/Cr</p></div>
+              <div style="margin-top:10px;font-size:12px;font-weight:700;color:var(--emerald);">Open Entry Form →</div>
             </div>
-
             <div class="action-card" style="border-left:4px solid var(--amber);" onclick="openVoucherSubMode('neundra')">
-              <div>
-                <span class="badge" style="background:var(--amber-soft);color:var(--amber);border:1px solid rgba(217,119,6,0.25);">01-05 Leya / 02-07 Deya</span>
-                <h4 style="font-weight:800;font-size:15px;margin-top:8px;">Neundra & Gifts Voucher</h4>
-                <p class="panel-sub" style="margin-top:4px;">Leya → 01 Income | Deya → 02 Expense (Cash, Mala, Sugar, Suji, Gift, Cloth)</p>
-              </div>
-              <div style="margin-top:12px;font-size:12px;font-weight:700;color:var(--amber);">Open Neundra Form →</div>
+              <div><span class="badge" style="background:var(--amber-soft);color:var(--amber);">01-05 Leya / 02-07 Deya</span><h4 style="font-weight:800;font-size:15px;margin-top:8px;">Neundra & Gifts Voucher</h4><p class="panel-sub">Leya → 01 Income | Deya → 02 Expense (Cash, Mala, Sugar, Gift)</p></div>
+              <div style="margin-top:10px;font-size:12px;font-weight:700;color:var(--amber);">Open Neundra Form →</div>
             </div>
-
             <div class="action-card" style="border-left:4px solid var(--indigo);" onclick="openVoucherSubMode('material')">
-              <div>
-                <span class="badge" style="background:var(--indigo-soft);color:var(--indigo);border:1px solid rgba(79,70,229,0.25);">03 / 04 Projects</span>
-                <h4 style="font-weight:800;font-size:15px;margin-top:8px;">Material Purchase Voucher</h4>
-                <p class="panel-sub" style="margin-top:4px;">Pull Dhool & Sanwal Home material with Paid / Partial / Unpaid split</p>
-              </div>
-              <div style="margin-top:12px;font-size:12px;font-weight:700;color:var(--indigo);">Open Material Form →</div>
+              <div><span class="badge" style="background:var(--indigo-soft);color:var(--indigo);">03 / 04 Projects</span><h4 style="font-weight:800;font-size:15px;margin-top:8px;">Material Purchase Voucher</h4><p class="panel-sub">Pull Dhool & Sanwal Home material with Paid / Partial / Unpaid</p></div>
+              <div style="margin-top:10px;font-size:12px;font-weight:700;color:var(--indigo);">Open Material Form →</div>
             </div>
           </div>
-
-          <div class="two-col" style="margin-top:18px;">
+          <div class="two-col" style="margin-top:16px;">
             <div class="panel">
               <div class="panel-header">
-                <div>
-                  <h3 class="panel-title">Recent Posted Vouchers (<span id="dashVchCount">0</span>)</h3>
-                  <p class="panel-sub">Live postings across 9-digit COA accounts</p>
-                </div>
+                <div><h3 class="panel-title">Recent Posted Vouchers (<span id="dashVchCount">0</span>)</h3><p class="panel-sub">Live postings across 9-digit COA accounts</p></div>
                 <button type="button" class="btn btn-sm btn-primary no-print" onclick="startFreshVoucher()">+ Open Voucher Entry</button>
               </div>
               <div id="dashVoucherList"></div>
             </div>
-
             <div class="panel">
               <div class="panel-header">
-                <div>
-                  <h3 class="panel-title">Party & Guest Ledgers</h3>
-                  <p class="panel-sub">Individual balances & printable PDFs</p>
-                </div>
+                <div><h3 class="panel-title">Party & Guest Ledgers</h3><p class="panel-sub">Individual balances & printable PDFs</p></div>
                 <button type="button" class="btn btn-sm no-print" onclick="openPartyReport('ALL')">All PDFs</button>
               </div>
-              <div id="dashPartyList" style="max-height:460px;overflow-y:auto;padding-right:2px;"></div>
+              <div id="dashPartyList" style="max-height:440px;overflow-y:auto;"></div>
             </div>
           </div>
         </section>
@@ -1061,24 +427,23 @@
                 <button type="button" id="vModeBtn-neundra" class="btn" onclick="setVoucherMode('neundra')">2. Neundra & Gifts (01-05 / 02-07)</button>
                 <button type="button" id="vModeBtn-material" class="btn" onclick="setVoucherMode('material')">3. Project Material (03 / 04)</button>
               </div>
-              <button type="button" class="btn btn-indigo" onclick="openInlineCoaModal()">+ New 9-Digit Code</button>
+              <div class="btn-group">
+                <span id="editingVchBadge" class="badge" style="display:none;background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);"></span>
+                <button type="button" id="cancelEditBtn" class="btn btn-sm btn-rose" style="display:none;" onclick="cancelVoucherEdit()">✕ Cancel Edit</button>
+                <button type="button" class="btn btn-indigo" onclick="openInlineCoaModal()">+ New 9-Digit Code</button>
+              </div>
             </div>
           </div>
 
           <!-- Mode 1: Standard Dr/Cr -->
-          <div id="vForm-standard" class="panel" style="margin-top:18px;">
+          <div id="vForm-standard" class="panel enter-nav-form" style="margin-top:16px;">
             <div class="panel-header">
-              <div>
-                <h3 class="panel-title" style="color:var(--emerald);">Standard Multi-Line Dr / Cr Voucher</h3>
-                <p class="panel-sub">Post balanced Debit & Credit lines across any 9-digit account</p>
-              </div>
+              <div><h3 class="panel-title" style="color:var(--emerald);">Standard Multi-Line Dr / Cr Voucher</h3><p class="panel-sub">Code ya naam type kar ke search karein • Enter dabane se cursor agli active field mein jayega</p></div>
               <span id="stdBalanceBadge" class="badge badge-exp">Diff: PKR 0</span>
             </div>
-
-            <div class="form-grid" style="margin-bottom:16px;">
+            <div class="form-grid" style="margin-bottom:14px;">
               <div class="field"><label>Date</label><input id="stdDate" type="date" /></div>
-              <div class="field">
-                <label>Voucher Type</label>
+              <div class="field"><label>Voucher Type</label>
                 <select id="stdType">
                   <option value="Standard Dr/Cr Voucher">Standard Dr/Cr Voucher</option>
                   <option value="01 Income Receipt Voucher">01 Income Receipt Voucher</option>
@@ -1086,193 +451,140 @@
                 </select>
               </div>
               <div class="field"><label>Primary Party / Contact</label><input id="stdParty" type="text" placeholder="e.g. Muhammad Abbas Talib" /></div>
-              <div class="field">
-                <label>Payment Mode</label>
+              <div class="field"><label>Payment Mode</label>
                 <select id="stdPayMode">
                   <option value="Cash">Cash</option>
                   <option value="Bank">Bank Transfer</option>
                   <option value="JazzCash / EasyPaisa">JazzCash / EasyPaisa</option>
                 </select>
               </div>
-              <div class="field" style="grid-column: 1 / -1;"><label>Narration / General Note</label><input id="stdNarration" type="text" placeholder="Voucher summary..." /></div>
+              <div class="field" style="grid-column:1/-1;"><label>Narration / General Note</label><input id="stdNarration" type="text" placeholder="Voucher summary..." /></div>
             </div>
-
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-              <strong style="font-size:13px;">Voucher Lines</strong>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:8px;">
+              <strong style="font-size:13px;">Voucher Lines (Debit likhne par Credit mute aur Credit likhne par Debit mute)</strong>
               <div class="btn-group">
                 <button type="button" class="btn btn-sm" onclick="autoBalanceStdLines()">⚖️ Auto-Balance Last Line</button>
                 <button type="button" class="btn btn-sm btn-primary" onclick="addStdLine()">+ Add Line</button>
               </div>
             </div>
             <div id="stdLinesContainer"></div>
-
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
               <div style="font-weight:800;font-size:14px;">
-                <span style="color:var(--emerald);margin-right:18px;">Debit: <span id="stdDrTotal" class="mono">PKR 0</span></span>
+                <span style="color:var(--emerald);margin-right:16px;">Debit: <span id="stdDrTotal" class="mono">PKR 0</span></span>
                 <span style="color:var(--amber);">Credit: <span id="stdCrTotal" class="mono">PKR 0</span></span>
               </div>
-              <button type="button" class="btn btn-primary" onclick="submitStandardVoucher()">✓ Post Standard Voucher</button>
+              <button type="button" id="stdSubmitBtn" class="btn btn-primary" onclick="submitStandardVoucher()">✓ Post Standard Voucher</button>
             </div>
           </div>
 
           <!-- Mode 2: Neundra & Gifts -->
-          <div id="vForm-neundra" class="panel" style="margin-top:18px;display:none;">
+          <div id="vForm-neundra" class="panel enter-nav-form" style="margin-top:16px;display:none;">
             <div class="panel-header">
-              <div>
-                <h3 class="panel-title" style="color:var(--amber);">Neundra & Gifts Voucher (01-05 Income / 02-07 Expense)</h3>
-                <p class="panel-sub">Leya automatically posts as 01 Income; Deya automatically posts as 02 Expense</p>
-              </div>
+              <div><h3 class="panel-title" style="color:var(--amber);">Neundra & Gifts Voucher (01-05 Income / 02-07 Expense)</h3><p class="panel-sub">Leya mein ghair-zaroori khane mute rehte hain • Code/Event search & Enter navigation active</p></div>
             </div>
-
-            <div class="form-grid" style="margin-bottom:16px;">
+            <div class="form-grid" style="margin-bottom:14px;">
               <div class="field"><label>Date</label><input id="ndDate" type="date" /></div>
-              <div class="field">
-                <label>Transaction Flow (لیا / دیا)</label>
-                <select id="ndFlow" onchange="populateNeundraEvents()">
+              <div class="field"><label>Transaction Flow (لیا / دیا)</label>
+                <select id="ndFlow" onchange="onNeundraFlowChange()">
                   <option value="Leya">Leya — Received -> 01 Income (لیا / وصولی)</option>
                   <option value="Deya">Deya — Given -> 02 Expense (دیا / خرچہ)</option>
                 </select>
               </div>
-              <div class="field">
-                <label>Select Event / Head (تقریب)</label>
-                <select id="ndEventSelect"></select>
+              <div class="field" style="grid-column:span 2;">
+                <label>Search & Select Event / Code (تقریب یا کوڈ تلاش کریں)</label>
+                <input id="ndEventSearch" type="text" autocomplete="off" data-picker-type="ndEvent" placeholder="Type code or event..." onfocus="openCoaPicker('ndEvent')" oninput="filterCoaPicker('ndEvent')" />
+                <input id="ndEventCode" type="hidden" />
+                <div id="ndEventList" class="coa-dropdown-list"></div>
               </div>
-              <div class="field">
-                <label>Guest / Relative Name (شخص کا نام)</label>
-                <input id="ndGuestName" type="text" list="ndContactsList" placeholder="Select or type name..." />
-                <datalist id="ndContactsList"></datalist>
-              </div>
-              <div class="field"><label>Son Of (ولدیت)</label><input id="ndSonOf" type="text" placeholder="s/o..." /></div>
-              <div class="field"><label>Phone</label><input id="ndPhone" type="text" placeholder="0300-..." /></div>
-              <div class="field" style="grid-column: span 2;"><label>Address / Village</label><input id="ndAddress" type="text" placeholder="Sahjowal, Pattoki..." /></div>
+              <div class="field"><label>Guest / Relative Name</label><input id="ndGuestName" type="text" list="ndContactsList" placeholder="Select or type name..." /><datalist id="ndContactsList"></datalist></div>
+              <div class="field" id="ndFieldSonOf"><label>Son Of (ولدیت)</label><input id="ndSonOf" type="text" placeholder="s/o..." /></div>
+              <div class="field" id="ndFieldPhone"><label>Phone</label><input id="ndPhone" type="text" placeholder="0300-..." /></div>
+              <div class="field" id="ndFieldAddress"><label>Address / Village</label><input id="ndAddress" type="text" placeholder="Sahjowal, Pattoki..." /></div>
             </div>
-
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-              <strong style="font-size:13px;">Neundra & Gift Items (Cash, Salami, Mala, Sugar, Suji, Gift, Cloth)</strong>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:8px;">
+              <strong style="font-size:13px;">Neundra & Gift Items</strong>
               <button type="button" class="btn btn-sm btn-amber" onclick="addNeundraItem()">+ Add Item</button>
             </div>
             <div id="ndItemsContainer"></div>
-
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
-              <div style="font-weight:800;font-size:14.5px;color:var(--amber);">
-                Total Neundra / Gift Amount: <span id="ndTotalAmt" class="mono">PKR 0</span>
-              </div>
-              <button type="button" class="btn btn-amber" onclick="submitNeundraVoucher()">✓ Post Neundra Voucher</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
+              <div style="font-weight:800;font-size:14.5px;color:var(--amber);">Total Neundra / Gift Amount: <span id="ndTotalAmt" class="mono">PKR 0</span></div>
+              <button type="button" id="ndSubmitBtn" class="btn btn-amber" onclick="submitNeundraVoucher()">✓ Post Neundra Voucher</button>
             </div>
           </div>
 
           <!-- Mode 3: Material Purchase -->
-          <div id="vForm-material" class="panel" style="margin-top:18px;display:none;">
+          <div id="vForm-material" class="panel enter-nav-form" style="margin-top:16px;display:none;">
             <div class="panel-header">
-              <div>
-                <h3 class="panel-title" style="color:var(--indigo);">Project Material Purchase Voucher (03 Pull Dhool / 04 Sanwal Home)</h3>
-                <p class="panel-sub">Track material items, Paid / Partial / Unpaid status & expense clearing</p>
-              </div>
+              <div><h3 class="panel-title" style="color:var(--indigo);">Project Material Purchase Voucher (03 Pull Dhool / 04 Sanwal Home)</h3><p class="panel-sub">Searchable Project & Clearing Codes • Paid Amount muted unless Partial Paid</p></div>
             </div>
-
-            <div class="form-grid" style="margin-bottom:16px;">
+            <div class="form-grid" style="margin-bottom:14px;">
               <div class="field"><label>Purchase Date</label><input id="matDate" type="date" /></div>
-              <div class="field"><label>Project Account (03 / 04)</label><select id="matProjectSelect"></select></div>
+              <div class="field" style="grid-column:span 2;">
+                <label>Search Project Account (03 Pull Dhool / 04 Sanwal Home)</label>
+                <input id="matProjSearch" type="text" autocomplete="off" data-picker-type="matProj" placeholder="Type code or project..." onfocus="openCoaPicker('matProj')" oninput="filterCoaPicker('matProj')" />
+                <input id="matProjCode" type="hidden" />
+                <div id="matProjList" class="coa-dropdown-list"></div>
+              </div>
               <div class="field"><label>Vendor / Supplier Name</label><input id="matVendorName" type="text" placeholder="e.g. Arif Building Material Store" /></div>
-              <div class="field">
-                <label>Payment Status</label>
+              <div class="field"><label>Payment Status</label>
                 <select id="matStatus" onchange="recalcMaterialTotals()">
                   <option value="Paid">Paid (مکمل ادا)</option>
                   <option value="Partial Paid">Partial Paid (جزوی ادائیگی)</option>
                   <option value="Unpaid">Unpaid (ادھار / باقی)</option>
                 </select>
               </div>
-              <div class="field"><label>Paid Amount (PKR)</label><input id="matPaidInput" type="number" min="0" value="0" oninput="recalcMaterialTotals()" /></div>
-              <div class="field"><label>Payment Clearing Account</label><select id="matClearingSelect"></select></div>
-              <div class="field" style="grid-column: span 2;"><label>Bill No. / Narration</label><input id="matNarration" type="text" placeholder="Optional bill memo..." /></div>
+              <div class="field" id="matPaidFieldWrap"><label>Paid Amount (PKR)</label><input id="matPaidInput" type="number" min="0" value="0" oninput="recalcMaterialTotals()" /></div>
+              <div class="field" style="grid-column:span 2;">
+                <label>Search Payment Clearing Account</label>
+                <input id="matClrSearch" type="text" autocomplete="off" data-picker-type="matClr" placeholder="Search clearing code..." onfocus="openCoaPicker('matClr')" oninput="filterCoaPicker('matClr')" />
+                <input id="matClrCode" type="hidden" />
+                <div id="matClrList" class="coa-dropdown-list"></div>
+              </div>
+              <div class="field" style="grid-column:1/-1;"><label>Bill No. / Narration</label><input id="matNarration" type="text" placeholder="Optional bill memo..." /></div>
             </div>
-
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:8px;">
               <strong style="font-size:13px;">Material Items</strong>
               <button type="button" class="btn btn-sm btn-indigo" onclick="addMaterialItem()">+ Add Material</button>
             </div>
             <div id="matItemsContainer"></div>
-
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
               <div style="font-weight:800;font-size:13.5px;">
-                <span style="color:var(--indigo);margin-right:14px;">Total: <span id="matTotalLbl" class="mono">PKR 0</span></span>
-                <span style="color:var(--emerald);margin-right:14px;">Paid: <span id="matPaidLbl" class="mono">PKR 0</span></span>
+                <span style="color:var(--indigo);margin-right:12px;">Total: <span id="matTotalLbl" class="mono">PKR 0</span></span>
+                <span style="color:var(--emerald);margin-right:12px;">Paid: <span id="matPaidLbl" class="mono">PKR 0</span></span>
                 <span style="color:var(--rose);">Due: <span id="matDueLbl" class="mono">PKR 0</span></span>
               </div>
-              <button type="button" class="btn btn-indigo" onclick="submitMaterialVoucher()">✓ Post Material Voucher</button>
+              <button type="button" id="matSubmitBtn" class="btn btn-indigo" onclick="submitMaterialVoucher()">✓ Post Material Voucher</button>
             </div>
           </div>
 
           <!-- Posted Vouchers Register -->
-          <div class="panel" style="margin-top:18px;">
+          <div class="panel" style="margin-top:16px;">
             <div class="panel-header">
-              <div>
-                <h3 class="panel-title">Posted Vouchers Register (<span id="regVchCount">0</span>)</h3>
-                <p class="panel-sub">Complete history of recorded vouchers (PIN required to delete)</p>
-              </div>
-              <button type="button" class="btn btn-sm btn-rose" onclick="clearAllVouchersWithPin()">🗑️ Clear All Entries (Start Fresh)</button>
+              <div><h3 class="panel-title">Posted Vouchers Register (<span id="regVchCount">0</span>)</h3><p class="panel-sub">Har voucher ke saath Edit aur Delete button (PIN required)</p></div>
+              <button type="button" class="btn btn-sm btn-rose" onclick="clearAllVouchersWithPin()">🗑️ Clear All Entries</button>
             </div>
             <div id="registerVoucherList"></div>
           </div>
         </section>
 
-        <!-- TAB 3: CHART OF ACCOUNTS (367) -->
+        <!-- TAB 3: COA (367) -->
         <section id="tab-coa" class="tab-section" style="display:none;">
-          <div class="panel">
-            <div class="panel-header">
-              <div>
-                <h3 class="panel-title">Add New Account to 9-Digit COA (نیا اکاؤنٹ شامل کریں)</h3>
-                <p class="panel-sub">Create a new Main Head, Sub Head, Category, or Detail Account</p>
-              </div>
-            </div>
+          <div class="panel enter-nav-form">
+            <div class="panel-header"><div><h3 class="panel-title">Add New Account to 9-Digit COA</h3><p class="panel-sub">Create a new Main Head, Sub Head, Category, or Detail Account</p></div></div>
             <div class="form-grid">
-              <div class="field"><label>9-Digit Code (XX-YY-ZZ-AAA)</label><input id="newCoaCode" type="text" class="mono" placeholder="e.g. 02-07-01-081" /></div>
-              <div class="field"><label>Account Title (نام)</label><input id="newCoaTitle" type="text" placeholder="Account Name" /></div>
-              <div class="field"><label>Description (تفصیل)</label><input id="newCoaDesc" type="text" placeholder="Details..." /></div>
-              <div class="field">
-                <label>Nature</label>
-                <select id="newCoaType">
-                  <option value="Income">Income (آمدنی)</option>
-                  <option value="Expense">Expense (اخراجات)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Level</label>
-                <select id="newCoaLevel">
-                  <option value="Account">Account (Detail)</option>
-                  <option value="Sub-Sub Head">Sub-Sub Head (ZZ)</option>
-                  <option value="Sub Head">Sub Head (YY)</option>
-                  <option value="Main Head">Main Head (XX)</option>
-                </select>
-              </div>
-              <div class="field" style="display:flex;align-items:flex-end;">
-                <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;padding:9px;" onclick="addNewCoaFromTab()">+ Add Account</button>
-              </div>
+              <div class="field"><label>9-Digit Code</label><input id="newCoaCode" type="text" class="mono" placeholder="02-07-01-081" /></div>
+              <div class="field"><label>Account Title</label><input id="newCoaTitle" type="text" placeholder="Account Name" /></div>
+              <div class="field"><label>Description</label><input id="newCoaDesc" type="text" placeholder="Details..." /></div>
+              <div class="field"><label>Nature</label><select id="newCoaType"><option value="Income">Income</option><option value="Expense">Expense</option></select></div>
+              <div class="field"><label>Level</label><select id="newCoaLevel"><option value="Account">Account (Detail)</option><option value="Sub-Sub Head">Sub-Sub Head</option><option value="Sub Head">Sub Head</option><option value="Main Head">Main Head</option></select></div>
+              <div class="field" style="display:flex;align-items:flex-end;"><button type="button" class="btn btn-primary" style="width:100%;justify-content:center;padding:9px;" onclick="addNewCoaFromTab()">+ Add Account</button></div>
             </div>
           </div>
-
-          <div class="panel" style="margin-top:18px;">
-            <div class="panel-header">
-              <div>
-                <h3 class="panel-title">9-Digit Chart of Accounts (<span id="coaFilteredCount">0</span> / <span id="coaTotalCount">0</span>)</h3>
-                <p class="panel-sub">PIN required before editing, merging, or deleting any account</p>
-              </div>
-            </div>
+          <div class="panel" style="margin-top:16px;">
+            <div class="panel-header"><div><h3 class="panel-title">9-Digit Chart of Accounts (<span id="coaFilteredCount">0</span> / <span id="coaTotalCount">0</span>)</h3><p class="panel-sub">PIN required before editing, merging, or deleting any account</p></div></div>
             <div class="table-wrap">
               <table>
-                <thead>
-                  <tr>
-                    <th>Row</th>
-                    <th>9-Digit Code</th>
-                    <th>Title & Description (تفصیل)</th>
-                    <th>Nature</th>
-                    <th>Level</th>
-                    <th class="text-right">Debit</th>
-                    <th class="text-right">Credit</th>
-                    <th class="text-right">Balance</th>
-                    <th class="text-right">Actions</th>
-                  </tr>
-                </thead>
+                <thead><tr><th>Row</th><th>9-Digit Code</th><th>Title & Description</th><th>Nature</th><th>Level</th><th class="text-right">Debit</th><th class="text-right">Credit</th><th class="text-right">Balance</th><th class="text-right">Actions</th></tr></thead>
                 <tbody id="coaTableBody"></tbody>
               </table>
             </div>
@@ -1283,18 +595,14 @@
         <section id="tab-reports" class="tab-section" style="display:none;">
           <div class="panel no-print">
             <div class="panel-header">
-              <div>
-                <h3 class="panel-title">Printable & PDF Ledger Reports</h3>
-                <p class="panel-sub">Select Account Ledger, Party/Guest Ledger, Voucher Slip, or Main Head Summary</p>
-              </div>
+              <div><h3 class="panel-title">Printable & PDF Ledger Reports</h3><p class="panel-sub">Account Ledger, Party Ledger, Voucher Slip, or Main Head Summary</p></div>
               <div class="btn-group">
                 <button type="button" class="btn" onclick="printEnglishPDF()">🖨️ English PDF</button>
                 <button type="button" class="btn btn-primary urdu" style="padding:4px 14px;" onclick="printUrduNastaliqPDF()">🖨️ خالص نستعلیق اردو PDF</button>
               </div>
             </div>
             <div class="form-grid">
-              <div class="field">
-                <label>Report Type</label>
+              <div class="field"><label>Report Type</label>
                 <select id="repType" onchange="renderReportsTab()">
                   <option value="account">Individual 9-Digit Account Ledger</option>
                   <option value="party">Party / Guest Ledger (Leya vs Deya)</option>
@@ -1302,49 +610,31 @@
                   <option value="heads">Main Heads Summary (01 - 04)</option>
                 </select>
               </div>
-              <div class="field" id="repSelectorWrap" style="grid-column: span 3;">
-                <label id="repSelectorLabel">Select Item</label>
-                <select id="repSelector" onchange="renderReportsTab()"></select>
-              </div>
+              <div class="field" id="repSelectorWrap" style="grid-column:span 3;"><label id="repSelectorLabel">Select Item</label><select id="repSelector" onchange="renderReportsTab()"></select></div>
             </div>
           </div>
-
-          <div class="panel" id="reportOutputPanel" style="margin-top:18px;"></div>
+          <div class="panel" id="reportOutputPanel" style="margin-top:16px;"></div>
         </section>
 
         <!-- TAB 5: BACKUP -->
         <section id="tab-backup" class="tab-section" style="display:none;">
           <div class="two-col">
             <div class="panel">
-              <div class="panel-header">
-                <div>
-                  <h3 class="panel-title">Export & Restore Data (PC & Android)</h3>
-                  <p class="panel-sub">Download complete JSON backup or CSV ledger lines for Excel / Google Sheets</p>
-                </div>
-              </div>
+              <div class="panel-header"><div><h3 class="panel-title">Export & Restore Data</h3><p class="panel-sub">JSON backup ya CSV ledger lines download karein</p></div></div>
               <div class="btn-group">
                 <button type="button" class="btn btn-primary" onclick="exportJSON()">⬇️ Download JSON Backup</button>
-                <button type="button" class="btn" onclick="exportCSV()">📊 Export CSV for Excel</button>
+                <button type="button" class="btn" onclick="exportCSV()">📊 Export CSV</button>
                 <button type="button" class="btn btn-indigo" onclick="document.getElementById('importJsonFile').click()">⬆️ Restore JSON</button>
                 <input id="importJsonFile" type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
               </div>
-              <div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:10px;">
-                <button type="button" class="btn btn-rose btn-sm" onclick="clearAllVouchersWithPin()">🗑️ Clear All Entries (Start Fresh)</button>
+              <div style="margin-top:18px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="btn btn-rose btn-sm" onclick="clearAllVouchersWithPin()">🗑️ Clear All Entries</button>
                 <button type="button" class="btn btn-sm" onclick="resetDemoData()">⚠️ Reset to Default 367 COA</button>
               </div>
             </div>
-
             <div class="panel">
-              <div class="panel-header">
-                <div>
-                  <h3 class="panel-title">Vault PIN Security</h3>
-                  <p class="panel-sub">Yeh PIN app kholne aur kisi bhi entry ko edit/delete karne ke liye zaroori hoga</p>
-                </div>
-              </div>
-              <div class="field" style="margin-bottom:10px;">
-                <label>Vault PIN Code (Min 4 digits)</label>
-                <input id="settingsPinInput" type="text" inputmode="numeric" class="mono" value="1234" onchange="updatePinCode(this.value)" />
-              </div>
+              <div class="panel-header"><div><h3 class="panel-title">Vault PIN Security</h3><p class="panel-sub">App kholne aur Edit/Delete ke liye PIN</p></div></div>
+              <div class="field"><label>Vault PIN Code (Min 4 digits)</label><input id="settingsPinInput" type="text" inputmode="numeric" class="mono" value="1234" onchange="updatePinCode(this.value)" /></div>
             </div>
           </div>
         </section>
@@ -1352,7 +642,6 @@
     </div>
   </div>
 
-  <!-- Mobile Bottom Navigation -->
   <nav class="mobile-nav no-print">
     <div class="mobile-nav-grid">
       <button type="button" class="m-nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span>📊</span><span>Home</span></button>
@@ -1362,11 +651,7 @@
       <button type="button" class="m-nav-btn" data-tab="backup" onclick="switchTab('backup')"><span>☁️</span><span>Backup</span></button>
     </div>
   </nav>
-
   <script>
-    // =========================================================================
-    // 1. STORAGE KEYS & HEAD METADATA (9-DIGIT FORMAT: XX-YY-ZZ-AAA)
-    // =========================================================================
     var KEYS = {
       ACCOUNTS: 'kb_9digit_coa_v1',
       VOUCHERS: 'kb_9digit_vouchers_v1',
@@ -1375,15 +660,15 @@
     };
 
     var HEAD_META = {
-      '01': { prefix: '01', code: '01-00-00-000', title: 'Income (incl. Neundra Leya)', urdu: 'آمدنی و نیوندرا وصولی', css: 'hc-01' },
-      '02': { prefix: '02', code: '02-00-00-000', title: 'Expenses (incl. Neundra Deya)', urdu: 'اخراجات و نیوندرا ادائیگی', css: 'hc-02' },
-      '03': { prefix: '03', code: '03-00-00-000', title: 'Project Pull Dhool', urdu: 'پروجیکٹ پل دھول', css: 'hc-03' },
-      '04': { prefix: '04', code: '04-00-00-000', title: 'Project Sanwal Home', urdu: 'پروجیکٹ سنول ہوم', css: 'hc-04' }
+      '01': { code: '01-00-00-000', title: 'Income (incl. Neundra Leya)', urdu: 'آمدنی و نیوندرا وصولی', css: 'hc-01' },
+      '02': { code: '02-00-00-000', title: 'Expenses (incl. Neundra Deya)', urdu: 'اخراجات و نیوندرا ادائیگی', css: 'hc-02' },
+      '03': { code: '03-00-00-000', title: 'Project Pull Dhool', urdu: 'پروجیکٹ پل دھول', css: 'hc-03' },
+      '04': { code: '04-00-00-000', title: 'Project Sanwal Home', urdu: 'پروجیکٹ سنول ہوم', css: 'hc-04' }
     };
 
     function buildInitial367COA() {
       var base = [
-        [1, '01-00-00-000', 'Income', 'Main Head for salary, business, rental & Neundra received (Leya)', 'Income', 'Main Head', '', '', ''],
+        [1, '01-00-00-000', 'Income', 'Main Head for salary, business & Neundra received (Leya)', 'Income', 'Main Head', '', '', ''],
         [2, '01-01-00-000', 'Salary & Professional Income', 'Regular monthly salary and allowances', 'Income', 'Sub Head', '', '', ''],
         [3, '01-01-01-001', 'Monthly Salary — Muhammad Abbas Talib', 'Primary monthly salary credit', 'Income', 'Account', '', '', ''],
         [4, '01-01-01-002', 'Allowance, Bonus & Overtime', 'Annual bonus, incentives and overtime', 'Income', 'Account', '', '', ''],
@@ -1396,7 +681,6 @@
         [11, '01-05-01-002', 'Wedding - Sadia Abbas (Leya)', 'Wedding Neundra received', 'Income', 'Account', '', '', ''],
         [12, '01-05-01-003', 'Wedding - Nazia Abbas (Leya)', 'Wedding Neundra received', 'Income', 'Account', '', '', ''],
         [13, '01-05-01-004', 'Circumcision - Muhammad Aun (Leya)', 'Khatna ceremony Neundra received', 'Income', 'Account', '', '', ''],
-
         [14, '02-00-00-000', 'Expenses', 'Main Head for household, bills, instalments & Neundra given (Deya)', 'Expense', 'Main Head', '', '', ''],
         [15, '02-01-00-000', 'Utility Bills', 'Electricity, gas, internet and telecom bills', 'Expense', 'Sub Head', '', '', ''],
         [16, '02-01-01-001', 'WAPDA / Electricity Bill', 'LESCO / WAPDA domestic electricity meters', 'Expense', 'Account', '', 'Pattoki / Sahjowal', ''],
@@ -1421,7 +705,6 @@
         [35, '02-06-01-003', 'Plot Instalment', 'Residential plot instalment payments', 'Expense', 'Account', '', 'Pattoki', ''],
         [36, '02-06-01-004', 'Makkah Electronic Pattoki', 'Home appliances instalment account', 'Expense', 'Account', '', 'Pattoki', ''],
         [37, '02-06-01-005', 'Motorcycle / Appliance Instalment', 'Vehicle & electronics monthly qist', 'Expense', 'Account', '', '', ''],
-
         [38, '02-07-00-000', 'Neundrajaat & Gifts Given (Deya)', 'All Neundra, Salami & Gifts given on weddings/events', 'Expense', 'Sub Head', '', '', ''],
         [39, '02-07-01-001', 'Ayesha Birthday (Deya)', 'Gift/Neundra given', 'Expense', 'Account', '', '', ''],
         [40, '02-07-01-002', 'Birth of Zohaib (Deya)', 'Childbirth gift given', 'Expense', 'Account', '', '', ''],
@@ -1433,7 +716,6 @@
         [46, '02-07-01-008', 'Mehwish Ghafoor (Deya)', 'Neundra given', 'Expense', 'Account', '', '', ''],
         [47, '02-07-01-009', 'Umrah - Shamah (Deya)', 'Umrah gift given', 'Expense', 'Account', '', '', ''],
         [48, '02-07-01-010', 'Other Gifts & Neundra (Deya)', 'Miscellaneous Neundra Deya', 'Expense', 'Account', '', '', ''],
-
         [49, '03-00-00-000', 'Project Pull Dhool', 'Construction & development ledger for Pull Dhool', 'Expense', 'Main Head', '', 'Pull Dhool', ''],
         [50, '03-01-00-000', 'Pull Dhool Material & Supplies', 'Building material purchased for Pull Dhool', 'Expense', 'Sub Head', '', 'Pull Dhool', ''],
         [51, '03-01-01-001', 'Cement, Bricks, Bajri & Sand — Pull Dhool', 'Core grey structure material', 'Expense', 'Account', '', 'Pull Dhool', ''],
@@ -1441,7 +723,6 @@
         [53, '03-02-00-000', 'Pull Dhool Labour & Contractors', 'Masons, labourers and contractor payments', 'Expense', 'Sub Head', '', 'Pull Dhool', ''],
         [54, '03-02-01-001', 'Mason, Mazdoor & Labour — Pull Dhool', 'Daily & weekly labour wages', 'Expense', 'Account', '', 'Pull Dhool', ''],
         [55, '03-02-01-002', 'Cartage, Loading & Misc — Pull Dhool', 'Tractor trolley & loading unloading charges', 'Expense', 'Account', '', 'Pull Dhool', ''],
-
         [56, '04-00-00-000', 'Project Sanwal Home', 'Complete construction ledger for Sanwal Home', 'Expense', 'Main Head', '', 'Sanwal Home', ''],
         [57, '04-01-00-000', 'Sanwal Home Building Material', 'Material suppliers for Sanwal Home', 'Expense', 'Sub Head', '', 'Sanwal Home', ''],
         [58, '04-01-01-001', 'Arif Building Material Store Habibabad', 'Cement, bricks, sand and crush supplier', 'Expense', 'Account', '', 'Habibabad', ''],
@@ -1474,20 +755,16 @@
       ];
 
       var list = base.map(function(r) {
-        return {
-          rowNo: r[0], code: r[1], title: r[2], description: r[3],
-          type: r[4], level: r[5], sonOf: r[6], address: r[7], phone: r[8]
-        };
+        return { rowNo: r[0], code: r[1], title: r[2], description: r[3], type: r[4], level: r[5], sonOf: r[6], address: r[7], phone: r[8] };
       });
 
       var nextRow = list.length + 1;
       for (var w = 0; w < weddings.length; w++) {
-        var seqStr = String(11 + w).padStart(3, '0');
         list.push({
           rowNo: nextRow++,
-          code: '02-07-01-' + seqStr,
+          code: '02-07-01-' + String(11 + w).padStart(3, '0'),
           title: weddings[w] + ' (Deya)',
-          description: 'Wedding event Neundra given (Expense)',
+          description: 'Wedding event Neundra given',
           type: 'Expense',
           level: 'Account',
           sonOf: '', address: '', phone: ''
@@ -1495,8 +772,12 @@
       }
 
       list.push({
-        rowNo: nextRow++, code: '01-05-02-000', title: 'Neundrajaat Relatives & Contacts Directory',
-        description: 'Community & family contacts directory', type: 'Income', level: 'Sub-Sub Head',
+        rowNo: nextRow++,
+        code: '01-05-02-000',
+        title: 'Neundrajaat Relatives & Contacts Directory',
+        description: 'Community & family contacts directory',
+        type: 'Income',
+        level: 'Sub-Sub Head',
         sonOf: '', address: '', phone: ''
       });
 
@@ -1516,8 +797,13 @@
         list.push({
           rowNo: nextRow++,
           code: '01-05-02-' + String(n + 1).padStart(3, '0'),
-          title: named[n][0], description: named[n][1], type: 'Income', level: 'Account',
-          sonOf: named[n][2], address: named[n][3], phone: named[n][4]
+          title: named[n][0],
+          description: named[n][1],
+          type: 'Income',
+          level: 'Account',
+          sonOf: named[n][2],
+          address: named[n][3],
+          phone: named[n][4]
         });
       }
 
@@ -1537,31 +823,28 @@
       }
 
       var fillers = [
-        ['01', '01-03-01', 'Savings & Profit', 'Income', 'Bank / Cash'],
-        ['02', '02-08-01', 'Charity, Zakat & Social', 'Expense', 'Pattoki / Kasur'],
-        ['03', '03-03-01', 'Pull Dhool Finishing', 'Expense', 'Pull Dhool'],
-        ['04', '04-04-01', 'Sanwal Home Finishing', 'Expense', 'Sanwal Home']
+        ['01-03-01', 'Savings & Profit', 'Income', 'Bank / Cash'],
+        ['02-08-01', 'Charity, Zakat & Social', 'Expense', 'Pattoki / Kasur'],
+        ['03-03-01', 'Pull Dhool Finishing', 'Expense', 'Pull Dhool'],
+        ['04-04-01', 'Sanwal Home Finishing', 'Expense', 'Sanwal Home']
       ];
       var fCount = 1;
       while (list.length < 367) {
         var f = fillers[fCount % fillers.length];
         list.push({
           rowNo: nextRow++,
-          code: f[1] + '-' + String(fCount).padStart(3, '0'),
-          title: f[2] + ' Item #' + fCount,
-          description: 'Sub-ledger detail for ' + f[2],
-          type: f[3],
+          code: f[0] + '-' + String(fCount).padStart(3, '0'),
+          title: f[1] + ' Item #' + fCount,
+          description: 'Sub-ledger detail for ' + f[1],
+          type: f[2],
           level: 'Account',
-          sonOf: '', address: f[4], phone: ''
+          sonOf: '', address: f[3], phone: ''
         });
         fCount++;
       }
       return list.slice(0, 367);
     }
 
-    // =========================================================================
-    // 2. APPLICATION STATE, STORAGE & PIN SECURITY GATE
-    // =========================================================================
     function loadJSON(key, fallback) {
       try {
         var raw = localStorage.getItem(key);
@@ -1570,6 +853,7 @@
         return fallback;
       }
     }
+
     function saveJSON(key, val) {
       try {
         localStorage.setItem(key, JSON.stringify(val));
@@ -1585,6 +869,7 @@
       headFilter: 'ALL',
       searchQuery: '',
       voucherMode: 'standard',
+      editingVoucherId: null,
       stdLines: [],
       ndItems: [],
       matItems: [],
@@ -1593,8 +878,7 @@
 
     function formatPKR(num) {
       var n = Math.round(Number(num) || 0);
-      var sign = n < 0 ? '-' : '';
-      return sign + 'PKR ' + Math.abs(n).toLocaleString('en-US');
+      return (n < 0 ? '-' : '') + 'PKR ' + Math.abs(n).toLocaleString('en-US');
     }
 
     function showToast(msg, bg) {
@@ -1602,22 +886,24 @@
       el.textContent = msg;
       el.style.background = bg || '#059669';
       el.classList.add('show');
-      setTimeout(function() { el.classList.remove('show'); }, 3200);
+      setTimeout(function() { el.classList.remove('show'); }, 3000);
     }
 
     function escHtml(str) {
       return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    // Security Gate for Delete / Edit / Merge / Clear All
     function requestPinAction(title, desc, callback) {
       state.pendingAction = callback;
       document.getElementById('pinConfirmTitle').textContent = title;
       document.getElementById('pinConfirmDesc').textContent = desc;
       document.getElementById('pinConfirmInput').value = '';
       openModal('pinConfirmModal');
-      setTimeout(function() { document.getElementById('pinConfirmInput').focus(); }, 80);
+      setTimeout(function() { document.getElementById('pinConfirmInput').focus(); }, 70);
     }
 
     function closePinConfirm() {
@@ -1626,9 +912,8 @@
     }
 
     function submitPinConfirm() {
-      var entered = document.getElementById('pinConfirmInput').value.trim();
-      if (entered !== state.pin) {
-        showToast('❌ Galat PIN Code! Amal mansookh kar diya gaya.', '#e11d48');
+      if (document.getElementById('pinConfirmInput').value.trim() !== state.pin) {
+        showToast('❌ Galat PIN Code!', '#e11d48');
         document.getElementById('pinConfirmInput').value = '';
         return;
       }
@@ -1637,21 +922,160 @@
       if (typeof fn === 'function') fn();
     }
 
-    // =========================================================================
-    // 3. LEDGER CALCULATION ENGINE
-    // =========================================================================
+    // Enter Key Navigation Skipping Muted/Disabled Fields
+    document.addEventListener('keydown', function(e) {
+      if (e.key !== 'Enter') return;
+      var target = e.target;
+      if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'SELECT')) return;
+      if (target.closest('.modal-backdrop') || target.id === 'globalSearch') return;
+      var formContainer = target.closest('.enter-nav-form');
+      if (!formContainer) return;
+      e.preventDefault();
+      if (target.dataset && target.dataset.pickerType) {
+        selectFirstVisiblePickerItem(target.dataset.pickerType, target.dataset.pickerIdx);
+      }
+      document.querySelectorAll('.coa-dropdown-list').forEach(function(d) { d.classList.remove('open'); });
+      var focusables = Array.prototype.slice.call(
+        formContainer.querySelectorAll('input:not([type="hidden"]):not(:disabled), select:not(:disabled), button[id$="SubmitBtn"]')
+      ).filter(function(el) {
+        if (el.offsetParent === null) return false;
+        var fld = el.closest('.field');
+        return !(fld && fld.classList.contains('muted-field'));
+      });
+      var curIdx = focusables.indexOf(target);
+      if (curIdx > -1 && curIdx + 1 < focusables.length) {
+        var nextEl = focusables[curIdx + 1];
+        nextEl.focus();
+        if (nextEl.tagName === 'INPUT' && nextEl.type !== 'date') {
+          try { nextEl.select(); } catch (err) {}
+        }
+      }
+    });
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.field')) {
+        document.querySelectorAll('.coa-dropdown-list').forEach(function(d) { d.classList.remove('open'); });
+      }
+    });
+
+    // Searchable COA Code Picker
+    function getFilteredAccountsByQuery(prefixFilter, queryStr) {
+      var q = (queryStr || '').trim().toLowerCase();
+      return state.accounts.filter(function(a) {
+        if (a.level !== 'Account') return false;
+        if (prefixFilter) {
+          if (Array.isArray(prefixFilter)) {
+            if (!prefixFilter.some(function(p) { return a.code.indexOf(p) === 0; })) return false;
+          } else if (a.code.indexOf(prefixFilter) !== 0) {
+            return false;
+          }
+        }
+        if (!q) return true;
+        return a.code.toLowerCase().indexOf(q) !== -1 ||
+               a.title.toLowerCase().indexOf(q) !== -1 ||
+               (a.description || '').toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 60);
+    }
+
+    function buildPickerItemsHtml(accs, fnName, extraIdx) {
+      if (!accs.length) {
+        return '<div class="coa-opt-item" style="color:var(--rose);">Koi code nahi mila — "+ New 9-Digit Code" se banayein</div>';
+      }
+      return accs.map(function(a, i) {
+        var idxArg = (extraIdx !== undefined && extraIdx !== null) ? (extraIdx + ', ') : '';
+        return '<div class="coa-opt-item' + (i === 0 ? ' active-opt' : '') + '" data-code="' + escHtml(a.code) + '" onmousedown="' + fnName + '(' + idxArg + '\'' + escHtml(a.code) + '\')">' +
+          '<span class="coa-opt-code">[' + escHtml(a.code) + ']</span>' +
+          '<span style="font-weight:700;">' + escHtml(a.title) + '</span>' +
+        '</div>';
+      }).join('');
+    }
+
+    function openStdLinePicker(idx) {
+      document.querySelectorAll('.coa-dropdown-list').forEach(function(d) { d.classList.remove('open'); });
+      var inp = document.getElementById('stdLineSearch-' + idx);
+      var listEl = document.getElementById('stdLineList-' + idx);
+      if (!inp || !listEl) return;
+      inp.select();
+      listEl.innerHTML = buildPickerItemsHtml(getFilteredAccountsByQuery('', ''), 'pickStdLineCode', idx);
+      listEl.classList.add('open');
+    }
+
+    function filterStdLinePicker(idx) {
+      var inp = document.getElementById('stdLineSearch-' + idx);
+      var listEl = document.getElementById('stdLineList-' + idx);
+      listEl.innerHTML = buildPickerItemsHtml(getFilteredAccountsByQuery('', inp.value), 'pickStdLineCode', idx);
+      listEl.classList.add('open');
+    }
+
+    function pickStdLineCode(idx, code) {
+      var acc = state.accounts.find(function(a) { return a.code === code; });
+      if (!acc) return;
+      state.stdLines[idx].code = acc.code;
+      var inp = document.getElementById('stdLineSearch-' + idx);
+      var listEl = document.getElementById('stdLineList-' + idx);
+      if (inp) inp.value = '[' + acc.code + '] ' + acc.title;
+      if (listEl) listEl.classList.remove('open');
+    }
+
+    function getPrefixForNamedPicker(type) {
+      if (type === 'ndEvent') return (document.getElementById('ndFlow').value === 'Leya') ? '01-05-' : '02-07-';
+      if (type === 'matProj') return ['03-', '04-'];
+      if (type === 'matClr') return '02-03-';
+      return '';
+    }
+
+    function openCoaPicker(type) {
+      document.querySelectorAll('.coa-dropdown-list').forEach(function(d) { d.classList.remove('open'); });
+      var inp = document.getElementById(type + 'Search');
+      var listEl = document.getElementById(type + 'List');
+      if (!inp || !listEl) return;
+      inp.select();
+      listEl.innerHTML = buildPickerItemsHtml(getFilteredAccountsByQuery(getPrefixForNamedPicker(type), ''), 'pickNamedCoa_' + type, null);
+      listEl.classList.add('open');
+    }
+
+    function filterCoaPicker(type) {
+      var inp = document.getElementById(type + 'Search');
+      var listEl = document.getElementById(type + 'List');
+      listEl.innerHTML = buildPickerItemsHtml(getFilteredAccountsByQuery(getPrefixForNamedPicker(type), inp.value), 'pickNamedCoa_' + type, null);
+      listEl.classList.add('open');
+    }
+
+    function applyNamedCoaSelection(type, code) {
+      var acc = state.accounts.find(function(a) { return a.code === code; });
+      if (!acc) return;
+      document.getElementById(type + 'Code').value = acc.code;
+      document.getElementById(type + 'Search').value = '[' + acc.code + '] ' + acc.title;
+      document.getElementById(type + 'List').classList.remove('open');
+    }
+
+    function pickNamedCoa_ndEvent(c) { applyNamedCoaSelection('ndEvent', c); }
+    function pickNamedCoa_matProj(c) { applyNamedCoaSelection('matProj', c); }
+    function pickNamedCoa_matClr(c) { applyNamedCoaSelection('matClr', c); }
+
+    function selectFirstVisiblePickerItem(pType, pIdx) {
+      if (pType === 'stdLine') {
+        var el = document.getElementById('stdLineList-' + pIdx);
+        if (el && el.classList.contains('open')) {
+          var f = el.querySelector('.coa-opt-item[data-code]');
+          if (f) pickStdLineCode(Number(pIdx), f.getAttribute('data-code'));
+        }
+      } else {
+        var el2 = document.getElementById(pType + 'List');
+        if (el2 && el2.classList.contains('open')) {
+          var f2 = el2.querySelector('.coa-opt-item[data-code]');
+          if (f2) applyNamedCoaSelection(pType, f2.getAttribute('data-code'));
+        }
+      }
+    }
+
     function computeLedger() {
-      var accMap = {};
-      var codeStats = {};
-      var headStats = {
+      var accMap = {}, codeStats = {}, headStats = {
         '01': { debit: 0, credit: 0, net: 0, count: 0 },
         '02': { debit: 0, credit: 0, net: 0, count: 0 },
         '03': { debit: 0, credit: 0, net: 0, count: 0 },
         '04': { debit: 0, credit: 0, net: 0, count: 0 }
-      };
-      var partyMap = {};
-      var grandDr = 0;
-      var grandCr = 0;
+      }, partyMap = {}, grandDr = 0, grandCr = 0;
 
       state.accounts.forEach(function(a) {
         accMap[a.code] = a;
@@ -1660,13 +1084,10 @@
 
       state.vouchers.forEach(function(v) {
         (v.lines || []).forEach(function(ln) {
-          var dr = Number(ln.debit) || 0;
-          var cr = Number(ln.credit) || 0;
+          var dr = Number(ln.debit) || 0, cr = Number(ln.credit) || 0;
           if (dr === 0 && cr === 0) return;
-
           grandDr += dr;
           grandCr += cr;
-
           var acc = accMap[ln.code] || { code: ln.code, title: ln.title || ln.code, type: 'Expense' };
           var pref = (ln.code || '02').split('-')[0];
           if (headStats[pref]) {
@@ -1675,7 +1096,6 @@
             headStats[pref].net += (dr - cr);
             headStats[pref].count += 1;
           }
-
           if (!codeStats[ln.code]) codeStats[ln.code] = { debit: 0, credit: 0, net: 0, entries: [] };
           codeStats[ln.code].debit += dr;
           codeStats[ln.code].credit += cr;
@@ -1726,9 +1146,6 @@
       };
     }
 
-    // =========================================================================
-    // 4. NAVIGATION, THEME & LOCK
-    // =========================================================================
     function switchTab(tabId) {
       state.activeTab = tabId;
       document.querySelectorAll('.tab-section').forEach(function(sec) {
@@ -1740,12 +1157,41 @@
       renderAll();
     }
 
+    function setEditingState(vId) {
+      state.editingVoucherId = vId || null;
+      var badge = document.getElementById('editingVchBadge');
+      var cancelBtn = document.getElementById('cancelEditBtn');
+      var stdBtn = document.getElementById('stdSubmitBtn');
+      var ndBtn = document.getElementById('ndSubmitBtn');
+      var matBtn = document.getElementById('matSubmitBtn');
+      if (vId) {
+        badge.style.display = 'inline-flex';
+        badge.textContent = '✏️ Editing: ' + vId;
+        cancelBtn.style.display = 'inline-flex';
+        stdBtn.textContent = '✓ Update Standard Voucher';
+        ndBtn.textContent = '✓ Update Neundra Voucher';
+        matBtn.textContent = '✓ Update Material Voucher';
+      } else {
+        badge.style.display = 'none';
+        cancelBtn.style.display = 'none';
+        stdBtn.textContent = '✓ Post Standard Voucher';
+        ndBtn.textContent = '✓ Post Neundra Voucher';
+        matBtn.textContent = '✓ Post Material Voucher';
+      }
+    }
+
+    function cancelVoucherEdit() {
+      setEditingState(null);
+      initVoucherForms();
+      showToast('Edit mansookh kar diya gaya.');
+    }
+
     function startFreshVoucher() {
       switchTab('voucher');
+      setEditingState(null);
       setVoucherMode('standard');
       initVoucherForms();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast('Naya Voucher Form tayyar hai!');
     }
 
     function toggleDarkMode() {
@@ -1757,17 +1203,16 @@
     function lockVault() {
       document.getElementById('unlockPinInput').value = '';
       document.getElementById('lockScreen').classList.add('open');
-      setTimeout(function() { document.getElementById('unlockPinInput').focus(); }, 80);
+      setTimeout(function() { document.getElementById('unlockPinInput').focus(); }, 70);
     }
 
     function unlockVault() {
-      var val = document.getElementById('unlockPinInput').value.trim();
-      if (val === state.pin) {
+      if (document.getElementById('unlockPinInput').value.trim() === state.pin) {
         document.getElementById('lockScreen').classList.remove('open');
         document.getElementById('unlockPinInput').value = '';
         showToast('Khata Vault Unlocked!');
       } else {
-        showToast('❌ Galat PIN code! Dobara koshish karein.', '#e11d48');
+        showToast('❌ Galat PIN code!', '#e11d48');
         document.getElementById('unlockPinInput').value = '';
       }
     }
@@ -1775,7 +1220,7 @@
     function updatePinCode(newPin) {
       if (newPin && newPin.trim().length >= 4) {
         var clean = newPin.trim();
-        requestPinAction('Change Vault PIN', 'Naya PIN (' + clean + ') mehfooz karne ke liye purana PIN darj karein:', function() {
+        requestPinAction('Change Vault PIN', 'Naya PIN mehfooz karne ke liye purana PIN darj karein:', function() {
           state.pin = clean;
           saveJSON(KEYS.PIN, state.pin);
           showToast('✓ Vault PIN tabdeel ho gaya!');
@@ -1805,82 +1250,65 @@
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    // =========================================================================
-    // 5. DASHBOARD RENDERING
-    // =========================================================================
     function renderDashboard(ledger) {
       document.getElementById('sideTotalDr').textContent = formatPKR(ledger.grandDr);
       document.getElementById('sideTotalCr').textContent = formatPKR(ledger.grandCr);
-      document.getElementById('navCoaLabel').textContent = 'COA (' + state.accounts.length + ')';
+      document.getElementById('navCoaLabel').textContent = '🗂️ COA (' + state.accounts.length + ')';
 
       var cardsHtml = '';
       ['01', '02', '03', '04'].forEach(function(pref) {
-        var m = HEAD_META[pref];
-        var st = ledger.headStats[pref];
+        var m = HEAD_META[pref], st = ledger.headStats[pref];
         var displayBal = (pref === '01') ? (st.credit - st.debit) : (st.debit - st.credit);
         cardsHtml += '<div class="head-card ' + m.css + '" onclick="setHeadFilter(\'' + pref + '\');switchTab(\'coa\')">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-            '<span class="code-tag mono">' + m.code + '</span>' +
-            '<span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.16);padding:2px 8px;border-radius:99px;">' + st.count + ' lines</span>' +
-          '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;"><span class="code-tag mono">' + m.code + '</span><span style="font-size:10.5px;font-weight:700;background:rgba(255,255,255,0.16);padding:2px 7px;border-radius:99px;">' + st.count + ' lines</span></div>' +
           '<h3>' + escHtml(m.title) + '</h3>' +
-          '<div class="urdu" style="font-size:13px;opacity:0.95;">' + m.urdu + '</div>' +
+          '<div class="urdu" style="font-size:12.5px;">' + m.urdu + '</div>' +
           '<div class="amount mono">' + formatPKR(displayBal) + '</div>' +
           '<div class="sub-metrics mono">Dr: ' + formatPKR(st.debit) + ' • Cr: ' + formatPKR(st.credit) + '</div>' +
         '</div>';
       });
       document.getElementById('dashboardHeadCards').innerHTML = cardsHtml;
-
       document.getElementById('dashVchCount').textContent = state.vouchers.length;
       document.getElementById('dashVoucherList').innerHTML = renderVoucherCardsHtml(state.vouchers.slice(0, 8), false);
 
-      var partyHtml = '';
-      if (ledger.parties.length === 0) {
-        partyHtml = '<p class="panel-sub">Abhi koi party entry maujood nahi hai.</p>';
-      } else {
-        ledger.parties.forEach(function(p) {
-          partyHtml += '<div class="vch-item" style="border-left-color:var(--indigo);padding:11px 13px;">' +
-            '<div class="vch-top">' +
-              '<div><strong style="font-size:13.5px;">' + escHtml(p.partyName) + '</strong>' +
-              '<div class="panel-sub">' + escHtml(p.sonOf ? 's/o ' + p.sonOf + ' • ' : '') + escHtml(p.phone || p.address || '') + '</div></div>' +
-              '<div class="text-right"><div class="mono" style="font-weight:800;font-size:13px;margin-bottom:4px;">' + formatPKR(Math.abs(p.net)) + '</div>' +
-              '<button type="button" class="btn btn-sm no-print" onclick="openPartyReport(\'' + escHtml(p.partyName).replace(/'/g, "\\'") + '\')">Ledger PDF</button></div>' +
-            '</div>' +
-          '</div>';
-        });
-      }
+      var partyHtml = !ledger.parties.length
+        ? '<p class="panel-sub">Abhi koi party entry maujood nahi hai.</p>'
+        : ledger.parties.map(function(p) {
+            return '<div class="vch-item" style="border-left-color:var(--indigo);padding:10px 12px;">' +
+              '<div class="vch-top">' +
+                '<div><strong style="font-size:13px;">' + escHtml(p.partyName) + '</strong><div class="panel-sub">' + escHtml(p.sonOf ? 's/o ' + p.sonOf + ' • ' : '') + escHtml(p.phone || p.address || '') + '</div></div>' +
+                '<div class="text-right"><div class="mono" style="font-weight:800;font-size:12.5px;margin-bottom:3px;">' + formatPKR(Math.abs(p.net)) + '</div><button type="button" class="btn btn-sm no-print" onclick="openPartyReport(\'' + escHtml(p.partyName).replace(/'/g, "\\'") + '\')">Ledger PDF</button></div>' +
+              '</div>' +
+            '</div>';
+          }).join('');
       document.getElementById('dashPartyList').innerHTML = partyHtml;
     }
 
-    function renderVoucherCardsHtml(vList, allowDelete) {
+    function renderVoucherCardsHtml(vList, allowManage) {
       if (!vList.length) return '<p class="panel-sub">Koi voucher maujood nahi hai. Upar se nayi entry darj karein.</p>';
       return vList.map(function(v) {
         var totalDr = (v.lines || []).reduce(function(s, l) { return s + (Number(l.debit) || 0); }, 0);
         var tags = (v.lines || []).map(function(l) {
-          var side = l.debit > 0 ? ('Dr ' + Number(l.debit).toLocaleString()) : ('Cr ' + Number(l.credit).toLocaleString());
-          return '<span class="vch-tag mono">' + escHtml(l.code) + ' (' + side + ')</span>';
+          return '<span class="vch-tag mono">' + escHtml(l.code) + ' (' + (l.debit > 0 ? 'Dr ' + Number(l.debit).toLocaleString() : 'Cr ' + Number(l.credit).toLocaleString()) + ')</span>';
         }).join('');
-        var delBtn = allowDelete
-          ? ' <button type="button" class="btn btn-sm btn-rose" onclick="deleteVoucher(\'' + v.id + '\')">Delete</button>'
+        var manageBtns = allowManage
+          ? ' <button type="button" class="btn btn-sm" onclick="editVoucherWithPin(\'' + v.id + '\')">Edit</button>' +
+            ' <button type="button" class="btn btn-sm btn-rose" onclick="deleteVoucher(\'' + v.id + '\')">Delete</button>'
           : '';
         return '<div class="vch-item">' +
           '<div class="vch-top">' +
-            '<div><span class="mono" style="font-weight:800;color:var(--emerald);">' + escHtml(v.id) + '</span> ' +
-            '<span class="panel-sub">• ' + escHtml(v.date) + ' • <strong>' + escHtml(v.voucherType) + '</strong></span></div>' +
-            '<div><strong class="mono" style="margin-right:8px;">' + formatPKR(totalDr) + '</strong>' +
-            '<button type="button" class="btn btn-sm no-print" onclick="openVoucherSlipReport(\'' + v.id + '\')">Slip PDF</button>' + delBtn + '</div>' +
+            '<div><span class="mono" style="font-weight:800;color:var(--emerald);">' + escHtml(v.id) + '</span> <span class="panel-sub">• ' + escHtml(v.date) + ' • <strong>' + escHtml(v.voucherType) + '</strong></span></div>' +
+            '<div><strong class="mono" style="margin-right:7px;">' + formatPKR(totalDr) + '</strong><button type="button" class="btn btn-sm no-print" onclick="openVoucherSlipReport(\'' + v.id + '\')">Slip PDF</button>' + manageBtns + '</div>' +
           '</div>' +
-          '<div style="font-size:12.5px;margin-top:5px;">' + escHtml(v.narration || '') + ' • Party: <strong>' + escHtml(v.partyName) + '</strong></div>' +
+          '<div style="font-size:12px;margin-top:4px;">' + escHtml(v.narration || '') + ' • Party: <strong>' + escHtml(v.partyName) + '</strong></div>' +
           '<div class="vch-tags">' + tags + '</div>' +
         '</div>';
       }).join('');
     }
 
-    // =========================================================================
-    // 6. VOUCHER FEEDING (STANDARD, NEUNDRA 01-05/02-07, MATERIAL 03/04)
-    // =========================================================================
     function openVoucherSubMode(mode) {
       switchTab('voucher');
+      setEditingState(null);
       setVoucherMode(mode);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1889,33 +1317,21 @@
       state.voucherMode = mode;
       ['standard', 'neundra', 'material'].forEach(function(m) {
         document.getElementById('vForm-' + m).style.display = (m === mode) ? 'block' : 'none';
-        var btn = document.getElementById('vModeBtn-' + m);
-        btn.className = 'btn' + (m === mode ? (m === 'standard' ? ' btn-primary' : m === 'neundra' ? ' btn-amber' : ' btn-indigo') : '');
+        document.getElementById('vModeBtn-' + m).className = 'btn' + (m === mode ? (m === 'standard' ? ' btn-primary' : m === 'neundra' ? ' btn-amber' : ' btn-indigo') : '');
       });
     }
 
     function getDetailAccounts(prefixFilter) {
       return state.accounts.filter(function(a) {
-        if (a.level !== 'Account') return false;
-        if (!prefixFilter) return true;
-        return a.code.indexOf(prefixFilter) === 0;
+        return a.level === 'Account' && (!prefixFilter || a.code.indexOf(prefixFilter) === 0);
       });
     }
 
     function initVoucherForms() {
       var today = new Date().toISOString().slice(0, 10);
-      document.getElementById('stdDate').value = today;
-      document.getElementById('ndDate').value = today;
-      document.getElementById('matDate').value = today;
-
-      document.getElementById('stdParty').value = '';
-      document.getElementById('stdNarration').value = '';
-      document.getElementById('ndGuestName').value = '';
-      document.getElementById('ndSonOf').value = '';
-      document.getElementById('ndPhone').value = '';
-      document.getElementById('ndAddress').value = '';
-      document.getElementById('matVendorName').value = '';
-      document.getElementById('matNarration').value = '';
+      ['stdDate', 'ndDate', 'matDate'].forEach(function(id) { document.getElementById(id).value = today; });
+      ['stdParty', 'stdNarration', 'ndGuestName', 'ndSonOf', 'ndPhone', 'ndAddress', 'matVendorName', 'matNarration'].forEach(function(id) { document.getElementById(id).value = ''; });
+      document.getElementById('matStatus').value = 'Paid';
 
       state.stdLines = [
         { id: 1, code: '02-01-01-001', memo: '', debit: 0, credit: 0 },
@@ -1924,15 +1340,15 @@
       renderStdLines();
 
       state.ndItems = [
-        { id: 1, name: 'Neundra (نیوندرا)', type: 'Cash', qty: '1', uom: 'PKR', amount: 0, remarks: '' },
-        { id: 2, name: 'Salami (سلامی)', type: 'Cash', qty: '1', uom: 'PKR', amount: 0, remarks: '' },
-        { id: 3, name: 'Mala / Haar (مالا / ہار)', type: 'Garland', qty: '1', uom: 'Pcs', amount: 0, remarks: '' },
-        { id: 4, name: 'Sugar (چینی)', type: 'Grocery', qty: '', uom: 'Kg', amount: 0, remarks: '' },
-        { id: 5, name: 'Suji (سوجی)', type: 'Grocery', qty: '', uom: 'Kg', amount: 0, remarks: '' },
-        { id: 6, name: 'Gift (گفٹ)', type: 'Gift Box', qty: '1', uom: 'Box', amount: 0, remarks: '' },
-        { id: 7, name: 'Cloth / Suit (کپڑا / سوٹ)', type: 'Unstitched', qty: '1', uom: 'Suit', amount: 0, remarks: '' }
+        { id: 1, name: 'Neundra (نیوندرا)', type: 'Cash', qty: '1', uom: 'PKR', amount: 0 },
+        { id: 2, name: 'Salami (سلامی)', type: 'Cash', qty: '1', uom: 'PKR', amount: 0 },
+        { id: 3, name: 'Mala / Haar (مالا)', type: 'Garland', qty: '1', uom: 'Pcs', amount: 0 },
+        { id: 4, name: 'Sugar (چینی)', type: 'Grocery', qty: '', uom: 'Kg', amount: 0 },
+        { id: 5, name: 'Suji (سوجی)', type: 'Grocery', qty: '', uom: 'Kg', amount: 0 },
+        { id: 6, name: 'Gift (گفٹ)', type: 'Gift Box', qty: '1', uom: 'Box', amount: 0 },
+        { id: 7, name: 'Cloth / Suit (کپڑا)', type: 'Unstitched', qty: '1', uom: 'Suit', amount: 0 }
       ];
-      populateNeundraEvents();
+      onNeundraFlowChange();
       renderNeundraItems();
 
       state.matItems = [
@@ -1943,29 +1359,159 @@
       renderMaterialItems();
     }
 
-    function renderStdLines() {
-      var opts = getDetailAccounts('').map(function(a) {
-        return '<option value="' + escHtml(a.code) + '">[' + escHtml(a.code) + '] ' + escHtml(a.title) + '</option>';
-      }).join('');
+    function editVoucherWithPin(vId) {
+      var v = state.vouchers.find(function(item) { return item.id === vId; });
+      if (!v) return;
+      requestPinAction('Voucher Edit Karein? (' + vId + ')', 'Is voucher mein tarmim karne ke liye apna Vault PIN darj karein:', function() {
+        loadVoucherIntoFormForEdit(v);
+      });
+    }
 
-      var html = state.stdLines.map(function(ln, idx) {
+    function loadVoucherIntoFormForEdit(v) {
+      switchTab('voucher');
+      setEditingState(v.id);
+      var vType = v.voucherType || '';
+
+      if (vType.indexOf('Neundra') !== -1) {
+        setVoucherMode('neundra');
+        document.getElementById('ndDate').value = v.date || '';
+        var isLeya = vType.indexOf('Leya') !== -1;
+        document.getElementById('ndFlow').value = isLeya ? 'Leya' : 'Deya';
+        onNeundraFlowChange();
+
+        var itemLines = (v.lines || []).filter(function(l) { return String(l.lineId).indexOf('-CLR') === -1; });
+        if (itemLines.length > 0) applyNamedCoaSelection('ndEvent', itemLines[0].code);
+        document.getElementById('ndGuestName').value = v.partyName || '';
+        document.getElementById('ndSonOf').value = v.sonOf || '';
+        document.getElementById('ndPhone').value = v.phone || '';
+        document.getElementById('ndAddress').value = v.address || '';
+
+        state.ndItems = itemLines.map(function(l, idx) {
+          return {
+            id: idx + 1,
+            name: (l.memo || 'Neundra Item').split(' (')[0],
+            type: 'Item',
+            qty: '1',
+            uom: 'PKR',
+            amount: isLeya ? (Number(l.credit) || 0) : (Number(l.debit) || 0)
+          };
+        });
+        if (!state.ndItems.length) {
+          state.ndItems = [{ id: 1, name: 'Neundra (نیوندرا)', type: 'Cash', qty: '1', uom: 'PKR', amount: 0 }];
+        }
+        renderNeundraItems();
+      } else if (vType.indexOf('Material') !== -1) {
+        setVoucherMode('material');
+        document.getElementById('matDate').value = v.date || '';
+        document.getElementById('matVendorName').value = v.partyName || '';
+        document.getElementById('matNarration').value = v.narration || '';
+
+        var matItemLines = (v.lines || []).filter(function(l) {
+          return String(l.lineId).indexOf('-PAID') === -1 && String(l.lineId).indexOf('-DUE') === -1;
+        });
+        var paidLine = (v.lines || []).find(function(l) { return String(l.lineId).indexOf('-PAID') !== -1; });
+        var dueLine = (v.lines || []).find(function(l) { return String(l.lineId).indexOf('-DUE') !== -1; });
+
+        if (matItemLines.length > 0) applyNamedCoaSelection('matProj', matItemLines[0].code);
+        if (paidLine) applyNamedCoaSelection('matClr', paidLine.code);
+
+        if (paidLine && dueLine) {
+          document.getElementById('matStatus').value = 'Partial Paid';
+          document.getElementById('matPaidInput').value = Number(paidLine.credit) || 0;
+        } else if (!paidLine && dueLine) {
+          document.getElementById('matStatus').value = 'Unpaid';
+          document.getElementById('matPaidInput').value = 0;
+        } else {
+          document.getElementById('matStatus').value = 'Paid';
+        }
+
+        state.matItems = matItemLines.map(function(l, idx) {
+          var amt = Number(l.debit) || 0;
+          return { id: idx + 1, name: (l.memo || 'Material Item').split(' (')[0], qty: 1, uom: 'Unit', rate: amt, amount: amt };
+        });
+        if (!state.matItems.length) {
+          state.matItems = [{ id: 1, name: 'Material Item', qty: 1, uom: 'Unit', rate: 0, amount: 0 }];
+        }
+        renderMaterialItems();
+      } else {
+        setVoucherMode('standard');
+        document.getElementById('stdDate').value = v.date || '';
+        document.getElementById('stdType').value = v.voucherType || 'Standard Dr/Cr Voucher';
+        document.getElementById('stdParty').value = v.partyName || '';
+        document.getElementById('stdPayMode').value = v.paymentMode || 'Cash';
+        document.getElementById('stdNarration').value = v.narration || '';
+
+        state.stdLines = (v.lines || []).map(function(l, idx) {
+          return {
+            id: idx + 1,
+            code: l.code,
+            memo: l.memo || '',
+            debit: Number(l.debit) || 0,
+            credit: Number(l.credit) || 0
+          };
+        });
+        while (state.stdLines.length < 2) {
+          state.stdLines.push({ id: Date.now() + state.stdLines.length, code: '02-01-01-001', memo: '', debit: 0, credit: 0 });
+        }
+        renderStdLines();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('✏️ Voucher ' + v.id + ' edit ke liye load ho gaya!');
+    }
+
+    function upsertVoucherRecord(voucherObj) {
+      if (state.editingVoucherId) {
+        var idx = state.vouchers.findIndex(function(item) { return item.id === state.editingVoucherId; });
+        voucherObj.id = state.editingVoucherId;
+        if (idx !== -1) state.vouchers[idx] = voucherObj;
+        else state.vouchers.unshift(voucherObj);
+        showToast('✓ Voucher ' + voucherObj.id + ' update ho gaya!');
+      } else {
+        state.vouchers.unshift(voucherObj);
+        showToast('✓ Voucher ' + voucherObj.id + ' posted!');
+      }
+      saveJSON(KEYS.VOUCHERS, state.vouchers);
+      setEditingState(null);
+      initVoucherForms();
+      renderAll();
+    }
+
+    function renderStdLines() {
+      document.getElementById('stdLinesContainer').innerHTML = state.stdLines.map(function(ln, idx) {
+        var acc = state.accounts.find(function(a) { return a.code === ln.code; });
+        var displayLabel = acc ? ('[' + acc.code + '] ' + acc.title) : ln.code;
+        var drVal = Number(ln.debit) || 0, crVal = Number(ln.credit) || 0;
         return '<div class="line-box">' +
-          '<div class="field"><label>Line #' + (idx + 1) + ' Account (9-Digit)</label>' +
-            '<select onchange="updateStdLine(' + idx + ', \'code\', this.value)">' +
-              opts.replace('value="' + ln.code + '"', 'value="' + ln.code + '" selected') +
-            '</select></div>' +
-          '<div class="field"><label>Memo / Remarks</label><input type="text" value="' + escHtml(ln.memo) + '" oninput="updateStdLine(' + idx + ', \'memo\', this.value)" placeholder="Details..." /></div>' +
-          '<div class="field"><label>Debit (Dr)</label><input type="number" min="0" value="' + ln.debit + '" oninput="updateStdLine(' + idx + ', \'debit\', this.value)" /></div>' +
-          '<div class="field"><label>Credit (Cr)</label><input type="number" min="0" value="' + ln.credit + '" oninput="updateStdLine(' + idx + ', \'credit\', this.value)" /></div>' +
-          '<button type="button" class="btn btn-sm btn-rose" onclick="removeStdLine(' + idx + ')">✕</button>' +
+          '<div class="field"><label>Line #' + (idx + 1) + ' Search Code / Head</label>' +
+            '<input id="stdLineSearch-' + idx + '" type="text" autocomplete="off" data-picker-type="stdLine" data-picker-idx="' + idx + '" value="' + escHtml(displayLabel) + '" onfocus="openStdLinePicker(' + idx + ')" oninput="filterStdLinePicker(' + idx + ')" placeholder="Type code or name..." />' +
+            '<div id="stdLineList-' + idx + '" class="coa-dropdown-list"></div>' +
+          '</div>' +
+          '<div class="field"><label>Memo</label><input type="text" value="' + escHtml(ln.memo) + '" oninput="updateStdLine(' + idx + ',\'memo\',this.value)" /></div>' +
+          '<div class="field"><label>Debit (Dr)</label><input id="stdDr-' + idx + '" type="number" min="0" value="' + (drVal || '') + '" placeholder="0"' + (crVal > 0 ? ' disabled' : '') + ' oninput="updateStdLine(' + idx + ',\'debit\',this.value)" /></div>' +
+          '<div class="field"><label>Credit (Cr)</label><input id="stdCr-' + idx + '" type="number" min="0" value="' + (crVal || '') + '" placeholder="0"' + (drVal > 0 ? ' disabled' : '') + ' oninput="updateStdLine(' + idx + ',\'credit\',this.value)" /></div>' +
+          '<button type="button" class="btn btn-sm btn-rose" tabindex="-1" onclick="removeStdLine(' + idx + ')">✕</button>' +
         '</div>';
       }).join('');
-      document.getElementById('stdLinesContainer').innerHTML = html;
       recalcStdTotals();
     }
 
     function updateStdLine(idx, field, val) {
-      state.stdLines[idx][field] = (field === 'debit' || field === 'credit') ? (Number(val) || 0) : val;
+      var num = Number(val) || 0;
+      state.stdLines[idx][field] = (field === 'debit' || field === 'credit') ? num : val;
+      if (field === 'debit') {
+        var crEl = document.getElementById('stdCr-' + idx);
+        if (crEl) {
+          if (num > 0) { state.stdLines[idx].credit = 0; crEl.value = ''; crEl.disabled = true; }
+          else crEl.disabled = false;
+        }
+      } else if (field === 'credit') {
+        var drEl = document.getElementById('stdDr-' + idx);
+        if (drEl) {
+          if (num > 0) { state.stdLines[idx].debit = 0; drEl.value = ''; drEl.disabled = true; }
+          else drEl.disabled = false;
+        }
+      }
       recalcStdTotals();
     }
 
@@ -1986,8 +1532,7 @@
         dr += Number(state.stdLines[i].debit) || 0;
         cr += Number(state.stdLines[i].credit) || 0;
       }
-      var last = state.stdLines[state.stdLines.length - 1];
-      var diff = dr - cr;
+      var last = state.stdLines[state.stdLines.length - 1], diff = dr - cr;
       if (diff > 0) { last.debit = 0; last.credit = diff; }
       else { last.debit = Math.abs(diff); last.credit = 0; }
       renderStdLines();
@@ -2000,26 +1545,20 @@
       document.getElementById('stdDrTotal').textContent = formatPKR(dr);
       document.getElementById('stdCrTotal').textContent = formatPKR(cr);
       var badge = document.getElementById('stdBalanceBadge');
-      if (dr > 0 && diff < 0.01) {
-        badge.className = 'badge badge-inc';
-        badge.textContent = '✓ Balanced';
-      } else {
-        badge.className = 'badge badge-exp';
-        badge.textContent = 'Diff: ' + formatPKR(diff);
-      }
+      badge.className = (dr > 0 && diff < 0.01) ? 'badge badge-inc' : 'badge badge-exp';
+      badge.textContent = (dr > 0 && diff < 0.01) ? '✓ Balanced' : ('Diff: ' + formatPKR(diff));
     }
 
     function submitStandardVoucher() {
       var valid = state.stdLines.filter(function(l) { return (Number(l.debit) || 0) > 0 || (Number(l.credit) || 0) > 0; });
-      if (valid.length < 2) return showToast('Enter at least 2 lines with amounts.', '#e11d48');
+      if (valid.length < 2) return showToast('Enter at least 2 lines.', '#e11d48');
       var dr = valid.reduce(function(s, l) { return s + (Number(l.debit) || 0); }, 0);
       var cr = valid.reduce(function(s, l) { return s + (Number(l.credit) || 0); }, 0);
       if (Math.abs(dr - cr) >= 0.01) return showToast('Debit & Credit must be equal!', '#e11d48');
 
       var dateVal = document.getElementById('stdDate').value || new Date().toISOString().slice(0, 10);
-      var vId = 'VCH-' + dateVal.replace(/-/g, '') + '-' + String(state.vouchers.length + 1).padStart(3, '0');
+      var vId = state.editingVoucherId || ('VCH-' + dateVal.replace(/-/g, '') + '-' + String(state.vouchers.length + 1).padStart(3, '0'));
       var party = document.getElementById('stdParty').value.trim() || 'General Account';
-
       var lines = valid.map(function(l, idx) {
         var acc = state.accounts.find(function(a) { return a.code === l.code; });
         return {
@@ -2033,7 +1572,7 @@
         };
       });
 
-      state.vouchers.unshift({
+      upsertVoucherRecord({
         id: vId,
         date: dateVal,
         voucherType: document.getElementById('stdType').value,
@@ -2043,39 +1582,38 @@
         narration: document.getElementById('stdNarration').value.trim() || 'Standard Dr/Cr Posting',
         lines: lines
       });
-
-      saveJSON(KEYS.VOUCHERS, state.vouchers);
-      showToast('✓ Voucher ' + vId + ' posted!');
-      initVoucherForms();
-      renderAll();
     }
 
-    function populateNeundraEvents() {
-      var flow = document.getElementById('ndFlow').value;
-      var pref = (flow === 'Leya') ? '01-05-' : '02-07-';
-      var evAccs = getDetailAccounts(pref);
-      document.getElementById('ndEventSelect').innerHTML = evAccs.map(function(a) {
-        return '<option value="' + escHtml(a.code) + '">[' + escHtml(a.code) + '] ' + escHtml(a.title) + '</option>';
-      }).join('');
+    function onNeundraFlowChange() {
+      var isLeya = (document.getElementById('ndFlow').value === 'Leya');
+      var evAccs = getDetailAccounts(isLeya ? '01-05-' : '02-07-');
+      if (evAccs.length > 0) applyNamedCoaSelection('ndEvent', evAccs[0].code);
 
-      var contacts = getDetailAccounts('01-05-02-');
-      document.getElementById('ndContactsList').innerHTML = contacts.map(function(c) {
-        return '<option value="' + escHtml(c.title) + '">' + escHtml(c.sonOf ? 's/o ' + c.sonOf : '') + ' - ' + escHtml(c.address) + '</option>';
+      ['ndFieldSonOf', 'ndFieldPhone', 'ndFieldAddress'].forEach(function(fid) {
+        var wrap = document.getElementById(fid);
+        if (wrap) {
+          wrap.classList.toggle('muted-field', isLeya);
+          var inp = wrap.querySelector('input');
+          if (inp) inp.disabled = isLeya;
+        }
+      });
+
+      document.getElementById('ndContactsList').innerHTML = getDetailAccounts('01-05-02-').map(function(c) {
+        return '<option value="' + escHtml(c.title) + '">' + escHtml(c.address) + '</option>';
       }).join('');
     }
 
     function renderNeundraItems() {
-      var html = state.ndItems.map(function(it, idx) {
+      document.getElementById('ndItemsContainer').innerHTML = state.ndItems.map(function(it, idx) {
         return '<div class="mat-box">' +
           '<div class="field"><label>#' + (idx + 1) + ' Item</label><input type="text" value="' + escHtml(it.name) + '" oninput="updateNdItem(' + idx + ',\'name\',this.value)" /></div>' +
           '<div class="field"><label>Type</label><input type="text" value="' + escHtml(it.type) + '" oninput="updateNdItem(' + idx + ',\'type\',this.value)" /></div>' +
           '<div class="field"><label>Qty</label><input type="text" value="' + escHtml(it.qty) + '" oninput="updateNdItem(' + idx + ',\'qty\',this.value)" /></div>' +
           '<div class="field"><label>UOM</label><input type="text" value="' + escHtml(it.uom) + '" oninput="updateNdItem(' + idx + ',\'uom\',this.value)" /></div>' +
-          '<div class="field"><label>Amount (PKR)</label><input type="number" min="0" value="' + it.amount + '" oninput="updateNdItem(' + idx + ',\'amount\',this.value)" /></div>' +
-          '<button type="button" class="btn btn-sm btn-rose" onclick="removeNdItem(' + idx + ')">✕</button>' +
+          '<div class="field"><label>Amount (PKR)</label><input type="number" min="0" value="' + (it.amount || '') + '" placeholder="0" oninput="updateNdItem(' + idx + ',\'amount\',this.value)" /></div>' +
+          '<button type="button" class="btn btn-sm btn-rose" tabindex="-1" onclick="removeNdItem(' + idx + ')">✕</button>' +
         '</div>';
       }).join('');
-      document.getElementById('ndItemsContainer').innerHTML = html;
       recalcNdTotal();
     }
 
@@ -2085,33 +1623,34 @@
     }
 
     function addNeundraItem() {
-      state.ndItems.push({ id: Date.now(), name: 'Extra Gift / Item', type: 'Gift', qty: '1', uom: 'Pcs', amount: 0, remarks: '' });
+      state.ndItems.push({ id: Date.now(), name: 'Extra Gift / Item', type: 'Gift', qty: '1', uom: 'Pcs', amount: 0 });
       renderNeundraItems();
     }
 
     function removeNdItem(idx) {
-      if (state.ndItems.length <= 1) return;
-      state.ndItems.splice(idx, 1);
-      renderNeundraItems();
+      if (state.ndItems.length > 1) {
+        state.ndItems.splice(idx, 1);
+        renderNeundraItems();
+      }
     }
 
     function recalcNdTotal() {
-      var tot = state.ndItems.reduce(function(s, i) { return s + (Number(i.amount) || 0); }, 0);
-      document.getElementById('ndTotalAmt').textContent = formatPKR(tot);
+      document.getElementById('ndTotalAmt').textContent = formatPKR(
+        state.ndItems.reduce(function(s, i) { return s + (Number(i.amount) || 0); }, 0)
+      );
     }
 
     function submitNeundraVoucher() {
       var active = state.ndItems.filter(function(i) { return (Number(i.amount) || 0) > 0; });
       var total = active.reduce(function(s, i) { return s + (Number(i.amount) || 0); }, 0);
-      if (total <= 0) return showToast('Enter Amount (> 0) for at least one Neundra/Gift item.', '#e11d48');
+      if (total <= 0) return showToast('Enter Amount (> 0) for at least 1 item.', '#e11d48');
 
-      var flow = document.getElementById('ndFlow').value;
-      var isLeya = (flow === 'Leya');
-      var evCode = document.getElementById('ndEventSelect').value;
+      var flow = document.getElementById('ndFlow').value, isLeya = (flow === 'Leya');
+      var evCode = document.getElementById('ndEventCode').value;
       var evAcc = state.accounts.find(function(a) { return a.code === evCode; }) || { code: evCode, title: evCode };
       var guest = document.getElementById('ndGuestName').value.trim() || 'Family Guest';
       var dateVal = document.getElementById('ndDate').value || new Date().toISOString().slice(0, 10);
-      var vId = 'VCH-' + dateVal.replace(/-/g, '') + '-' + String(state.vouchers.length + 1).padStart(3, '0');
+      var vId = state.editingVoucherId || ('VCH-' + dateVal.replace(/-/g, '') + '-' + String(state.vouchers.length + 1).padStart(3, '0'));
 
       var lines = active.map(function(it, idx) {
         return {
@@ -2128,14 +1667,14 @@
       lines.push({
         lineId: vId + '-CLR',
         code: isLeya ? '01-02-01-003' : '02-03-01-001',
-        title: isLeya ? 'Miscellaneous Receipts (Cash/Kind In)' : 'Expense Payment Clearing',
+        title: isLeya ? 'Miscellaneous Receipts' : 'Expense Payment Clearing',
         partyName: guest,
         debit: isLeya ? total : 0,
         credit: isLeya ? 0 : total,
         memo: 'Neundra ' + flow + ' Clearing'
       });
 
-      state.vouchers.unshift({
+      upsertVoucherRecord({
         id: vId,
         date: dateVal,
         voucherType: isLeya ? 'Neundra Received (Leya -> 01 Income)' : 'Neundra Given (Deya -> 02 Expense)',
@@ -2147,69 +1686,75 @@
         narration: evAcc.title + ' • ' + flow + ' (' + active.length + ' items)',
         lines: lines
       });
-
-      saveJSON(KEYS.VOUCHERS, state.vouchers);
-      showToast('✓ Neundra Voucher ' + vId + ' posted!');
-      initVoucherForms();
-      renderAll();
     }
 
     function populateMaterialDropdowns() {
-      var projAccs = state.accounts.filter(function(a) {
-        return a.level === 'Account' && (a.code.indexOf('03-') === 0 || a.code.indexOf('04-') === 0);
-      });
-      document.getElementById('matProjectSelect').innerHTML = projAccs.map(function(a) {
-        return '<option value="' + escHtml(a.code) + '">[' + escHtml(a.code) + '] ' + escHtml(a.title) + '</option>';
-      }).join('');
-
-      var clrAccs = getDetailAccounts('02-03-');
-      document.getElementById('matClearingSelect').innerHTML = clrAccs.map(function(a) {
-        return '<option value="' + escHtml(a.code) + '">[' + escHtml(a.code) + '] ' + escHtml(a.title) + '</option>';
-      }).join('');
+      var p = getFilteredAccountsByQuery(['03-', '04-'], '');
+      if (p.length > 0) applyNamedCoaSelection('matProj', p[0].code);
+      var c = getFilteredAccountsByQuery('02-03-', '');
+      if (c.length > 0) applyNamedCoaSelection('matClr', c[0].code);
     }
 
     function renderMaterialItems() {
-      var html = state.matItems.map(function(it, idx) {
+      document.getElementById('matItemsContainer').innerHTML = state.matItems.map(function(it, idx) {
         return '<div class="mat-box">' +
           '<div class="field"><label>#' + (idx + 1) + ' Material</label><input type="text" value="' + escHtml(it.name) + '" oninput="updateMatItem(' + idx + ',\'name\',this.value)" /></div>' +
           '<div class="field"><label>Qty</label><input type="number" min="0" value="' + it.qty + '" oninput="updateMatItem(' + idx + ',\'qty\',this.value)" /></div>' +
           '<div class="field"><label>UOM</label><input type="text" value="' + escHtml(it.uom) + '" oninput="updateMatItem(' + idx + ',\'uom\',this.value)" /></div>' +
           '<div class="field"><label>Rate</label><input type="number" min="0" value="' + it.rate + '" oninput="updateMatItem(' + idx + ',\'rate\',this.value)" /></div>' +
-          '<div class="field"><label>Amount</label><input type="number" min="0" value="' + it.amount + '" oninput="updateMatItem(' + idx + ',\'amount\',this.value)" /></div>' +
-          '<button type="button" class="btn btn-sm btn-rose" onclick="removeMatItem(' + idx + ')">✕</button>' +
+          '<div class="field"><label>Amount</label><input id="matAmt-' + idx + '" type="number" min="0" value="' + it.amount + '" oninput="updateMatItem(' + idx + ',\'amount\',this.value)" /></div>' +
+          '<button type="button" class="btn btn-sm btn-rose" tabindex="-1" onclick="removeMatItem(' + idx + ')">✕</button>' +
         '</div>';
       }).join('');
-      document.getElementById('matItemsContainer').innerHTML = html;
       recalcMaterialTotals();
     }
 
     function updateMatItem(idx, f, v) {
       var item = state.matItems[idx];
       item[f] = (f === 'name' || f === 'uom') ? v : (Number(v) || 0);
-      if (f === 'qty' || f === 'rate') item.amount = item.qty * item.rate;
-      if (f === 'qty' || f === 'rate') renderMaterialItems();
-      else recalcMaterialTotals();
+      if (f === 'qty' || f === 'rate') {
+        item.amount = item.qty * item.rate;
+        var el = document.getElementById('matAmt-' + idx);
+        if (el) el.value = item.amount;
+      }
+      recalcMaterialTotals();
     }
 
     function addMaterialItem() {
-      state.matItems.push({ id: Date.now(), name: 'Sand / Bajri (ریت / بجری)', qty: 1, uom: 'Trolley', rate: 0, amount: 0 });
+      state.matItems.push({ id: Date.now(), name: 'Sand / Bajri', qty: 1, uom: 'Trolley', rate: 0, amount: 0 });
       renderMaterialItems();
     }
 
     function removeMatItem(idx) {
-      if (state.matItems.length <= 1) return;
-      state.matItems.splice(idx, 1);
-      renderMaterialItems();
+      if (state.matItems.length > 1) {
+        state.matItems.splice(idx, 1);
+        renderMaterialItems();
+      }
     }
 
     function recalcMaterialTotals() {
       var tot = state.matItems.reduce(function(s, i) { return s + (Number(i.amount) || 0); }, 0);
       var st = document.getElementById('matStatus').value;
       var paidInput = document.getElementById('matPaidInput');
+      var paidWrap = document.getElementById('matPaidFieldWrap');
       var paid = 0;
-      if (st === 'Paid') { paid = tot; paidInput.value = tot; paidInput.disabled = true; }
-      else if (st === 'Unpaid') { paid = 0; paidInput.value = 0; paidInput.disabled = true; }
-      else { paidInput.disabled = false; paid = Math.min(tot, Math.max(0, Number(paidInput.value) || 0)); }
+
+      if (st === 'Paid') {
+        paid = tot;
+        paidInput.value = tot;
+        paidInput.disabled = true;
+        if (paidWrap) paidWrap.classList.add('muted-field');
+      } else if (st === 'Unpaid') {
+        paid = 0;
+        paidInput.value = 0;
+        paidInput.disabled = true;
+        if (paidWrap) paidWrap.classList.add('muted-field');
+      } else {
+        paidInput.disabled = false;
+        if (paidWrap) paidWrap.classList.remove('muted-field');
+        paid = Math.min(tot, Math.max(0, Number(paidInput.value) || 0));
+      }
+
       var due = Math.max(0, tot - paid);
       document.getElementById('matTotalLbl').textContent = formatPKR(tot);
       document.getElementById('matPaidLbl').textContent = formatPKR(paid);
@@ -2219,15 +1764,15 @@
 
     function submitMaterialVoucher() {
       var active = state.matItems.filter(function(i) { return (Number(i.amount) || 0) > 0; });
-      if (!active.length) return showToast('Add at least 1 material item with amount > 0.', '#e11d48');
+      if (!active.length) return showToast('Add at least 1 material item.', '#e11d48');
       var calc = recalcMaterialTotals();
-      var projCode = document.getElementById('matProjectSelect').value;
-      var clrCode = document.getElementById('matClearingSelect').value;
+      var projCode = document.getElementById('matProjCode').value;
+      var clrCode = document.getElementById('matClrCode').value;
       var projAcc = state.accounts.find(function(a) { return a.code === projCode; }) || { code: projCode, title: projCode };
       var clrAcc = state.accounts.find(function(a) { return a.code === clrCode; }) || { code: clrCode, title: clrCode };
       var vendor = document.getElementById('matVendorName').value.trim() || projAcc.title;
       var dateVal = document.getElementById('matDate').value || new Date().toISOString().slice(0, 10);
-      var vId = 'VCH-' + dateVal.replace(/-/g, '') + '-' + String(state.vouchers.length + 1).padStart(3, '0');
+      var vId = state.editingVoucherId || ('VCH-' + dateVal.replace(/-/g, '') + '-' + String(state.vouchers.length + 1).padStart(3, '0'));
 
       var lines = active.map(function(it, idx) {
         return {
@@ -2249,7 +1794,7 @@
           partyName: vendor,
           debit: 0,
           credit: calc.paid,
-          memo: 'Paid to vendor via ' + clrAcc.code
+          memo: 'Paid via ' + clrAcc.code
         });
       }
       if (calc.due > 0) {
@@ -2260,11 +1805,11 @@
           partyName: vendor,
           debit: 0,
           credit: calc.due,
-          memo: 'Remaining Unpaid Payable to ' + vendor
+          memo: 'Unpaid Payable to ' + vendor
         });
       }
 
-      state.vouchers.unshift({
+      upsertVoucherRecord({
         id: vId,
         date: dateVal,
         voucherType: 'Project Material Voucher (' + document.getElementById('matStatus').value + ')',
@@ -2274,42 +1819,28 @@
         narration: document.getElementById('matNarration').value.trim() || ('Material Purchase (' + active.length + ' items)'),
         lines: lines
       });
-
-      saveJSON(KEYS.VOUCHERS, state.vouchers);
-      showToast('✓ Material Voucher ' + vId + ' posted!');
-      initVoucherForms();
-      renderAll();
     }
 
     function deleteVoucher(vId) {
-      requestPinAction(
-        'Voucher Delete Karein? (' + vId + ')',
-        'Khabardar: Yeh voucher hamesha ke liye delete ho jayega. Tasdeeq ke liye apna PIN darj karein:',
-        function() {
-          state.vouchers = state.vouchers.filter(function(v) { return v.id !== vId; });
-          saveJSON(KEYS.VOUCHERS, state.vouchers);
-          showToast('✓ Voucher ' + vId + ' delete ho gaya!');
-          renderAll();
-        }
-      );
+      requestPinAction('Voucher Delete Karein? (' + vId + ')', 'Tasdeeq ke liye apna PIN darj karein:', function() {
+        state.vouchers = state.vouchers.filter(function(v) { return v.id !== vId; });
+        saveJSON(KEYS.VOUCHERS, state.vouchers);
+        if (state.editingVoucherId === vId) setEditingState(null);
+        showToast('✓ Voucher ' + vId + ' delete ho gaya!');
+        renderAll();
+      });
     }
 
     function clearAllVouchersWithPin() {
-      requestPinAction(
-        'Saari Entries Clear Karein?',
-        'Khabardar: Tamam vouchers aur purani entries delete ho jayengi aur balances zero ho jayenge. Tasdeeq ke liye PIN darj karein:',
-        function() {
-          state.vouchers = [];
-          saveJSON(KEYS.VOUCHERS, state.vouchers);
-          showToast('✓ Tamam purani entries clear ho gayin!');
-          renderAll();
-        }
-      );
+      requestPinAction('Saari Entries Clear Karein?', 'Tamam vouchers delete ho jayenge. Tasdeeq ke liye PIN darj karein:', function() {
+        state.vouchers = [];
+        saveJSON(KEYS.VOUCHERS, state.vouchers);
+        setEditingState(null);
+        showToast('✓ Tamam entries clear ho gayin!');
+        renderAll();
+      });
     }
 
-    // =========================================================================
-    // 7. CHART OF ACCOUNTS (9-DIGIT CRUD, EDIT & MERGE WITH PIN PROTECTION)
-    // =========================================================================
     function renderCoaTable(ledger) {
       var q = state.searchQuery;
       var filtered = state.accounts.filter(function(a) {
@@ -2321,21 +1852,17 @@
                (a.sonOf || '').toLowerCase().indexOf(q) !== -1 ||
                (a.address || '').toLowerCase().indexOf(q) !== -1;
       });
-
       document.getElementById('coaFilteredCount').textContent = filtered.length;
       document.getElementById('coaTotalCount').textContent = state.accounts.length;
 
-      var html = filtered.map(function(a) {
+      document.getElementById('coaTableBody').innerHTML = filtered.map(function(a) {
         var st = ledger.codeStats[a.code] || { debit: 0, credit: 0, net: 0 };
         var rowCls = a.level === 'Main Head' ? 'lvl-main' : (a.level === 'Sub Head' ? 'lvl-sub' : '');
         var natBadge = a.type === 'Income' ? '<span class="badge badge-inc">Income</span>' : '<span class="badge badge-exp">Expense</span>';
         return '<tr class="' + rowCls + '">' +
           '<td class="mono" style="color:var(--text-muted);">' + a.rowNo + '</td>' +
           '<td class="mono" style="font-weight:800;color:var(--emerald);white-space:nowrap;">' + escHtml(a.code) + '</td>' +
-          '<td><strong>' + escHtml(a.title) + '</strong>' +
-            (a.description ? '<div class="panel-sub">' + escHtml(a.description) + '</div>' : '') +
-            (a.sonOf ? '<div class="panel-sub">s/o ' + escHtml(a.sonOf) + ' • ' + escHtml(a.address) + '</div>' : '') +
-          '</td>' +
+          '<td><strong>' + escHtml(a.title) + '</strong>' + (a.description ? '<div class="panel-sub">' + escHtml(a.description) + '</div>' : '') + '</td>' +
           '<td>' + natBadge + '</td>' +
           '<td><span class="badge badge-lvl">' + escHtml(a.level) + '</span></td>' +
           '<td class="text-right mono">' + formatPKR(st.debit) + '</td>' +
@@ -2349,14 +1876,12 @@
           '</td>' +
         '</tr>';
       }).join('');
-
-      document.getElementById('coaTableBody').innerHTML = html;
     }
 
     function addNewCoaFromTab() {
       var code = document.getElementById('newCoaCode').value.trim();
       var title = document.getElementById('newCoaTitle').value.trim();
-      if (!code || !title) return showToast('Enter 9-digit Code and Title.', '#e11d48');
+      if (!code || !title) return showToast('Enter Code and Title.', '#e11d48');
       var maxRow = state.accounts.reduce(function(m, a) { return Math.max(m, a.rowNo); }, 367);
       state.accounts.push({
         rowNo: maxRow + 1,
@@ -2410,14 +1935,13 @@
       var code = document.getElementById('icCode').value.trim();
       var title = document.getElementById('icTitle').value.trim();
       if (!code || !title) return showToast('Enter Code and Title.', '#e11d48');
-      var pref = code.split('-')[0];
       var maxRow = state.accounts.reduce(function(m, a) { return Math.max(m, a.rowNo); }, 367);
       state.accounts.push({
         rowNo: maxRow + 1,
         code: code,
         title: title,
         description: document.getElementById('icDesc').value.trim(),
-        type: (pref === '01') ? 'Income' : 'Expense',
+        type: (code.split('-')[0] === '01') ? 'Income' : 'Expense',
         level: document.getElementById('icLevel').value,
         sonOf: '', address: '', phone: ''
       });
@@ -2428,7 +1952,7 @@
       closeModal('inlineCoaModal');
       showToast('Created [' + code + '] ' + title);
       renderStdLines();
-      populateNeundraEvents();
+      onNeundraFlowChange();
       populateMaterialDropdowns();
       renderAll();
     }
@@ -2436,22 +1960,18 @@
     function openEditCoaModal(rowNo) {
       var acc = state.accounts.find(function(a) { return a.rowNo === rowNo; });
       if (!acc) return;
-      requestPinAction(
-        'Account Edit Karein? [' + acc.code + ']',
-        'Account ki tafseelat tabdeel karne ke liye apna Vault PIN darj karein:',
-        function() {
-          document.getElementById('editRowNo').value = acc.rowNo;
-          document.getElementById('editRowLabel').textContent = 'Row #' + acc.rowNo;
-          document.getElementById('editCode').value = acc.code;
-          document.getElementById('editType').value = acc.type;
-          document.getElementById('editTitle').value = acc.title;
-          document.getElementById('editDesc').value = acc.description || '';
-          document.getElementById('editSonOf').value = acc.sonOf || '';
-          document.getElementById('editPhone').value = acc.phone || '';
-          document.getElementById('editAddress').value = acc.address || '';
-          openModal('editCoaModal');
-        }
-      );
+      requestPinAction('Account Edit Karein? [' + acc.code + ']', 'Tasdeeq ke liye PIN darj karein:', function() {
+        document.getElementById('editRowNo').value = acc.rowNo;
+        document.getElementById('editRowLabel').textContent = 'Row #' + acc.rowNo;
+        document.getElementById('editCode').value = acc.code;
+        document.getElementById('editType').value = acc.type;
+        document.getElementById('editTitle').value = acc.title;
+        document.getElementById('editDesc').value = acc.description || '';
+        document.getElementById('editSonOf').value = acc.sonOf || '';
+        document.getElementById('editPhone').value = acc.phone || '';
+        document.getElementById('editAddress').value = acc.address || '';
+        openModal('editCoaModal');
+      });
     }
 
     function saveEditedCoa() {
@@ -2487,28 +2007,21 @@
     function openMergeCoaModal(rowNo) {
       var acc = state.accounts.find(function(a) { return a.rowNo === rowNo; });
       if (!acc) return;
-      requestPinAction(
-        'Account Merge Karein? [' + acc.code + ']',
-        'Do accounts ko aapas mein zam (merge) karne ke liye Vault PIN darj karein:',
-        function() {
-          document.getElementById('mergeSourceRowNo').value = acc.rowNo;
-          document.getElementById('mergeSourceLabel').textContent = '[' + acc.code + '] ' + acc.title;
-          document.getElementById('mergeSearchInput').value = '';
-          populateMergeTargets();
-          openModal('mergeCoaModal');
-        }
-      );
+      requestPinAction('Account Merge Karein? [' + acc.code + ']', 'Tasdeeq ke liye PIN darj karein:', function() {
+        document.getElementById('mergeSourceRowNo').value = acc.rowNo;
+        document.getElementById('mergeSourceLabel').textContent = '[' + acc.code + '] ' + acc.title;
+        document.getElementById('mergeSearchInput').value = '';
+        populateMergeTargets();
+        openModal('mergeCoaModal');
+      });
     }
 
     function populateMergeTargets() {
       var srcRow = Number(document.getElementById('mergeSourceRowNo').value);
       var q = document.getElementById('mergeSearchInput').value.trim().toLowerCase();
-      var cands = state.accounts.filter(function(a) {
-        if (a.rowNo === srcRow) return false;
-        if (!q) return true;
-        return a.code.toLowerCase().indexOf(q) !== -1 || a.title.toLowerCase().indexOf(q) !== -1;
-      });
-      document.getElementById('mergeTargetSelect').innerHTML = cands.map(function(c) {
+      document.getElementById('mergeTargetSelect').innerHTML = state.accounts.filter(function(a) {
+        return a.rowNo !== srcRow && (!q || a.code.toLowerCase().indexOf(q) !== -1 || a.title.toLowerCase().indexOf(q) !== -1);
+      }).map(function(c) {
         return '<option value="' + c.rowNo + '">[' + escHtml(c.code) + '] ' + escHtml(c.title) + '</option>';
       }).join('');
     }
@@ -2522,38 +2035,29 @@
 
       state.vouchers.forEach(function(v) {
         (v.lines || []).forEach(function(ln) {
-          if (ln.code === src.code) {
-            ln.code = tgt.code;
-            ln.title = tgt.title;
-          }
+          if (ln.code === src.code) { ln.code = tgt.code; ln.title = tgt.title; }
         });
       });
+
       state.accounts = state.accounts.filter(function(a) { return a.rowNo !== srcRow; });
       saveJSON(KEYS.ACCOUNTS, state.accounts);
       saveJSON(KEYS.VOUCHERS, state.vouchers);
       closeModal('mergeCoaModal');
-      showToast('✓ Merged into [' + tgt.code + '] ' + tgt.title);
+      showToast('✓ Merged into [' + tgt.code + ']');
       renderAll();
     }
 
     function deleteCoaAccount(rowNo) {
       var acc = state.accounts.find(function(a) { return a.rowNo === rowNo; });
       if (!acc) return;
-      requestPinAction(
-        'COA Account Delete Karein? [' + acc.code + ']',
-        'Khabardar: Account "' + acc.title + '" delete karne ke liye apna PIN darj karein:',
-        function() {
-          state.accounts = state.accounts.filter(function(a) { return a.rowNo !== rowNo; });
-          saveJSON(KEYS.ACCOUNTS, state.accounts);
-          showToast('✓ Account delete ho gaya!');
-          renderAll();
-        }
-      );
+      requestPinAction('COA Account Delete Karein? [' + acc.code + ']', 'Tasdeeq ke liye PIN darj karein:', function() {
+        state.accounts = state.accounts.filter(function(a) { return a.rowNo !== rowNo; });
+        saveJSON(KEYS.ACCOUNTS, state.accounts);
+        showToast('✓ Account delete ho gaya!');
+        renderAll();
+      });
     }
 
-    // =========================================================================
-    // 8. REPORTS & PRINT / PDF (ENGLISH + KHALIS NASTALIQ URDU)
-    // =========================================================================
     function openAccountReport(code) {
       switchTab('reports');
       document.getElementById('repType').value = 'account';
@@ -2583,14 +2087,12 @@
       if (rType === 'heads') {
         selWrap.style.display = 'none';
         var rows = ['01', '02', '03', '04'].map(function(p) {
-          var m = HEAD_META[p];
-          var st = ledger.headStats[p];
+          var m = HEAD_META[p], st = ledger.headStats[p];
           return '<tr><td class="mono">' + m.code + '</td><td><strong>' + escHtml(m.title) + '</strong></td>' +
-            '<td class="text-right mono">' + formatPKR(st.debit) + '</td>' +
-            '<td class="text-right mono">' + formatPKR(st.credit) + '</td>' +
+            '<td class="text-right mono">' + formatPKR(st.debit) + '</td><td class="text-right mono">' + formatPKR(st.credit) + '</td>' +
             '<td class="text-right mono"><strong>' + formatPKR(st.net) + '</strong></td></tr>';
         }).join('');
-        out.innerHTML = '<h3 class="panel-title" style="margin-bottom:12px;">Main Heads Summary (01 - 04)</h3>' +
+        out.innerHTML = '<h3 class="panel-title" style="margin-bottom:10px;">Main Heads Summary (01 - 04)</h3>' +
           '<div class="table-wrap"><table><thead><tr><th>Code</th><th>Main Head</th><th class="text-right">Debit</th><th class="text-right">Credit</th><th class="text-right">Net</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
         return;
       }
@@ -2609,11 +2111,8 @@
           return '<tr><td>' + e.date + '</td><td class="mono">' + e.voucherId + '</td><td>' + escHtml(e.partyName + ' — ' + e.memo) + '</td>' +
             '<td class="text-right mono">' + formatPKR(e.debit) + '</td><td class="text-right mono">' + formatPKR(e.credit) + '</td>' +
             '<td class="text-right mono"><strong>' + formatPKR(e.running) + '</strong></td></tr>';
-        }).join('') : '<tr><td colspan="6" style="text-align:center;padding:18px;">No entries posted yet.</td></tr>';
-
-        out.innerHTML = '<div class="panel-header"><div><h3 class="panel-title">[' + escHtml(acc.code) + '] ' + escHtml(acc.title) + '</h3>' +
-          '<p class="panel-sub">' + escHtml(acc.description || '') + '</p></div>' +
-          '<div class="text-right"><strong class="mono">Net Balance: ' + formatPKR(st.net) + '</strong></div></div>' +
+        }).join('') : '<tr><td colspan="6" style="text-align:center;padding:16px;">No entries posted yet.</td></tr>';
+        out.innerHTML = '<div class="panel-header"><div><h3 class="panel-title">[' + escHtml(acc.code) + '] ' + escHtml(acc.title) + '</h3></div><div><strong class="mono">Net Balance: ' + formatPKR(st.net) + '</strong></div></div>' +
           '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Voucher</th><th>Party / Memo</th><th class="text-right">Debit</th><th class="text-right">Credit</th><th class="text-right">Balance</th></tr></thead><tbody>' + eRows + '</tbody></table></div>';
       } else if (rType === 'party') {
         document.getElementById('repSelectorLabel').textContent = 'Select Party / Guest';
@@ -2624,11 +2123,11 @@
           }).join('');
         var pSel = sel.value;
         var pRows = ledger.parties.filter(function(p) { return pSel === 'ALL' || p.partyName === pSel; }).map(function(p) {
-          return '<tr><td><strong>' + escHtml(p.partyName) + '</strong></td><td>' + escHtml((p.sonOf ? 's/o ' + p.sonOf + ' • ' : '') + p.address) + '</td>' +
+          return '<tr><td><strong>' + escHtml(p.partyName) + '</strong></td><td>' + escHtml(p.address) + '</td>' +
             '<td class="text-right mono">' + formatPKR(p.leya) + '</td><td class="text-right mono">' + formatPKR(p.deya) + '</td>' +
             '<td class="text-right mono"><strong>' + formatPKR(p.net) + '</strong></td></tr>';
         }).join('');
-        out.innerHTML = '<h3 class="panel-title" style="margin-bottom:12px;">Party & Guest Ledger (Neundra Leya vs Deya)</h3>' +
+        out.innerHTML = '<h3 class="panel-title" style="margin-bottom:10px;">Party & Guest Ledger (Neundra Leya vs Deya)</h3>' +
           '<div class="table-wrap"><table><thead><tr><th>Party Name</th><th>Details</th><th class="text-right">Neundra Leya (01)</th><th class="text-right">Neundra Deya (02)</th><th class="text-right">Net</th></tr></thead><tbody>' + pRows + '</tbody></table></div>';
       } else if (rType === 'voucher') {
         document.getElementById('repSelectorLabel').textContent = 'Select Voucher';
@@ -2642,74 +2141,34 @@
           return '<tr><td class="mono">' + escHtml(l.code) + '</td><td>' + escHtml(l.title) + '</td><td>' + escHtml(l.memo) + '</td>' +
             '<td class="text-right mono">' + formatPKR(l.debit) + '</td><td class="text-right mono">' + formatPKR(l.credit) + '</td></tr>';
         }).join('');
-        out.innerHTML = '<div class="panel-header"><div><h3 class="panel-title mono">' + escHtml(vObj.id) + '</h3><p class="panel-sub">' + escHtml(vObj.date + ' • ' + vObj.voucherType) + '</p></div>' +
-          '<div>Party: <strong>' + escHtml(vObj.partyName) + '</strong></div></div>' +
+        out.innerHTML = '<div class="panel-header"><div><h3 class="panel-title mono">' + escHtml(vObj.id) + '</h3><p class="panel-sub">' + escHtml(vObj.date + ' • ' + vObj.voucherType) + '</p></div><div>Party: <strong>' + escHtml(vObj.partyName) + '</strong></div></div>' +
           '<div class="table-wrap"><table><thead><tr><th>9-Digit Code</th><th>Account Title</th><th>Memo</th><th class="text-right">Debit</th><th class="text-right">Credit</th></tr></thead><tbody>' + vRows + '</tbody></table></div>';
       }
     }
 
     var URDU_DICT = {
-      'Income': 'آمدنی',
-      'Expenses': 'اخراجات',
-      'Project Pull Dhool': 'پروجیکٹ پل دھول',
-      'Project Sanwal Home': 'پروجیکٹ سنول ہوم',
-      'Monthly Salary': 'ماہانہ تنخواہ',
-      'Muhammad Abbas Talib': 'محمد عباس طالب',
-      'WAPDA / Electricity Bill': 'واپڈا / بجلی کا بل',
-      'SNGPL / Gas & Fuel': 'سوئی گیس اور ایندھن',
-      'Monthly Ration & Kiryana': 'ماہانہ راشن اور کریانہ',
-      'Umrah - Abbas Talib (Leya)': 'عمرہ - عباس طالب (نیوندرا لیا)',
-      'Wedding': 'شادی',
-      'Circumcision': 'ختنہ تقریب',
-      'Engagement': 'منگنی',
-      'Birthday': 'سالگرہ',
-      'Leya': 'لیا (وصولی)',
-      'Deya': 'دیا (ادائیگی)',
-      'Cash': 'نقد رقم',
-      'Bank': 'بینک ٹرانسفر',
-      'Salami': 'سلامی',
-      'Mala': 'مالا / ہار',
-      'Sugar': 'چینی',
-      'Suji': 'سوجی',
-      'Gift': 'تحفہ / گفٹ',
-      'Cloth': 'کپڑا / سوٹ',
-      'Cement': 'سیمنٹ',
-      'Bricks': 'اینٹیں',
-      'Sand': 'ریت',
-      'Bajri': 'بجری',
-      'Steel': 'سریا / سٹیل',
-      'Mason': 'مستری',
-      'Labour': 'مزدور / مزدوری',
-      'Paid': 'مکمل ادا شدہ',
-      'Unpaid': 'غیر ادا شدہ (ادھار)',
-      'Partial Paid': 'جزوی ادائیگی',
-      'Standard Dr/Cr Voucher': 'عام ڈیبٹ / کریڈٹ واؤچر',
-      'Miscellaneous Receipts': 'متفرق وصولیاں',
-      'Expense Payment Clearing': 'اخراجات ادائیگی کھاتہ',
-      'General Account': 'عمومی کھاتہ',
-      'Family Guest': 'خاندانی مہمان',
-      'Voucher': 'واؤچر',
-      'Qty': 'تعداد',
-      'Bags': 'بوریاں',
-      'Pcs': 'عدد',
-      'Kg': 'کلوگرام',
-      'Suit': 'سوٹ',
-      'Box': 'ڈبہ',
-      'Trolley': 'ٹرالی'
+      'Income': 'آمدنی', 'Expenses': 'اخراجات', 'Project Pull Dhool': 'پروجیکٹ پل دھول', 'Project Sanwal Home': 'پروجیکٹ سنول ہوم',
+      'Monthly Salary': 'ماہانہ تنخواہ', 'Muhammad Abbas Talib': 'محمد عباس طالب', 'WAPDA / Electricity Bill': 'واپڈا / بجلی کا بل',
+      'SNGPL / Gas & Fuel': 'سوئی گیس اور ایندھن', 'Monthly Ration & Kiryana': 'ماہانہ راشن اور کریانہ',
+      'Wedding': 'شادی', 'Circumcision': 'ختنہ تقریب', 'Engagement': 'منگنی',
+      'Leya': 'لیا (وصولی)', 'Deya': 'دیا (ادائیگی)', 'Cash': 'نقد رقم', 'Bank': 'بینک ٹرانسفر',
+      'Salami': 'سلامی', 'Mala': 'مالا / ہار', 'Sugar': 'چینی', 'Suji': 'سوجی', 'Gift': 'تحفہ / گفٹ', 'Cloth': 'کپڑا / سوٹ',
+      'Cement': 'سیمنٹ', 'Bricks': 'اینٹیں', 'Sand': 'ریت', 'Bajri': 'بجری',
+      'Paid': 'مکمل ادا شدہ', 'Unpaid': 'غیر ادا شدہ (ادھار)', 'Partial Paid': 'جزوی ادائیگی',
+      'Standard Dr/Cr Voucher': 'عام ڈیبٹ / کریڈٹ واؤچر', 'Miscellaneous Receipts': 'متفرق وصولیاں',
+      'Expense Payment Clearing': 'اخراجات ادائیگی کھاتہ', 'General Account': 'عمومی کھاتہ', 'Family Guest': 'خاندانی مہمان'
     };
 
     function formatUrduAmt(num) {
       var n = Math.round(Number(num) || 0);
-      var sign = n < 0 ? '-' : '';
-      return '<span class="mono-num">' + sign + Math.abs(n).toLocaleString('en-US') + '</span> روپے';
+      return '<span class="mono-num">' + (n < 0 ? '-' : '') + Math.abs(n).toLocaleString('en-US') + '</span> روپے';
     }
 
     function toKhalisUrdu(text) {
       if (!text) return '';
       var out = String(text);
       Object.keys(URDU_DICT).sort(function(a, b) { return b.length - a.length; }).forEach(function(eng) {
-        var re = new RegExp(eng.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-        out = out.replace(re, URDU_DICT[eng]);
+        out = out.replace(new RegExp(eng.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), URDU_DICT[eng]);
       });
       return out;
     }
@@ -2727,49 +2186,34 @@
       var out = document.getElementById('reportOutputPanel');
       out.classList.add('urdu-pdf-mode');
 
-      var headerBanner = '<div style="border-bottom:2px solid #059669;padding-bottom:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">' +
-        '<div><h2 style="font-size:20px;color:#059669;margin:0;">کھاتہ بک و حسابات — محمد عباس طالب</h2>' +
-        '<div style="font-size:13px;color:#64748b;">سہجووال، تحصیل پتوکی، ضلع قصور</div></div>' +
-        '<div style="font-size:13px;">تاریخِ پرنٹ: <span class="mono-num">' + new Date().toISOString().slice(0, 10) + '</span></div></div>';
+      var headerBanner = '<div style="border-bottom:2px solid #059669;padding-bottom:8px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">' +
+        '<div><h2 style="font-size:19px;color:#059669;margin:0;">کھاتہ بک و حسابات — محمد عباس طالب</h2><div style="font-size:12px;color:#64748b;">سہجووال، تحصیل پتوکی، ضلع قصور</div></div>' +
+        '<div style="font-size:12px;">تاریخِ پرنٹ: <span class="mono-num">' + new Date().toISOString().slice(0, 10) + '</span></div>' +
+      '</div>';
 
       if (rType === 'heads') {
         var rows = ['01', '02', '03', '04'].map(function(p) {
-          var m = HEAD_META[p];
-          var st = ledger.headStats[p];
-          return '<tr><td class="mono-num">' + m.code + '</td><td><strong>' + m.urdu + '</strong></td>' +
-            '<td>' + formatUrduAmt(st.debit) + '</td>' +
-            '<td>' + formatUrduAmt(st.credit) + '</td>' +
-            '<td><strong>' + formatUrduAmt(st.net) + '</strong></td></tr>';
+          var m = HEAD_META[p], st = ledger.headStats[p];
+          return '<tr><td class="mono-num">' + m.code + '</td><td><strong>' + m.urdu + '</strong></td><td>' + formatUrduAmt(st.debit) + '</td><td>' + formatUrduAmt(st.credit) + '</td><td><strong>' + formatUrduAmt(st.net) + '</strong></td></tr>';
         }).join('');
-        out.innerHTML = headerBanner + '<h3 style="margin-bottom:10px;">مرکزی کھاتوں کا مجموعی خلاصہ (01 تا 04)</h3>' +
+        out.innerHTML = headerBanner + '<h3 style="margin-bottom:8px;">مرکزی کھاتوں کا مجموعی خلاصہ (01 تا 04)</h3>' +
           '<div class="table-wrap"><table><thead><tr><th>کوڈ</th><th>مرکزی کھاتہ</th><th>ڈیبٹ (بنام)</th><th>کریڈٹ (جمع)</th><th>صافی بیلنس</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
       } else if (rType === 'account') {
-        var chosen = sel.value;
-        var acc = ledger.accMap[chosen] || { code: chosen, title: chosen };
-        var st = ledger.codeStats[chosen] || { debit: 0, credit: 0, net: 0, entries: [] };
+        var chosen = sel.value, acc = ledger.accMap[chosen] || { code: chosen, title: chosen }, st = ledger.codeStats[chosen] || { debit: 0, credit: 0, net: 0, entries: [] };
         var eRows = st.entries.length ? st.entries.map(function(e) {
-          return '<tr><td class="mono-num">' + e.date + '</td><td class="mono-num">' + e.voucherId + '</td>' +
-            '<td>' + escHtml(toKhalisUrdu(e.partyName + ' — ' + e.memo)) + '</td>' +
-            '<td>' + formatUrduAmt(e.debit) + '</td><td>' + formatUrduAmt(e.credit) + '</td>' +
-            '<td><strong>' + formatUrduAmt(e.running) + '</strong></td></tr>';
+          return '<tr><td class="mono-num">' + e.date + '</td><td class="mono-num">' + e.voucherId + '</td><td>' + escHtml(toKhalisUrdu(e.partyName + ' — ' + e.memo)) + '</td>' +
+            '<td>' + formatUrduAmt(e.debit) + '</td><td>' + formatUrduAmt(e.credit) + '</td><td><strong>' + formatUrduAmt(e.running) + '</strong></td></tr>';
         }).join('') : '<tr><td colspan="6" style="text-align:center;">اس کھاتے میں ابھی کوئی اندراج موجود نہیں ہے۔</td></tr>';
-
-        out.innerHTML = headerBanner +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
-            '<div><h3>کھاتہ لیجر: ' + escHtml(toKhalisUrdu(acc.title)) + ' (<span class="mono-num">' + escHtml(acc.code) + '</span>)</h3></div>' +
-            '<div>مجموعی بیلنس: <strong>' + formatUrduAmt(st.net) + '</strong></div>' +
-          '</div>' +
+        out.innerHTML = headerBanner + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div><h3>کھاتہ لیجر: ' + escHtml(toKhalisUrdu(acc.title)) + ' (<span class="mono-num">' + escHtml(acc.code) + '</span>)</h3></div><div>مجموعی بیلنس: <strong>' + formatUrduAmt(st.net) + '</strong></div></div>' +
           '<div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>واؤچر نمبر</th><th>تفصیل و فریق</th><th>ڈیبٹ (بنام)</th><th>کریڈٹ (جمع)</th><th>بقایا بیلنس</th></tr></thead><tbody>' + eRows + '</tbody></table></div>';
       } else if (rType === 'party') {
         var pSel = sel.value;
         var pRows = ledger.parties.filter(function(p) { return pSel === 'ALL' || p.partyName === pSel; }).map(function(p) {
-          return '<tr><td><strong>' + escHtml(toKhalisUrdu(p.partyName)) + '</strong></td>' +
-            '<td>' + escHtml(toKhalisUrdu((p.sonOf ? 'ولد ' + p.sonOf + ' • ' : '') + p.address)) + '</td>' +
-            '<td>' + formatUrduAmt(p.leya) + '</td><td>' + formatUrduAmt(p.deya) + '</td>' +
-            '<td><strong>' + formatUrduAmt(p.net) + '</strong></td></tr>';
+          return '<tr><td><strong>' + escHtml(toKhalisUrdu(p.partyName)) + '</strong></td><td>' + escHtml(toKhalisUrdu(p.address)) + '</td>' +
+            '<td>' + formatUrduAmt(p.leya) + '</td><td>' + formatUrduAmt(p.deya) + '</td><td><strong>' + formatUrduAmt(p.net) + '</strong></td></tr>';
         }).join('');
-        out.innerHTML = headerBanner + '<h3 style="margin-bottom:10px;">فریقین و مہمانوں کا کھاتہ (نیوندرا لیا بمقابلہ دیا)</h3>' +
-          '<div class="table-wrap"><table><thead><tr><th>نام فریق / مہمان</th><th>پتہ و ولدیت</th><th>نیوندرا لیا (آمدنی)</th><th>نیوندرا دیا (خرچہ)</th><th>صافی فرق</th></tr></thead><tbody>' + pRows + '</tbody></table></div>';
+        out.innerHTML = headerBanner + '<h3 style="margin-bottom:8px;">فریقین و مہمانوں کا کھاتہ</h3>' +
+          '<div class="table-wrap"><table><thead><tr><th>نام فریق</th><th>پتہ</th><th>نیوندرا لیا</th><th>نیوندرا دیا</th><th>صافی فرق</th></tr></thead><tbody>' + pRows + '</tbody></table></div>';
       } else if (rType === 'voucher') {
         var vObj = state.vouchers.find(function(v) { return v.id === sel.value; });
         if (vObj) {
@@ -2777,23 +2221,15 @@
             return '<tr><td class="mono-num">' + escHtml(l.code) + '</td><td>' + escHtml(toKhalisUrdu(l.title)) + '</td><td>' + escHtml(toKhalisUrdu(l.memo)) + '</td>' +
               '<td>' + formatUrduAmt(l.debit) + '</td><td>' + formatUrduAmt(l.credit) + '</td></tr>';
           }).join('');
-          out.innerHTML = headerBanner +
-            '<div style="display:flex;justify-content:space-between;margin-bottom:12px;">' +
-              '<div><h3>واؤچر سلپ: <span class="mono-num">' + escHtml(vObj.id) + '</span></h3><div>قسم: ' + escHtml(toKhalisUrdu(vObj.voucherType)) + ' • تاریخ: <span class="mono-num">' + escHtml(vObj.date) + '</span></div></div>' +
-              '<div>فریق: <strong>' + escHtml(toKhalisUrdu(vObj.partyName)) + '</strong></div>' +
-            '</div>' +
-            '<div class="table-wrap"><table><thead><tr><th>9 ہندسی کوڈ</th><th>نام کھاتہ</th><th>تفصیل</th><th>ڈیبٹ (بنام)</th><th>کریڈٹ (جمع)</th></tr></thead><tbody>' + vRows + '</tbody></table></div>';
+          out.innerHTML = headerBanner + '<div style="display:flex;justify-content:space-between;margin-bottom:10px;"><div><h3>واؤچر سلپ: <span class="mono-num">' + escHtml(vObj.id) + '</span></h3><div>تاریخ: <span class="mono-num">' + escHtml(vObj.date) + '</span></div></div><div>فریق: <strong>' + escHtml(toKhalisUrdu(vObj.partyName)) + '</strong></div></div>' +
+            '<div class="table-wrap"><table><thead><tr><th>کوڈ</th><th>نام کھاتہ</th><th>تفصیل</th><th>ڈیبٹ</th><th>کریڈٹ</th></tr></thead><tbody>' + vRows + '</tbody></table></div>';
         }
       }
-      setTimeout(function() { window.print(); }, 250);
+      setTimeout(function() { window.print(); }, 220);
     }
 
-    // =========================================================================
-    // 9. BACKUP & EXPORT (JSON & CSV)
-    // =========================================================================
     function exportJSON() {
-      var data = { app: 'Khata 9-Digit COA Suite', exportedAt: new Date().toISOString(), accounts: state.accounts, vouchers: state.vouchers };
-      var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      var blob = new Blob([JSON.stringify({ app: 'Khata 9-Digit COA Suite', exportedAt: new Date().toISOString(), accounts: state.accounts, vouchers: state.vouchers }, null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'khata_9digit_backup_' + new Date().toISOString().slice(0, 10) + '.json';
@@ -2826,7 +2262,7 @@
           if (Array.isArray(parsed.vouchers)) state.vouchers = parsed.vouchers;
           saveJSON(KEYS.ACCOUNTS, state.accounts);
           saveJSON(KEYS.VOUCHERS, state.vouchers);
-          showToast('Backup restored successfully!');
+          showToast('Backup restored!');
           renderAll();
         } catch (err) {
           showToast('Invalid JSON file.', '#e11d48');
@@ -2836,23 +2272,17 @@
     }
 
     function resetDemoData() {
-      requestPinAction(
-        'Default 367 COA Reset Karein?',
-        'Tamam accounts default 367 par wapas aa jayenge. Tasdeeq ke liye PIN darj karein:',
-        function() {
-          state.accounts = buildInitial367COA();
-          state.vouchers = [];
-          saveJSON(KEYS.ACCOUNTS, state.accounts);
-          saveJSON(KEYS.VOUCHERS, state.vouchers);
-          showToast('✓ Reset complete (Clean 367 COA)!');
-          renderAll();
-        }
-      );
+      requestPinAction('Default 367 COA Reset Karein?', 'Tasdeeq ke liye PIN darj karein:', function() {
+        state.accounts = buildInitial367COA();
+        state.vouchers = [];
+        saveJSON(KEYS.ACCOUNTS, state.accounts);
+        saveJSON(KEYS.VOUCHERS, state.vouchers);
+        setEditingState(null);
+        showToast('✓ Reset complete!');
+        renderAll();
+      });
     }
 
-    // =========================================================================
-    // 10. MASTER RENDER & BOOTSTRAP (ALWAYS LOCKED ON STARTUP)
-    // =========================================================================
     function renderAll() {
       var ledger = computeLedger();
       renderDashboard(ledger);
@@ -2868,11 +2298,9 @@
       document.getElementById('lockScreen').classList.add('open');
       initVoucherForms();
       renderAll();
-      setTimeout(function() { document.getElementById('unlockPinInput').focus(); }, 100);
+      setTimeout(function() { document.getElementById('unlockPinInput').focus(); }, 90);
     })();
   </script>
-
-  <!-- PWA Service Worker Registration -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
