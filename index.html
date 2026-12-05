@@ -12,19 +12,13 @@
     :root {
       --bg: #eef2f6;
       --surface: #ffffff;
-      --surface-alt: #f8fafc;
       --text: #0f172a;
       --text-muted: #475569;
       --border: #cbd5e1;
       --green: #047857;
-      --green-light: #ecfdf5;
-      --green-border: #6ee7b7;
       --red: #be123c;
-      --red-light: #fff1f2;
       --blue: #1d4ed8;
-      --blue-light: #eff6ff;
       --amber: #b45309;
-      --amber-light: #fffbeb;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,7 +28,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
-      padding-bottom: 90px;
+      padding-bottom: 92px;
     }
 
     .urdu {
@@ -47,7 +41,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Top Header */
     .app-header {
       background: linear-gradient(135deg, #064e3b, #047857);
       color: #ffffff;
@@ -68,19 +61,9 @@
       gap: 12px;
     }
 
-    .header-title {
-      font-size: 19px;
-      font-weight: 800;
-      color: #ffffff;
-    }
+    .header-title { font-size: 19px; font-weight: 800; color: #ffffff; }
+    .header-sub { font-size: 12.5px; color: #d1fae5; font-weight: 600; }
 
-    .header-sub {
-      font-size: 12.5px;
-      color: #d1fae5;
-      font-weight: 600;
-    }
-
-    /* Big Easy Navigation Tabs */
     .main-tabs {
       max-width: 1280px;
       margin: 14px auto 0;
@@ -103,32 +86,18 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      transition: transform 0.1s ease;
     }
 
-    .tab-btn:hover {
-      border-color: #047857;
-      background: #f0fdf4;
-    }
-
+    .tab-btn:hover { border-color: #047857; background: #f0fdf4; }
     .tab-btn.active {
       background: #0f172a !important;
       color: #ffffff !important;
       border-color: #0f172a !important;
       box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
     }
+    .tab-btn .urdu-lbl { font-size: 13px; font-weight: 700; }
 
-    .tab-btn .urdu-lbl {
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    /* Container */
-    .container {
-      max-width: 1280px;
-      margin: 16px auto;
-      padding: 0 14px;
-    }
+    .container { max-width: 1280px; margin: 16px auto; padding: 0 14px; }
 
     .card {
       background: var(--surface);
@@ -139,19 +108,9 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
-    .card-title {
-      font-size: 17px;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
+    .card-title { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+    .card-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
 
-    .card-sub {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-    }
-
-    /* Summary Cards */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -159,25 +118,13 @@
       margin-bottom: 16px;
     }
 
-    .sum-box {
-      padding: 16px;
-      border-radius: 14px;
-      color: #ffffff;
-      cursor: pointer;
-    }
-
+    .sum-box { padding: 16px; border-radius: 14px; color: #ffffff; cursor: pointer; }
     .bg-green { background: linear-gradient(135deg, #047857, #059669); }
     .bg-red { background: linear-gradient(135deg, #be123c, #e11d48); }
     .bg-blue { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
     .bg-purple { background: linear-gradient(135deg, #4338ca, #4f46e5); }
+    .sum-box .big-num { font-size: 22px; font-weight: 800; margin-top: 8px; }
 
-    .sum-box .big-num {
-      font-size: 22px;
-      font-weight: 800;
-      margin-top: 8px;
-    }
-
-    /* ALWAYS VISIBLE HIGH-CONTRAST BUTTONS (FIX FOR INVISIBLE BUTTONS) */
     .action-btn {
       display: inline-flex;
       align-items: center;
@@ -190,69 +137,29 @@
       font-weight: 800;
       cursor: pointer;
       border: 2px solid transparent;
-      text-decoration: none;
       opacity: 1 !important;
       visibility: visible !important;
       user-select: none;
     }
 
-    .action-btn:active {
-      transform: scale(0.98);
-    }
+    .action-btn:active { transform: scale(0.98); }
 
-    .btn-save-green {
-      background-color: #047857 !important;
-      color: #ffffff !important;
-      border-color: #064e3b !important;
-    }
-    .btn-save-green:hover, .btn-save-green:focus {
-      background-color: #065f46 !important;
-      color: #ffffff !important;
-    }
+    .btn-save-green { background-color: #047857 !important; color: #ffffff !important; border-color: #064e3b !important; }
+    .btn-save-green:hover, .btn-save-green:focus { background-color: #065f46 !important; color: #ffffff !important; }
 
-    .btn-save-red {
-      background-color: #be123c !important;
-      color: #ffffff !important;
-      border-color: #881337 !important;
-    }
-    .btn-save-red:hover, .btn-save-red:focus {
-      background-color: #9f1239 !important;
-      color: #ffffff !important;
-    }
+    .btn-save-red { background-color: #be123c !important; color: #ffffff !important; border-color: #881337 !important; }
+    .btn-save-red:hover, .btn-save-red:focus { background-color: #9f1239 !important; color: #ffffff !important; }
 
-    .btn-save-blue {
-      background-color: #1d4ed8 !important;
-      color: #ffffff !important;
-      border-color: #1e3a8a !important;
-    }
-    .btn-save-blue:hover, .btn-save-blue:focus {
-      background-color: #1e40af !important;
-      color: #ffffff !important;
-    }
+    .btn-save-blue { background-color: #1d4ed8 !important; color: #ffffff !important; border-color: #1e3a8a !important; }
+    .btn-save-blue:hover, .btn-save-blue:focus { background-color: #1e40af !important; color: #ffffff !important; }
 
-    .btn-save-amber {
-      background-color: #b45309 !important;
-      color: #ffffff !important;
-      border-color: #78350f !important;
-    }
+    .btn-save-amber { background-color: #b45309 !important; color: #ffffff !important; border-color: #78350f !important; }
 
-    .btn-outline {
-      background-color: #ffffff !important;
-      color: #0f172a !important;
-      border-color: #94a3b8 !important;
-    }
-    .btn-outline:hover {
-      background-color: #f1f5f9 !important;
-      color: #0f172a !important;
-    }
+    .btn-outline { background-color: #ffffff !important; color: #0f172a !important; border-color: #94a3b8 !important; }
+    .btn-outline:hover { background-color: #f1f5f9 !important; color: #0f172a !important; }
 
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 12.5px;
-      border-radius: 9px;
-    }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 9px; }
 
-    /* Sticky Bottom Save Bar so Save Button is ALWAYS on Screen */
     .sticky-save-bar {
       position: fixed;
       bottom: 0;
@@ -265,11 +172,7 @@
       border-top: 3px solid #10b981;
       display: none;
     }
-
-    .sticky-save-bar.show {
-      display: block;
-    }
-
+    .sticky-save-bar.show { display: block; }
     .sticky-inner {
       max-width: 1280px;
       margin: 0 auto;
@@ -280,27 +183,15 @@
       gap: 10px;
     }
 
-    /* Form Controls - Large & Clear */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 14px;
     }
 
-    .field {
-      position: relative;
-    }
-
-    .field label {
-      display: block;
-      font-size: 13px;
-      font-weight: 800;
-      margin-bottom: 5px;
-      color: #1e293b;
-    }
-
-    .field input,
-    .field select {
+    .field { position: relative; }
+    .field label { display: block; font-size: 13px; font-weight: 800; margin-bottom: 5px; color: #1e293b; }
+    .field input, .field select {
       width: 100%;
       padding: 12px 13px;
       border-radius: 11px;
@@ -311,9 +202,7 @@
       font-size: 15px;
       font-weight: 700;
     }
-
-    .field input:focus,
-    .field select:focus {
+    .field input:focus, .field select:focus {
       outline: none;
       border-color: #047857;
       box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.18);
@@ -328,13 +217,12 @@
       color: #064e3b !important;
     }
 
-    /* Account Picker Dropdown */
     .picker-dropdown {
       position: absolute;
       left: 0;
       right: 0;
       top: calc(100% + 4px);
-      max-height: 290px;
+      max-height: 310px;
       overflow-y: auto;
       background: #ffffff;
       border: 2px solid #047857;
@@ -343,10 +231,7 @@
       z-index: 60;
       display: none;
     }
-
-    .picker-dropdown.open {
-      display: block;
-    }
+    .picker-dropdown.open { display: block; }
 
     .picker-item {
       padding: 10px 12px;
@@ -357,10 +242,7 @@
       align-items: center;
       gap: 10px;
     }
-
-    .picker-item:hover {
-      background: #ecfdf5;
-    }
+    .picker-item:hover { background: #ecfdf5; }
 
     .selected-chip {
       margin-top: 7px;
@@ -378,7 +260,6 @@
       gap: 8px;
     }
 
-    /* COA Hierarchy Hint Box */
     .hint-guide {
       background: #fffbeb;
       border: 2px solid #f59e0b;
@@ -390,19 +271,13 @@
 
     .hint-levels {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 8px;
       margin-top: 8px;
     }
 
-    .hint-pill {
-      background: #ffffff;
-      border: 1px solid #fcd34d;
-      border-radius: 8px;
-      padding: 6px 10px;
-    }
+    .hint-pill { background: #ffffff; border: 1px solid #fcd34d; border-radius: 8px; padding: 6px 10px; }
 
-    /* Table */
     .table-wrap {
       overflow-x: auto;
       border: 1.5px solid #cbd5e1;
@@ -410,13 +285,7 @@
       max-height: 580px;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-      text-align: left;
-    }
-
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
     th {
       position: sticky;
       top: 0;
@@ -427,19 +296,13 @@
       font-weight: 800;
       z-index: 5;
     }
-
-    td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #e2e8f0;
-    }
+    td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
 
     tr.row-main { background: #d1fae5; font-weight: 800; }
     tr.row-sub { background: #e0e7ff; font-weight: 700; }
     tr.row-detail { background: #e0f2fe; font-weight: 700; }
-
     .text-right { text-align: right; }
 
-    /* Modal */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -451,22 +314,18 @@
       padding: 14px;
       overflow-y: auto;
     }
-
-    .modal-bg.open {
-      display: flex;
-    }
+    .modal-bg.open { display: flex; }
 
     .modal-box {
       background: #ffffff;
       border-radius: 18px;
       width: 100%;
-      max-width: 620px;
+      max-width: 630px;
       padding: 20px;
       border: 2px solid #94a3b8;
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       top: 18px;
@@ -481,7 +340,6 @@
       display: none;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
     }
-
     .toast.show { display: block; }
 
     .vch-card {
@@ -514,7 +372,7 @@
     </div>
   </div>
 
-  <!-- PIN Confirm Modal for Edit/Delete -->
+  <!-- PIN Confirm Modal -->
   <div id="pinModal" class="modal-bg" style="z-index:90;">
     <div class="modal-box" style="max-width:380px;text-align:center;">
       <h3 id="pinModalTitle" style="font-size:18px;font-weight:800;color:#be123c;">تصدیق (PIN Required)</h3>
@@ -527,7 +385,7 @@
     </div>
   </div>
 
-  <!-- NEW CODE MODAL WITH FULL 4-LEVEL HIERARCHY HINT -->
+  <!-- NEW CODE MODAL WITH 4-LEVEL HIERARCHY HINT -->
   <div id="newCodeModal" class="modal-bg" style="z-index:85;">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -535,7 +393,6 @@
         <button type="button" class="action-btn btn-outline btn-sm" onclick="closeNewCodeModal()">✕ بند کریں</button>
       </div>
 
-      <!-- 4-Level Code Structure Hint -->
       <div class="hint-guide">
         <strong>📌 کوڈ بنانے کی مکمل ترتیب (Code Structure Hint):</strong>
         <div class="hint-levels">
@@ -616,7 +473,7 @@
     </div>
   </header>
 
-  <!-- Clear Big Navigation Tabs -->
+  <!-- Big Navigation Tabs -->
   <nav class="main-tabs no-print">
     <button type="button" class="tab-btn active" data-tab="entry" onclick="switchTab('entry')">
       <span>✍️ نئی انٹری کریں</span>
@@ -641,7 +498,6 @@
   </nav>
 
   <main class="container">
-    <!-- Top Live Balance Strip -->
     <div class="summary-grid">
       <div class="sum-box bg-green" onclick="switchTab('ledger')">
         <div style="font-size:13px;font-weight:700;">💰 موجودہ کیش / بینک بیلنس</div>
@@ -667,7 +523,7 @@
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
           <div>
             <h2 class="card-title">✍️ آسان انٹری فارم (Easy Entry)</h2>
-            <p class="card-sub" style="margin-bottom:0;">صرف قسم چنیں، کھاتہ منتخب کریں اور رقم لکھ کر محفوظ کریں</p>
+            <p class="card-sub" style="margin-bottom:0;">کھاتہ والے خانے پر کلک کریں تو پوری COA لسٹ خود کھل جائے گی</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" id="modeBtnExp" class="action-btn btn-save-red btn-sm" onclick="setEntryKind('expense')">💸 خرچہ (Expense)</button>
@@ -696,15 +552,14 @@
             </select>
           </div>
 
-          <!-- Account Selector + Direct "Open New Code Here" Button -->
           <div class="field" style="grid-column:1/-1;">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-              <label id="entAccLabel" style="margin-bottom:0;">3. کھاتہ تلاش کریں (کوڈ یا نام لکھیں)</label>
+              <label id="entAccLabel" style="margin-bottom:0;">3. کھاتہ منتخب کریں (کلک کریں تو پوری لسٹ کھل جائے گی)</label>
               <button type="button" class="action-btn btn-save-amber btn-sm" onclick="openNewCodeModal(true)">
                 ➕ یہاں نیا کوڈ کھولیں (New Code with Hint)
               </button>
             </div>
-            <input id="entAccSearch" type="text" autocomplete="off" placeholder="یہاں کوڈ (مثلاً 02-01) یا نام (مثلاً بجلی، سیمنٹ، شادی) لکھ کر تلاش کریں..." onfocus="openAccountPicker()" oninput="filterAccountPicker()" />
+            <input id="entAccSearch" type="text" autocomplete="off" placeholder="یہاں کلک کریں (پوری لسٹ دیکھنے کے لیے) یا کوڈ / نام لکھ کر تلاش کریں..." onfocus="openAccountPicker()" oninput="filterAccountPicker()" />
             <input id="entAccCode" type="hidden" value="02-01-01-0001" />
             <div id="entAccDropdown" class="picker-dropdown"></div>
             <div id="entSelectedChip" class="selected-chip"></div>
@@ -726,7 +581,6 @@
           </div>
         </div>
 
-        <!-- Inline Always-Visible Save Button -->
         <div style="margin-top:18px;padding-top:14px;border-top:2px solid #e2e8f0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
           <span style="font-size:13px;color:#475569;font-weight:700;">💾 محفوظ کرنے کے بعد ڈیٹا مستقل محفوظ ہو جائے گا</span>
           <button type="button" id="inlineSaveBtn" class="action-btn btn-save-red" style="min-width:230px;font-size:16px;" onclick="saveEntryRecord()">
@@ -747,7 +601,6 @@
           <button type="button" class="action-btn btn-save-green" onclick="openNewCodeModal(false)">➕ نیا کوڈ کھولیں (New Code)</button>
         </div>
 
-        <!-- Dedicated Find & Filter Bar -->
         <div style="background:#f1f5f9;padding:14px;border-radius:12px;border:1.5px solid #cbd5e1;margin-bottom:14px;">
           <div class="form-grid">
             <div class="field" style="grid-column:span 2;">
@@ -858,7 +711,6 @@
     </section>
   </main>
 
-  <!-- STICKY ALWAYS-VISIBLE SAVE BAR ON ENTRY TAB -->
   <div id="stickySaveBar" class="sticky-save-bar no-print show">
     <div class="sticky-inner">
       <div style="font-size:13.5px;font-weight:700;">
@@ -893,6 +745,18 @@
       return list.slice().sort(function(a, b) {
         return String(a.code || '').localeCompare(String(b.code || ''));
       });
+    }
+
+    function normalizeLevelName(a) {
+      var lvl = String((a && a.level) || '').trim();
+      if (lvl === 'Sub-Sub Head' || lvl === 'Detail') return 'Detail';
+      if (lvl === 'Sub Head') return 'Sub Head';
+      if (lvl === 'Main Head') return 'Main Head';
+      var c = String((a && a.code) || '');
+      if (/^\d{2}(-00){2,3}$/.test(c) \vert{}\vert{} /^\d{2}$/.test(c)) return 'Main Head';
+      if (/^\d{2}-\d{2}(-00){1,2}$/.test(c) \vert{}\vert{} /^\d{2}-\d{2}$/.test(c)) return 'Sub Head';
+      if (/^\d{2}-\d{2}-\d{2}-0{3,4}$/.test(c) \vert{}\vert{} /^\d{2}-\d{2}-\d{2}$/.test(c)) return 'Detail';
+      return 'Account';
     }
 
     function buildFullAccountList() {
@@ -1042,7 +906,6 @@
       try { coa = JSON.parse(localStorage.getItem(STORAGE.COA)); } catch (e) {}
       try { entries = JSON.parse(localStorage.getItem(STORAGE.ENTRIES)); } catch (e) {}
 
-      // Recover from any older version keys so previous entries are NEVER lost
       if (!Array.isArray(coa) || coa.length === 0) {
         for (var i = 0; i < LEGACY_COA_KEYS.length; i++) {
           try {
@@ -1053,283 +916,7 @@
                   id: idx + 1,
                   code: item.code,
                   title: item.title,
-                  description: item.description || '',
-                  type: item.type || (String(item.code).indexOf('01') === 0 ? 'Income' : 'Expense'),
-                  level: item.level || 'Account'
-                };
-              });
-              break;
-            }
-          } catch (e) {}
-        }
-      }
-
-      if (!Array.isArray(entries)) entries = [];
-      for (var j = 0; j < LEGACY_VCH_KEYS.length; j++) {
-        try {
-          var oldV = JSON.parse(localStorage.getItem(LEGACY_VCH_KEYS[j]));
-          if (Array.isArray(oldV) && oldV.length > 0) {
-            var existingIds = {};
-            entries.forEach(function(en) { existingIds[en.id] = true; });
-            oldV.forEach(function(v) {
-              if (!existingIds[v.id]) {
-                var amt = 0;
-                var mainCode = '02-01-01-0001';
-                var walletCode = '01-04-01-0001';
-                (v.lines || []).forEach(function(ln) {
-                  var d = Number(ln.debit) || 0;
-                  var c = Number(ln.credit) || 0;
-                  if (d > amt) amt = d;
-                  if (c > amt) amt = c;
-                  if (String(ln.code).indexOf('01-04-') === 0) walletCode = ln.code;
-                  else mainCode = ln.code;
-                });
-                entries.push({
-                  id: v.id,
-                  date: v.date || new Date().toISOString().slice(0, 10),
-                  kind: (String(v.voucherType || '').indexOf('Income') !== -1 || String(v.voucherType || '').indexOf('Leya') !== -1) ? 'income' : 'expense',
-                  accountCode: mainCode,
-                  walletCode: walletCode,
-                  amount: amt,
-                  party: v.partyName || '',
-                  note: v.narration || ''
-                });
-                existingIds[v.id] = true;
-              }
-            });
-          }
-        } catch (e) {}
-      }
-
-      if (!Array.isArray(coa) || coa.length === 0) {
-        coa = buildFullAccountList();
-      } else {
-        coa = sortAccounts(coa);
-      }
-
-      savePersistent(STORAGE.COA, coa);
-      savePersistent(STORAGE.ENTRIES, entries);
-      return { coa: coa, entries: entries };
-    }
-
-    var loaded = loadInitialDataWithMigration();
-    var appState = {
-      accounts: loaded.coa,
-      entries: loaded.entries,
-      pin: localStorage.getItem(STORAGE.PIN) || '1234',
-      activeTab: 'entry',
-      entryKind: 'expense',
-      editingId: null,
-      returnToEntryAfterNewCode: false,
-      pendingPinCallback: null
-    };
-
-    function formatMoney(val) {
-      var n = Math.round(Number(val) || 0);
-      return (n < 0 ? '-' : '') + 'PKR ' + Math.abs(n).toLocaleString('en-US');
-    }
-
-    function escapeStr(s) {
-      return String(s == null ? '' : s)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function showNotice(msg, isError) {
-      var t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.background = isError ? '#be123c' : '#064e3b';
-      t.classList.add('show');
-      setTimeout(function() { t.classList.remove('show'); }, 3200);
-    }
-
-    // PIN & LOCK FUNCTIONS
-    function doUnlock() {
-      var val = document.getElementById('lockPinField').value.trim();
-      if (val === appState.pin) {
-        document.getElementById('lockModal').classList.remove('open');
-        document.getElementById('lockPinField').value = '';
-        showNotice('✓ کھاتہ کھل گیا ہے!');
-      } else {
-        showNotice('❌ غلط PIN کوڈ! دوبارہ لکھیں', true);
-        document.getElementById('lockPinField').value = '';
-      }
-    }
-
-    function lockApp() {
-      document.getElementById('lockPinField').value = '';
-      document.getElementById('lockModal').classList.add('open');
-    }
-
-    function askPinBeforeAction(title, msg, callback) {
-      appState.pendingPinCallback = callback;
-      document.getElementById('pinModalTitle').textContent = title;
-      document.getElementById('pinModalMsg').textContent = msg;
-      document.getElementById('pinCheckField').value = '';
-      document.getElementById('pinModal').classList.add('open');
-      setTimeout(function() { document.getElementById('pinCheckField').focus(); }, 60);
-    }
-
-    function closePinModal() {
-      appState.pendingPinCallback = null;
-      document.getElementById('pinModal').classList.remove('open');
-    }
-
-    function confirmPinAction() {
-      if (document.getElementById('pinCheckField').value.trim() !== appState.pin) {
-        showNotice('❌ غلط PIN کوڈ!', true);
-        document.getElementById('pinCheckField').value = '';
-        return;
-      }
-      var fn = appState.pendingPinCallback;
-      closePinModal();
-      if (typeof fn === 'function') fn();
-    }
-
-    function changeVaultPin(newPin) {
-      var clean = String(newPin || '').trim();
-      if (clean.length < 4) return showNotice('PIN کم از کم 4 ہندسوں کا رکھیں', true);
-      askPinBeforeAction('PIN تبدیل کریں', 'نیا PIN محفوظ کرنے کے لیے پرانا PIN لکھیں:', function() {
-        appState.pin = clean;
-        localStorage.setItem(STORAGE.PIN, clean);
-        showNotice('✓ نیا PIN محفوظ ہو گیا!');
-      });
-    }
-
-    // 4-LEVEL HIERARCHY NEW CODE MODAL WITH LIVE HINTS
-    function openNewCodeModal(fromEntryTab) {
-      appState.returnToEntryAfterNewCode = Boolean(fromEntryTab);
-      document.getElementById('ncTitleInput').value = '';
-      document.getElementById('ncDescInput').value = '';
-      document.getElementById('ncLevel').value = 'Account';
-      if (appState.entryKind === 'income') document.getElementById('ncMainHead').value = '01';
-      else document.getElementById('ncMainHead').value = '02';
-      onNcMainHeadChange();
-      document.getElementById('newCodeModal').classList.add('open');
-    }
-
-    function closeNewCodeModal() {
-      document.getElementById('newCodeModal').classList.remove('open');
-    }
-
-    function onNcMainHeadChange() {
-      var mainCode = document.getElementById('ncMainHead').value;
-      var subs = appState.accounts.filter(function(a) {
-        return a.level === 'Sub Head' && a.code.indexOf(mainCode + '-') === 0;
-      });
-      var subSel = document.getElementById('ncSubHead');
-      if (!subs.length) {
-        subSel.innerHTML = '<option value="' + mainCode + '-01">' + mainCode + '-01 — نیا ذیلی ہیڈ</option>';
-      } else {
-        subSel.innerHTML = subs.map(function(s) {
-          return '<option value="' + escapeStr(s.code) + '">' + escapeStr(s.code) + ' — ' + escapeStr(s.title) + '</option>';
-        }).join('');
-      }
-      onNcSubHeadChange();
-    }
-
-    function onNcSubHeadChange() {
-      var subCode = document.getElementById('ncSubHead').value;
-      var dets = appState.accounts.filter(function(a) {
-        return a.level === 'Detail' && a.code.indexOf(subCode + '-') === 0;
-      });
-      var detSel = document.getElementById('ncDetailHead');
-      if (!dets.length) {
-        detSel.innerHTML = '<option value="' + subCode + '-01">' + subCode + '-01 — نئی کیٹیگری</option>';
-      } else {
-        detSel.innerHTML = dets.map(function(d) {
-          return '<option value="' + escapeStr(d.code) + '">' + escapeStr(d.code) + ' — ' + escapeStr(d.title) + '</option>';
-        }).join('');
-      }
-      updateNewCodeHint();
-    }
-
-    function updateNewCodeHint() {
-      var mainCode = document.getElementById('ncMainHead').value;
-      var subCode = document.getElementById('ncSubHead').value;
-      var detCode = document.getElementById('ncDetailHead').value;
-      var level = document.getElementById('ncLevel').value;
-
-      document.getElementById('ncSubWrap').style.display = (level === 'Main Head') ? 'none' : 'block';
-      document.getElementById('ncDetWrap').style.display = (level === 'Main Head' || level === 'Sub Head') ? 'none' : 'block';
-
-      var used = {};
-      appState.accounts.forEach(function(a) { used[a.code] = true; });
-      var nextCode = '';
-
-      if (level === 'Main Head') {
-        for (var m = 1; m <= 99; m++) {
-          var candM = String(m).padStart(2, '0');
-          if (!used[candM]) { nextCode = candM; break; }
-        }
-      } else if (level === 'Sub Head') {
-        for (var s = 1; s <= 99; s++) {
-          var candS = mainCode + '-' + String(s).padStart(2, '0');
-          if (!used[candS]) { nextCode = candS; break; }
-        }
-      } else if (level === 'Detail') {
-        for (var d = 1; d <= 99; d++) {
-          var candD = subCode + '-' + String(d).padStart(2, '0');
-          if (!used[candD]) { nextCode = candD; break; }
-        }
-      } else {
-        for (var a = 1; a <= 9999; a++) {
-          var candA = detCode + '-' + String(a).padStart(4, '0');
-          if (!used[candA]) { nextCode = candA; break; }
-        }
-      }
-
-      document.getElementById('ncCodeInput').value = nextCode;
-
-      var mainObj = appState.accounts.find(function(x) { return x.code === mainCode; });
-      var subObj = appState.accounts.find(function(x) { return x.code === subCode; });
-      var detObj = appState.accounts.find(function(x) { return x.code === detCode; });
-
-      document.getElementById('liveHierarchyPreview').innerHTML =
-        '📍 <strong>آپ کا نیا کوڈ اس جگہ کھلے گا:</strong><br>' +
-        'Main Head: <span class="mono" style="color:#047857;">' + mainCode + '</span> (' + escapeStr(mainObj ? mainObj.title : '') + ') → ' +
-        'Sub Head: <span class="mono" style="color:#1d4ed8;">' + subCode + '</span> (' + escapeStr(subObj ? subObj.title : '') + ') → ' +
-        'Detail: <span class="mono" style="color:#b45309;">' + detCode + '</span> (' + escapeStr(detObj ? detObj.title : '') + ') → ' +
-        '<strong>نیا کوڈ: <span class="mono" style="color:#be123c;">' + nextCode + '</span></strong>';
-    }
-
-    function saveNewCodeFromModal() {
-      var code = document.getElementById('ncCodeInput').value.trim();
-      var title = document.getElementById('ncTitleInput').value.trim();
-      var desc = document.getElementById('ncDescInput').value.trim();
-      var level = document.getElementById('ncLevel').value;
-
-      if (!code || !title) {
-        return showNotice('براہ کرم کوڈ اور کھاتے کا نام ضرور لکھیں!', true);
-      }
-      if (appState.accounts.some(function(a) { return a.code === code; })) {
-        return showNotice('یہ کوڈ [' + code + '] پہلے سے موجود ہے!', true);
-      }
-
-      var prefix = code.split('-')[0];
-      var nature = (prefix === '01') ? 'Income' : 'Expense';
-      appState.accounts.push({
-        id: appState.accounts.length + 1,
-        code: code,
-        title: title,
-        description: desc,
-        type: nature,
-        level: level
-      });
-      appState.accounts = sortAccounts(appState.accounts);
-      savePersistent(STORAGE.COA, appState.accounts);
-
-      closeNewCodeModal();
-      showNotice('✓ نیا کوڈ [' + code + '] ' + title + ' محفوظ ہو گیا!');
-
-      if (appState.returnToEntryAfterNewCode && level === 'Account') {
-        selectEntryAccount(code);
-      }
-      refreshAllViews();
-    }
-    // TAB SWITCHING & STICKY SAVE BAR VISIBILITY
+                  // TAB SWITCHING & STICKY SAVE BAR VISIBILITY
     function switchTab(tabId) {
       appState.activeTab = tabId;
       document.querySelectorAll('.tab-sec').forEach(function(sec) {
@@ -1345,7 +932,7 @@
       refreshAllViews();
     }
 
-    // EASY ENTRY KIND & ACCOUNT PICKER
+    // EASY ENTRY KIND & FULL COA LIST PICKER
     function setEntryKind(kind) {
       appState.entryKind = kind;
       var btnExp = document.getElementById('modeBtnExp');
@@ -1361,7 +948,7 @@
 
       if (kind === 'income') {
         document.getElementById('entWalletLabel').textContent = '2. کس کھاتے میں رقم آئی؟ (Received In)';
-        document.getElementById('entAccLabel').textContent = '3. آمدنی کا کھاتہ منتخب کریں (Income Account)';
+        document.getElementById('entAccLabel').textContent = '3. آمدنی کا کھاتہ منتخب کریں (کلک کریں تو پوری لسٹ کھلے گی)';
         inlineSave.className = 'action-btn btn-save-green';
         inlineSave.textContent = appState.editingId ? '💾 آمدنی اپڈیٹ کریں (Update Income)' : '💾 آمدنی محفوظ کریں (Save Income)';
         stickySave.className = 'action-btn btn-save-green';
@@ -1379,7 +966,7 @@
         if (!appState.editingId) selectEntryAccount('01-05-01-0001');
       } else {
         document.getElementById('entWalletLabel').textContent = '2. کس کھاتے سے ادائیگی ہوئی؟ (Paid From)';
-        document.getElementById('entAccLabel').textContent = '3. خرچے یا پروجیکٹ کا کھاتہ چنیں (Expense / Project)';
+        document.getElementById('entAccLabel').textContent = '3. خرچے کا کھاتہ چنیں (کلک کریں تو پوری خرچہ لسٹ کھلے گی)';
         inlineSave.className = 'action-btn btn-save-red';
         inlineSave.textContent = appState.editingId ? '💾 خرچہ اپڈیٹ کریں (Update Expense)' : '💾 خرچہ محفوظ کریں (Save Expense)';
         stickySave.className = 'action-btn btn-save-red';
@@ -1399,14 +986,13 @@
       var kind = appState.entryKind;
 
       var matches = appState.accounts.filter(function(a) {
-        if (a.level !== 'Account') return false;
-        if (a.code.indexOf('01-04-') === 0) return false;
+        if (normalizeLevelName(a) !== 'Account') return false;
+        if (String(a.code || '').indexOf('01-04-') === 0) return false;
 
-        // Har tab par us ki apni poori COA list dikhayen
         if (!q) {
-          if (kind === 'income') return a.code.indexOf('01-') === 0;
-          if (kind === 'neundra') return a.code.indexOf('01-05-') === 0 || a.code.indexOf('02-07-') === 0;
-          return a.code.indexOf('02-') === 0 || a.code.indexOf('03-') === 0 || a.code.indexOf('04-') === 0;
+          if (kind === 'income') return String(a.code || '').indexOf('01-') === 0;
+          if (kind === 'neundra') return String(a.code || '').indexOf('01-05-') === 0 || String(a.code || '').indexOf('02-07-') === 0;
+          return String(a.code || '').indexOf('02-') === 0 || String(a.code || '').indexOf('03-') === 0 || String(a.code || '').indexOf('04-') === 0;
         }
 
         return (a.code + ' ' + a.title + ' ' + (a.description || '')).toLowerCase().indexOf(q) !== -1;
@@ -1430,8 +1016,14 @@
       }
       drop.classList.add('open');
     }
+
+    function selectEntryAccount(code) {
       var acc = appState.accounts.find(function(a) { return a.code === code; });
-      if (!acc) return;
+      if (!acc) {
+        var firstAcc = appState.accounts.find(function(a) { return normalizeLevelName(a) === 'Account' && String(a.code).indexOf('01-04-') !== 0; });
+        if (!firstAcc) return;
+        acc = firstAcc;
+      }
       document.getElementById('entAccCode').value = acc.code;
       document.getElementById('entAccSearch').value = '';
       document.getElementById('entAccDropdown').classList.remove('open');
@@ -1462,7 +1054,7 @@
 
       var effectiveKind = appState.entryKind;
       if (effectiveKind === 'neundra') {
-        effectiveKind = (accCode.indexOf('01-') === 0) ? 'income' : 'expense';
+        effectiveKind = (String(accCode).indexOf('01-') === 0) ? 'income' : 'expense';
       }
 
       if (appState.editingId) {
@@ -1563,25 +1155,12 @@
       return { cashBal: cashBal, totalInc: totalInc, totalExp: totalExp, accBalances: accBalances };
     }
 
-    // DEDICATED COA TAB RENDERER WITH FIND
+    // DEDICATED COA TAB RENDERER WITH FIXED LEVEL FILTER
     function resetCoaSearch() {
       document.getElementById('coaFindInput').value = '';
       document.getElementById('coaHeadSelect').value = 'ALL';
       document.getElementById('coaLevelSelect').value = 'ALL';
       renderCoaListTab();
-    }
-
-    function normalizeLevelName(a) {
-      var lvl = String(a.level || '').trim();
-      if (lvl === 'Sub-Sub Head' || lvl === 'Detail') return 'Detail';
-      if (lvl === 'Sub Head') return 'Sub Head';
-      if (lvl === 'Main Head') return 'Main Head';
-      // Agar level missing ho to code ke hisab se pehchan lein
-      var c = String(a.code || '');
-      if (/^\d{2}(-00){2,3}$/.test(c) || /^\d{2}$/.test(c)) return 'Main Head';
-      if (/^\d{2}-\d{2}(-00){1,2}$/.test(c) || /^\d{2}-\d{2}$/.test(c)) return 'Sub Head';
-      if (/^\d{2}-\d{2}-\d{2}-0{3,4}$/.test(c) || /^\d{2}-\d{2}-\d{2}$/.test(c)) return 'Detail';
-      return 'Account';
     }
 
     function renderCoaListTab() {
@@ -1623,6 +1202,21 @@
         '</tr>';
       }).join('');
     }
+
+    function useCodeFromCoaTab(code) {
+      var acc = appState.accounts.find(function(a) { return a.code === code; });
+      switchTab('entry');
+      if (acc && String(acc.code).indexOf('01-') === 0 && String(acc.code).indexOf('01-04-') !== 0) {
+        setEntryKind('income');
+      } else {
+        setEntryKind('expense');
+      }
+      selectEntryAccount(code);
+      document.getElementById('entAmount').focus();
+    }
+
+    // SAVED ENTRIES LIST
+    function renderSavedEntriesTab() {
       var q = (document.getElementById('ledgerFindInput').value || '').trim().toLowerCase();
       var accMap = {};
       appState.accounts.forEach(function(a) { accMap[a.code] = a; });
@@ -1692,7 +1286,7 @@
       if (kind === 'account') {
         accBox.style.display = 'block';
         var prev = accSel.value;
-        accSel.innerHTML = sortAccounts(appState.accounts).filter(function(a) { return a.level === 'Account'; }).map(function(a) {
+        accSel.innerHTML = sortAccounts(appState.accounts).filter(function(a) { return normalizeLevelName(a) === 'Account'; }).map(function(a) {
           return '<option value="' + escapeStr(a.code) + '">[' + escapeStr(a.code) + '] ' + escapeStr(a.title) + '</option>';
         }).join('');
         if (prev) accSel.value = prev;
@@ -1716,11 +1310,11 @@
         }).join('');
         paper.innerHTML = header +
           '<h3 style="margin-bottom:10px;">مکمل روزنامچہ (Daybook)</h3>' +
-          '<div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>نمبر</th><th>قسم</th><th>کھاتہ</th><th>تفصیل</th><th class="text-right">رقم</th></tr></thead><tbody>' + (dRows || '<tr><td colspan="6">کوئی انٹری موجود نہیں۔</td></tr>') + '</tbody></table></div>';
+       '<div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>نمبر</th><th>قسم</th><th>کھاتہ</th><th>تفصیل</th><th class="text-right">رقم</th></tr></thead><tbody>' + (dRows || '<tr><td colspan="6">کوئی انٹری موجود نہیں۔</td></tr>') + '</tbody></table></div>';
       } else if (kind === 'coa') {
         accBox.style.display = 'none';
         var cRows = sortAccounts(appState.accounts).map(function(a, i) {
-          return '<tr><td class="mono">' + (i + 1) + '</td><td class="mono" style="font-weight:800;color:#047857;">' + escapeStr(a.code) + '</td><td><strong>' + escapeStr(a.title) + '</strong></td><td>' + escapeStr(a.level) + '</td><td>' + escapeStr(a.description || '') + '</td></tr>';
+          return '<tr><td class="mono">' + (i + 1) + '</td><td class="mono" style="font-weight:800;color:#047857;">' + escapeStr(a.code) + '</td><td><strong>' + escapeStr(a.title) + '</strong></td><td>' + escapeStr(normalizeLevelName(a)) + '</td><td>' + escapeStr(a.description || '') + '</td></tr>';
         }).join('');
         paper.innerHTML = header +
           '<h3 style="margin-bottom:10px;">مکمل کوڈ لسٹ (Complete COA Directory — ' + appState.accounts.length + ')</h3>' +
