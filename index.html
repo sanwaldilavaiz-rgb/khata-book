@@ -31,7 +31,6 @@
       --amber-soft: #fffbeb;
       --rose: #e11d48;
       --rose-soft: #fff1f2;
-      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
       --shadow-sm: 0 4px 12px -2px rgba(15, 23, 42, 0.06);
       --shadow-lg: 0 18px 38px -8px rgba(15, 23, 42, 0.16);
     }
@@ -67,7 +66,7 @@
     .app-shell { display: flex; min-height: 100vh; }
 
     .sidebar {
-      width: 268px;
+      width: 264px;
       background: var(--surface);
       border-right: 1px solid var(--border);
       display: flex;
@@ -104,7 +103,7 @@
     .sidebar-footer { margin: 14px; padding: 15px; border-radius: 15px; background: #0f172a; color: #f8fafc; font-size: 12px; }
     .sidebar-footer div { display: flex; justify-content: space-between; margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(255, 255, 255, 0.1); font-weight: 700; }
 
-    .main-area { flex: 1; margin-left: 268px; display: flex; flex-direction: column; min-width: 0; }
+    .main-area { flex: 1; margin-left: 264px; display: flex; flex-direction: column; min-width: 0; }
     .topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; }
     .topbar-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .topbar h1 { font-size: 18px; font-weight: 800; color: var(--emerald); }
@@ -120,7 +119,8 @@
     .btn-primary { background: #059669; color: #fff; border-color: transparent; }
     .btn-indigo { background: #4f46e5; color: #fff; border-color: transparent; }
     .btn-amber { background: #d97706; color: #fff; border-color: transparent; }
-    .btn-rose { background: var(--rose-soft); color: var(--rose); border-color: rgba(225, 29, 72, 0.25); }
+    .btn-rose { background: #e11d48; color: #fff; border-color: transparent; }
+    .btn-rose-soft { background: var(--rose-soft); color: var(--rose); border-color: rgba(225, 29, 72, 0.25); }
     .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
     .btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
 
@@ -134,20 +134,20 @@
     .pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
     html.dark .pill.active { background: #10b981; color: #020617; }
 
-    .content { padding: 22px; max-width: 1460px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
-    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .content { padding: 22px; max-width: 1440px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
 
-    .head-card { padding: 18px 20px; border-radius: 16px; color: #fff; cursor: pointer; box-shadow: var(--shadow-sm); }
+    .head-card { padding: 17px 19px; border-radius: 16px; color: #fff; cursor: pointer; box-shadow: var(--shadow-sm); }
     .hc-01 { background: linear-gradient(135deg, #059669, #047857); }
     .hc-02 { background: linear-gradient(135deg, #e11d48, #be123c); }
     .hc-03 { background: linear-gradient(135deg, #0284c7, #0369a1); }
     .hc-04 { background: linear-gradient(135deg, #4f46e5, #3730a3); }
     .head-card .code-tag { background: rgba(0, 0, 0, 0.22); padding: 3px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 700; }
-    .head-card h3 { font-size: 16px; font-weight: 800; margin-top: 10px; }
-    .head-card .amount { font-size: 21px; font-weight: 800; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.22); }
-    .head-card .sub-metrics { font-size: 11.5px; opacity: 0.92; font-weight: 600; margin-top: 4px; }
+    .head-card h3 { font-size: 15.5px; font-weight: 800; margin-top: 9px; }
+    .head-card .amount { font-size: 20px; font-weight: 800; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.22); }
+    .head-card .sub-metrics { font-size: 11px; opacity: 0.92; font-weight: 600; margin-top: 3px; }
 
-    .action-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
+    .action-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 17px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
 
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: var(--shadow-sm); }
     .panel-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 11px; border-bottom: 1px solid var(--border); }
@@ -156,12 +156,37 @@
 
     .two-col { display: grid; grid-template-columns: 1.85fr 1.15fr; gap: 18px; }
     .voucher-workspace { display: grid; grid-template-columns: 2.35fr 1fr; gap: 18px; align-items: start; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 
     .field { position: relative; }
-    .field label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 4px; color: var(--text-muted); }
-    .field input, .field select { width: 100%; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 600; }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 4px; color: var(--text-muted); }
+    .field input, .field select { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 600; }
     .field input:focus, .field select:focus { outline: none; border-color: var(--emerald); background: var(--surface); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12); }
+
+    /* Big Single Amount Input */
+    .big-amount-input {
+      font-family: "JetBrains Mono", monospace !important;
+      font-size: 17px !important;
+      font-weight: 800 !important;
+      color: var(--emerald) !important;
+      background: var(--emerald-soft) !important;
+      border: 1.5px solid var(--emerald-border) !important;
+    }
+
+    /* Auto-Effect Preview Banner */
+    .auto-effect-box {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      background: var(--surface-alt);
+      border: 1px dashed var(--border-strong);
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
 
     /* Dual Search Group (Code + Description) */
     .dual-search-box {
@@ -178,12 +203,12 @@
       border-color: var(--emerald-border);
     }
     .selected-coa-pill {
-      margin-top: 4px;
-      padding: 4px 9px;
-      border-radius: 7px;
+      margin-top: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
       background: var(--emerald-soft);
       border: 1px solid var(--emerald-border);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--emerald-dark);
       display: flex;
@@ -197,24 +222,30 @@
     .field.muted-field { opacity: 0.38; pointer-events: none; }
     .field input:disabled, .field select:disabled { opacity: 0.42; background: var(--border); cursor: not-allowed; border-style: dashed; }
 
-    /* Rich Searchable COA Dropdown */
+    /* Searchable Dropdown with Clear Column Headers */
     .coa-dropdown-list {
-      position: absolute; left: 0; right: 0; top: calc(100% + 4px); max-height: 270px; overflow-y: auto;
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px); max-height: 290px; overflow-y: auto;
       background: var(--surface); border: 1.5px solid var(--emerald); border-radius: 11px; box-shadow: var(--shadow-lg); z-index: 50; display: none;
     }
     .coa-dropdown-list.open { display: block; }
-    .coa-opt-item { padding: 8px 12px; font-size: 12px; cursor: pointer; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
+    .coa-drop-header {
+      position: sticky; top: 0; background: #0f172a; color: #f8fafc;
+      padding: 6px 11px; font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+      display: grid; grid-template-columns: 112px 1.2fr 1.3fr; gap: 8px; z-index: 2;
+    }
+    .coa-opt-item {
+      padding: 8px 11px; font-size: 12px; cursor: pointer; border-bottom: 1px solid var(--border);
+      display: grid; grid-template-columns: 112px 1.2fr 1.3fr; gap: 8px; align-items: center;
+    }
     .coa-opt-item:hover, .coa-opt-item.active-opt { background: var(--emerald-soft); }
-    .coa-opt-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .coa-opt-code { font-family: "JetBrains Mono", monospace; font-weight: 800; color: var(--emerald); font-size: 11.5px; }
     .coa-opt-desc { font-size: 11px; color: var(--text-muted); font-weight: 500; }
 
-    .line-box { padding: 12px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--border); display: grid; grid-template-columns: 3.4fr 1.6fr 1.1fr 1.1fr auto; gap: 10px; align-items: start; margin-bottom: 10px; }
-    .mat-box { padding: 12px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--border); display: grid; grid-template-columns: 2.4fr 1fr 1fr 1.1fr 1.2fr auto; gap: 10px; align-items: end; margin-bottom: 10px; }
+    .mat-box { padding: 11px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--border); display: grid; grid-template-columns: 2.3fr 1fr 1fr 1.1fr 1.2fr auto; gap: 9px; align-items: end; margin-bottom: 9px; }
 
     /* Sticky Side COA Quick Finder */
     .quick-coa-drawer { position: sticky; top: 112px; max-height: calc(100vh - 135px); display: flex; flex-direction: column; }
-    .quick-coa-scroll { overflow-y: auto; max-height: 520px; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; padding-right: 3px; }
+    .quick-coa-scroll { overflow-y: auto; max-height: 510px; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; padding-right: 3px; }
     .q-coa-card { padding: 8px 10px; border-radius: 9px; background: var(--surface-alt); border: 1px solid var(--border); font-size: 11.5px; }
     .q-coa-card:hover { border-color: var(--emerald); background: var(--emerald-soft); }
 
@@ -249,7 +280,7 @@
     .m-nav-btn.active { background: #059669; color: #fff; }
 
     @media (max-width: 1120px) { .voucher-workspace { grid-template-columns: 1fr; } .quick-coa-drawer { position: static; max-height: none; } }
-    @media (max-width: 960px) { .two-col, .line-box, .mat-box, .dual-search-box { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .two-col, .mat-box, .dual-search-box, .coa-drop-header, .coa-opt-item { grid-template-columns: 1fr; } }
     @media (max-width: 768px) { .sidebar { display: none; } .main-area { margin-left: 0; padding-bottom: 80px; } .mobile-nav { display: block; } }
 
     @media print {
@@ -304,8 +335,8 @@
       <div class="form-grid">
         <div class="field"><label>Main Head</label>
           <select id="icPrefix" onchange="updateInlineCodeHint()">
-            <option value="01">01 - Income (آمدنی + نیوندرا لیا)</option>
-            <option value="02">02 - Expenses (اخراجات + نیوندرا دیا)</option>
+            <option value="01">01 - Income & Cash/Bank (آمدنی)</option>
+            <option value="02">02 - Expenses (اخراجات)</option>
             <option value="03">03 - Project Pull Dhool</option>
             <option value="04">04 - Project Sanwal Home</option>
           </select>
@@ -382,15 +413,15 @@
       </div>
       <nav class="nav-list">
         <button type="button" class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span>📊 Dashboard</span><span class="urdu">ڈیش بورڈ</span></button>
-        <button type="button" class="nav-btn" data-tab="voucher" onclick="startFreshVoucher()"><span>🧾 Voucher Entry</span><span class="urdu">واؤچر انٹری</span></button>
+        <button type="button" class="nav-btn" data-tab="voucher" onclick="startFreshVoucher()"><span>🧾 Easy Entry</span><span class="urdu">آسان انٹری</span></button>
         <button type="button" class="nav-btn" data-tab="coa" onclick="switchTab('coa')"><span id="navCoaLabel">🗂️ COA (367)</span><span class="urdu">اکاؤنٹس</span></button>
         <button type="button" class="nav-btn" data-tab="reports" onclick="switchTab('reports')"><span>📑 PDF Reports</span><span class="urdu">رپورٹس</span></button>
         <button type="button" class="nav-btn" data-tab="backup" onclick="switchTab('backup')"><span>☁️ Backup & Sync</span><span class="urdu">بیک اپ</span></button>
       </nav>
       <div class="sidebar-footer">
-        <span style="color:#34d399;font-weight:800;font-size:10px;text-transform:uppercase;">Overall Ledger Totals</span>
-        <div><span>Total Debit:</span><span id="sideTotalDr" class="mono" style="color:#34d399;">PKR 0</span></div>
-        <div><span>Total Credit:</span><span id="sideTotalCr" class="mono" style="color:#fbbf24;">PKR 0</span></div>
+        <span style="color:#34d399;font-weight:800;font-size:10px;text-transform:uppercase;">Live Cash & Bank Summary</span>
+        <div><span>Cash / Bank Bal:</span><span id="sideCashBal" class="mono" style="color:#34d399;">PKR 0</span></div>
+        <div><span>Total Entries:</span><span id="sideVchTotal" class="mono" style="color:#fbbf24;">0</span></div>
       </div>
     </aside>
 
@@ -398,14 +429,14 @@
       <header class="topbar no-print">
         <div class="topbar-top">
           <div>
-            <h1>Muhammad Abbas Talib — 9-Digit Khata & COA Suite</h1>
-            <p>01 Income (incl. Neundra Leya) • 02 Expenses (incl. Neundra Deya) • 03 Pull Dhool • 04 Sanwal Home</p>
+            <h1>Muhammad Abbas Talib — Easy Khata & 9-Digit COA Suite</h1>
+            <p>Sirf aik jagah Amount likhein — Double-Entry Dr/Cr khud ba khud balance hoga</p>
           </div>
           <div class="btn-group">
             <button type="button" class="btn" onclick="window.print()">🖨️ Print</button>
             <button type="button" class="btn" onclick="toggleDarkMode()">🌓 Theme</button>
             <button type="button" class="btn" onclick="lockVault()">🔒 Lock</button>
-            <button type="button" class="btn btn-primary" onclick="startFreshVoucher()">+ New Voucher</button>
+            <button type="button" class="btn btn-primary" onclick="startFreshVoucher()">+ New Entry</button>
           </div>
         </div>
         <div class="filter-bar">
@@ -415,8 +446,8 @@
           </div>
           <div class="pills" id="headFilterPills">
             <button type="button" class="pill active" data-head="ALL" onclick="setHeadFilter('ALL')">All Heads</button>
-            <button type="button" class="pill" data-head="01" onclick="setHeadFilter('01')">01 Income & Leya</button>
-            <button type="button" class="pill" data-head="02" onclick="setHeadFilter('02')">02 Expense & Deya</button>
+            <button type="button" class="pill" data-head="01" onclick="setHeadFilter('01')">01 Income & Cash</button>
+            <button type="button" class="pill" data-head="02" onclick="setHeadFilter('02')">02 Expenses</button>
             <button type="button" class="pill" data-head="03" onclick="setHeadFilter('03')">03 Pull Dhool</button>
             <button type="button" class="pill" data-head="04" onclick="setHeadFilter('04')">04 Sanwal Home</button>
           </div>
@@ -428,24 +459,28 @@
         <section id="tab-dashboard" class="tab-section">
           <div class="cards-grid" id="dashboardHeadCards"></div>
           <div class="cards-grid no-print" style="margin-top:16px;">
-            <div class="action-card" style="border-left:4px solid var(--emerald);" onclick="openVoucherSubMode('standard')">
-              <div><span class="badge badge-inc">01 / 02 Standard</span><h4 style="font-weight:800;font-size:15px;margin-top:8px;">Income & Expense Voucher</h4><p class="panel-sub">Salary, utility bills, grocery, instalments & general Dr/Cr</p></div>
-              <div style="margin-top:10px;font-size:12px;font-weight:700;color:var(--emerald);">Open Entry Form →</div>
+            <div class="action-card" style="border-left:4px solid var(--rose);" onclick="openEasyEntry('expense')">
+              <div><span class="badge badge-exp">💸 Expense Entry</span><h4 style="font-weight:800;font-size:15px;margin-top:8px;">خرچہ درج کریں (Expense)</h4><p class="panel-sub">Bijli bill, ration, petrol, qist — sirf aik jagah rakam likhein</p></div>
+              <div style="margin-top:10px;font-size:12px;font-weight:700;color:var(--rose);">Add Expense →</div>
+            </div>
+            <div class="action-card" style="border-left:4px solid var(--emerald);" onclick="openEasyEntry('income')">
+              <div><span class="badge badge-inc">💰 Income Entry</span><h4 style="font-weight:800;font-size:15px;margin-top:8px;">آمدنی / وصولی (Income)</h4><p class="panel-sub">Salary, kiraya, udhar wapsi — cash/bank khud update hoga</p></div>
+              <div style="margin-top:10px;font-size:12px;font-weight:700;color:var(--emerald);">Add Income →</div>
             </div>
             <div class="action-card" style="border-left:4px solid var(--amber);" onclick="openVoucherSubMode('neundra')">
-              <div><span class="badge" style="background:var(--amber-soft);color:var(--amber);">01-05 Leya / 02-07 Deya</span><h4 style="font-weight:800;font-size:15px;margin-top:8px;">Neundra & Gifts Voucher</h4><p class="panel-sub">Leya → 01 Income | Deya → 02 Expense (Cash, Mala, Sugar, Gift)</p></div>
-              <div style="margin-top:10px;font-size:12px;font-weight:700;color:var(--amber);">Open Neundra Form →</div>
+              <div><span class="badge" style="background:var(--amber-soft);color:var(--amber);">🎁 Neundra Leya / Deya</span><h4 style="font-weight:800;font-size:15px;margin-top:8px;">نیوندرا و تحائف (Neundra)</h4><p class="panel-sub">Shadi, Umrah, Khatna — Leya aur Deya alag-alag khate mein</p></div>
+              <div style="margin-top:10px;font-size:12px;font-weight:700;color:var(--amber);">Open Neundra →</div>
             </div>
             <div class="action-card" style="border-left:4px solid var(--indigo);" onclick="openVoucherSubMode('material')">
-              <div><span class="badge" style="background:var(--indigo-soft);color:var(--indigo);">03 / 04 Projects</span><h4 style="font-weight:800;font-size:15px;margin-top:8px;">Material Purchase Voucher</h4><p class="panel-sub">Pull Dhool & Sanwal Home material with Paid / Partial / Unpaid</p></div>
-              <div style="margin-top:10px;font-size:12px;font-weight:700;color:var(--indigo);">Open Material Form →</div>
+              <div><span class="badge" style="background:var(--indigo-soft);color:var(--indigo);">🧱 Project Material</span><h4 style="font-weight:800;font-size:15px;margin-top:8px;">پروجیکٹ میٹیریل (03 / 04)</h4><p class="panel-sub">Pull Dhool & Sanwal Home material (Paid / Partial / Unpaid)</p></div>
+              <div style="margin-top:10px;font-size:12px;font-weight:700;color:var(--indigo);">Open Material →</div>
             </div>
           </div>
           <div class="two-col" style="margin-top:16px;">
             <div class="panel">
               <div class="panel-header">
-                <div><h3 class="panel-title">Recent Posted Vouchers (<span id="dashVchCount">0</span>)</h3><p class="panel-sub">Live postings across 9-digit COA accounts</p></div>
-                <button type="button" class="btn btn-sm btn-primary no-print" onclick="startFreshVoucher()">+ Open Voucher Entry</button>
+                <div><h3 class="panel-title">Recent Entries (<span id="dashVchCount">0</span>)</h3><p class="panel-sub">Automatic Double-Entry postings</p></div>
+                <button type="button" class="btn btn-sm btn-primary no-print" onclick="startFreshVoucher()">+ New Entry</button>
               </div>
               <div id="dashVoucherList"></div>
             </div>
@@ -459,76 +494,92 @@
           </div>
         </section>
 
-        <!-- TAB 2: VOUCHER ENTRY WITH DUAL SEARCH & QUICK COA DRAWER -->
+        <!-- TAB 2: EASY SINGLE-AMOUNT VOUCHER ENTRY -->
         <section id="tab-voucher" class="tab-section" style="display:none;">
           <div class="voucher-workspace">
-            <!-- Left Main Entry Column -->
             <div>
+              <!-- Top Quick Mode Switcher -->
               <div class="panel">
                 <div class="panel-header" style="margin-bottom:0;padding-bottom:0;border-bottom:none;">
                   <div class="btn-group">
-                    <button type="button" id="vModeBtn-standard" class="btn btn-primary" onclick="setVoucherMode('standard')">1. Standard Dr/Cr (01 / 02)</button>
-                    <button type="button" id="vModeBtn-neundra" class="btn" onclick="setVoucherMode('neundra')">2. Neundra & Gifts (01-05 / 02-07)</button>
-                    <button type="button" id="vModeBtn-material" class="btn" onclick="setVoucherMode('material')">3. Project Material (03 / 04)</button>
+                    <button type="button" id="vModeBtn-expense" class="btn btn-rose" onclick="setEasyFlow('expense')">💸 Expense (خرچہ / ادائیگی)</button>
+                    <button type="button" id="vModeBtn-income" class="btn" onclick="setEasyFlow('income')">💰 Income (آمدنی / وصولی)</button>
+                    <button type="button" id="vModeBtn-neundra" class="btn" onclick="setVoucherMode('neundra')">🎁 Neundra (نیوندرا)</button>
+                    <button type="button" id="vModeBtn-material" class="btn" onclick="setVoucherMode('material')">🧱 Material (03 / 04)</button>
                   </div>
                   <div class="btn-group">
                     <span id="editingVchBadge" class="badge" style="display:none;background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);"></span>
-                    <button type="button" id="cancelEditBtn" class="btn btn-sm btn-rose" style="display:none;" onclick="cancelVoucherEdit()">✕ Cancel Edit</button>
-                    <button type="button" class="btn btn-indigo" onclick="openInlineCoaModal()">+ New 9-Digit Code</button>
+                    <button type="button" id="cancelEditBtn" class="btn btn-sm btn-rose-soft" style="display:none;" onclick="cancelVoucherEdit()">✕ Cancel Edit</button>
+                    <button type="button" class="btn btn-indigo btn-sm" onclick="openInlineCoaModal()">+ New 9-Digit Code</button>
                   </div>
                 </div>
               </div>
 
-              <!-- Mode 1: Standard Dr/Cr -->
-              <div id="vForm-standard" class="panel enter-nav-form" style="margin-top:16px;">
+              <!-- Form 1: ONE-BOX EASY EXPENSE / INCOME ENTRY -->
+              <div id="vForm-easy" class="panel enter-nav-form" style="margin-top:16px;">
                 <div class="panel-header">
-                  <div><h3 class="panel-title" style="color:var(--emerald);">Standard Multi-Line Dr / Cr Voucher</h3><p class="panel-sub">Har line mein <strong>Search by Code</strong> aur <strong>Search by Description/Name</strong> dono mojood hain</p></div>
-                  <span id="stdBalanceBadge" class="badge badge-exp">Diff: PKR 0</span>
+                  <div>
+                    <h3 id="easyFormTitle" class="panel-title" style="color:var(--rose);">💸 Expense Entry — خرچہ درج کریں</h3>
+                    <p id="easyFormSub" class="panel-sub">Sirf khata chunein aur <strong>aik jagah Amount</strong> likhein — baqi asar khud ba khud darj hoga</p>
+                  </div>
+                  <span id="easyFlowBadge" class="badge badge-exp">Expense -> Cash/Bank (-)</span>
                 </div>
+
                 <div class="form-grid" style="margin-bottom:14px;">
-                  <div class="field"><label>Date</label><input id="stdDate" type="date" /></div>
-                  <div class="field"><label>Voucher Type</label>
-                    <select id="stdType">
-                      <option value="Standard Dr/Cr Voucher">Standard Dr/Cr Voucher</option>
-                      <option value="01 Income Receipt Voucher">01 Income Receipt Voucher</option>
-                      <option value="02 Expense Payment Voucher">02 Expense Payment Voucher</option>
-                    </select>
-                  </div>
                   <div class="field">
-                    <label>Primary Party / Contact (Searchable)</label>
-                    <input id="stdParty" type="text" autocomplete="off" data-picker-type="stdParty" placeholder="Search party name or address..." onfocus="openPartyPicker('stdParty')" oninput="filterPartyPicker('stdParty')" />
-                    <div id="stdPartyList" class="coa-dropdown-list"></div>
+                    <label>Date (تاریخ)</label>
+                    <input id="easyDate" type="date" />
                   </div>
-                  <div class="field"><label>Payment Mode</label>
-                    <select id="stdPayMode">
-                      <option value="Cash">Cash</option>
-                      <option value="Bank">Bank Transfer</option>
-                      <option value="JazzCash / EasyPaisa">JazzCash / EasyPaisa</option>
+
+                  <div class="field">
+                    <label id="easyWalletLabel">Paid From (کس کھاتے سے ادائیگی ہوئی؟)</label>
+                    <select id="easyWalletSelect" onchange="updateEasyEffectPreview()">
+                      <option value="01-04-01-001">Cash in Hand — نقد کیش (01-04-01-001)</option>
+                      <option value="01-04-01-002">Bank Account — بینک کھاتہ (01-04-01-002)</option>
+                      <option value="01-04-01-003">JazzCash / EasyPaisa (01-04-01-003)</option>
                     </select>
                   </div>
-                  <div class="field" style="grid-column:1/-1;"><label>Narration / General Note</label><input id="stdNarration" type="text" placeholder="Voucher summary..." /></div>
-                </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:8px;">
-                  <strong style="font-size:12.5px;">Voucher Lines (Code ya Description likhein → ↑↓ se chunein → Enter)</strong>
-                  <div class="btn-group">
-                    <button type="button" class="btn btn-sm" onclick="autoBalanceStdLines()">⚖️ Auto-Balance Last Line</button>
-                    <button type="button" class="btn btn-sm btn-primary" onclick="addStdLine()">+ Add Line</button>
+
+                  <div class="field" style="grid-column:1/-1;">
+                    <label id="easyAccountLabel">Select Expense Account (Search by Code OR Description)</label>
+                    <div class="dual-search-box">
+                      <input id="easyAccCodeSearch" type="text" class="code-search-inp" autocomplete="off" placeholder="Code (e.g. 02-01)" onfocus="openEasyAccPicker('code')" oninput="filterEasyAccPicker()" />
+                      <input id="easyAccDescSearch" type="text" autocomplete="off" placeholder="Search name or description (e.g. WAPDA, Ration, Petrol, Salary)..." onfocus="openEasyAccPicker('desc')" oninput="filterEasyAccPicker()" />
+                    </div>
+                    <input id="easyAccCode" type="hidden" value="02-01-01-001" />
+                    <div id="easyAccBadge" class="selected-coa-pill"></div>
+                    <div id="easyAccList" class="coa-dropdown-list"></div>
+                  </div>
+
+                  <div class="field">
+                    <label id="easyAmountLabel">Amount (PKR — صرف یہاں رقم لکھیں)</label>
+                    <input id="easyAmount" type="number" min="0" class="big-amount-input" placeholder="0" oninput="updateEasyEffectPreview()" />
+                  </div>
+
+                  <div class="field">
+                    <label>Party / Person / Shop (اختیاری نام)</label>
+                    <input id="easyParty" type="text" autocomplete="off" placeholder="Search or type party name..." onfocus="openPartyPicker('easyParty')" oninput="filterPartyPicker('easyParty')" />
+                    <div id="easyPartyList" class="coa-dropdown-list"></div>
+                  </div>
+
+                  <div class="field" style="grid-column:1/-1;">
+                    <label>Note / Description (تفصیل)</label>
+                    <input id="easyMemo" type="text" placeholder="e.g. Bijli bill June, Monthly salary, Kiryana..." oninput="updateEasyEffectPreview()" />
                   </div>
                 </div>
-                <div id="stdLinesContainer"></div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
-                  <div style="font-weight:800;font-size:14px;">
-                    <span style="color:var(--emerald);margin-right:16px;">Debit: <span id="stdDrTotal" class="mono">PKR 0</span></span>
-                    <span style="color:var(--amber);">Credit: <span id="stdCrTotal" class="mono">PKR 0</span></span>
-                  </div>
-                  <button type="button" id="stdSubmitBtn" class="btn btn-primary" onclick="submitStandardVoucher()">✓ Post Standard Voucher</button>
+
+                <!-- Live Automatic Effect Preview -->
+                <div id="easyAutoEffectBox" class="auto-effect-box"></div>
+
+                <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+                  <button type="button" id="easySubmitBtn" class="btn btn-rose" style="padding:11px 22px;font-size:14px;" onclick="submitEasyVoucher()">✓ Save Expense Entry</button>
                 </div>
               </div>
 
-              <!-- Mode 2: Neundra & Gifts -->
+              <!-- Form 2: Neundra & Gifts -->
               <div id="vForm-neundra" class="panel enter-nav-form" style="margin-top:16px;display:none;">
                 <div class="panel-header">
-                  <div><h3 class="panel-title" style="color:var(--amber);">Neundra & Gifts Voucher (01-05 Income / 02-07 Expense)</h3><p class="panel-sub">Event Code aur Event Description dono se alag-alag search karein • Guest Directory bhi searchable hai</p></div>
+                  <div><h3 class="panel-title" style="color:var(--amber);">🎁 Neundra & Gifts (01-05 Leya / 02-07 Deya)</h3><p class="panel-sub">Event aur Guest dhoond kar sirf item ki rakam likhein — Cash/Khata khud update hoga</p></div>
                 </div>
                 <div class="form-grid" style="margin-bottom:14px;">
                   <div class="field"><label>Date</label><input id="ndDate" type="date" /></div>
@@ -539,10 +590,10 @@
                     </select>
                   </div>
                   <div class="field" style="grid-column:span 2;">
-                    <label>Event / Occasion (Search by Code & Search by Description)</label>
+                    <label>Event / Occasion (Search by Code & Description)</label>
                     <div class="dual-search-box">
-                      <input id="ndEventCodeSearch" type="text" class="code-search-inp" autocomplete="off" data-picker-type="ndEvent" placeholder="Code (e.g. 07-01)" onfocus="openCoaPicker('ndEvent','code')" oninput="filterCoaPicker('ndEvent','code')" />
-                      <input id="ndEventDescSearch" type="text" autocomplete="off" data-picker-type="ndEvent" placeholder="Search event description (e.g. Wedding, Umrah)..." onfocus="openCoaPicker('ndEvent','desc')" oninput="filterCoaPicker('ndEvent','desc')" />
+                      <input id="ndEventCodeSearch" type="text" class="code-search-inp" autocomplete="off" placeholder="Code..." onfocus="openCoaPicker('ndEvent','code')" oninput="filterCoaPicker('ndEvent')" />
+                      <input id="ndEventDescSearch" type="text" autocomplete="off" placeholder="Search event (e.g. Wedding, Umrah)..." onfocus="openCoaPicker('ndEvent','desc')" oninput="filterCoaPicker('ndEvent')" />
                     </div>
                     <input id="ndEventCode" type="hidden" />
                     <div id="ndEventBadge" class="selected-coa-pill"></div>
@@ -550,36 +601,36 @@
                   </div>
                   <div class="field" style="grid-column:span 2;">
                     <label>Guest / Relative Name (Search Name, Son Of, Phone or Village)</label>
-                    <input id="ndGuestName" type="text" autocomplete="off" data-picker-type="ndGuest" placeholder="Type name, s/o, phone or village..." onfocus="openPartyPicker('ndGuest')" oninput="filterPartyPicker('ndGuest')" />
-                    <div id="ndGuestList" class="coa-dropdown-list"></div>
+                    <input id="ndGuestName" type="text" autocomplete="off" placeholder="Type name, s/o, phone or village..." onfocus="openPartyPicker('ndGuestName')" oninput="filterPartyPicker('ndGuestName')" />
+                    <div id="ndGuestNameList" class="coa-dropdown-list"></div>
                   </div>
                   <div class="field" id="ndFieldSonOf"><label>Son Of (ولدیت)</label><input id="ndSonOf" type="text" placeholder="s/o..." /></div>
                   <div class="field" id="ndFieldPhone"><label>Phone</label><input id="ndPhone" type="text" placeholder="0300-..." /></div>
                   <div class="field" id="ndFieldAddress" style="grid-column:span 2;"><label>Address / Village</label><input id="ndAddress" type="text" placeholder="Sahjowal, Pattoki..." /></div>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:8px;">
-                  <strong style="font-size:13px;">Neundra & Gift Items</strong>
+                  <strong style="font-size:13px;">Neundra & Gift Items (Sirf jis item ki rakam ho woh bharein)</strong>
                   <button type="button" class="btn btn-sm btn-amber" onclick="addNeundraItem()">+ Add Item</button>
                 </div>
                 <div id="ndItemsContainer"></div>
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
-                  <div style="font-weight:800;font-size:14.5px;color:var(--amber);">Total Neundra / Gift Amount: <span id="ndTotalAmt" class="mono">PKR 0</span></div>
-                  <button type="button" id="ndSubmitBtn" class="btn btn-amber" onclick="submitNeundraVoucher()">✓ Post Neundra Voucher</button>
+                  <div style="font-weight:800;font-size:14.5px;color:var(--amber);">Total Neundra Amount: <span id="ndTotalAmt" class="mono">PKR 0</span></div>
+                  <button type="button" id="ndSubmitBtn" class="btn btn-amber" onclick="submitNeundraVoucher()">✓ Save Neundra Entry</button>
                 </div>
               </div>
 
-              <!-- Mode 3: Material Purchase -->
+              <!-- Form 3: Material Purchase -->
               <div id="vForm-material" class="panel enter-nav-form" style="margin-top:16px;display:none;">
                 <div class="panel-header">
-                  <div><h3 class="panel-title" style="color:var(--indigo);">Project Material Purchase Voucher (03 Pull Dhool / 04 Sanwal Home)</h3><p class="panel-sub">Project aur Clearing dono accounts mein <strong>Code</strong> aur <strong>Description</strong> se fori search</p></div>
+                  <div><h3 class="panel-title" style="color:var(--indigo);">🧱 Project Material Purchase (03 Pull Dhool / 04 Sanwal Home)</h3><p class="panel-sub">Qty aur Rate likhein — Paid aur Unpaid ka effect khud banega</p></div>
                 </div>
                 <div class="form-grid" style="margin-bottom:14px;">
                   <div class="field"><label>Purchase Date</label><input id="matDate" type="date" /></div>
                   <div class="field" style="grid-column:span 2;">
                     <label>Project Account (Search by Code & Description)</label>
                     <div class="dual-search-box">
-                      <input id="matProjCodeSearch" type="text" class="code-search-inp" autocomplete="off" data-picker-type="matProj" placeholder="03 / 04 code" onfocus="openCoaPicker('matProj','code')" oninput="filterCoaPicker('matProj','code')" />
-                      <input id="matProjDescSearch" type="text" autocomplete="off" data-picker-type="matProj" placeholder="Search Pull Dhool, Sanwal Home, Cement, Arif..." onfocus="openCoaPicker('matProj','desc')" oninput="filterCoaPicker('matProj','desc')" />
+                      <input id="matProjCodeSearch" type="text" class="code-search-inp" autocomplete="off" placeholder="03 / 04 code" onfocus="openCoaPicker('matProj','code')" oninput="filterCoaPicker('matProj')" />
+                      <input id="matProjDescSearch" type="text" autocomplete="off" placeholder="Search Pull Dhool, Sanwal Home, Arif..." onfocus="openCoaPicker('matProj','desc')" oninput="filterCoaPicker('matProj')" />
                     </div>
                     <input id="matProjCode" type="hidden" />
                     <div id="matProjBadge" class="selected-coa-pill"></div>
@@ -595,10 +646,10 @@
                   </div>
                   <div class="field" id="matPaidFieldWrap"><label>Paid Amount (PKR)</label><input id="matPaidInput" type="number" min="0" value="0" oninput="recalcMaterialTotals()" /></div>
                   <div class="field" style="grid-column:span 2;">
-                    <label>Payment Clearing Account (Search by Code & Description)</label>
+                    <label>Payment Account (Cash / Bank / Clearing)</label>
                     <div class="dual-search-box">
-                      <input id="matClrCodeSearch" type="text" class="code-search-inp" autocomplete="off" data-picker-type="matClr" placeholder="02-03 code" onfocus="openCoaPicker('matClr','code')" oninput="filterCoaPicker('matClr','code')" />
-                      <input id="matClrDescSearch" type="text" autocomplete="off" data-picker-type="matClr" placeholder="Search clearing account..." onfocus="openCoaPicker('matClr','desc')" oninput="filterCoaPicker('matClr','desc')" />
+                      <input id="matClrCodeSearch" type="text" class="code-search-inp" autocomplete="off" placeholder="Code..." onfocus="openCoaPicker('matClr','code')" oninput="filterCoaPicker('matClr')" />
+                      <input id="matClrDescSearch" type="text" autocomplete="off" placeholder="Search Cash, Bank, Clearing..." onfocus="openCoaPicker('matClr','desc')" oninput="filterCoaPicker('matClr')" />
                     </div>
                     <input id="matClrCode" type="hidden" />
                     <div id="matClrBadge" class="selected-coa-pill"></div>
@@ -617,26 +668,26 @@
                     <span style="color:var(--emerald);margin-right:12px;">Paid: <span id="matPaidLbl" class="mono">PKR 0</span></span>
                     <span style="color:var(--rose);">Due: <span id="matDueLbl" class="mono">PKR 0</span></span>
                   </div>
-                  <button type="button" id="matSubmitBtn" class="btn btn-indigo" onclick="submitMaterialVoucher()">✓ Post Material Voucher</button>
+                  <button type="button" id="matSubmitBtn" class="btn btn-indigo" onclick="submitMaterialVoucher()">✓ Save Material Entry</button>
                 </div>
               </div>
 
               <!-- Posted Vouchers Register -->
               <div class="panel" style="margin-top:16px;">
                 <div class="panel-header">
-                  <div><h3 class="panel-title">Posted Vouchers Register (<span id="regVchCount">0</span>)</h3><p class="panel-sub">Har voucher ke saath Edit aur Delete button (PIN required)</p></div>
-                  <button type="button" class="btn btn-sm btn-rose" onclick="clearAllVouchersWithPin()">🗑️ Clear All Entries</button>
+                  <div><h3 class="panel-title">Posted Vouchers Register (<span id="regVchCount">0</span>)</h3><p class="panel-sub">Har entry ke saath Edit aur Delete button (PIN required)</p></div>
+                  <button type="button" class="btn btn-sm btn-rose-soft" onclick="clearAllVouchersWithPin()">🗑️ Clear All Entries</button>
                 </div>
                 <div id="registerVoucherList"></div>
               </div>
             </div>
 
-            <!-- Right Side Live COA Lookup Drawer (No Need to Leave Voucher Tab!) -->
+            <!-- Right Side Live COA Lookup Drawer -->
             <aside class="panel quick-coa-drawer no-print">
               <div class="panel-header" style="margin-bottom:10px;padding-bottom:8px;">
                 <div>
                   <h3 class="panel-title" style="color:var(--emerald);">🔍 Quick COA Lookup</h3>
-                  <p class="panel-sub">Code ya Description se dhoond kar seedha voucher mein dalen</p>
+                  <p class="panel-sub">Code ya Description se dhoond kar aik click mein select karein</p>
                 </div>
               </div>
               <div style="display:flex;flex-direction:column;gap:7px;">
@@ -709,7 +760,7 @@
                 <input id="importJsonFile" type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
               </div>
               <div style="margin-top:18px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;">
-                <button type="button" class="btn btn-rose btn-sm" onclick="clearAllVouchersWithPin()">🗑️ Clear All Entries</button>
+                <button type="button" class="btn btn-rose-soft btn-sm" onclick="clearAllVouchersWithPin()">🗑️ Clear All Entries</button>
                 <button type="button" class="btn btn-sm" onclick="resetDemoData()">⚠️ Reset to Default 367 COA</button>
               </div>
             </div>
@@ -726,7 +777,7 @@
   <nav class="mobile-nav no-print">
     <div class="mobile-nav-grid">
       <button type="button" class="m-nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span>📊</span><span>Home</span></button>
-      <button type="button" class="m-nav-btn" data-tab="voucher" onclick="startFreshVoucher()"><span>🧾</span><span>Voucher</span></button>
+      <button type="button" class="m-nav-btn" data-tab="voucher" onclick="startFreshVoucher()"><span>🧾</span><span>Entry</span></button>
       <button type="button" class="m-nav-btn" data-tab="coa" onclick="switchTab('coa')"><span>🗂️</span><span>COA</span></button>
       <button type="button" class="m-nav-btn" data-tab="reports" onclick="switchTab('reports')"><span>📑</span><span>Reports</span></button>
       <button type="button" class="m-nav-btn" data-tab="backup" onclick="switchTab('backup')"><span>☁️</span><span>Backup</span></button>
@@ -734,86 +785,90 @@
   </nav>
   <script>
     var KEYS = {
-      ACCOUNTS: 'kb_9digit_coa_v1',
-      VOUCHERS: 'kb_9digit_vouchers_v1',
-      DARK: 'kb_9digit_dark_v1',
-      PIN: 'kb_9digit_pin_v1'
+      ACCOUNTS: 'kb_9digit_coa_v2',
+      VOUCHERS: 'kb_9digit_vouchers_v2',
+      DARK: 'kb_9digit_dark_v2',
+      PIN: 'kb_9digit_pin_v2'
     };
 
     var HEAD_META = {
-      '01': { code: '01-00-00-000', title: 'Income (incl. Neundra Leya)', urdu: 'آمدنی و نیوندرا وصولی', css: 'hc-01' },
-      '02': { code: '02-00-00-000', title: 'Expenses (incl. Neundra Deya)', urdu: 'اخراجات و نیوندرا ادائیگی', css: 'hc-02' },
+      '01': { code: '01-00-00-000', title: 'Income & Cash/Bank (آمدنی)', urdu: 'آمدنی و نیوندرا وصولی', css: 'hc-01' },
+      '02': { code: '02-00-00-000', title: 'Expenses (اخراجات)', urdu: 'اخراجات و نیوندرا ادائیگی', css: 'hc-02' },
       '03': { code: '03-00-00-000', title: 'Project Pull Dhool', urdu: 'پروجیکٹ پل دھول', css: 'hc-03' },
       '04': { code: '04-00-00-000', title: 'Project Sanwal Home', urdu: 'پروجیکٹ سنول ہوم', css: 'hc-04' }
     };
 
     function buildInitial367COA() {
       var base = [
-        [1, '01-00-00-000', 'Income', 'Main Head for salary, business & Neundra received (Leya)', 'Income', 'Main Head', '', '', ''],
+        [1, '01-00-00-000', 'Income & Cash/Bank', 'Main Head for salary, business, Cash/Bank & Neundra received (Leya)', 'Income', 'Main Head', '', '', ''],
         [2, '01-01-00-000', 'Salary & Professional Income', 'Regular monthly salary and allowances', 'Income', 'Sub Head', '', '', ''],
         [3, '01-01-01-001', 'Monthly Salary — Muhammad Abbas Talib', 'Primary monthly salary credit', 'Income', 'Account', '', '', ''],
         [4, '01-01-01-002', 'Allowance, Bonus & Overtime', 'Annual bonus, incentives and overtime', 'Income', 'Account', '', '', ''],
-        [5, '01-02-00-000', 'Business, Rental & Other Income', 'Property rent and miscellaneous receipts', 'Income', 'Sub Head', '', '', ''],
+        [5, '01-02-00-000', 'Business, Rental & Loan Receipts', 'Property rent, loan recovery and miscellaneous receipts', 'Income', 'Sub Head', '', '', ''],
         [6, '01-02-01-001', 'Rental Income', 'Shop / house monthly rent collected', 'Income', 'Account', '', '', ''],
         [7, '01-02-01-002', 'Trading & Commission Income', 'Trading profit & commission earnings', 'Income', 'Account', '', '', ''],
-        [8, '01-02-01-003', 'Miscellaneous Receipts', 'Other general cash/bank receipts', 'Income', 'Account', '', '', ''],
-        [9, '01-05-00-000', 'Neundrajaat & Gifts Received (Leya)', 'All Neundra, Salami & Gifts received on family events', 'Income', 'Sub Head', '', '', ''],
-        [10, '01-05-01-001', 'Umrah - Abbas Talib (Leya)', 'Neundra received on Umrah', 'Income', 'Account', '', '', ''],
-        [11, '01-05-01-002', 'Wedding - Sadia Abbas (Leya)', 'Wedding Neundra received', 'Income', 'Account', '', '', ''],
-        [12, '01-05-01-003', 'Wedding - Nazia Abbas (Leya)', 'Wedding Neundra received', 'Income', 'Account', '', '', ''],
-        [13, '01-05-01-004', 'Circumcision - Muhammad Aun (Leya)', 'Khatna ceremony Neundra received', 'Income', 'Account', '', '', ''],
-        [14, '02-00-00-000', 'Expenses', 'Main Head for household, bills, instalments & Neundra given (Deya)', 'Expense', 'Main Head', '', '', ''],
-        [15, '02-01-00-000', 'Utility Bills', 'Electricity, gas, internet and telecom bills', 'Expense', 'Sub Head', '', '', ''],
-        [16, '02-01-01-001', 'WAPDA / Electricity Bill', 'LESCO / WAPDA domestic electricity meters', 'Expense', 'Account', '', 'Pattoki / Sahjowal', ''],
-        [17, '02-01-01-002', 'SNGPL / Gas & Fuel', 'Sui Northern gas bill & domestic LPG cylinders', 'Expense', 'Account', '', 'Pattoki', ''],
-        [18, '02-01-01-003', 'Internet / PTCL / Mobile', 'Broadband Wi-Fi & mobile packages', 'Expense', 'Account', '', '', ''],
-        [19, '02-02-00-000', 'Household & Grocery', 'Daily kitchen, grocery, dairy and maintenance', 'Expense', 'Sub Head', '', '', ''],
-        [20, '02-02-01-001', 'Monthly Ration & Kiryana', 'Flour, sugar, cooking oil, pulses and dry grocery', 'Expense', 'Account', '', 'Pattoki Bazaar', ''],
-        [21, '02-02-01-002', 'Milk, Meat & Vegetables', 'Fresh daily food items', 'Expense', 'Account', '', 'Sahjowal / Pattoki', ''],
-        [22, '02-02-01-003', 'Household Maintenance & Cleaning', 'Home repairs, detergents and supplies', 'Expense', 'Account', '', '', ''],
-        [23, '02-03-00-000', 'Medical, Health & Payment Clearing', 'Hospital visits, medicines & payment clearing account', 'Expense', 'Sub Head', '', '', ''],
-        [24, '02-03-01-001', 'Expense Payment Clearing / Medical & General', 'Default clearing account for Material & Cash payments', 'Expense', 'Account', '', 'Lahore / Pattoki', ''],
-        [25, '02-03-01-002', 'Pharmacy & Medicines', 'Prescription and routine medicines', 'Expense', 'Account', '', '', ''],
-        [26, '02-04-00-000', 'Education & Academy', 'Children schooling, tuition and books', 'Expense', 'Sub Head', '', '', ''],
-        [27, '02-04-01-001', 'School / College / Academy Fee', 'Monthly tuition & admission fees', 'Expense', 'Account', '', 'Bismillah Academy', ''],
-        [28, '02-04-01-002', 'Books, Stationery & Uniforms', 'Academic supplies and uniforms', 'Expense', 'Account', '', '', ''],
-        [29, '02-05-00-000', 'Transport & Travel', 'Fuel, vehicle service and travel fares', 'Expense', 'Sub Head', '', '', ''],
-        [30, '02-05-01-001', 'Petrol, Bike & Car Maintenance', 'Fuel, oil change and workshop repairs', 'Expense', 'Account', '', '', ''],
-        [31, '02-05-01-002', 'Public Transport & Travel Fare', 'Bus, rickshaw and intercity travel', 'Expense', 'Account', '', '', ''],
-        [32, '02-06-00-000', 'Instalments & Committees', 'Monthly instalments for plots, electronics & committees', 'Expense', 'Sub Head', '', '', ''],
-        [33, '02-06-01-001', 'Bank / Financing Instalment', 'Scheduled bank financing payments', 'Expense', 'Account', '', '', ''],
-        [34, '02-06-01-002', 'Committee / Loan Instalment', 'Monthly BC / committee contributions', 'Expense', 'Account', '', '', ''],
-        [35, '02-06-01-003', 'Plot Instalment', 'Residential plot instalment payments', 'Expense', 'Account', '', 'Pattoki', ''],
-        [36, '02-06-01-004', 'Makkah Electronic Pattoki', 'Home appliances instalment account', 'Expense', 'Account', '', 'Pattoki', ''],
-        [37, '02-06-01-005', 'Motorcycle / Appliance Instalment', 'Vehicle & electronics monthly qist', 'Expense', 'Account', '', '', ''],
-        [38, '02-07-00-000', 'Neundrajaat & Gifts Given (Deya)', 'All Neundra, Salami & Gifts given on weddings/events', 'Expense', 'Sub Head', '', '', ''],
-        [39, '02-07-01-001', 'Ayesha Birthday (Deya)', 'Gift/Neundra given', 'Expense', 'Account', '', '', ''],
-        [40, '02-07-01-002', 'Birth of Zohaib (Deya)', 'Childbirth gift given', 'Expense', 'Account', '', '', ''],
-        [41, '02-07-01-003', 'Circumcision - Moeen Irfan (Deya)', 'Ceremony Neundra given', 'Expense', 'Account', '', '', ''],
-        [42, '02-07-01-004', 'Circumcision - Naeem Irfan (Deya)', 'Ceremony Neundra given', 'Expense', 'Account', '', '', ''],
-        [43, '02-07-01-005', 'Daughter Marriage (Deya)', 'Wedding Neundra given', 'Expense', 'Account', '', '', ''],
-        [44, '02-07-01-006', 'Engagement - Irfan (Deya)', 'Engagement Neundra given', 'Expense', 'Account', '', '', ''],
-        [45, '02-07-01-007', 'Mazhar Iqbal (Deya)', 'Neundra given to Mazhar Iqbal', 'Expense', 'Account', '', '', ''],
-        [46, '02-07-01-008', 'Mehwish Ghafoor (Deya)', 'Neundra given', 'Expense', 'Account', '', '', ''],
-        [47, '02-07-01-009', 'Umrah - Shamah (Deya)', 'Umrah gift given', 'Expense', 'Account', '', '', ''],
-        [48, '02-07-01-010', 'Other Gifts & Neundra (Deya)', 'Miscellaneous Neundra Deya', 'Expense', 'Account', '', '', ''],
-        [49, '03-00-00-000', 'Project Pull Dhool', 'Construction & development ledger for Pull Dhool', 'Expense', 'Main Head', '', 'Pull Dhool', ''],
-        [50, '03-01-00-000', 'Pull Dhool Material & Supplies', 'Building material purchased for Pull Dhool', 'Expense', 'Sub Head', '', 'Pull Dhool', ''],
-        [51, '03-01-01-001', 'Cement, Bricks, Bajri & Sand — Pull Dhool', 'Core grey structure material', 'Expense', 'Account', '', 'Pull Dhool', ''],
-        [52, '03-01-01-002', 'Steel, Hardware & Fittings — Pull Dhool', 'Sariya, sanitary and electrical hardware', 'Expense', 'Account', '', 'Pull Dhool', ''],
-        [53, '03-02-00-000', 'Pull Dhool Labour & Contractors', 'Masons, labourers and contractor payments', 'Expense', 'Sub Head', '', 'Pull Dhool', ''],
-        [54, '03-02-01-001', 'Mason, Mazdoor & Labour — Pull Dhool', 'Daily & weekly labour wages', 'Expense', 'Account', '', 'Pull Dhool', ''],
-        [55, '03-02-01-002', 'Cartage, Loading & Misc — Pull Dhool', 'Tractor trolley & loading unloading charges', 'Expense', 'Account', '', 'Pull Dhool', ''],
-        [56, '04-00-00-000', 'Project Sanwal Home', 'Complete construction ledger for Sanwal Home', 'Expense', 'Main Head', '', 'Sanwal Home', ''],
-        [57, '04-01-00-000', 'Sanwal Home Building Material', 'Material suppliers for Sanwal Home', 'Expense', 'Sub Head', '', 'Sanwal Home', ''],
-        [58, '04-01-01-001', 'Arif Building Material Store Habibabad', 'Cement, bricks, sand and crush supplier', 'Expense', 'Account', '', 'Habibabad', ''],
-        [59, '04-02-00-000', 'Sanwal Home Contractors & Labour', 'Thekedar and construction workforce', 'Expense', 'Sub Head', '', 'Sanwal Home', ''],
-        [60, '04-02-01-001', 'Iqbal Contractor (Sanwal Home)', 'Main civil work contractor account', 'Expense', 'Account', '', 'Sanwal Home', ''],
-        [61, '04-02-01-002', 'Contractor Liaquat Ali', 'Plaster & finishing contractor', 'Expense', 'Account', '', 'Sanwal Home', ''],
-        [62, '04-02-01-003', 'Irfan (Sanwal Home Labour)', 'Site labour & helper account', 'Expense', 'Account', '', 'Sanwal Home', ''],
-        [63, '04-03-00-000', 'Sanwal Home Electrical & Local Market', 'Wiring, boards and local market purchases', 'Expense', 'Sub Head', '', 'Sanwal Home', ''],
-        [64, '04-03-01-001', 'Anwar Electrician', 'Electrician labour & fitting charges', 'Expense', 'Account', '', 'Sanwal Home', ''],
-        [65, '04-03-01-002', 'Local Market (Sanwal Home)', 'Petty cash local hardware items', 'Expense', 'Account', '', 'Local Market', '']
+        [8, '01-02-01-003', 'Loan Received / Udhar Wapsi', 'Udhar liya ya wapas wasool hua', 'Income', 'Account', '', '', ''],
+        [9, '01-04-00-000', 'Cash & Bank Wallets', 'Cash in Hand, Bank Accounts & Mobile Wallets', 'Income', 'Sub Head', '', '', ''],
+        [10, '01-04-01-001', 'Cash in Hand (نقد کیش)', 'Primary physical cash wallet', 'Income', 'Account', '', 'Home / Safe', ''],
+        [11, '01-04-01-002', 'Bank Account (بینک کھاتہ)', 'Bank account balance & transfers', 'Income', 'Account', '', 'Pattoki', ''],
+        [12, '01-04-01-003', 'JazzCash / EasyPaisa Wallet', 'Mobile wallet account', 'Income', 'Account', '', '', ''],
+        [13, '01-05-00-000', 'Neundrajaat & Gifts Received (Leya)', 'All Neundra, Salami & Gifts received on family events', 'Income', 'Sub Head', '', '', ''],
+        [14, '01-05-01-001', 'Umrah - Abbas Talib (Leya)', 'Neundra received on Umrah', 'Income', 'Account', '', '', ''],
+        [15, '01-05-01-002', 'Wedding - Sadia Abbas (Leya)', 'Wedding Neundra received', 'Income', 'Account', '', '', ''],
+        [16, '01-05-01-003', 'Wedding - Nazia Abbas (Leya)', 'Wedding Neundra received', 'Income', 'Account', '', '', ''],
+        [17, '01-05-01-004', 'Circumcision - Muhammad Aun (Leya)', 'Khatna ceremony Neundra received', 'Income', 'Account', '', '', ''],
+        [18, '02-00-00-000', 'Expenses', 'Main Head for household, bills, instalments & Neundra given (Deya)', 'Expense', 'Main Head', '', '', ''],
+        [19, '02-01-00-000', 'Utility Bills', 'Electricity, gas, internet and telecom bills', 'Expense', 'Sub Head', '', '', ''],
+        [20, '02-01-01-001', 'WAPDA / Electricity Bill', 'LESCO / WAPDA domestic electricity meters', 'Expense', 'Account', '', 'Pattoki / Sahjowal', ''],
+        [21, '02-01-01-002', 'SNGPL / Gas & Fuel', 'Sui Northern gas bill & domestic LPG cylinders', 'Expense', 'Account', '', 'Pattoki', ''],
+        [22, '02-01-01-003', 'Internet / PTCL / Mobile', 'Broadband Wi-Fi & mobile packages', 'Expense', 'Account', '', '', ''],
+        [23, '02-02-00-000', 'Household & Grocery', 'Daily kitchen, grocery, dairy and maintenance', 'Expense', 'Sub Head', '', '', ''],
+        [24, '02-02-01-001', 'Monthly Ration & Kiryana', 'Flour, sugar, cooking oil, pulses and dry grocery', 'Expense', 'Account', '', 'Pattoki Bazaar', ''],
+        [25, '02-02-01-002', 'Milk, Meat & Vegetables', 'Fresh daily food items', 'Expense', 'Account', '', 'Sahjowal / Pattoki', ''],
+        [26, '02-02-01-003', 'Household Maintenance & Cleaning', 'Home repairs, detergents and supplies', 'Expense', 'Account', '', '', ''],
+        [27, '02-03-00-000', 'Medical, Health & Payment Clearing', 'Hospital visits, medicines & payment clearing account', 'Expense', 'Sub Head', '', '', ''],
+        [28, '02-03-01-001', 'Medical, Hospital & Doctor Fee', 'Hospital visits & checkups', 'Expense', 'Account', '', 'Lahore / Pattoki', ''],
+        [29, '02-03-01-002', 'Pharmacy & Medicines', 'Prescription and routine medicines', 'Expense', 'Account', '', '', ''],
+        [30, '02-04-00-000', 'Education & Academy', 'Children schooling, tuition and books', 'Expense', 'Sub Head', '', '', ''],
+        [31, '02-04-01-001', 'School / College / Academy Fee', 'Monthly tuition & admission fees', 'Expense', 'Account', '', 'Bismillah Academy', ''],
+        [32, '02-04-01-002', 'Books, Stationery & Uniforms', 'Academic supplies and uniforms', 'Expense', 'Account', '', '', ''],
+        [33, '02-05-00-000', 'Transport & Travel', 'Fuel, vehicle service and travel fares', 'Expense', 'Sub Head', '', '', ''],
+        [34, '02-05-01-001', 'Petrol, Bike & Car Maintenance', 'Fuel, oil change and workshop repairs', 'Expense', 'Account', '', '', ''],
+        [35, '02-05-01-002', 'Public Transport & Travel Fare', 'Bus, rickshaw and intercity travel', 'Expense', 'Account', '', '', ''],
+        [36, '02-06-00-000', 'Instalments, Committees & Loans Given', 'Monthly instalments & udhar given', 'Expense', 'Sub Head', '', '', ''],
+        [37, '02-06-01-001', 'Bank / Financing Instalment', 'Scheduled bank financing payments', 'Expense', 'Account', '', '', ''],
+        [38, '02-06-01-002', 'Committee / BC Instalment', 'Monthly BC / committee contributions', 'Expense', 'Account', '', '', ''],
+        [39, '02-06-01-003', 'Plot Instalment', 'Residential plot instalment payments', 'Expense', 'Account', '', 'Pattoki', ''],
+        [40, '02-06-01-004', 'Makkah Electronic Pattoki', 'Home appliances instalment account', 'Expense', 'Account', '', 'Pattoki', ''],
+        [41, '02-06-01-005', 'Loan Given / Udhar Diya', 'Udhar diya ya qarz ki adaigi', 'Expense', 'Account', '', '', ''],
+        [42, '02-07-00-000', 'Neundrajaat & Gifts Given (Deya)', 'All Neundra, Salami & Gifts given on weddings/events', 'Expense', 'Sub Head', '', '', ''],
+        [43, '02-07-01-001', 'Ayesha Birthday (Deya)', 'Gift/Neundra given', 'Expense', 'Account', '', '', ''],
+        [44, '02-07-01-002', 'Birth of Zohaib (Deya)', 'Childbirth gift given', 'Expense', 'Account', '', '', ''],
+        [45, '02-07-01-003', 'Circumcision - Moeen Irfan (Deya)', 'Ceremony Neundra given', 'Expense', 'Account', '', '', ''],
+        [46, '02-07-01-004', 'Circumcision - Naeem Irfan (Deya)', 'Ceremony Neundra given', 'Expense', 'Account', '', '', ''],
+        [47, '02-07-01-005', 'Daughter Marriage (Deya)', 'Wedding Neundra given', 'Expense', 'Account', '', '', ''],
+        [48, '02-07-01-006', 'Engagement - Irfan (Deya)', 'Engagement Neundra given', 'Expense', 'Account', '', '', ''],
+        [49, '02-07-01-007', 'Mazhar Iqbal (Deya)', 'Neundra given to Mazhar Iqbal', 'Expense', 'Account', '', '', ''],
+        [50, '02-07-01-008', 'Mehwish Ghafoor (Deya)', 'Neundra given', 'Expense', 'Account', '', '', ''],
+        [51, '02-07-01-009', 'Umrah - Shamah (Deya)', 'Umrah gift given', 'Expense', 'Account', '', '', ''],
+        [52, '02-07-01-010', 'Other Gifts & Neundra (Deya)', 'Miscellaneous Neundra Deya', 'Expense', 'Account', '', '', ''],
+        [53, '03-00-00-000', 'Project Pull Dhool', 'Construction & development ledger for Pull Dhool', 'Expense', 'Main Head', '', 'Pull Dhool', ''],
+        [54, '03-01-00-000', 'Pull Dhool Material & Supplies', 'Building material purchased for Pull Dhool', 'Expense', 'Sub Head', '', 'Pull Dhool', ''],
+        [55, '03-01-01-001', 'Cement, Bricks, Bajri & Sand — Pull Dhool', 'Core grey structure material', 'Expense', 'Account', '', 'Pull Dhool', ''],
+        [56, '03-01-01-002', 'Steel, Hardware & Fittings — Pull Dhool', 'Sariya, sanitary and electrical hardware', 'Expense', 'Account', '', 'Pull Dhool', ''],
+        [57, '03-02-00-000', 'Pull Dhool Labour & Contractors', 'Masons, labourers and contractor payments', 'Expense', 'Sub Head', '', 'Pull Dhool', ''],
+        [58, '03-02-01-001', 'Mason, Mazdoor & Labour — Pull Dhool', 'Daily & weekly labour wages', 'Expense', 'Account', '', 'Pull Dhool', ''],
+        [59, '03-02-01-002', 'Cartage, Loading & Misc — Pull Dhool', 'Tractor trolley & loading unloading charges', 'Expense', 'Account', '', 'Pull Dhool', ''],
+        [60, '04-00-00-000', 'Project Sanwal Home', 'Complete construction ledger for Sanwal Home', 'Expense', 'Main Head', '', 'Sanwal Home', ''],
+        [61, '04-01-00-000', 'Sanwal Home Building Material', 'Material suppliers for Sanwal Home', 'Expense', 'Sub Head', '', 'Sanwal Home', ''],
+        [62, '04-01-01-001', 'Arif Building Material Store Habibabad', 'Cement, bricks, sand and crush supplier', 'Expense', 'Account', '', 'Habibabad', ''],
+        [63, '04-02-00-000', 'Sanwal Home Contractors & Labour', 'Thekedar and construction workforce', 'Expense', 'Sub Head', '', 'Sanwal Home', ''],
+        [64, '04-02-01-001', 'Iqbal Contractor (Sanwal Home)', 'Main civil work contractor account', 'Expense', 'Account', '', 'Sanwal Home', ''],
+        [65, '04-02-01-002', 'Contractor Liaquat Ali', 'Plaster & finishing contractor', 'Expense', 'Account', '', 'Sanwal Home', ''],
+        [66, '04-02-01-003', 'Irfan (Sanwal Home Labour)', 'Site labour & helper account', 'Expense', 'Account', '', 'Sanwal Home', ''],
+        [67, '04-03-00-000', 'Sanwal Home Electrical & Local Market', 'Wiring, boards and local market purchases', 'Expense', 'Sub Head', '', 'Sanwal Home', ''],
+        [68, '04-03-01-001', 'Anwar Electrician', 'Electrician labour & fitting charges', 'Expense', 'Account', '', 'Sanwal Home', ''],
+        [69, '04-03-01-002', 'Local Market (Sanwal Home)', 'Petty cash local hardware items', 'Expense', 'Account', '', 'Local Market', '']
       ];
 
       var weddings = [
@@ -949,9 +1004,9 @@
       activeTab: 'dashboard',
       headFilter: 'ALL',
       searchQuery: '',
-      voucherMode: 'standard',
+      voucherMode: 'easy',
+      easyFlow: 'expense',
       editingVoucherId: null,
-      stdLines: [],
       ndItems: [],
       matItems: [],
       pendingAction: null
@@ -1003,12 +1058,11 @@
       if (typeof fn === 'function') fn();
     }
 
-    // Keyboard Arrow & Enter Navigation Inside Searchable Dropdowns & Forms
+    // Keyboard Arrow & Enter Navigation
     document.addEventListener('keydown', function(e) {
       var target = e.target;
       if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'SELECT')) return;
 
-      // Handle Up/Down Arrow in Open Dropdown
       var fieldWrap = target.closest('.field');
       var openList = fieldWrap ? fieldWrap.querySelector('.coa-dropdown-list.open') : null;
       if (openList && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
@@ -1062,7 +1116,7 @@
       }
     });
 
-    // Dual Search (Code + Description) Helpers
+    // Dual Search Helpers with Column Headers
     function queryAccountsDual(prefixFilter, codeQuery, descQuery) {
       var cq = (codeQuery || '').trim().toLowerCase();
       var dq = (descQuery || '').trim().toLowerCase();
@@ -1081,76 +1135,154 @@
           if (blob.indexOf(dq) === -1) return false;
         }
         return true;
-      }).slice(0, 75);
+      }).slice(0, 80);
     }
 
-    function buildDualPickerItemsHtml(accs, fnName, extraIdx) {
+    function buildDualPickerItemsHtml(accs, fnName) {
+      var hdr = '<div class="coa-drop-header"><span>9-Digit Code</span><span>Account Title</span><span>Description / Location</span></div>';
       if (!accs.length) {
-        return '<div class="coa-opt-item" style="color:var(--rose);">Koi matching code ya description nahi mili — "+ New 9-Digit Code" se banayein</div>';
+        return hdr + '<div style="padding:10px;color:var(--rose);font-size:12px;">Koi matching account nahi mila — "+ New 9-Digit Code" se banayein</div>';
       }
-      return accs.map(function(a, i) {
-        var idxArg = (extraIdx !== undefined && extraIdx !== null) ? (extraIdx + ', ') : '';
+      return hdr + accs.map(function(a, i) {
         var subLine = [a.description, a.sonOf ? ('s/o ' + a.sonOf) : '', a.address].filter(Boolean).join(' • ');
-        return '<div class="coa-opt-item' + (i === 0 ? ' active-opt' : '') + '" data-pick-val="' + escHtml(a.code) + '" onmousedown="' + fnName + '(' + idxArg + '\'' + escHtml(a.code) + '\')">' +
-          '<div class="coa-opt-top">' +
-            '<span class="coa-opt-code">[' + escHtml(a.code) + ']</span>' +
-            '<span style="font-size:10px;color:var(--text-muted);font-weight:700;">' + escHtml(a.type) + '</span>' +
-          '</div>' +
-          '<div style="font-weight:700;">' + escHtml(a.title) + '</div>' +
-          (subLine ? '<div class="coa-opt-desc">' + escHtml(subLine) + '</div>' : '') +
+        return '<div class="coa-opt-item' + (i === 0 ? ' active-opt' : '') + '" data-pick-val="' + escHtml(a.code) + '" onmousedown="' + fnName + '(\'' + escHtml(a.code) + '\')">' +
+          '<span class="coa-opt-code">' + escHtml(a.code) + '</span>' +
+          '<span style="font-weight:700;">' + escHtml(a.title) + '</span>' +
+          '<span class="coa-opt-desc">' + escHtml(subLine || a.type) + '</span>' +
         '</div>';
       }).join('');
     }
 
-    // Standard Line Dual Picker
-    function openStdLinePicker(idx, mode) {
+    // Easy Single-Box Account Picker
+    function openEasyAccPicker(mode) {
       document.querySelectorAll('.coa-dropdown-list').forEach(function(d) { d.classList.remove('open'); });
-      var cInp = document.getElementById('stdLineCodeSearch-' + idx);
-      var dInp = document.getElementById('stdLineDescSearch-' + idx);
-      var listEl = document.getElementById('stdLineList-' + idx);
-      if (!listEl) return;
+      var cInp = document.getElementById('easyAccCodeSearch');
+      var dInp = document.getElementById('easyAccDescSearch');
       if (mode === 'code' && cInp) cInp.select();
       if (mode === 'desc' && dInp) dInp.select();
+      var pref = (state.easyFlow === 'income') ? ['01-'] : ['02-', '03-', '04-'];
+      var listEl = document.getElementById('easyAccList');
+      listEl.innerHTML = buildDualPickerItemsHtml(queryAccountsDual(pref, '', ''), 'pickEasyAccount');
+      listEl.classList.add('open');
+    }
+
+    function filterEasyAccPicker() {
+      var cInp = document.getElementById('easyAccCodeSearch');
+      var dInp = document.getElementById('easyAccDescSearch');
+      var pref = (state.easyFlow === 'income') ? ['01-'] : ['02-', '03-', '04-'];
+      var listEl = document.getElementById('easyAccList');
       listEl.innerHTML = buildDualPickerItemsHtml(
-        queryAccountsDual('', cInp ? cInp.value : '', dInp ? dInp.value : ''),
-        'pickStdLineCode',
-        idx
+        queryAccountsDual(pref, cInp ? cInp.value : '', dInp ? dInp.value : ''),
+        'pickEasyAccount'
       );
       listEl.classList.add('open');
     }
 
-    function filterStdLinePicker(idx) {
-      var cInp = document.getElementById('stdLineCodeSearch-' + idx);
-      var dInp = document.getElementById('stdLineDescSearch-' + idx);
-      var listEl = document.getElementById('stdLineList-' + idx);
-      if (!listEl) return;
-      listEl.innerHTML = buildDualPickerItemsHtml(
-        queryAccountsDual('', cInp ? cInp.value : '', dInp ? dInp.value : ''),
-        'pickStdLineCode',
-        idx
-      );
-      listEl.classList.add('open');
-    }
-
-    function pickStdLineCode(idx, code) {
+    function pickEasyAccount(code) {
       var acc = state.accounts.find(function(a) { return a.code === code; });
       if (!acc) return;
-      state.stdLines[idx].code = acc.code;
-      var cInp = document.getElementById('stdLineCodeSearch-' + idx);
-      var dInp = document.getElementById('stdLineDescSearch-' + idx);
-      var badge = document.getElementById('stdLineBadge-' + idx);
-      var listEl = document.getElementById('stdLineList-' + idx);
-      if (cInp) cInp.value = acc.code;
-      if (dInp) dInp.value = acc.title;
-      if (badge) badge.innerHTML = '<span>✓ <strong>[' + escHtml(acc.code) + ']</strong> ' + escHtml(acc.title) + '</span><span>' + escHtml(acc.type) + '</span>';
-      if (listEl) listEl.classList.remove('open');
+      document.getElementById('easyAccCode').value = acc.code;
+      document.getElementById('easyAccCodeSearch').value = acc.code;
+      document.getElementById('easyAccDescSearch').value = acc.title;
+      document.getElementById('easyAccBadge').innerHTML = '<span>✓ Selected: <strong>[' + escHtml(acc.code) + ']</strong> ' + escHtml(acc.title) + '</span><span>' + escHtml(acc.description || '') + '</span>';
+      document.getElementById('easyAccList').classList.remove('open');
+      updateEasyEffectPreview();
+    }
+
+    function setEasyFlow(flow) {
+      state.easyFlow = flow;
+      setVoucherMode('easy');
+      var isInc = (flow === 'income');
+
+      document.getElementById('vModeBtn-expense').className = 'btn' + (!isInc ? ' btn-rose' : '');
+      document.getElementById('vModeBtn-income').className = 'btn' + (isInc ? ' btn-primary' : '');
+      document.getElementById('vModeBtn-neundra').className = 'btn';
+      document.getElementById('vModeBtn-material').className = 'btn';
+
+      document.getElementById('easyFormTitle').textContent = isInc
+        ? '💰 Income / Receipt Entry — آمدنی یا وصولی درج کریں'
+        : '💸 Expense / Payment Entry — خرچہ یا ادائیگی درج کریں';
+      document.getElementById('easyFormTitle').style.color = isInc ? 'var(--emerald)' : 'var(--rose)';
+      document.getElementById('easyFlowBadge').className = isInc ? 'badge badge-inc' : 'badge badge-exp';
+      document.getElementById('easyFlowBadge').textContent = isInc ? 'Income -> Cash/Bank (+)' : 'Expense -> Cash/Bank (-)';
+
+      document.getElementById('easyWalletLabel').textContent = isInc
+        ? 'Received In (کس کھاتے میں رقم آئی؟)'
+        : 'Paid From (کس کھاتے سے ادائیگی ہوئی؟)';
+      document.getElementById('easyAccountLabel').textContent = isInc
+        ? 'Select Income Source (Search by Code OR Description — Salary, Rent, Loan)'
+        : 'Select Expense Account (Search by Code OR Description — Bill, Ration, Petrol)';
+
+      var submitBtn = document.getElementById('easySubmitBtn');
+      submitBtn.className = isInc ? 'btn btn-primary' : 'btn btn-rose';
+      submitBtn.textContent = state.editingVoucherId
+        ? (isInc ? '✓ Update Income Entry' : '✓ Update Expense Entry')
+        : (isInc ? '✓ Save Income Entry' : '✓ Save Expense Entry');
+
+      if (!state.editingVoucherId) {
+        pickEasyAccount(isInc ? '01-01-01-001' : '02-01-01-001');
+      }
+      updateEasyEffectPreview();
+    }
+
+    function updateEasyEffectPreview() {
+      var isInc = (state.easyFlow === 'income');
+      var amt = Math.max(0, Number(document.getElementById('easyAmount').value) || 0);
+      var accCode = document.getElementById('easyAccCode').value;
+      var walletCode = document.getElementById('easyWalletSelect').value;
+      var acc = state.accounts.find(function(a) { return a.code === accCode; }) || { code: accCode, title: accCode };
+      var wal = state.accounts.find(function(a) { return a.code === walletCode; }) || { code: walletCode, title: walletCode };
+
+      var box = document.getElementById('easyAutoEffectBox');
+      if (!box) return;
+      if (isInc) {
+        box.innerHTML = '<span>⚡ <strong>Automatic Effect:</strong> <span style="color:var(--emerald);font-weight:800;">+' + formatPKR(amt) + '</span> added to <strong>' + escHtml(wal.title) + '</strong></span>' +
+          '<span class="mono" style="font-size:11px;color:var(--text-muted);">Dr [' + wal.code + '] / Cr [' + acc.code + ']</span>';
+      } else {
+        box.innerHTML = '<span>⚡ <strong>Automatic Effect:</strong> <span style="color:var(--rose);font-weight:800;">-' + formatPKR(amt) + '</span> deducted from <strong>' + escHtml(wal.title) + '</strong></span>' +
+          '<span class="mono" style="font-size:11px;color:var(--text-muted);">Dr [' + acc.code + '] / Cr [' + wal.code + ']</span>';
+      }
+    }
+
+    function submitEasyVoucher() {
+      var amt = Math.max(0, Number(document.getElementById('easyAmount').value) || 0);
+      if (amt <= 0) return showToast('Meharbani farma kar Amount (> 0) darj karein.', '#e11d48');
+
+      var isInc = (state.easyFlow === 'income');
+      var dateVal = document.getElementById('easyDate').value || new Date().toISOString().slice(0, 10);
+      var accCode = document.getElementById('easyAccCode').value;
+      var walletCode = document.getElementById('easyWalletSelect').value;
+      var acc = state.accounts.find(function(a) { return a.code === accCode; }) || { code: accCode, title: accCode };
+      var wal = state.accounts.find(function(a) { return a.code === walletCode; }) || { code: walletCode, title: walletCode };
+      var party = document.getElementById('easyParty').value.trim() || acc.title;
+      var memo = document.getElementById('easyMemo').value.trim() || acc.title;
+      var vId = state.editingVoucherId || ('VCH-' + dateVal.replace(/-/g, '') + '-' + String(state.vouchers.length + 1).padStart(3, '0'));
+
+      var lines = isInc ? [
+        { lineId: vId + '-1', code: wal.code, title: wal.title, partyName: party, debit: amt, credit: 0, memo: 'Received from ' + acc.title + ' (' + memo + ')' },
+        { lineId: vId + '-2', code: acc.code, title: acc.title, partyName: party, debit: 0, credit: amt, memo: memo }
+      ] : [
+        { lineId: vId + '-1', code: acc.code, title: acc.title, partyName: party, debit: amt, credit: 0, memo: memo },
+        { lineId: vId + '-2', code: wal.code, title: wal.title, partyName: party, debit: 0, credit: amt, memo: 'Paid for ' + acc.title + ' (' + memo + ')' }
+      ];
+
+      upsertVoucherRecord({
+        id: vId,
+        date: dateVal,
+        voucherType: isInc ? 'Income Entry (آمدنی)' : 'Expense Entry (خرچہ)',
+        partyName: party,
+        sonOf: '', phone: '', address: '',
+        paymentMode: wal.title,
+        narration: memo,
+        lines: lines
+      });
     }
 
     // Named Dual Pickers (ndEvent, matProj, matClr)
     function getPrefixForNamedPicker(type) {
       if (type === 'ndEvent') return (document.getElementById('ndFlow').value === 'Leya') ? '01-05-' : '02-07-';
       if (type === 'matProj') return ['03-', '04-'];
-      if (type === 'matClr') return '02-03-';
+      if (type === 'matClr') return ['01-04-', '02-03-'];
       return '';
     }
 
@@ -1164,8 +1296,7 @@
       if (mode === 'desc' && dInp) dInp.select();
       listEl.innerHTML = buildDualPickerItemsHtml(
         queryAccountsDual(getPrefixForNamedPicker(type), '', ''),
-        'pickNamedCoa_' + type,
-        null
+        'pickNamedCoa_' + type
       );
       listEl.classList.add('open');
     }
@@ -1177,8 +1308,7 @@
       if (!listEl) return;
       listEl.innerHTML = buildDualPickerItemsHtml(
         queryAccountsDual(getPrefixForNamedPicker(type), cInp ? cInp.value : '', dInp ? dInp.value : ''),
-        'pickNamedCoa_' + type,
-        null
+        'pickNamedCoa_' + type
       );
       listEl.classList.add('open');
     }
@@ -1224,11 +1354,13 @@
         return;
       }
 
-      listEl.innerHTML = contacts.map(function(c, i) {
+      var hdr = '<div class="coa-drop-header"><span>9-Digit Code</span><span>Party / Guest Name</span><span>Son Of / Address</span></div>';
+      listEl.innerHTML = hdr + contacts.map(function(c, i) {
         var meta = [c.sonOf ? ('s/o ' + c.sonOf) : '', c.phone, c.address].filter(Boolean).join(' • ');
         return '<div class="coa-opt-item' + (i === 0 ? ' active-opt' : '') + '" data-pick-val="' + escHtml(c.title) + '" onmousedown="pickPartyContact(\'' + targetId + '\', \'' + escHtml(c.code) + '\')">' +
-          '<div class="coa-opt-top"><span style="font-weight:700;">' + escHtml(c.title) + '</span><span class="coa-opt-code">[' + escHtml(c.code) + ']</span></div>' +
-          (meta ? '<div class="coa-opt-desc">' + escHtml(meta) + '</div>' : '') +
+          '<span class="coa-opt-code">' + escHtml(c.code) + '</span>' +
+          '<span style="font-weight:700;">' + escHtml(c.title) + '</span>' +
+          '<span class="coa-opt-desc">' + escHtml(meta) + '</span>' +
         '</div>';
       }).join('');
       listEl.classList.add('open');
@@ -1287,11 +1419,18 @@
     function insertCodeFromDrawer(code) {
       var acc = state.accounts.find(function(a) { return a.code === code; });
       if (!acc) return;
-      if (state.voucherMode === 'standard') {
-        var emptyIdx = state.stdLines.findIndex(function(l) { return !l.debit && !l.credit; });
-        var targetIdx = emptyIdx !== -1 ? emptyIdx : 0;
-        pickStdLineCode(targetIdx, code);
-        showToast('✓ [' + code + '] Line #' + (targetIdx + 1) + ' mein lag gaya!');
+      if (state.voucherMode === 'easy') {
+        if (code.indexOf('01-04-') === 0) {
+          document.getElementById('easyWalletSelect').value = code;
+          updateEasyEffectPreview();
+        } else if (code.indexOf('01-05-02-') === 0) {
+          document.getElementById('easyParty').value = acc.title;
+        } else {
+          if (code.indexOf('01-') === 0) setEasyFlow('income');
+          else setEasyFlow('expense');
+          pickEasyAccount(code);
+        }
+        showToast('✓ [' + code + '] ' + acc.title + ' select ho gaya!');
       } else if (state.voucherMode === 'neundra') {
         if (code.indexOf('01-05-02-') === 0) {
           pickPartyContact('ndGuestName', code);
@@ -1303,7 +1442,7 @@
           showToast('✓ Event [' + code + '] select ho gaya!');
         }
       } else if (state.voucherMode === 'material') {
-        if (code.indexOf('02-03-') === 0) applyNamedCoaSelection('matClr', code);
+        if (code.indexOf('01-04-') === 0 || code.indexOf('02-03-') === 0) applyNamedCoaSelection('matClr', code);
         else applyNamedCoaSelection('matProj', code);
         showToast('✓ [' + code + '] Material form mein lag gaya!');
       }
@@ -1315,7 +1454,7 @@
         '02': { debit: 0, credit: 0, net: 0, count: 0 },
         '03': { debit: 0, credit: 0, net: 0, count: 0 },
         '04': { debit: 0, credit: 0, net: 0, count: 0 }
-      }, partyMap = {}, grandDr = 0, grandCr = 0;
+      }, partyMap = {}, grandDr = 0, grandCr = 0, cashBankBal = 0;
 
       state.accounts.forEach(function(a) {
         accMap[a.code] = a;
@@ -1328,6 +1467,9 @@
           if (dr === 0 && cr === 0) return;
           grandDr += dr;
           grandCr += cr;
+          if ((ln.code || '').indexOf('01-04-') === 0) {
+            cashBankBal += (dr - cr);
+          }
           var acc = accMap[ln.code] || { code: ln.code, title: ln.title || ln.code, type: 'Expense' };
           var pref = (ln.code || '02').split('-')[0];
           if (headStats[pref]) {
@@ -1382,7 +1524,8 @@
         headStats: headStats,
         parties: Object.values(partyMap).sort(function(a, b) { return a.partyName.localeCompare(b.partyName); }),
         grandDr: grandDr,
-        grandCr: grandCr
+        grandCr: grandCr,
+        cashBankBal: cashBankBal
       };
     }
 
@@ -1401,22 +1544,19 @@
       state.editingVoucherId = vId || null;
       var badge = document.getElementById('editingVchBadge');
       var cancelBtn = document.getElementById('cancelEditBtn');
-      var stdBtn = document.getElementById('stdSubmitBtn');
       var ndBtn = document.getElementById('ndSubmitBtn');
       var matBtn = document.getElementById('matSubmitBtn');
       if (vId) {
         badge.style.display = 'inline-flex';
         badge.textContent = '✏️ Editing: ' + vId;
         cancelBtn.style.display = 'inline-flex';
-        stdBtn.textContent = '✓ Update Standard Voucher';
-        ndBtn.textContent = '✓ Update Neundra Voucher';
-        matBtn.textContent = '✓ Update Material Voucher';
+        ndBtn.textContent = '✓ Update Neundra Entry';
+        matBtn.textContent = '✓ Update Material Entry';
       } else {
         badge.style.display = 'none';
         cancelBtn.style.display = 'none';
-        stdBtn.textContent = '✓ Post Standard Voucher';
-        ndBtn.textContent = '✓ Post Neundra Voucher';
-        matBtn.textContent = '✓ Post Material Voucher';
+        ndBtn.textContent = '✓ Save Neundra Entry';
+        matBtn.textContent = '✓ Save Material Entry';
       }
     }
 
@@ -1429,8 +1569,16 @@
     function startFreshVoucher() {
       switchTab('voucher');
       setEditingState(null);
-      setVoucherMode('standard');
       initVoucherForms();
+      setEasyFlow('expense');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openEasyEntry(flow) {
+      switchTab('voucher');
+      setEditingState(null);
+      initVoucherForms();
+      setEasyFlow(flow);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1491,8 +1639,8 @@
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     function renderDashboard(ledger) {
-      document.getElementById('sideTotalDr').textContent = formatPKR(ledger.grandDr);
-      document.getElementById('sideTotalCr').textContent = formatPKR(ledger.grandCr);
+      document.getElementById('sideCashBal').textContent = formatPKR(ledger.cashBankBal);
+      document.getElementById('sideVchTotal').textContent = state.vouchers.length;
       document.getElementById('navCoaLabel').textContent = '🗂️ COA (' + state.accounts.length + ')';
 
       var cardsHtml = '';
@@ -1525,7 +1673,7 @@
     }
 
     function renderVoucherCardsHtml(vList, allowManage) {
-      if (!vList.length) return '<p class="panel-sub">Koi voucher maujood nahi hai. Upar se nayi entry darj karein.</p>';
+      if (!vList.length) return '<p class="panel-sub">Koi entry maujood nahi hai. Upar se nayi entry darj karein.</p>';
       return vList.map(function(v) {
         var totalDr = (v.lines || []).reduce(function(s, l) { return s + (Number(l.debit) || 0); }, 0);
         var tags = (v.lines || []).map(function(l) {
@@ -1533,7 +1681,7 @@
         }).join('');
         var manageBtns = allowManage
           ? ' <button type="button" class="btn btn-sm" onclick="editVoucherWithPin(\'' + v.id + '\')">Edit</button>' +
-            ' <button type="button" class="btn btn-sm btn-rose" onclick="deleteVoucher(\'' + v.id + '\')">Delete</button>'
+            ' <button type="button" class="btn btn-sm btn-rose-soft" onclick="deleteVoucher(\'' + v.id + '\')">Delete</button>'
           : '';
         return '<div class="vch-item">' +
           '<div class="vch-top">' +
@@ -1555,10 +1703,20 @@
 
     function setVoucherMode(mode) {
       state.voucherMode = mode;
-      ['standard', 'neundra', 'material'].forEach(function(m) {
+      ['easy', 'neundra', 'material'].forEach(function(m) {
         document.getElementById('vForm-' + m).style.display = (m === mode) ? 'block' : 'none';
-        document.getElementById('vModeBtn-' + m).className = 'btn' + (m === mode ? (m === 'standard' ? ' btn-primary' : m === 'neundra' ? ' btn-amber' : ' btn-indigo') : '');
       });
+      if (mode === 'neundra') {
+        document.getElementById('vModeBtn-expense').className = 'btn';
+        document.getElementById('vModeBtn-income').className = 'btn';
+        document.getElementById('vModeBtn-neundra').className = 'btn btn-amber';
+        document.getElementById('vModeBtn-material').className = 'btn';
+      } else if (mode === 'material') {
+        document.getElementById('vModeBtn-expense').className = 'btn';
+        document.getElementById('vModeBtn-income').className = 'btn';
+        document.getElementById('vModeBtn-neundra').className = 'btn';
+        document.getElementById('vModeBtn-material').className = 'btn btn-indigo';
+      }
     }
 
     function getDetailAccounts(prefixFilter) {
@@ -1569,15 +1727,12 @@
 
     function initVoucherForms() {
       var today = new Date().toISOString().slice(0, 10);
-      ['stdDate', 'ndDate', 'matDate'].forEach(function(id) { document.getElementById(id).value = today; });
-      ['stdParty', 'stdNarration', 'ndGuestName', 'ndSonOf', 'ndPhone', 'ndAddress', 'matVendorName', 'matNarration'].forEach(function(id) { document.getElementById(id).value = ''; });
+      ['easyDate', 'ndDate', 'matDate'].forEach(function(id) { document.getElementById(id).value = today; });
+      ['easyAmount', 'easyParty', 'easyMemo', 'ndGuestName', 'ndSonOf', 'ndPhone', 'ndAddress', 'matVendorName', 'matNarration'].forEach(function(id) {
+        document.getElementById(id).value = '';
+      });
       document.getElementById('matStatus').value = 'Paid';
-
-      state.stdLines = [
-        { id: 1, code: '02-01-01-001', memo: '', debit: 0, credit: 0 },
-        { id: 2, code: '01-01-01-001', memo: '', debit: 0, credit: 0 }
-      ];
-      renderStdLines();
+      setEasyFlow('expense');
 
       state.ndItems = [
         { id: 1, name: 'Neundra (نیوندرا)', type: 'Cash', qty: '1', uom: 'PKR', amount: 0 },
@@ -1603,7 +1758,7 @@
     function editVoucherWithPin(vId) {
       var v = state.vouchers.find(function(item) { return item.id === vId; });
       if (!v) return;
-      requestPinAction('Voucher Edit Karein? (' + vId + ')', 'Is voucher mein tarmim karne ke liye apna Vault PIN darj karein:', function() {
+      requestPinAction('Entry Edit Karein? (' + vId + ')', 'Is entry mein tarmim karne ke liye apna Vault PIN darj karein:', function() {
         loadVoucherIntoFormForEdit(v);
       });
     }
@@ -1637,9 +1792,6 @@
             amount: isLeya ? (Number(l.credit) || 0) : (Number(l.debit) || 0)
           };
         });
-        if (!state.ndItems.length) {
-          state.ndItems = [{ id: 1, name: 'Neundra (نیوندرا)', type: 'Cash', qty: '1', uom: 'PKR', amount: 0 }];
-        }
         renderNeundraItems();
       } else if (vType.indexOf('Material') !== -1) {
         setVoucherMode('material');
@@ -1670,35 +1822,27 @@
           var amt = Number(l.debit) || 0;
           return { id: idx + 1, name: (l.memo || 'Material Item').split(' (')[0], qty: 1, uom: 'Unit', rate: amt, amount: amt };
         });
-        if (!state.matItems.length) {
-          state.matItems = [{ id: 1, name: 'Material Item', qty: 1, uom: 'Unit', rate: 0, amount: 0 }];
-        }
         renderMaterialItems();
       } else {
-        setVoucherMode('standard');
-        document.getElementById('stdDate').value = v.date || '';
-        document.getElementById('stdType').value = v.voucherType || 'Standard Dr/Cr Voucher';
-        document.getElementById('stdParty').value = v.partyName || '';
-        document.getElementById('stdPayMode').value = v.paymentMode || 'Cash';
-        document.getElementById('stdNarration').value = v.narration || '';
-
-        state.stdLines = (v.lines || []).map(function(l, idx) {
-          return {
-            id: idx + 1,
-            code: l.code,
-            memo: l.memo || '',
-            debit: Number(l.debit) || 0,
-            credit: Number(l.credit) || 0
-          };
-        });
-        while (state.stdLines.length < 2) {
-          state.stdLines.push({ id: Date.now() + state.stdLines.length, code: '02-01-01-001', memo: '', debit: 0, credit: 0 });
+        var isInc = vType.indexOf('Income') !== -1;
+        setEasyFlow(isInc ? 'income' : 'expense');
+        document.getElementById('easyDate').value = v.date || '';
+        document.getElementById('easyParty').value = v.partyName || '';
+        document.getElementById('easyMemo').value = v.narration || '';
+        var l1 = (v.lines || [])[0];
+        var l2 = (v.lines || [])[1];
+        if (l1 && l2) {
+          var accLine = isInc ? l2 : l1;
+          var walLine = isInc ? l1 : l2;
+          pickEasyAccount(accLine.code);
+          document.getElementById('easyWalletSelect').value = walLine.code;
+          document.getElementById('easyAmount').value = isInc ? (Number(accLine.credit) || 0) : (Number(accLine.debit) || 0);
         }
-        renderStdLines();
+        updateEasyEffectPreview();
       }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast('✏️ Voucher ' + v.id + ' edit ke liye load ho gaya!');
+      showToast('✏️ Entry ' + v.id + ' edit ke liye load ho gayi!');
     }
 
     function upsertVoucherRecord(voucherObj) {
@@ -1707,129 +1851,15 @@
         voucherObj.id = state.editingVoucherId;
         if (idx !== -1) state.vouchers[idx] = voucherObj;
         else state.vouchers.unshift(voucherObj);
-        showToast('✓ Voucher ' + voucherObj.id + ' update ho gaya!');
+        showToast('✓ Entry ' + voucherObj.id + ' update ho gayi!');
       } else {
         state.vouchers.unshift(voucherObj);
-        showToast('✓ Voucher ' + voucherObj.id + ' posted!');
+        showToast('✓ Entry ' + voucherObj.id + ' mehfooz ho gayi!');
       }
       saveJSON(KEYS.VOUCHERS, state.vouchers);
       setEditingState(null);
       initVoucherForms();
       renderAll();
-    }
-
-    function renderStdLines() {
-      document.getElementById('stdLinesContainer').innerHTML = state.stdLines.map(function(ln, idx) {
-        var acc = state.accounts.find(function(a) { return a.code === ln.code; });
-        var codeVal = acc ? acc.code : ln.code;
-        var titleVal = acc ? acc.title : ln.code;
-        var typeTag = acc ? acc.type : '';
-        var drVal = Number(ln.debit) || 0, crVal = Number(ln.credit) || 0;
-        return '<div class="line-box">' +
-          '<div class="field">' +
-            '<label>Line #' + (idx + 1) + ' Search by Code & Description</label>' +
-            '<div class="dual-search-box">' +
-              '<input id="stdLineCodeSearch-' + idx + '" type="text" class="code-search-inp" autocomplete="off" value="' + escHtml(codeVal) + '" onfocus="openStdLinePicker(' + idx + ',\'code\')" oninput="filterStdLinePicker(' + idx + ')" placeholder="Code..." />' +
-              '<input id="stdLineDescSearch-' + idx + '" type="text" autocomplete="off" value="' + escHtml(titleVal) + '" onfocus="openStdLinePicker(' + idx + ',\'desc\')" oninput="filterStdLinePicker(' + idx + ')" placeholder="Search account name or description..." />' +
-            '</div>' +
-            '<div id="stdLineBadge-' + idx + '" class="selected-coa-pill"><span>✓ <strong>[' + escHtml(codeVal) + ']</strong> ' + escHtml(titleVal) + '</span><span>' + escHtml(typeTag) + '</span></div>' +
-            '<div id="stdLineList-' + idx + '" class="coa-dropdown-list"></div>' +
-          '</div>' +
-          '<div class="field"><label>Memo / Line Note</label><input type="text" value="' + escHtml(ln.memo) + '" oninput="updateStdLine(' + idx + ',\'memo\',this.value)" placeholder="Details..." /></div>' +
-          '<div class="field"><label>Debit (Dr)</label><input id="stdDr-' + idx + '" type="number" min="0" value="' + (drVal || '') + '" placeholder="0"' + (crVal > 0 ? ' disabled' : '') + ' oninput="updateStdLine(' + idx + ',\'debit\',this.value)" /></div>' +
-          '<div class="field"><label>Credit (Cr)</label><input id="stdCr-' + idx + '" type="number" min="0" value="' + (crVal || '') + '" placeholder="0"' + (drVal > 0 ? ' disabled' : '') + ' oninput="updateStdLine(' + idx + ',\'credit\',this.value)" /></div>' +
-          '<button type="button" class="btn btn-sm btn-rose" style="margin-top:20px;" tabindex="-1" onclick="removeStdLine(' + idx + ')">✕</button>' +
-        '</div>';
-      }).join('');
-      recalcStdTotals();
-    }
-
-    function updateStdLine(idx, field, val) {
-      var num = Number(val) || 0;
-      state.stdLines[idx][field] = (field === 'debit' || field === 'credit') ? num : val;
-      if (field === 'debit') {
-        var crEl = document.getElementById('stdCr-' + idx);
-        if (crEl) {
-          if (num > 0) { state.stdLines[idx].credit = 0; crEl.value = ''; crEl.disabled = true; }
-          else crEl.disabled = false;
-        }
-      } else if (field === 'credit') {
-        var drEl = document.getElementById('stdDr-' + idx);
-        if (drEl) {
-          if (num > 0) { state.stdLines[idx].debit = 0; drEl.value = ''; drEl.disabled = true; }
-          else drEl.disabled = false;
-        }
-      }
-      recalcStdTotals();
-    }
-
-    function addStdLine() {
-      state.stdLines.push({ id: Date.now(), code: '02-01-01-001', memo: '', debit: 0, credit: 0 });
-      renderStdLines();
-    }
-
-    function removeStdLine(idx) {
-      if (state.stdLines.length <= 2) return showToast('Minimum 2 lines required.', '#d97706');
-      state.stdLines.splice(idx, 1);
-      renderStdLines();
-    }
-
-    function autoBalanceStdLines() {
-      var dr = 0, cr = 0;
-      for (var i = 0; i < state.stdLines.length - 1; i++) {
-        dr += Number(state.stdLines[i].debit) || 0;
-        cr += Number(state.stdLines[i].credit) || 0;
-      }
-      var last = state.stdLines[state.stdLines.length - 1], diff = dr - cr;
-      if (diff > 0) { last.debit = 0; last.credit = diff; }
-      else { last.debit = Math.abs(diff); last.credit = 0; }
-      renderStdLines();
-    }
-
-    function recalcStdTotals() {
-      var dr = state.stdLines.reduce(function(s, l) { return s + (Number(l.debit) || 0); }, 0);
-      var cr = state.stdLines.reduce(function(s, l) { return s + (Number(l.credit) || 0); }, 0);
-      var diff = Math.abs(dr - cr);
-      document.getElementById('stdDrTotal').textContent = formatPKR(dr);
-      document.getElementById('stdCrTotal').textContent = formatPKR(cr);
-      var badge = document.getElementById('stdBalanceBadge');
-      badge.className = (dr > 0 && diff < 0.01) ? 'badge badge-inc' : 'badge badge-exp';
-      badge.textContent = (dr > 0 && diff < 0.01) ? '✓ Balanced' : ('Diff: ' + formatPKR(diff));
-    }
-
-    function submitStandardVoucher() {
-      var valid = state.stdLines.filter(function(l) { return (Number(l.debit) || 0) > 0 || (Number(l.credit) || 0) > 0; });
-      if (valid.length < 2) return showToast('Enter at least 2 lines.', '#e11d48');
-      var dr = valid.reduce(function(s, l) { return s + (Number(l.debit) || 0); }, 0);
-      var cr = valid.reduce(function(s, l) { return s + (Number(l.credit) || 0); }, 0);
-      if (Math.abs(dr - cr) >= 0.01) return showToast('Debit & Credit must be equal!', '#e11d48');
-
-      var dateVal = document.getElementById('stdDate').value || new Date().toISOString().slice(0, 10);
-      var vId = state.editingVoucherId || ('VCH-' + dateVal.replace(/-/g, '') + '-' + String(state.vouchers.length + 1).padStart(3, '0'));
-      var party = document.getElementById('stdParty').value.trim() || 'General Account';
-      var lines = valid.map(function(l, idx) {
-        var acc = state.accounts.find(function(a) { return a.code === l.code; });
-        return {
-          lineId: vId + '-' + (idx + 1),
-          code: l.code,
-          title: acc ? acc.title : l.code,
-          partyName: party,
-          debit: Number(l.debit) || 0,
-          credit: Number(l.credit) || 0,
-          memo: l.memo
-        };
-      });
-
-      upsertVoucherRecord({
-        id: vId,
-        date: dateVal,
-        voucherType: document.getElementById('stdType').value,
-        partyName: party,
-        sonOf: '', phone: '', address: '',
-        paymentMode: document.getElementById('stdPayMode').value,
-        narration: document.getElementById('stdNarration').value.trim() || 'Standard Dr/Cr Posting',
-        lines: lines
-      });
     }
 
     function onNeundraFlowChange() {
@@ -1855,7 +1885,7 @@
           '<div class="field"><label>Qty</label><input type="text" value="' + escHtml(it.qty) + '" oninput="updateNdItem(' + idx + ',\'qty\',this.value)" /></div>' +
           '<div class="field"><label>UOM</label><input type="text" value="' + escHtml(it.uom) + '" oninput="updateNdItem(' + idx + ',\'uom\',this.value)" /></div>' +
           '<div class="field"><label>Amount (PKR)</label><input type="number" min="0" value="' + (it.amount || '') + '" placeholder="0" oninput="updateNdItem(' + idx + ',\'amount\',this.value)" /></div>' +
-          '<button type="button" class="btn btn-sm btn-rose" tabindex="-1" onclick="removeNdItem(' + idx + ')">✕</button>' +
+          '<button type="button" class="btn btn-sm btn-rose-soft" tabindex="-1" onclick="removeNdItem(' + idx + ')">✕</button>' +
         '</div>';
       }).join('');
       recalcNdTotal();
@@ -1910,12 +1940,12 @@
 
       lines.push({
         lineId: vId + '-CLR',
-        code: isLeya ? '01-02-01-003' : '02-03-01-001',
-        title: isLeya ? 'Miscellaneous Receipts' : 'Expense Payment Clearing',
+        code: '01-04-01-001',
+        title: 'Cash in Hand (نقد کیش)',
         partyName: guest,
         debit: isLeya ? total : 0,
         credit: isLeya ? 0 : total,
-        memo: 'Neundra ' + flow + ' Clearing'
+        memo: 'Neundra ' + flow + ' Cash Effect'
       });
 
       upsertVoucherRecord({
@@ -1935,7 +1965,7 @@
     function populateMaterialDropdowns() {
       var p = queryAccountsDual(['03-', '04-'], '', '');
       if (p.length > 0) applyNamedCoaSelection('matProj', p[0].code);
-      var c = queryAccountsDual('02-03-', '', '');
+      var c = queryAccountsDual(['01-04-', '02-03-'], '', '');
       if (c.length > 0) applyNamedCoaSelection('matClr', c[0].code);
     }
 
@@ -1947,7 +1977,7 @@
           '<div class="field"><label>UOM</label><input type="text" value="' + escHtml(it.uom) + '" oninput="updateMatItem(' + idx + ',\'uom\',this.value)" /></div>' +
           '<div class="field"><label>Rate</label><input type="number" min="0" value="' + it.rate + '" oninput="updateMatItem(' + idx + ',\'rate\',this.value)" /></div>' +
           '<div class="field"><label>Amount</label><input id="matAmt-' + idx + '" type="number" min="0" value="' + it.amount + '" oninput="updateMatItem(' + idx + ',\'amount\',this.value)" /></div>' +
-          '<button type="button" class="btn btn-sm btn-rose" tabindex="-1" onclick="removeMatItem(' + idx + ')">✕</button>' +
+          '<button type="button" class="btn btn-sm btn-rose-soft" tabindex="-1" onclick="removeMatItem(' + idx + ')">✕</button>' +
         '</div>';
       }).join('');
       recalcMaterialTotals();
@@ -2038,7 +2068,7 @@
           partyName: vendor,
           debit: 0,
           credit: calc.paid,
-          memo: 'Paid via ' + clrAcc.code
+          memo: 'Paid via ' + clrAcc.title
         });
       }
       if (calc.due > 0) {
@@ -2059,24 +2089,24 @@
         voucherType: 'Project Material Voucher (' + document.getElementById('matStatus').value + ')',
         partyName: vendor,
         sonOf: '', phone: '', address: '',
-        paymentMode: 'Cash',
+        paymentMode: clrAcc.title,
         narration: document.getElementById('matNarration').value.trim() || ('Material Purchase (' + active.length + ' items)'),
         lines: lines
       });
     }
 
     function deleteVoucher(vId) {
-      requestPinAction('Voucher Delete Karein? (' + vId + ')', 'Tasdeeq ke liye apna PIN darj karein:', function() {
+      requestPinAction('Entry Delete Karein? (' + vId + ')', 'Tasdeeq ke liye apna PIN darj karein:', function() {
         state.vouchers = state.vouchers.filter(function(v) { return v.id !== vId; });
         saveJSON(KEYS.VOUCHERS, state.vouchers);
         if (state.editingVoucherId === vId) setEditingState(null);
-        showToast('✓ Voucher ' + vId + ' delete ho gaya!');
+        showToast('✓ Entry ' + vId + ' delete ho gayi!');
         renderAll();
       });
     }
 
     function clearAllVouchersWithPin() {
-      requestPinAction('Saari Entries Clear Karein?', 'Tamam vouchers delete ho jayenge. Tasdeeq ke liye PIN darj karein:', function() {
+      requestPinAction('Saari Entries Clear Karein?', 'Tamam entries delete ho jayengi. Tasdeeq ke liye PIN darj karein:', function() {
         state.vouchers = [];
         saveJSON(KEYS.VOUCHERS, state.vouchers);
         setEditingState(null);
@@ -2116,7 +2146,7 @@
             '<button type="button" class="btn btn-sm" onclick="openEditCoaModal(' + a.rowNo + ')">Edit</button> ' +
             '<button type="button" class="btn btn-sm" onclick="openMergeCoaModal(' + a.rowNo + ')">Merge</button> ' +
             '<button type="button" class="btn btn-sm" onclick="openAccountReport(\'' + escHtml(a.code) + '\')">PDF</button> ' +
-            '<button type="button" class="btn btn-sm btn-rose" onclick="deleteCoaAccount(' + a.rowNo + ')">✕</button>' +
+            '<button type="button" class="btn btn-sm btn-rose-soft" onclick="deleteCoaAccount(' + a.rowNo + ')">✕</button>' +
           '</td>' +
         '</tr>';
       }).join('');
@@ -2195,9 +2225,7 @@
       document.getElementById('icDesc').value = '';
       closeModal('inlineCoaModal');
       showToast('Created [' + code + '] ' + title);
-      renderStdLines();
-      onNeundraFlowChange();
-      populateMaterialDropdowns();
+      insertCodeFromDrawer(code);
       renderQuickCoaDrawer();
       renderAll();
     }
@@ -2345,7 +2373,7 @@
       selWrap.style.display = 'block';
       if (rType === 'account') {
         document.getElementById('repSelectorLabel').textContent = 'Select 9-Digit Account';
-        var cur = preselectVal || sel.value || '01-01-01-001';
+        var cur = preselectVal || sel.value || '01-04-01-001';
         sel.innerHTML = getDetailAccounts('').map(function(a) {
           return '<option value="' + escHtml(a.code) + '"' + (a.code === cur ? ' selected' : '') + '>[' + escHtml(a.code) + '] ' + escHtml(a.title) + '</option>';
         }).join('');
@@ -2395,13 +2423,13 @@
       'Income': 'آمدنی', 'Expenses': 'اخراجات', 'Project Pull Dhool': 'پروجیکٹ پل دھول', 'Project Sanwal Home': 'پروجیکٹ سنول ہوم',
       'Monthly Salary': 'ماہانہ تنخواہ', 'Muhammad Abbas Talib': 'محمد عباس طالب', 'WAPDA / Electricity Bill': 'واپڈا / بجلی کا بل',
       'SNGPL / Gas & Fuel': 'سوئی گیس اور ایندھن', 'Monthly Ration & Kiryana': 'ماہانہ راشن اور کریانہ',
+      'Cash in Hand': 'نقد کیش', 'Bank Account': 'بینک کھاتہ',
       'Wedding': 'شادی', 'Circumcision': 'ختنہ تقریب', 'Engagement': 'منگنی',
       'Leya': 'لیا (وصولی)', 'Deya': 'دیا (ادائیگی)', 'Cash': 'نقد رقم', 'Bank': 'بینک ٹرانسفر',
       'Salami': 'سلامی', 'Mala': 'مالا / ہار', 'Sugar': 'چینی', 'Suji': 'سوجی', 'Gift': 'تحفہ / گفٹ', 'Cloth': 'کپڑا / سوٹ',
       'Cement': 'سیمنٹ', 'Bricks': 'اینٹیں', 'Sand': 'ریت', 'Bajri': 'بجری',
       'Paid': 'مکمل ادا شدہ', 'Unpaid': 'غیر ادا شدہ (ادھار)', 'Partial Paid': 'جزوی ادائیگی',
-      'Standard Dr/Cr Voucher': 'عام ڈیبٹ / کریڈٹ واؤچر', 'Miscellaneous Receipts': 'متفرق وصولیاں',
-      'Expense Payment Clearing': 'اخراجات ادائیگی کھاتہ', 'General Account': 'عمومی کھاتہ', 'Family Guest': 'خاندانی مہمان'
+      'Family Guest': 'خاندانی مہمان'
     };
 
     function formatUrduAmt(num) {
