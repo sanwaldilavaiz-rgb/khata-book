@@ -1571,6 +1571,19 @@
       renderCoaListTab();
     }
 
+    function normalizeLevelName(a) {
+      var lvl = String(a.level || '').trim();
+      if (lvl === 'Sub-Sub Head' || lvl === 'Detail') return 'Detail';
+      if (lvl === 'Sub Head') return 'Sub Head';
+      if (lvl === 'Main Head') return 'Main Head';
+      // Agar level missing ho to code ke hisab se pehchan lein
+      var c = String(a.code || '');
+      if (/^\d{2}(-00){2,3}$/.test(c) || /^\d{2}$/.test(c)) return 'Main Head';
+      if (/^\d{2}-\d{2}(-00){1,2}$/.test(c) || /^\d{2}-\d{2}$/.test(c)) return 'Sub Head';
+      if (/^\d{2}-\d{2}-\d{2}-0{3,4}$/.test(c) || /^\d{2}-\d{2}-\d{2}$/.test(c)) return 'Detail';
+      return 'Account';
+    }
+
     function renderCoaListTab() {
       var q = (document.getElementById('coaFindInput').value || '').trim().toLowerCase();
       var headF = document.getElementById('coaHeadSelect').value;
@@ -1578,10 +1591,11 @@
       var totals = calculateTotals();
 
       var filtered = sortAccounts(appState.accounts).filter(function(a) {
-        if (headF !== 'ALL' && a.code.indexOf(headF) !== 0) return false;
-        if (lvlF !== 'ALL' && a.level !== lvlF) return false;
+        var normLvl = normalizeLevelName(a);
+        if (headF !== 'ALL' && String(a.code || '').indexOf(headF) !== 0) return false;
+        if (lvlF !== 'ALL' && normLvl !== lvlF) return false;
         if (q) {
-          var text = (a.code + ' ' + a.title + ' ' + (a.description || '')).toLowerCase();
+          var text = (a.code + ' ' + a.title + ' ' + (a.description || '') + ' ' + normLvl).toLowerCase();
           if (text.indexOf(q) === -1) return false;
         }
         return true;
@@ -1589,16 +1603,17 @@
 
       document.getElementById('coaMatchCount').textContent = filtered.length + ' / ' + appState.accounts.length;
       document.getElementById('coaTableRows').innerHTML = filtered.map(function(a, idx) {
-        var cls = a.level === 'Main Head' ? 'row-main' : (a.level === 'Sub Head' ? 'row-sub' : (a.level === 'Detail' ? 'row-detail' : ''));
+        var normLvl = normalizeLevelName(a);
+        var cls = normLvl === 'Main Head' ? 'row-main' : (normLvl === 'Sub Head' ? 'row-sub' : (normLvl === 'Detail' ? 'row-detail' : ''));
         var bal = totals.accBalances[a.code] || 0;
-        var useBtn = (a.level === 'Account')
+        var useBtn = (normLvl === 'Account')
           ? '<button type="button" class="action-btn btn-save-green btn-sm" onclick="useCodeFromCoaTab(\'' + escapeStr(a.code) + '\')">✍️ انٹری کریں</button> '
           : '';
         return '<tr class="' + cls + '">' +
           '<td class="mono">' + (idx + 1) + '</td>' +
           '<td class="mono" style="font-weight:800;color:#047857;">' + escapeStr(a.code) + '</td>' +
           '<td><strong>' + escapeStr(a.title) + '</strong>' + (a.description ? '<div style="font-size:12px;color:#475569;">' + escapeStr(a.description) + '</div>' : '') + '</td>' +
-          '<td>' + escapeStr(a.level) + '</td>' +
+          '<td>' + escapeStr(normLvl) + '</td>' +
           '<td>' + (a.type === 'Income' ? 'آمدنی' : 'خرچہ') + '</td>' +
           '<td class="text-right mono" style="font-weight:800;">' + formatMoney(bal) + '</td>' +
           '<td class="text-right" style="white-space:nowrap;">' +
@@ -1608,21 +1623,6 @@
         '</tr>';
       }).join('');
     }
-
-    function useCodeFromCoaTab(code) {
-      var acc = appState.accounts.find(function(a) { return a.code === code; });
-      switchTab('entry');
-      if (acc && acc.code.indexOf('01-') === 0 && acc.code.indexOf('01-04-') !== 0) {
-        setEntryKind('income');
-      } else {
-        setEntryKind('expense');
-      }
-      selectEntryAccount(code);
-      document.getElementById('entAmount').focus();
-    }
-
-    // SAVED ENTRIES LIST
-    function renderSavedEntriesTab() {
       var q = (document.getElementById('ledgerFindInput').value || '').trim().toLowerCase();
       var accMap = {};
       appState.accounts.forEach(function(a) { accMap[a.code] = a; });
