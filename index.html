@@ -84,13 +84,11 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 
-    /* App Shell & Sidebar */
     .app-shell { display: flex; min-height: 100vh; }
 
     .sidebar {
@@ -205,7 +203,6 @@
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* Main Content & Glass Topbar */
     .main-area {
       flex: 1;
       margin-left: 272px;
@@ -256,7 +253,6 @@
 
     .btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    /* Buttons */
     .btn {
       padding: 8px 14px;
       border-radius: 10px;
@@ -314,7 +310,6 @@
 
     .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
 
-    /* Filter & Search Bar */
     .filter-bar {
       margin-top: 12px;
       padding-top: 12px;
@@ -393,7 +388,6 @@
       border-color: #10b981;
     }
 
-    /* Main Container */
     .content {
       padding: 24px;
       max-width: 1360px;
@@ -404,7 +398,6 @@
       gap: 20px;
     }
 
-    /* Head KPI Cards */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -464,7 +457,6 @@
     }
     .head-card .sub-metrics { font-size: 11.5px; opacity: 0.92; font-weight: 600; margin-top: 4px; }
 
-    /* Quick Action Cards */
     .action-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -483,7 +475,6 @@
       border-color: var(--border-strong);
     }
 
-    /* Panels & Forms */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -571,7 +562,6 @@
     }
     .mat-box:hover { border-color: var(--border-strong); }
 
-    /* Tables */
     .table-wrap {
       overflow-x: auto;
       max-height: 560px;
@@ -624,7 +614,6 @@
     .badge-exp { background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(225, 29, 72, 0.25); }
     .badge-lvl { background: var(--surface-alt); border: 1px solid var(--border-strong); color: var(--text-muted); }
 
-    /* Voucher List Items */
     .vch-item {
       padding: 14px 16px;
       border-radius: var(--radius-md);
@@ -652,13 +641,12 @@
       font-weight: 700;
     }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.65);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
       z-index: 50;
       display: none;
       align-items: center;
@@ -682,7 +670,6 @@
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes slideUp { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-    /* Toast */
     .toast {
       position: fixed;
       top: 20px;
@@ -699,7 +686,6 @@
     }
     .toast.show { display: flex; align-items: center; gap: 8px; }
 
-    /* Bottom Mobile Nav */
     .mobile-nav {
       display: none;
       position: fixed;
@@ -783,14 +769,28 @@
 <body>
   <div id="toast" class="toast"></div>
 
-  <!-- Lock Screen -->
-  <div id="lockScreen" class="modal-backdrop">
+  <!-- App Startup Lock Screen -->
+  <div id="lockScreen" class="modal-backdrop open" style="z-index: 90;">
     <div class="modal-card" style="max-width:370px;text-align:center;">
-      <div class="brand-badge" style="margin:0 auto 14px;width:52px;height:52px;font-size:18px;">KB</div>
+      <div class="brand-badge" style="margin:0 auto 14px;width:54px;height:54px;font-size:19px;">KB</div>
       <h2 style="font-size:19px;font-weight:800;">Khata Vault Locked</h2>
-      <p style="font-size:12.5px;color:var(--text-muted);margin:6px 0 16px;">Enter PIN (Default: 1234) to unlock ledger</p>
-      <input id="unlockPinInput" type="password" inputmode="numeric" placeholder="••••" class="search-input mono" style="padding-left:12px;text-align:center;font-size:20px;letter-spacing:6px;margin-bottom:14px;" onkeydown="if(event.key==='Enter') unlockVault()" />
-      <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;padding:10px;" onclick="unlockVault()">Unlock Khata Vault</button>
+      <p style="font-size:12.5px;color:var(--text-muted);margin:6px 0 16px;">App kholne ke liye apna PIN darj karein (Default: 1234)</p>
+      <input id="unlockPinInput" type="password" inputmode="numeric" placeholder="••••" class="search-input mono" style="padding-left:12px;text-align:center;font-size:22px;letter-spacing:6px;margin-bottom:14px;" onkeydown="if(event.key==='Enter') unlockVault()" />
+      <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" onclick="unlockVault()">🔓 Unlock Khata Vault</button>
+    </div>
+  </div>
+
+  <!-- PIN & Confirmation Security Gate Modal (For Delete / Edit / Merge / Clear All) -->
+  <div id="pinConfirmModal" class="modal-backdrop" style="z-index: 80;">
+    <div class="modal-card" style="max-width:390px;text-align:center;">
+      <div style="width:48px;height:48px;border-radius:14px;background:var(--rose-soft);color:var(--rose);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 12px;">🛡️</div>
+      <h3 id="pinConfirmTitle" style="font-size:17px;font-weight:800;">Security Verification</h3>
+      <p id="pinConfirmDesc" style="font-size:12.5px;color:var(--text-muted);margin:6px 0 14px;">Is amal ki tasdeeq ke liye apna Vault PIN darj karein:</p>
+      <input id="pinConfirmInput" type="password" inputmode="numeric" placeholder="••••" class="search-input mono" style="padding-left:12px;text-align:center;font-size:20px;letter-spacing:6px;margin-bottom:14px;" onkeydown="if(event.key==='Enter') submitPinConfirm()" />
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn" style="flex:1;justify-content:center;" onclick="closePinConfirm()">Cancel</button>
+        <button type="button" class="btn btn-rose" style="flex:1;justify-content:center;font-weight:800;" onclick="submitPinConfirm()">✓ Confirm & Execute</button>
+      </div>
     </div>
   </div>
 
@@ -939,7 +939,7 @@
           <span class="nav-btn-left"><span class="nav-icon">📊</span><span>Dashboard</span></span>
           <span class="urdu">ڈیش بورڈ</span>
         </button>
-        <button type="button" class="nav-btn" data-tab="voucher" onclick="switchTab('voucher')">
+        <button type="button" class="nav-btn" data-tab="voucher" onclick="startFreshVoucher()">
           <span class="nav-btn-left"><span class="nav-icon">🧾</span><span>Voucher Entry</span></span>
           <span class="urdu">واؤچر انٹری</span>
         </button>
@@ -975,7 +975,7 @@
             <button type="button" class="btn" onclick="window.print()">🖨️ Print / PDF</button>
             <button type="button" class="btn" onclick="toggleDarkMode()">🌓 Theme</button>
             <button type="button" class="btn" onclick="lockVault()">🔒 Lock</button>
-            <button type="button" class="btn btn-primary" onclick="switchTab('voucher')">+ New Voucher</button>
+            <button type="button" class="btn btn-primary" onclick="startFreshVoucher()">+ New Voucher</button>
           </div>
         </div>
         <div class="filter-bar">
@@ -1034,7 +1034,7 @@
                   <h3 class="panel-title">Recent Posted Vouchers (<span id="dashVchCount">0</span>)</h3>
                   <p class="panel-sub">Live postings across 9-digit COA accounts</p>
                 </div>
-                <button type="button" class="btn btn-sm btn-primary no-print" onclick="switchTab('voucher')">+ Open Voucher Entry</button>
+                <button type="button" class="btn btn-sm btn-primary no-print" onclick="startFreshVoucher()">+ Open Voucher Entry</button>
               </div>
               <div id="dashVoucherList"></div>
             </div>
@@ -1115,7 +1115,7 @@
             </div>
           </div>
 
-          <!-- Mode 2: Neundra & Gifts (Integrated into 01 Income & 02 Expense) -->
+          <!-- Mode 2: Neundra & Gifts -->
           <div id="vForm-neundra" class="panel" style="margin-top:18px;display:none;">
             <div class="panel-header">
               <div>
@@ -1161,7 +1161,7 @@
             </div>
           </div>
 
-          <!-- Mode 3: Material Purchase (03 Pull Dhool / 04 Sanwal Home) -->
+          <!-- Mode 3: Material Purchase -->
           <div id="vForm-material" class="panel" style="margin-top:18px;display:none;">
             <div class="panel-header">
               <div>
@@ -1208,8 +1208,9 @@
             <div class="panel-header">
               <div>
                 <h3 class="panel-title">Posted Vouchers Register (<span id="regVchCount">0</span>)</h3>
-                <p class="panel-sub">Complete history of recorded vouchers</p>
+                <p class="panel-sub">Complete history of recorded vouchers (PIN required to delete)</p>
               </div>
+              <button type="button" class="btn btn-sm btn-rose" onclick="clearAllVouchersWithPin()">🗑️ Clear All Entries (Start Fresh)</button>
             </div>
             <div id="registerVoucherList"></div>
           </div>
@@ -1254,7 +1255,7 @@
             <div class="panel-header">
               <div>
                 <h3 class="panel-title">9-Digit Chart of Accounts (<span id="coaFilteredCount">0</span> / <span id="coaTotalCount">0</span>)</h3>
-                <p class="panel-sub">01 Income (incl. Neundra Leya) • 02 Expenses (incl. Neundra Deya) • 03 Pull Dhool • 04 Sanwal Home</p>
+                <p class="panel-sub">PIN required before editing, merging, or deleting any account</p>
               </div>
             </div>
             <div class="table-wrap">
@@ -1327,8 +1328,9 @@
                 <button type="button" class="btn btn-indigo" onclick="document.getElementById('importJsonFile').click()">⬆️ Restore JSON</button>
                 <input id="importJsonFile" type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
               </div>
-              <div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--border);">
-                <button type="button" class="btn btn-rose btn-sm" onclick="resetDemoData()">⚠️ Reset to Default 367 COA</button>
+              <div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:10px;">
+                <button type="button" class="btn btn-rose btn-sm" onclick="clearAllVouchersWithPin()">🗑️ Clear All Entries (Start Fresh)</button>
+                <button type="button" class="btn btn-sm" onclick="resetDemoData()">⚠️ Reset to Default 367 COA</button>
               </div>
             </div>
 
@@ -1336,12 +1338,12 @@
               <div class="panel-header">
                 <div>
                   <h3 class="panel-title">Vault PIN Security</h3>
-                  <p class="panel-sub">Change lock PIN for your Khata Book</p>
+                  <p class="panel-sub">Yeh PIN app kholne aur kisi bhi entry ko edit/delete karne ke liye zaroori hoga</p>
                 </div>
               </div>
               <div class="field" style="margin-bottom:10px;">
                 <label>Vault PIN Code (Min 4 digits)</label>
-                <input id="settingsPinInput" type="text" class="mono" value="1234" onchange="updatePinCode(this.value)" />
+                <input id="settingsPinInput" type="text" inputmode="numeric" class="mono" value="1234" onchange="updatePinCode(this.value)" />
               </div>
             </div>
           </div>
@@ -1354,7 +1356,7 @@
   <nav class="mobile-nav no-print">
     <div class="mobile-nav-grid">
       <button type="button" class="m-nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span>📊</span><span>Home</span></button>
-      <button type="button" class="m-nav-btn" data-tab="voucher" onclick="switchTab('voucher')"><span>🧾</span><span>Voucher</span></button>
+      <button type="button" class="m-nav-btn" data-tab="voucher" onclick="startFreshVoucher()"><span>🧾</span><span>Voucher</span></button>
       <button type="button" class="m-nav-btn" data-tab="coa" onclick="switchTab('coa')"><span>🗂️</span><span>COA</span></button>
       <button type="button" class="m-nav-btn" data-tab="reports" onclick="switchTab('reports')"><span>📑</span><span>Reports</span></button>
       <button type="button" class="m-nav-btn" data-tab="backup" onclick="switchTab('backup')"><span>☁️</span><span>Backup</span></button>
@@ -1369,7 +1371,6 @@
       ACCOUNTS: 'kb_9digit_coa_v1',
       VOUCHERS: 'kb_9digit_vouchers_v1',
       DARK: 'kb_9digit_dark_v1',
-      LOCKED: 'kb_9digit_locked_v1',
       PIN: 'kb_9digit_pin_v1'
     };
 
@@ -1558,41 +1559,8 @@
       return list.slice(0, 367);
     }
 
-    var INITIAL_VOUCHERS = [
-      {
-        id: 'VCH-20261201-001',
-        date: '2026-12-01',
-        voucherType: 'Standard Dr/Cr Voucher',
-        partyName: 'Muhammad Abbas Talib',
-        sonOf: 'Abbas Talib',
-        phone: '0300-4455661',
-        address: 'Sahjowal, Tehsil Pattoki, Kasur',
-        paymentMode: 'Bank',
-        narration: 'December salary & utility bill settlement',
-        lines: [
-          { lineId: 'L1', code: '01-01-01-001', title: 'Monthly Salary — Muhammad Abbas Talib', partyName: 'Muhammad Abbas Talib', debit: 0, credit: 85000, memo: 'Salary credit' },
-          { lineId: 'L2', code: '02-01-01-001', title: 'WAPDA / Electricity Bill', partyName: 'LESCO / WAPDA', debit: 85000, credit: 0, memo: 'Electricity & household settlement' }
-        ]
-      },
-      {
-        id: 'VCH-20261202-002',
-        date: '2026-12-02',
-        voucherType: 'Neundra Received (Leya -> 01 Income)',
-        partyName: 'Anwar Ul Haq',
-        sonOf: 'Abdul Ghafar',
-        phone: '0300-4101001',
-        address: 'Sahjowal, Tehsil Pattoki, Kasur',
-        paymentMode: 'Cash',
-        narration: 'Umrah - Abbas Talib | Neundra Leya (Cash + Mala)',
-        lines: [
-          { lineId: 'L3', code: '01-05-01-001', title: 'Umrah - Abbas Talib (Leya)', partyName: 'Anwar Ul Haq', debit: 0, credit: 5000, memo: 'Neundra Cash: 5,000 PKR' },
-          { lineId: 'L4', code: '01-02-01-003', title: 'Miscellaneous Receipts', partyName: 'Anwar Ul Haq', debit: 5000, credit: 0, memo: 'Cash received in hand' }
-        ]
-      }
-    ];
-
     // =========================================================================
-    // 2. APPLICATION STATE & STORAGE HELPERS
+    // 2. APPLICATION STATE, STORAGE & PIN SECURITY GATE
     // =========================================================================
     function loadJSON(key, fallback) {
       try {
@@ -1610,17 +1578,17 @@
 
     var state = {
       accounts: loadJSON(KEYS.ACCOUNTS, buildInitial367COA()),
-      vouchers: loadJSON(KEYS.VOUCHERS, INITIAL_VOUCHERS),
+      vouchers: loadJSON(KEYS.VOUCHERS, []),
       darkMode: loadJSON(KEYS.DARK, false),
-      locked: loadJSON(KEYS.LOCKED, false),
-      pin: loadJSON(KEYS.PIN, '1234'),
+      pin: String(loadJSON(KEYS.PIN, '1234')),
       activeTab: 'dashboard',
       headFilter: 'ALL',
       searchQuery: '',
       voucherMode: 'standard',
       stdLines: [],
       ndItems: [],
-      matItems: []
+      matItems: [],
+      pendingAction: null
     };
 
     function formatPKR(num) {
@@ -1640,6 +1608,33 @@
     function escHtml(str) {
       return String(str == null ? '' : str)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Security Gate for Delete / Edit / Merge / Clear All
+    function requestPinAction(title, desc, callback) {
+      state.pendingAction = callback;
+      document.getElementById('pinConfirmTitle').textContent = title;
+      document.getElementById('pinConfirmDesc').textContent = desc;
+      document.getElementById('pinConfirmInput').value = '';
+      openModal('pinConfirmModal');
+      setTimeout(function() { document.getElementById('pinConfirmInput').focus(); }, 80);
+    }
+
+    function closePinConfirm() {
+      state.pendingAction = null;
+      closeModal('pinConfirmModal');
+    }
+
+    function submitPinConfirm() {
+      var entered = document.getElementById('pinConfirmInput').value.trim();
+      if (entered !== state.pin) {
+        showToast('❌ Galat PIN Code! Amal mansookh kar diya gaya.', '#e11d48');
+        document.getElementById('pinConfirmInput').value = '';
+        return;
+      }
+      var fn = state.pendingAction;
+      closePinConfirm();
+      if (typeof fn === 'function') fn();
     }
 
     // =========================================================================
@@ -1745,6 +1740,14 @@
       renderAll();
     }
 
+    function startFreshVoucher() {
+      switchTab('voucher');
+      setVoucherMode('standard');
+      initVoucherForms();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Naya Voucher Form tayyar hai!');
+    }
+
     function toggleDarkMode() {
       state.darkMode = !state.darkMode;
       document.documentElement.classList.toggle('dark', state.darkMode);
@@ -1752,28 +1755,33 @@
     }
 
     function lockVault() {
-      state.locked = true;
-      saveJSON(KEYS.LOCKED, true);
+      document.getElementById('unlockPinInput').value = '';
       document.getElementById('lockScreen').classList.add('open');
+      setTimeout(function() { document.getElementById('unlockPinInput').focus(); }, 80);
     }
 
     function unlockVault() {
-      var val = document.getElementById('unlockPinInput').value;
+      var val = document.getElementById('unlockPinInput').value.trim();
       if (val === state.pin) {
-        state.locked = false;
-        saveJSON(KEYS.LOCKED, false);
         document.getElementById('lockScreen').classList.remove('open');
         document.getElementById('unlockPinInput').value = '';
+        showToast('Khata Vault Unlocked!');
       } else {
-        showToast('Incorrect PIN code!', '#e11d48');
+        showToast('❌ Galat PIN code! Dobara koshish karein.', '#e11d48');
+        document.getElementById('unlockPinInput').value = '';
       }
     }
 
     function updatePinCode(newPin) {
       if (newPin && newPin.trim().length >= 4) {
-        state.pin = newPin.trim();
-        saveJSON(KEYS.PIN, state.pin);
-        showToast('Vault PIN updated!');
+        var clean = newPin.trim();
+        requestPinAction('Change Vault PIN', 'Naya PIN (' + clean + ') mehfooz karne ke liye purana PIN darj karein:', function() {
+          state.pin = clean;
+          saveJSON(KEYS.PIN, state.pin);
+          showToast('✓ Vault PIN tabdeel ho gaya!');
+        });
+      } else {
+        showToast('PIN kam az kam 4 hindson ka hona chahiye.', '#e11d48');
       }
     }
 
@@ -1828,7 +1836,7 @@
 
       var partyHtml = '';
       if (ledger.parties.length === 0) {
-        partyHtml = '<p class="panel-sub">No party transactions yet.</p>';
+        partyHtml = '<p class="panel-sub">Abhi koi party entry maujood nahi hai.</p>';
       } else {
         ledger.parties.forEach(function(p) {
           partyHtml += '<div class="vch-item" style="border-left-color:var(--indigo);padding:11px 13px;">' +
@@ -1845,7 +1853,7 @@
     }
 
     function renderVoucherCardsHtml(vList, allowDelete) {
-      if (!vList.length) return '<p class="panel-sub">No vouchers found.</p>';
+      if (!vList.length) return '<p class="panel-sub">Koi voucher maujood nahi hai. Upar se nayi entry darj karein.</p>';
       return vList.map(function(v) {
         var totalDr = (v.lines || []).reduce(function(s, l) { return s + (Number(l.debit) || 0); }, 0);
         var tags = (v.lines || []).map(function(l) {
@@ -1874,6 +1882,7 @@
     function openVoucherSubMode(mode) {
       switchTab('voucher');
       setVoucherMode(mode);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function setVoucherMode(mode) {
@@ -1898,6 +1907,15 @@
       document.getElementById('stdDate').value = today;
       document.getElementById('ndDate').value = today;
       document.getElementById('matDate').value = today;
+
+      document.getElementById('stdParty').value = '';
+      document.getElementById('stdNarration').value = '';
+      document.getElementById('ndGuestName').value = '';
+      document.getElementById('ndSonOf').value = '';
+      document.getElementById('ndPhone').value = '';
+      document.getElementById('ndAddress').value = '';
+      document.getElementById('matVendorName').value = '';
+      document.getElementById('matNarration').value = '';
 
       state.stdLines = [
         { id: 1, code: '02-01-01-001', memo: '', debit: 0, credit: 0 },
@@ -2027,7 +2045,7 @@
       });
 
       saveJSON(KEYS.VOUCHERS, state.vouchers);
-      showToast('Voucher ' + vId + ' posted!');
+      showToast('✓ Voucher ' + vId + ' posted!');
       initVoucherForms();
       renderAll();
     }
@@ -2131,7 +2149,7 @@
       });
 
       saveJSON(KEYS.VOUCHERS, state.vouchers);
-      showToast('Neundra Voucher ' + vId + ' posted to ' + (isLeya ? '01 Income' : '02 Expense') + '!');
+      showToast('✓ Neundra Voucher ' + vId + ' posted!');
       initVoucherForms();
       renderAll();
     }
@@ -2258,21 +2276,39 @@
       });
 
       saveJSON(KEYS.VOUCHERS, state.vouchers);
-      showToast('Material Voucher ' + vId + ' posted!');
+      showToast('✓ Material Voucher ' + vId + ' posted!');
       initVoucherForms();
       renderAll();
     }
 
     function deleteVoucher(vId) {
-      if (!confirm('Delete voucher ' + vId + '?')) return;
-      state.vouchers = state.vouchers.filter(function(v) { return v.id !== vId; });
-      saveJSON(KEYS.VOUCHERS, state.vouchers);
-      showToast('Voucher deleted.');
-      renderAll();
+      requestPinAction(
+        'Voucher Delete Karein? (' + vId + ')',
+        'Khabardar: Yeh voucher hamesha ke liye delete ho jayega. Tasdeeq ke liye apna PIN darj karein:',
+        function() {
+          state.vouchers = state.vouchers.filter(function(v) { return v.id !== vId; });
+          saveJSON(KEYS.VOUCHERS, state.vouchers);
+          showToast('✓ Voucher ' + vId + ' delete ho gaya!');
+          renderAll();
+        }
+      );
+    }
+
+    function clearAllVouchersWithPin() {
+      requestPinAction(
+        'Saari Entries Clear Karein?',
+        'Khabardar: Tamam vouchers aur purani entries delete ho jayengi aur balances zero ho jayenge. Tasdeeq ke liye PIN darj karein:',
+        function() {
+          state.vouchers = [];
+          saveJSON(KEYS.VOUCHERS, state.vouchers);
+          showToast('✓ Tamam purani entries clear ho gayin!');
+          renderAll();
+        }
+      );
     }
 
     // =========================================================================
-    // 7. CHART OF ACCOUNTS (9-DIGIT CRUD, EDIT & MERGE)
+    // 7. CHART OF ACCOUNTS (9-DIGIT CRUD, EDIT & MERGE WITH PIN PROTECTION)
     // =========================================================================
     function renderCoaTable(ledger) {
       var q = state.searchQuery;
@@ -2400,16 +2436,22 @@
     function openEditCoaModal(rowNo) {
       var acc = state.accounts.find(function(a) { return a.rowNo === rowNo; });
       if (!acc) return;
-      document.getElementById('editRowNo').value = acc.rowNo;
-      document.getElementById('editRowLabel').textContent = 'Row #' + acc.rowNo;
-      document.getElementById('editCode').value = acc.code;
-      document.getElementById('editType').value = acc.type;
-      document.getElementById('editTitle').value = acc.title;
-      document.getElementById('editDesc').value = acc.description || '';
-      document.getElementById('editSonOf').value = acc.sonOf || '';
-      document.getElementById('editPhone').value = acc.phone || '';
-      document.getElementById('editAddress').value = acc.address || '';
-      openModal('editCoaModal');
+      requestPinAction(
+        'Account Edit Karein? [' + acc.code + ']',
+        'Account ki tafseelat tabdeel karne ke liye apna Vault PIN darj karein:',
+        function() {
+          document.getElementById('editRowNo').value = acc.rowNo;
+          document.getElementById('editRowLabel').textContent = 'Row #' + acc.rowNo;
+          document.getElementById('editCode').value = acc.code;
+          document.getElementById('editType').value = acc.type;
+          document.getElementById('editTitle').value = acc.title;
+          document.getElementById('editDesc').value = acc.description || '';
+          document.getElementById('editSonOf').value = acc.sonOf || '';
+          document.getElementById('editPhone').value = acc.phone || '';
+          document.getElementById('editAddress').value = acc.address || '';
+          openModal('editCoaModal');
+        }
+      );
     }
 
     function saveEditedCoa() {
@@ -2438,18 +2480,24 @@
       saveJSON(KEYS.ACCOUNTS, state.accounts);
       saveJSON(KEYS.VOUCHERS, state.vouchers);
       closeModal('editCoaModal');
-      showToast('Account updated!');
+      showToast('✓ Account updated!');
       renderAll();
     }
 
     function openMergeCoaModal(rowNo) {
       var acc = state.accounts.find(function(a) { return a.rowNo === rowNo; });
       if (!acc) return;
-      document.getElementById('mergeSourceRowNo').value = acc.rowNo;
-      document.getElementById('mergeSourceLabel').textContent = '[' + acc.code + '] ' + acc.title;
-      document.getElementById('mergeSearchInput').value = '';
-      populateMergeTargets();
-      openModal('mergeCoaModal');
+      requestPinAction(
+        'Account Merge Karein? [' + acc.code + ']',
+        'Do accounts ko aapas mein zam (merge) karne ke liye Vault PIN darj karein:',
+        function() {
+          document.getElementById('mergeSourceRowNo').value = acc.rowNo;
+          document.getElementById('mergeSourceLabel').textContent = '[' + acc.code + '] ' + acc.title;
+          document.getElementById('mergeSearchInput').value = '';
+          populateMergeTargets();
+          openModal('mergeCoaModal');
+        }
+      );
     }
 
     function populateMergeTargets() {
@@ -2484,18 +2532,23 @@
       saveJSON(KEYS.ACCOUNTS, state.accounts);
       saveJSON(KEYS.VOUCHERS, state.vouchers);
       closeModal('mergeCoaModal');
-      showToast('Merged into [' + tgt.code + '] ' + tgt.title);
+      showToast('✓ Merged into [' + tgt.code + '] ' + tgt.title);
       renderAll();
     }
 
     function deleteCoaAccount(rowNo) {
       var acc = state.accounts.find(function(a) { return a.rowNo === rowNo; });
       if (!acc) return;
-      if (!confirm('Delete account [' + acc.code + '] ' + acc.title + '?')) return;
-      state.accounts = state.accounts.filter(function(a) { return a.rowNo !== rowNo; });
-      saveJSON(KEYS.ACCOUNTS, state.accounts);
-      showToast('Account deleted.');
-      renderAll();
+      requestPinAction(
+        'COA Account Delete Karein? [' + acc.code + ']',
+        'Khabardar: Account "' + acc.title + '" delete karne ke liye apna PIN darj karein:',
+        function() {
+          state.accounts = state.accounts.filter(function(a) { return a.rowNo !== rowNo; });
+          saveJSON(KEYS.ACCOUNTS, state.accounts);
+          showToast('✓ Account delete ho gaya!');
+          renderAll();
+        }
+      );
     }
 
     // =========================================================================
@@ -2595,7 +2648,6 @@
       }
     }
 
-    // Khalis Nastaliq Urdu PDF Generator (Pure Urdu Text + English Digits 1234567890)
     var URDU_DICT = {
       'Income': 'آمدنی',
       'Expenses': 'اخراجات',
@@ -2784,17 +2836,22 @@
     }
 
     function resetDemoData() {
-      if (!confirm('Reset all accounts and vouchers to default 9-digit 367 COA?')) return;
-      state.accounts = buildInitial367COA();
-      state.vouchers = INITIAL_VOUCHERS;
-      saveJSON(KEYS.ACCOUNTS, state.accounts);
-      saveJSON(KEYS.VOUCHERS, state.vouchers);
-      showToast('Reset complete!');
-      renderAll();
+      requestPinAction(
+        'Default 367 COA Reset Karein?',
+        'Tamam accounts default 367 par wapas aa jayenge. Tasdeeq ke liye PIN darj karein:',
+        function() {
+          state.accounts = buildInitial367COA();
+          state.vouchers = [];
+          saveJSON(KEYS.ACCOUNTS, state.accounts);
+          saveJSON(KEYS.VOUCHERS, state.vouchers);
+          showToast('✓ Reset complete (Clean 367 COA)!');
+          renderAll();
+        }
+      );
     }
 
     // =========================================================================
-    // 10. MASTER RENDER & BOOTSTRAP
+    // 10. MASTER RENDER & BOOTSTRAP (ALWAYS LOCKED ON STARTUP)
     // =========================================================================
     function renderAll() {
       var ledger = computeLedger();
@@ -2807,10 +2864,11 @@
 
     (function boot() {
       if (state.darkMode) document.documentElement.classList.add('dark');
-      if (state.locked) document.getElementById('lockScreen').classList.add('open');
       document.getElementById('settingsPinInput').value = state.pin;
+      document.getElementById('lockScreen').classList.add('open');
       initVoucherForms();
       renderAll();
+      setTimeout(function() { document.getElementById('unlockPinInput').focus(); }, 100);
     })();
   </script>
 
