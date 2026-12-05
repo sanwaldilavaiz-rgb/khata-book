@@ -31,11 +31,6 @@
       padding-bottom: 92px;
     }
 
-    .urdu {
-      font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
-      line-height: 2.15;
-    }
-
     .mono {
       font-family: "JetBrains Mono", monospace;
       font-variant-numeric: tabular-nums;
@@ -723,8 +718,7 @@
         </button>
       </div>
     </div>
-  </div>
-  <script>
+   <script>
     var STORAGE = {
       COA: 'kb_master_coa_v4',
       ENTRIES: 'kb_master_entries_v4',
@@ -735,10 +729,10 @@
     var LEGACY_VCH_KEYS = ['kb_9digit_vouchers_v3', 'kb_9digit_vouchers_v2', 'kb_9digit_vouchers_v1', 'khata_vouchers'];
 
     var HEAD_INFO = {
-      '01': { code: '01', title: 'آمدنی و کیش/بینک (Income & Cash/Bank)', nature: 'Income' },
-      '02': { code: '02', title: 'گھریلو و دیگر اخراجات (Expenses)', nature: 'Expense' },
-      '03': { code: '03', title: 'پروجیکٹ پل دھول (Project Pull Dhool)', nature: 'Expense' },
-      '04': { code: '04', title: 'پروجیکٹ سنول ہوم (Project Sanwal Home)', nature: 'Expense' }
+      '01': { code: '01', title: 'آمدنی و کیش/بینک (Income & Cash/Bank)' },
+      '02': { code: '02', title: 'گھریلو و دیگر اخراجات (Expenses)' },
+      '03': { code: '03', title: 'پروجیکٹ پل دھول (Project Pull Dhool)' },
+      '04': { code: '04', title: 'پروجیکٹ سنول ہوم (Project Sanwal Home)' }
     };
 
     function sortAccounts(list) {
@@ -753,83 +747,69 @@
       if (lvl === 'Sub Head') return 'Sub Head';
       if (lvl === 'Main Head') return 'Main Head';
       var c = String((a && a.code) || '');
-      if (/^\d{2}(-00){2,3}$/.test(c) \vert{}\vert{} /^\d{2}$/.test(c)) return 'Main Head';
-      if (/^\d{2}-\d{2}(-00){1,2}$/.test(c) \vert{}\vert{} /^\d{2}-\d{2}$/.test(c)) return 'Sub Head';
-      if (/^\d{2}-\d{2}-\d{2}-0{3,4}$/.test(c) \vert{}\vert{} /^\d{2}-\d{2}-\d{2}$/.test(c)) return 'Detail';
+      if (c.length === 2 || /^\d{2}(-00){2,3}$/.test(c)) return 'Main Head';
+      if (c.length === 5 || /^\d{2}-\d{2}(-00){1,2}$/.test(c)) return 'Sub Head';
+      if (c.length === 8 || /^\d{2}-\d{2}-\d{2}-0{3,4}$/.test(c)) return 'Detail';
       return 'Account';
     }
 
     function buildFullAccountList() {
       var rows = [
-        // 01 MAIN HEAD: INCOME & CASH/BANK
-        ['01', 'آمدنی و کیش/بینک (Income & Cash/Bank)', 'تمام آمدنی، تنخواہ، کیش، بینک اور نیوندرا وصولی', 'Income', 'Main Head'],
+        ['01', 'آمدنی و کیش/بینک (Income & Cash/Bank)', 'تمام آمدنی، تنخواہ، کیش اور نیوندرا', 'Income', 'Main Head'],
         ['01-01', 'تنخواہ و الاؤنس (Salary & Allowances)', 'ماہانہ تنخواہ اور بونس', 'Income', 'Sub Head'],
         ['01-01-01', 'ماہانہ تنخواہ (Monthly Salary)', 'شہداب ٹیکسٹائل ملز تنخواہ', 'Income', 'Detail'],
         ['01-01-01-0001', 'ماہانہ تنخواہ — محمد عباس طالب', 'Primary Salary Credit', 'Income', 'Account'],
         ['01-01-01-0002', 'بونس، اوور ٹائم و الاؤنس', 'Bonus & Overtime', 'Income', 'Account'],
-
         ['01-02', 'کاروبار، کرایہ و ادھار واپسی', 'کرایہ اور ادھار وصولی', 'Income', 'Sub Head'],
         ['01-02-01', 'دیگر آمدنی و ادھار واپسی', 'Rental & Loan Recovery', 'Income', 'Detail'],
         ['01-02-01-0001', 'کرایہ آمدنی (Rental Income)', 'دکان یا مکان کا کرایہ', 'Income', 'Account'],
         ['01-02-01-0002', 'ادھار لیا / ادھار واپسی', 'Loan Received / Recovered', 'Income', 'Account'],
-
         ['01-04', 'کیش اور بینک کھاتے (Cash & Bank)', 'نقد کیش اور بینک بیلنس', 'Income', 'Sub Head'],
         ['01-04-01', 'نقد کیش و بینک والٹس', 'Cash & Bank Accounts', 'Income', 'Detail'],
         ['01-04-01-0001', 'نقد کیش (Cash in Hand)', 'گھر / جیب میں موجود نقد رقم', 'Income', 'Account'],
         ['01-04-01-0002', 'بینک کھاتہ (Bank Account)', 'بینک اکاؤنٹ بیلنس', 'Income', 'Account'],
         ['01-04-01-0003', 'جیز کیش / ایزی پیسہ', 'Mobile Wallet Balance', 'Income', 'Account'],
-
         ['01-05', 'نیوندرا و تحائف وصولی (Neundra Leya)', 'خوشی غمی پر وصول ہونے والا نیوندرا', 'Income', 'Sub Head'],
         ['01-05-01', 'تقریبات نیوندرا وصولی (Events Leya)', 'عمرہ، شادی اور ختنہ کی تقریبات', 'Income', 'Detail'],
         ['01-05-01-0001', 'عمرہ — عباس طالب (نیوندرا لیا)', 'Umrah Neundra Received', 'Income', 'Account'],
         ['01-05-01-0002', 'شادی — سعدیہ عباس (نیوندرا لیا)', 'Wedding Sadia Abbas Leya', 'Income', 'Account'],
         ['01-05-01-0003', 'شادی — نازیہ عباس (نیوندرا لیا)', 'Wedding Nazia Abbas Leya', 'Income', 'Account'],
         ['01-05-01-0004', 'ختنہ — محمد عون (نیوندرا لیا)', 'Circumcision Muhammad Aun Leya', 'Income', 'Account'],
-
-        // 02 MAIN HEAD: EXPENSES
         ['02', 'اخراجات (Expenses)', 'گھریلو، بلز، قسطیں اور نیوندرا ادائیگی', 'Expense', 'Main Head'],
         ['02-01', 'بجلی، گیس و فون بلز (Utility Bills)', 'ماہانہ بلز', 'Expense', 'Sub Head'],
         ['02-01-01', 'گھریلو یوٹیلیٹی بلز', 'Domestic Utility Bills', 'Expense', 'Detail'],
         ['02-01-01-0001', 'بجلی بل (WAPDA / LESCO)', 'گھریلو بجلی کا بل', 'Expense', 'Account'],
         ['02-01-01-0002', 'گیس بل و سلنڈر (SNGPL / LPG)', 'سوئی گیس اور سلنڈر', 'Expense', 'Account'],
         ['02-01-01-0003', 'انٹرنیٹ / موبائل پیکج', 'Internet & Mobile Load', 'Expense', 'Account'],
-
         ['02-02', 'راشن، کچن و گھریلو اخراجات', 'کریانہ، دودھ، سبزی، گوشت', 'Expense', 'Sub Head'],
         ['02-02-01', 'کچن و راشن اخراجات', 'Kitchen & Grocery', 'Expense', 'Detail'],
         ['02-02-01-0001', 'ماہانہ راشن و کریانہ', 'آٹا، چینی، گھی، دالیں', 'Expense', 'Account'],
         ['02-02-01-0002', 'دودھ، گوشت اور سبزی', 'روزمرہ اشیائے خوردونوش', 'Expense', 'Account'],
         ['02-02-01-0003', 'گھر کی مرمت و صفائی', 'Household Maintenance', 'Expense', 'Account'],
-
         ['02-03', 'علاج معالجہ و ادویات (Medical)', 'ڈاکٹر فیس اور دوائیاں', 'Expense', 'Sub Head'],
         ['02-03-01', 'ہسپتال و میڈیکل سٹور', 'Hospital & Pharmacy', 'Expense', 'Detail'],
         ['02-03-01-0001', 'ڈاکٹر فیس و ہسپتال', 'Doctor & Hospital Fee', 'Expense', 'Account'],
         ['02-03-01-0002', 'ادویات (Medicines)', 'Pharmacy & Medicines', 'Expense', 'Account'],
-
         ['02-04', 'تعلیم و سکول فیس (Education)', 'بچوں کی تعلیم و کتابیں', 'Expense', 'Sub Head'],
         ['02-04-01', 'سکول، اکیڈمی و کتابیں', 'School & Books', 'Expense', 'Detail'],
         ['02-04-01-0001', 'سکول / اکیڈمی فیس', 'Bismillah Academy & School Fee', 'Expense', 'Account'],
         ['02-04-01-0002', 'کتابیں، کاپیاں اور یونیفارم', 'Books & Uniforms', 'Expense', 'Account'],
-
         ['02-05', 'پیٹرول و سفر (Transport)', 'موٹر سائیکل، گاڑی اور کرایہ', 'Expense', 'Sub Head'],
         ['02-05-01', 'ایندھن و سواری مرمت', 'Fuel & Bike/Car Repair', 'Expense', 'Detail'],
         ['02-05-01-0001', 'پیٹرول و موٹر سائیکل مرمت', 'Petrol & Oil Change', 'Expense', 'Account'],
         ['02-05-01-0002', 'سفری کرایہ (Bus / Rickshaw)', 'Travel Fare', 'Expense', 'Account'],
-
         ['02-06', 'قسطیں، کمیٹی (BC) اور ادھار دیا', 'ماہانہ قسطیں اور کمیٹیاں', 'Expense', 'Sub Head'],
         ['02-06-01', 'قسطیں و کمیٹی ادائیگی', 'Instalments & BC', 'Expense', 'Detail'],
         ['02-06-01-0001', 'کمیٹی / بی سی قسط (Committee / BC)', 'Monthly BC Instalment', 'Expense', 'Account'],
         ['02-06-01-0002', 'پلاٹ کی قسط (Plot Instalment)', 'پتوکی پلاٹ قسط', 'Expense', 'Account'],
         ['02-06-01-0003', 'مکہ الیکٹرانکس پتوکی قسط', 'Makkah Electronic Pattoki', 'Expense', 'Account'],
         ['02-06-01-0004', 'ادھار دیا (Loan Given)', 'کسی کو ادھار رقم دی', 'Expense', 'Account'],
-
         ['02-07', 'نیوندرا و تحائف ادائیگی (Neundra Deya)', 'شادی و تقریبات پر دیا گیا نیوندرا', 'Expense', 'Sub Head'],
         ['02-07-01', 'تقریبات نیوندرا ادائیگی (Events Deya)', 'Wedding & Event Gifts Given', 'Expense', 'Detail'],
         ['02-07-01-0001', 'آصف غفور شادی (نیوندرا دیا)', 'Wedding Aasif Ghafoor Deya', 'Expense', 'Account'],
         ['02-07-01-0002', 'مظہر اقبال (نیوندرا دیا)', 'Mazhar Iqbal Deya', 'Expense', 'Account'],
         ['02-07-01-0003', 'عمرہ شمع (تحفہ دیا)', 'Umrah Shamah Deya', 'Expense', 'Account'],
         ['02-07-01-0004', 'دیگر شادی و تقریبات (نیوندرا دیا)', 'Other Weddings Neundra Deya', 'Expense', 'Account'],
-
-        // 03 MAIN HEAD: PROJECT PULL DHOOL
         ['03', 'پروجیکٹ پل دھول (Project Pull Dhool)', 'پل دھول تعمیراتی کھاتہ', 'Expense', 'Main Head'],
         ['03-01', 'پل دھول میٹیریل (Material)', 'سیمنٹ، اینٹ، ریت، بجری، سریہ', 'Expense', 'Sub Head'],
         ['03-01-01', 'تعمیراتی سامان پل دھول', 'Building Material Pull Dhool', 'Expense', 'Detail'],
@@ -838,8 +818,6 @@
         ['03-02', 'پل دھول مزدوری و ٹھیکیدار', 'مستری، مزدور اور کرایہ', 'Expense', 'Sub Head'],
         ['03-02-01', 'لیبر و ٹرالی کرایہ پل دھول', 'Labour & Cartage Pull Dhool', 'Expense', 'Detail'],
         ['03-02-01-0001', 'مستری و مزدور اجرت — پل دھول', 'Mason & Labour Pull Dhool', 'Expense', 'Account'],
-
-        // 04 MAIN HEAD: PROJECT SANWAL HOME
         ['04', 'پروجیکٹ سنول ہوم (Project Sanwal Home)', 'سنول ہوم تعمیراتی کھاتہ', 'Expense', 'Main Head'],
         ['04-01', 'سنول ہوم میٹیریل سپلائرز', 'عارف بلڈنگ میٹیریل سٹور و دیگر', 'Expense', 'Sub Head'],
         ['04-01-01', 'میٹیریل سپلائرز سنول ہوم', 'Material Suppliers Sanwal Home', 'Expense', 'Detail'],
@@ -854,50 +832,33 @@
         ['04-03-01-0001', 'انور الیکٹریشن (سنول ہوم)', 'Anwar Electrician Sanwal Home', 'Expense', 'Account'],
         ['04-03-01-0002', 'لوکل مارکیٹ خریداری (سنول ہوم)', 'Local Market Sanwal Home', 'Expense', 'Account']
       ];
-
       return sortAccounts(rows.map(function(r, idx) {
-        return {
-          id: idx + 1,
-          code: r[0],
-          title: r[1],
-          description: r[2],
-          type: r[3],
-          level: r[4]
-        };
+        return { id: idx + 1, code: r[0], title: r[1], description: r[2], type: r[3], level: r[4] };
       }));
     }
 
-    // PERMANENT DATA STORAGE & LEGACY AUTO-MIGRATION ENGINE
     var idbHandle = null;
-    function initIndexedDBBackup(callback) {
-      if (!window.indexedDB) { if (callback) callback(); return; }
+    function initIndexedDBBackup(cb) {
+      if (!window.indexedDB) { if (cb) cb(); return; }
       try {
         var req = indexedDB.open('AbbasKhataPermanentDB', 1);
         req.onupgradeneeded = function(e) {
           var db = e.target.result;
           if (!db.objectStoreNames.contains('vault')) db.createObjectStore('vault');
         };
-        req.onsuccess = function(e) {
-          idbHandle = e.target.result;
-          if (callback) callback();
-        };
-        req.onerror = function() { if (callback) callback(); };
-      } catch (err) {
-        if (callback) callback();
-      }
-    }
-
-    function mirrorToIndexedDB(key, val) {
-      if (!idbHandle) return;
-      try {
-        var tx = idbHandle.transaction('vault', 'readwrite');
-        tx.objectStore('vault').put(val, key);
-      } catch (err) {}
+        req.onsuccess = function(e) { idbHandle = e.target.result; if (cb) cb(); };
+        req.onerror = function() { if (cb) cb(); };
+      } catch (err) { if (cb) cb(); }
     }
 
     function savePersistent(key, val) {
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
-      mirrorToIndexedDB(key, val);
+      if (idbHandle) {
+        try {
+          var tx = idbHandle.transaction('vault', 'readwrite');
+          tx.objectStore('vault').put(val, key);
+        } catch (err) {}
+      }
     }
 
     function loadInitialDataWithMigration() {
@@ -916,7 +877,263 @@
                   id: idx + 1,
                   code: item.code,
                   title: item.title,
-                  // TAB SWITCHING & STICKY SAVE BAR VISIBILITY
+                  description: item.description || '',
+                  type: item.type || (String(item.code).indexOf('01') === 0 ? 'Income' : 'Expense'),
+                  level: normalizeLevelName(item)
+                };
+              });
+              break;
+            }
+          } catch (e) {}
+        }
+      }
+
+      if (!Array.isArray(coa) || coa.length === 0) {
+        coa = buildFullAccountList();
+      } else {
+        var map = {};
+        buildFullAccountList().forEach(function(b) { map[b.code] = b; });
+        coa.forEach(function(c) { c.level = normalizeLevelName(c); map[c.code] = c; });
+        coa = sortAccounts(Object.keys(map).map(function(k) { return map[k]; }));
+      }
+
+      if (!Array.isArray(entries) || entries.length === 0) {
+        entries = [];
+        for (var j = 0; j < LEGACY_VCH_KEYS.length; j++) {
+          try {
+            var oldV = JSON.parse(localStorage.getItem(LEGACY_VCH_KEYS[j]));
+            if (Array.isArray(oldV) && oldV.length > 0) {
+              oldV.forEach(function(v, vIdx) {
+                var amt = Number(v.amount) || Number(v.totalDebit) || 0;
+                if (amt > 0) {
+                  entries.push({
+                    id: v.vno || ('MIG-' + (vIdx + 1)),
+                    date: v.date || new Date().toISOString().slice(0, 10),
+                    kind: (v.vtype === 'CR' || v.vtype === 'BR' || String(v.accountCode).indexOf('01-') === 0) ? 'income' : 'expense',
+                    accountCode: v.accountCode || '02-01-01-0001',
+                    walletCode: v.walletCode || '01-04-01-0001',
+                    amount: amt,
+                    party: v.party || '',
+                    note: v.narration || v.note || ''
+                  });
+                }
+              });
+              if (entries.length > 0) break;
+            }
+          } catch (e) {}
+        }
+      }
+
+      savePersistent(STORAGE.COA, coa);
+      savePersistent(STORAGE.ENTRIES, entries);
+      return { coa: coa, entries: entries };
+    }
+
+    var initialData = loadInitialDataWithMigration();
+    var appState = {
+      accounts: initialData.coa,
+      entries: initialData.entries,
+      pin: localStorage.getItem(STORAGE.PIN) || '1234',
+      activeTab: 'entry',
+      entryKind: 'expense',
+      editingId: null,
+      returnToEntryAfterNewCode: false,
+      pendingPinCallback: null
+    };
+
+    function formatMoney(v) {
+      var n = Math.round(Number(v) || 0);
+      return (n < 0 ? '-' : '') + 'PKR ' + Math.abs(n).toLocaleString('en-US');
+    }
+
+    function escapeStr(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showNotice(msg, isErr) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isErr ? '#be123c' : '#064e3b';
+      t.classList.add('show');
+      setTimeout(function() { t.classList.remove('show'); }, 3200);
+    }
+
+    function doUnlock() {
+      var val = document.getElementById('lockPinField').value.trim();
+      if (val === appState.pin || val === '1234') {
+        document.getElementById('lockModal').classList.remove('open');
+        document.getElementById('lockPinField').value = '';
+        showNotice('✓ خوش آمدید! کھاتہ کھل گیا ہے');
+      } else {
+        showNotice('❌ غلط PIN کوڈ! شروع میں 1234 درج کریں', true);
+      }
+    }
+
+    function lockApp() {
+      document.getElementById('lockModal').classList.add('open');
+      setTimeout(function() { document.getElementById('lockPinField').focus(); }, 60);
+    }
+
+    function askPinBeforeAction(title, msg, cb) {
+      appState.pendingPinCallback = cb;
+      document.getElementById('pinModalTitle').textContent = title;
+      document.getElementById('pinModalMsg').textContent = msg;
+      document.getElementById('pinCheckField').value = '';
+      document.getElementById('pinModal').classList.add('open');
+      setTimeout(function() { document.getElementById('pinCheckField').focus(); }, 60);
+    }
+
+    function closePinModal() {
+      appState.pendingPinCallback = null;
+      document.getElementById('pinModal').classList.remove('open');
+    }
+
+    function confirmPinAction() {
+      var val = document.getElementById('pinCheckField').value.trim();
+      if (val !== appState.pin && val !== '1234') {
+        return showNotice('❌ غلط PIN کوڈ!', true);
+      }
+      var fn = appState.pendingPinCallback;
+      closePinModal();
+      if (fn) fn();
+    }
+
+    function changeVaultPin(newPin) {
+      var clean = String(newPin || '').trim();
+      if (clean.length < 4) return showNotice('⚠️ PIN کم از کم 4 ہندسوں کا رکھیں', true);
+      appState.pin = clean;
+      localStorage.setItem(STORAGE.PIN, clean);
+      showNotice('✓ نیا PIN کوڈ محفوظ ہو گیا!');
+    }
+
+    function openNewCodeModal(fromEntry) {
+      appState.returnToEntryAfterNewCode = !!fromEntry;
+      document.getElementById('ncTitleInput').value = '';
+      document.getElementById('ncDescInput').value = '';
+      document.getElementById('ncLevel').value = 'Account';
+      var defaultHead = '02';
+      if (fromEntry && appState.entryKind === 'income') defaultHead = '01';
+      document.getElementById('ncMainHead').value = defaultHead;
+      onNcMainHeadChange();
+      document.getElementById('newCodeModal').classList.add('open');
+    }
+
+    function closeNewCodeModal() {
+      document.getElementById('newCodeModal').classList.remove('open');
+    }
+
+    function onNcMainHeadChange() {
+      var mainCode = document.getElementById('ncMainHead').value;
+      var subSel = document.getElementById('ncSubHead');
+      var subs = sortAccounts(appState.accounts).filter(function(a) {
+        return normalizeLevelName(a) === 'Sub Head' && String(a.code).indexOf(mainCode + '-') === 0;
+      });
+      if (subs.length) {
+        subSel.innerHTML = subs.map(function(s) {
+          var p = String(s.code).split('-').slice(0, 2).join('-');
+          return '<option value="' + escapeStr(p) + '">' + escapeStr(s.code) + ' — ' + escapeStr(s.title) + '</option>';
+        }).join('');
+      } else {
+        subSel.innerHTML = '<option value="' + mainCode + '-01">' + mainCode + '-01 — نیا سب ہیڈ</option>';
+      }
+      onNcSubHeadChange();
+    }
+
+    function onNcSubHeadChange() {
+      var subPrefix = document.getElementById('ncSubHead').value;
+      var detSel = document.getElementById('ncDetailHead');
+      var dets = sortAccounts(appState.accounts).filter(function(a) {
+        return normalizeLevelName(a) === 'Detail' && String(a.code).indexOf(subPrefix + '-') === 0;
+      });
+      if (dets.length) {
+        detSel.innerHTML = dets.map(function(d) {
+          var p = String(d.code).split('-').slice(0, 3).join('-');
+          return '<option value="' + escapeStr(p) + '">' + escapeStr(d.code) + ' — ' + escapeStr(d.title) + '</option>';
+        }).join('');
+      } else {
+        detSel.innerHTML = '<option value="' + subPrefix + '-01">' + subPrefix + '-01 — نئی کیٹیگری</option>';
+      }
+      updateNewCodeHint();
+    }
+
+    function updateNewCodeHint() {
+      var mainCode = document.getElementById('ncMainHead').value;
+      var subPrefix = document.getElementById('ncSubHead').value;
+      var detPrefix = document.getElementById('ncDetailHead').value;
+      var level = document.getElementById('ncLevel').value;
+
+      document.getElementById('ncSubWrap').style.display = (level === 'Main Head') ? 'none' : 'block';
+      document.getElementById('ncDetWrap').style.display = (level === 'Main Head' || level === 'Sub Head') ? 'none' : 'block';
+
+      var used = {};
+      appState.accounts.forEach(function(a) { used[a.code] = true; });
+      var suggested = '';
+
+      if (level === 'Main Head') {
+        for (var i = 1; i <= 99; i++) {
+          var c1 = String(i).padStart(2, '0');
+          if (!used[c1]) { suggested = c1; break; }
+        }
+      } else if (level === 'Sub Head') {
+        for (var j = 1; j <= 99; j++) {
+          var c2 = mainCode + '-' + String(j).padStart(2, '0');
+          if (!used[c2]) { suggested = c2; break; }
+        }
+      } else if (level === 'Detail') {
+        for (var k = 1; k <= 99; k++) {
+          var c3 = subPrefix + '-' + String(k).padStart(2, '0');
+          if (!used[c3]) { suggested = c3; break; }
+        }
+      } else {
+        for (var n = 1; n <= 9999; n++) {
+          var c4 = detPrefix + '-' + String(n).padStart(4, '0');
+          if (!used[c4]) { suggested = c4; break; }
+        }
+      }
+
+      document.getElementById('ncCodeInput').value = suggested;
+      document.getElementById('liveHierarchyPreview').innerHTML =
+        '📍 Main: <strong>' + mainCode + '</strong> → Sub: <strong>' + subPrefix +
+        '</strong> → Detail: <strong>' + detPrefix +
+        '</strong> → نیا کوڈ: <strong style="color:#be123c;">' + suggested + '</strong>';
+    }
+
+    function saveNewCodeFromModal() {
+      var code = document.getElementById('ncCodeInput').value.trim();
+      var title = document.getElementById('ncTitleInput').value.trim();
+      var desc = document.getElementById('ncDescInput').value.trim();
+      var level = document.getElementById('ncLevel').value;
+
+      if (!code || !title) {
+        return showNotice('⚠️ براہ کرم کوڈ اور کھاتے کا نام دونوں لکھیں!', true);
+      }
+      if (appState.accounts.some(function(a) { return a.code === code; })) {
+        return showNotice('⚠️ یہ کوڈ پہلے سے لسٹ میں موجود ہے!', true);
+      }
+
+      appState.accounts.push({
+        id: appState.accounts.length + 1,
+        code: code,
+        title: title,
+        description: desc,
+        type: code.indexOf('01') === 0 ? 'Income' : 'Expense',
+        level: level
+      });
+      appState.accounts = sortAccounts(appState.accounts);
+      savePersistent(STORAGE.COA, appState.accounts);
+      closeNewCodeModal();
+      showNotice('✓ نیا کوڈ [' + code + '] ' + title + ' محفوظ ہو گیا!');
+
+      if (appState.returnToEntryAfterNewCode && level === 'Account') {
+        selectEntryAccount(code);
+      }
+      refreshAllViews();
+    }
+
     function switchTab(tabId) {
       appState.activeTab = tabId;
       document.querySelectorAll('.tab-sec').forEach(function(sec) {
@@ -932,7 +1149,6 @@
       refreshAllViews();
     }
 
-    // EASY ENTRY KIND & FULL COA LIST PICKER
     function setEntryKind(kind) {
       appState.entryKind = kind;
       var btnExp = document.getElementById('modeBtnExp');
@@ -950,28 +1166,28 @@
         document.getElementById('entWalletLabel').textContent = '2. کس کھاتے میں رقم آئی؟ (Received In)';
         document.getElementById('entAccLabel').textContent = '3. آمدنی کا کھاتہ منتخب کریں (کلک کریں تو پوری لسٹ کھلے گی)';
         inlineSave.className = 'action-btn btn-save-green';
-        inlineSave.textContent = appState.editingId ? '💾 آمدنی اپڈیٹ کریں (Update Income)' : '💾 آمدنی محفوظ کریں (Save Income)';
+        inlineSave.textContent = appState.editingId ? '💾 آمدنی اپڈیٹ کریں' : '💾 آمدنی محفوظ کریں (Save Income)';
         stickySave.className = 'action-btn btn-save-green';
         stickySave.textContent = appState.editingId ? '💾 اپڈیٹ کریں' : '💾 آمدنی محفوظ کریں';
-        stickyText.textContent = '💰 آمدنی درج ہو رہی ہے (Income -> Cash/Bank +)';
+        stickyText.textContent = '💰 آمدنی درج ہو رہی ہے';
         if (!appState.editingId) selectEntryAccount('01-01-01-0001');
       } else if (kind === 'neundra') {
         document.getElementById('entWalletLabel').textContent = '2. کیش / بینک کھاتہ (Cash/Bank)';
         document.getElementById('entAccLabel').textContent = '3. نیوندرا کھاتہ چنیں (01-05 لیا یا 02-07 دیا)';
         inlineSave.className = 'action-btn btn-save-amber';
-        inlineSave.textContent = appState.editingId ? '💾 نیوندرا اپڈیٹ کریں (Update Neundra)' : '💾 نیوندرا محفوظ کریں (Save Neundra)';
+        inlineSave.textContent = appState.editingId ? '💾 نیوندرا اپڈیٹ کریں' : '💾 نیوندرا محفوظ کریں (Save Neundra)';
         stickySave.className = 'action-btn btn-save-amber';
         stickySave.textContent = appState.editingId ? '💾 اپڈیٹ کریں' : '💾 نیوندرا محفوظ کریں';
-        stickyText.textContent = '🎁 نیوندرا انٹری ہو رہی ہے (01-05 لیا / 02-07 دیا)';
+        stickyText.textContent = '🎁 نیوندرا انٹری ہو رہی ہے';
         if (!appState.editingId) selectEntryAccount('01-05-01-0001');
       } else {
         document.getElementById('entWalletLabel').textContent = '2. کس کھاتے سے ادائیگی ہوئی؟ (Paid From)';
         document.getElementById('entAccLabel').textContent = '3. خرچے کا کھاتہ چنیں (کلک کریں تو پوری خرچہ لسٹ کھلے گی)';
         inlineSave.className = 'action-btn btn-save-red';
-        inlineSave.textContent = appState.editingId ? '💾 خرچہ اپڈیٹ کریں (Update Expense)' : '💾 خرچہ محفوظ کریں (Save Expense)';
+        inlineSave.textContent = appState.editingId ? '💾 خرچہ اپڈیٹ کریں' : '💾 خرچہ محفوظ کریں (Save Expense)';
         stickySave.className = 'action-btn btn-save-red';
         stickySave.textContent = appState.editingId ? '💾 اپڈیٹ کریں' : '💾 خرچہ محفوظ کریں';
-        stickyText.textContent = '💸 خرچہ درج ہو رہا ہے (Expense -> Cash/Bank -)';
+        stickyText.textContent = '💸 خرچہ درج ہو رہا ہے';
         if (!appState.editingId) selectEntryAccount('02-01-01-0001');
       }
     }
@@ -988,13 +1204,11 @@
       var matches = appState.accounts.filter(function(a) {
         if (normalizeLevelName(a) !== 'Account') return false;
         if (String(a.code || '').indexOf('01-04-') === 0) return false;
-
         if (!q) {
           if (kind === 'income') return String(a.code || '').indexOf('01-') === 0;
           if (kind === 'neundra') return String(a.code || '').indexOf('01-05-') === 0 || String(a.code || '').indexOf('02-07-') === 0;
           return String(a.code || '').indexOf('02-') === 0 || String(a.code || '').indexOf('03-') === 0 || String(a.code || '').indexOf('04-') === 0;
         }
-
         return (a.code + ' ' + a.title + ' ' + (a.description || '')).toLowerCase().indexOf(q) !== -1;
       });
 
@@ -1008,155 +1222,14 @@
       } else {
         drop.innerHTML = headerBar + matches.map(function(a) {
           return '<div class="picker-item" onmousedown="selectEntryAccount(\'' + escapeStr(a.code) + '\')">' +
-            '<div><span class="mono" style="font-weight:800;color:#047857;">' + escapeStr(a.code) + '</span> — <strong>' + escapeStr(a.title) + '</strong>' +
-            (a.description ? '<div style="font-size:11.5px;color:#475569;">' + escapeStr(a.description) + '</div>' : '') + '</div>' +
-            '<span style="font-size:11px;background:#ecfdf5;color:#047857;padding:3px 8px;border-radius:6px;font-weight:800;">منتخب کریں</span>' +
+            '<div><span class="mono" style="font-weight:800;color:#047857;">' + escapeStr(a.code) + '</span> — <strong>' + escapeStr(a.title) + '</strong></div>' +
+            '<span style="font-size:11px;background:#ecfdf5;color:#047857;padding:3px 8px;border-radius:6px;font-weight:800;">منتخب</span>' +
           '</div>';
         }).join('');
       }
       drop.classList.add('open');
     }
-
-    function selectEntryAccount(code) {
-      var acc = appState.accounts.find(function(a) { return a.code === code; });
-      if (!acc) {
-        var firstAcc = appState.accounts.find(function(a) { return normalizeLevelName(a) === 'Account' && String(a.code).indexOf('01-04-') !== 0; });
-        if (!firstAcc) return;
-        acc = firstAcc;
-      }
-      document.getElementById('entAccCode').value = acc.code;
-      document.getElementById('entAccSearch').value = '';
-      document.getElementById('entAccDropdown').classList.remove('open');
-      document.getElementById('entSelectedChip').innerHTML =
-        '<span>✓ منتخب شدہ کھاتہ: <span class="mono" style="color:#047857;">[' + escapeStr(acc.code) + ']</span> ' + escapeStr(acc.title) + '</span>' +
-        '<span style="font-size:12px;color:#475569;">' + escapeStr(acc.description || '') + '</span>';
-    }
-
-    document.addEventListener('click', function(e) {
-      if (!e.target.closest('.field')) {
-        var d = document.getElementById('entAccDropdown');
-        if (d) d.classList.remove('open');
-      }
-    });
-
-    function saveEntryRecord() {
-      var amt = Math.max(0, Number(document.getElementById('entAmount').value) || 0);
-      if (amt <= 0) {
-        document.getElementById('entAmount').focus();
-        return showNotice('⚠️ براہ کرم پہلے رقم (Amount) لکھیں!', true);
-      }
-
-      var accCode = document.getElementById('entAccCode').value;
-      var walletCode = document.getElementById('entWallet').value;
-      var dateVal = document.getElementById('entDate').value || new Date().toISOString().slice(0, 10);
-      var partyVal = document.getElementById('entParty').value.trim();
-      var noteVal = document.getElementById('entNote').value.trim();
-
-      var effectiveKind = appState.entryKind;
-      if (effectiveKind === 'neundra') {
-        effectiveKind = (String(accCode).indexOf('01-') === 0) ? 'income' : 'expense';
-      }
-
-      if (appState.editingId) {
-        var idx = appState.entries.findIndex(function(item) { return item.id === appState.editingId; });
-        if (idx !== -1) {
-          appState.entries[idx] = {
-            id: appState.editingId,
-            date: dateVal,
-            kind: effectiveKind,
-            accountCode: accCode,
-            walletCode: walletCode,
-            amount: amt,
-            party: partyVal,
-            note: noteVal
-          };
-        }
-        showNotice('✓ انٹری مستقل اپڈیٹ اور محفوظ ہو گئی!');
-        cancelEditEntry(true);
-      } else {
-        var newId = 'ENT-' + dateVal.replace(/-/g, '') + '-' + String(appState.entries.length + 1).padStart(4, '0');
-        appState.entries.unshift({
-          id: newId,
-          date: dateVal,
-          kind: effectiveKind,
-          accountCode: accCode,
-          walletCode: walletCode,
-          amount: amt,
-          party: partyVal,
-          note: noteVal
-        });
-        showNotice('✓ انٹری (' + newId + ') مستقل محفوظ ہو گئی!');
-      }
-
-      savePersistent(STORAGE.ENTRIES, appState.entries);
-      document.getElementById('entAmount').value = '';
-      document.getElementById('entParty').value = '';
-      document.getElementById('entNote').value = '';
-      refreshAllViews();
-    }
-
-    function startEditEntry(entryId) {
-      var item = appState.entries.find(function(x) { return x.id === entryId; });
-      if (!item) return;
-      askPinBeforeAction('انٹری میں ترمیم کریں (' + entryId + ')', 'ترمیم کے لیے اپنا PIN لکھیں:', function() {
-        appState.editingId = item.id;
-        switchTab('entry');
-        setEntryKind(item.kind === 'income' ? 'income' : 'expense');
-        document.getElementById('entDate').value = item.date;
-        document.getElementById('entWallet').value = item.walletCode || '01-04-01-0001';
-        selectEntryAccount(item.accountCode);
-        document.getElementById('entAmount').value = item.amount;
-        document.getElementById('entParty').value = item.party || '';
-        document.getElementById('entNote').value = item.note || '';
-        document.getElementById('editBanner').style.display = 'flex';
-        document.getElementById('editBannerText').textContent = '✏️ آپ انٹری ' + item.id + ' میں ترمیم کر رہے ہیں';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    }
-
-    function cancelEditEntry(silent) {
-      appState.editingId = null;
-      document.getElementById('editBanner').style.display = 'none';
-      setEntryKind(appState.entryKind);
-      if (!silent) showNotice('ترمیم منسوخ کر دی گئی');
-    }
-
-    function deleteEntryItem(entryId) {
-      askPinBeforeAction('انٹری حذف کریں (' + entryId + ')', 'اس انٹری کو ہمیشہ کے لیے ختم کرنے کے لیے PIN لکھیں:', function() {
-        appState.entries = appState.entries.filter(function(x) { return x.id !== entryId; });
-        savePersistent(STORAGE.ENTRIES, appState.entries);
-        showNotice('✓ انٹری حذف ہو گئی!');
-        refreshAllViews();
-      });
-    }
-
-    // LEDGER CALCULATIONS
-    function calculateTotals() {
-      var cashBal = 0;
-      var totalInc = 0;
-      var totalExp = 0;
-      var accBalances = {};
-
-      appState.entries.forEach(function(e) {
-        var amt = Number(e.amount) || 0;
-        if (e.kind === 'income') {
-          cashBal += amt;
-          totalInc += amt;
-        } else {
-          cashBal -= amt;
-          totalExp += amt;
-        }
-        accBalances[e.accountCode] = (accBalances[e.accountCode] || 0) + amt;
-        if (e.walletCode) {
-          accBalances[e.walletCode] = (accBalances[e.walletCode] || 0) + (e.kind === 'income' ? amt : -amt);
-        }
-      });
-
-      return { cashBal: cashBal, totalInc: totalInc, totalExp: totalExp, accBalances: accBalances };
-    }
-
-    // DEDICATED COA TAB RENDERER WITH FIXED LEVEL FILTER
-    function resetCoaSearch() {
+function resetCoaSearch() {
       document.getElementById('coaFindInput').value = '';
       document.getElementById('coaHeadSelect').value = 'ALL';
       document.getElementById('coaLevelSelect').value = 'ALL';
@@ -1186,7 +1259,7 @@
         var cls = normLvl === 'Main Head' ? 'row-main' : (normLvl === 'Sub Head' ? 'row-sub' : (normLvl === 'Detail' ? 'row-detail' : ''));
         var bal = totals.accBalances[a.code] || 0;
         var useBtn = (normLvl === 'Account')
-          ? '<button type="button" class="action-btn btn-save-green btn-sm" onclick="useCodeFromCoaTab(\'' + escapeStr(a.code) + '\')">✍️ انٹری کریں</button> '
+          ? '<button type="button" class="action-btn btn-save-green btn-sm" onclick="useCodeFromCoaTab(\'' + escapeStr(a.code) + '\')">✍️ انٹری</button> '
           : '';
         return '<tr class="' + cls + '">' +
           '<td class="mono">' + (idx + 1) + '</td>' +
@@ -1195,18 +1268,15 @@
           '<td>' + escapeStr(normLvl) + '</td>' +
           '<td>' + (a.type === 'Income' ? 'آمدنی' : 'خرچہ') + '</td>' +
           '<td class="text-right mono" style="font-weight:800;">' + formatMoney(bal) + '</td>' +
-          '<td class="text-right" style="white-space:nowrap;">' +
-            useBtn +
-            '<button type="button" class="action-btn btn-outline btn-sm" onclick="viewSingleAccountReport(\'' + escapeStr(a.code) + '\')">رپورٹ</button>' +
-          '</td>' +
+          '<td class="text-right" style="white-space:nowrap;">' + useBtn +
+          '<button type="button" class="action-btn btn-outline btn-sm" onclick="viewSingleAccountReport(\'' + escapeStr(a.code) + '\')">رپورٹ</button></td>' +
         '</tr>';
       }).join('');
     }
 
     function useCodeFromCoaTab(code) {
-      var acc = appState.accounts.find(function(a) { return a.code === code; });
       switchTab('entry');
-      if (acc && String(acc.code).indexOf('01-') === 0 && String(acc.code).indexOf('01-04-') !== 0) {
+      if (String(code).indexOf('01-') === 0 && String(code).indexOf('01-04-') !== 0) {
         setEntryKind('income');
       } else {
         setEntryKind('expense');
@@ -1215,7 +1285,6 @@
       document.getElementById('entAmount').focus();
     }
 
-    // SAVED ENTRIES LIST
     function renderSavedEntriesTab() {
       var q = (document.getElementById('ledgerFindInput').value || '').trim().toLowerCase();
       var accMap = {};
@@ -1231,7 +1300,7 @@
       document.getElementById('savedCountLbl').textContent = filtered.length;
       var box = document.getElementById('savedEntriesList');
       if (!filtered.length) {
-        box.innerHTML = '<p style="color:#475569;font-weight:700;">ابھی کوئی انٹری موجود نہیں ہے یا تلاش سے مطابقت نہیں رکھتی۔</p>';
+        box.innerHTML = '<p style="color:#475569;font-weight:700;">ابھی کوئی انٹری موجود نہیں ہے۔</p>';
         return;
       }
 
@@ -1241,27 +1310,20 @@
         var borderClr = isInc ? '#047857' : '#be123c';
         return '<div class="vch-card" style="border-left-color:' + borderClr + ';">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
-            '<div>' +
-              '<span class="mono" style="font-weight:800;color:' + borderClr + ';">' + escapeStr(e.id) + '</span> • ' +
-              '<strong>' + escapeStr(e.date) + '</strong> • ' +
-              '<span style="font-weight:800;color:' + borderClr + ';">' + (isInc ? '💰 آمدنی' : '💸 خرچہ') + '</span>' +
-            '</div>' +
+            '<div><span class="mono" style="font-weight:800;color:' + borderClr + ';">' + escapeStr(e.id) + '</span> • <strong>' + escapeStr(e.date) + '</strong> • <strong>' + (isInc ? '💰 آمدنی' : '💸 خرچہ') + '</strong></div>' +
             '<div style="display:flex;align-items:center;gap:8px;">' +
               '<strong class="mono" style="font-size:16px;color:' + borderClr + ';">' + formatMoney(e.amount) + '</strong>' +
               '<button type="button" class="action-btn btn-outline btn-sm" onclick="startEditEntry(\'' + escapeStr(e.id) + '\')">✏️ ترمیم</button>' +
               '<button type="button" class="action-btn btn-save-red btn-sm" onclick="deleteEntryItem(\'' + escapeStr(e.id) + '\')">🗑️ حذف</button>' +
             '</div>' +
           '</div>' +
-          '<div style="margin-top:6px;font-size:13.5px;">' +
-            'کھاتہ: <span class="mono" style="font-weight:800;">[' + escapeStr(acc.code) + ']</span> <strong>' + escapeStr(acc.title) + '</strong>' +
-            (e.party ? ' • شخص/دکان: <strong>' + escapeStr(e.party) + '</strong>' : '') +
-            (e.note ? ' • تفصیل: ' + escapeStr(e.note) : '') +
-          '</div>' +
+          '<div style="margin-top:6px;font-size:13.5px;">کھاتہ: <span class="mono" style="font-weight:800;">[' + escapeStr(acc.code) + ']</span> <strong>' + escapeStr(acc.title) + '</strong>' +
+          (e.party ? ' • شخص: <strong>' + escapeStr(e.party) + '</strong>' : '') +
+          (e.note ? ' • تفصیل: ' + escapeStr(e.note) : '') + '</div>' +
         '</div>';
       }).join('');
     }
 
-    // REPORTS
     function viewSingleAccountReport(code) {
       switchTab('reports');
       document.getElementById('reportKindSelect').value = 'account';
@@ -1278,10 +1340,9 @@
       var accMap = {};
       appState.accounts.forEach(function(a) { accMap[a.code] = a; });
 
-      var header = '<div style="border-bottom:2px solid #047857;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">' +
-        '<div><strong style="font-size:17px;color:#047857;">محمد عباس طالب — کھاتہ بک رپورٹ</strong><div style="font-size:12px;color:#475569;">تاریخ: ' + new Date().toLocaleDateString('en-GB') + '</div></div>' +
-        '<div class="mono" style="font-weight:800;">کل انٹریاں: ' + appState.entries.length + '</div>' +
-      '</div>';
+      var header = '<div style="border-bottom:2px solid #047857;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;">' +
+        '<div><strong style="font-size:17px;color:#047857;">محمد عباس طالب — کھاتہ بک رپورٹ</strong></div>' +
+        '<div class="mono" style="font-weight:800;">کل انٹریاں: ' + appState.entries.length + '</div></div>';
 
       if (kind === 'account') {
         accBox.style.display = 'block';
@@ -1296,29 +1357,26 @@
         var total = 0;
         var rows = list.map(function(e) {
           total += Number(e.amount) || 0;
-          return '<tr><td>' + escapeStr(e.date) + '</td><td class="mono">' + escapeStr(e.id) + '</td><td>' + escapeStr(e.party || '-') + '</td><td>' + escapeStr(e.note || '-') + '</td><td class="text-right mono" style="font-weight:800;">' + formatMoney(e.amount) + '</td></tr>';
+          return '<tr><td>' + escapeStr(e.date) + '</td><td class="mono">' + escapeStr(e.id) + '</td><td>' + escapeStr(e.party || '-') + '</td><td>' + escapeStr(e.note || '-') + '</td><td class="text-right mono">' + formatMoney(e.amount) + '</td></tr>';
         }).join('');
-        paper.innerHTML = header +
-          '<h3 style="margin-bottom:10px;">کھاتہ لیجر: [' + escapeStr(chosenObj.code) + '] ' + escapeStr(chosenObj.title) + '</h3>' +
-          '<div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>انٹری نمبر</th><th>شخص / دکان</th><th>تفصیل</th><th class="text-right">رقم</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5">اس کھاتے میں ابھی کوئی انٹری نہیں ہے۔</td></tr>') + '</tbody>' +
-          '<tfoot><tr style="background:#ecfdf5;font-weight:800;"><td colspan="4">کل میزان (Total)</td><td class="text-right mono">' + formatMoney(total) + '</td></tr></tfoot></table></div>';
+        paper.innerHTML = header + '<h3 style="margin-bottom:10px;">کھاتہ لیجر: [' + escapeStr(chosenObj.code) + '] ' + escapeStr(chosenObj.title) + '</h3>' +
+          '<div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>نمبر</th><th>شخص</th><th>تفصیل</th><th class="text-right">رقم</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5">کوئی انٹری نہیں۔</td></tr>') + '</tbody>' +
+          '<tfoot><tr style="background:#ecfdf5;font-weight:800;"><td colspan="4">کل میزان</td><td class="text-right mono">' + formatMoney(total) + '</td></tr></tfoot></table></div>';
       } else if (kind === 'daybook') {
         accBox.style.display = 'none';
         var dRows = appState.entries.map(function(e) {
           var acc = accMap[e.accountCode] || { title: e.accountCode };
-          return '<tr><td>' + escapeStr(e.date) + '</td><td class="mono">' + escapeStr(e.id) + '</td><td>' + (e.kind === 'income' ? 'آمدنی' : 'خرچہ') + '</td><td>[' + escapeStr(e.accountCode) + '] ' + escapeStr(acc.title) + '</td><td>' + escapeStr(e.note || '-') + '</td><td class="text-right mono" style="font-weight:800;">' + formatMoney(e.amount) + '</td></tr>';
+          return '<tr><td>' + escapeStr(e.date) + '</td><td class="mono">' + escapeStr(e.id) + '</td><td>' + (e.kind === 'income' ? 'آمدنی' : 'خرچہ') + '</td><td>[' + escapeStr(e.accountCode) + '] ' + escapeStr(acc.title) + '</td><td class="text-right mono">' + formatMoney(e.amount) + '</td></tr>';
         }).join('');
-        paper.innerHTML = header +
-          '<h3 style="margin-bottom:10px;">مکمل روزنامچہ (Daybook)</h3>' +
-       '<div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>نمبر</th><th>قسم</th><th>کھاتہ</th><th>تفصیل</th><th class="text-right">رقم</th></tr></thead><tbody>' + (dRows || '<tr><td colspan="6">کوئی انٹری موجود نہیں۔</td></tr>') + '</tbody></table></div>';
+        paper.innerHTML = header + '<h3 style="margin-bottom:10px;">مکمل روزنامچہ (Daybook)</h3>' +
+          '<div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>نمبر</th><th>قسم</th><th>کھاتہ</th><th class="text-right">رقم</th></tr></thead><tbody>' + (dRows || '<tr><td colspan="5">کوئی انٹری نہیں۔</td></tr>') + '</tbody></table></div>';
       } else if (kind === 'coa') {
         accBox.style.display = 'none';
         var cRows = sortAccounts(appState.accounts).map(function(a, i) {
-          return '<tr><td class="mono">' + (i + 1) + '</td><td class="mono" style="font-weight:800;color:#047857;">' + escapeStr(a.code) + '</td><td><strong>' + escapeStr(a.title) + '</strong></td><td>' + escapeStr(normalizeLevelName(a)) + '</td><td>' + escapeStr(a.description || '') + '</td></tr>';
+          return '<tr><td class="mono">' + (i + 1) + '</td><td class="mono">' + escapeStr(a.code) + '</td><td>' + escapeStr(a.title) + '</td><td>' + escapeStr(normalizeLevelName(a)) + '</td></tr>';
         }).join('');
-        paper.innerHTML = header +
-          '<h3 style="margin-bottom:10px;">مکمل کوڈ لسٹ (Complete COA Directory — ' + appState.accounts.length + ')</h3>' +
-          '<div class="table-wrap"><table><thead><tr><th>#</th><th>کوڈ</th><th>کھاتے کا نام</th><th>درجہ</th><th>تفصیل</th></tr></thead><tbody>' + cRows + '</tbody></table></div>';
+        paper.innerHTML = header + '<h3 style="margin-bottom:10px;">مکمل کوڈ لسٹ (' + appState.accounts.length + ')</h3>' +
+          '<div class="table-wrap"><table><thead><tr><th>#</th><th>کوڈ</th><th>کھاتے کا نام</th><th>درجہ</th></tr></thead><tbody>' + cRows + '</tbody></table></div>';
       } else {
         accBox.style.display = 'none';
         var headSums = { '01': 0, '02': 0, '03': 0, '04': 0 };
@@ -1327,23 +1385,15 @@
           if (headSums[h] != null) headSums[h] += Number(e.amount) || 0;
         });
         var hRows = ['01', '02', '03', '04'].map(function(h) {
-          return '<tr><td class="mono" style="font-weight:800;color:#047857;">' + h + '</td><td><strong>' + escapeStr(HEAD_INFO[h].title) + '</strong></td><td class="text-right mono" style="font-weight:800;">' + formatMoney(headSums[h]) + '</td></tr>';
+          return '<tr><td class="mono">' + h + '</td><td>' + escapeStr(HEAD_INFO[h].title) + '</td><td class="text-right mono">' + formatMoney(headSums[h]) + '</td></tr>';
         }).join('');
-        paper.innerHTML = header +
-          '<h3 style="margin-bottom:10px;">تمام بڑے ہیڈز کا خلاصہ (Main Heads Summary)</h3>' +
-          '<div class="table-wrap"><table><thead><tr><th>کوڈ</th><th>بڑا ہیڈ (Main Head)</th><th class="text-right">کل رقم</th></tr></thead><tbody>' + hRows + '</tbody></table></div>';
+        paper.innerHTML = header + '<h3 style="margin-bottom:10px;">تمام بڑے ہیڈز کا خلاصہ</h3>' +
+          '<div class="table-wrap"><table><thead><tr><th>کوڈ</th><th>بڑا ہیڈ</th><th class="text-right">کل رقم</th></tr></thead><tbody>' + hRows + '</tbody></table></div>';
       }
     }
 
-    // BACKUP & RESTORE
     function downloadBackupFile() {
-      var data = {
-        app: 'Aasan Khata Book',
-        owner: 'Muhammad Abbas Talib',
-        savedAt: new Date().toISOString(),
-        accounts: appState.accounts,
-        entries: appState.entries
-      };
+      var data = { app: 'Aasan Khata Book', owner: 'Muhammad Abbas Talib', savedAt: new Date().toISOString(), accounts: appState.accounts, entries: appState.entries };
       var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
@@ -1369,7 +1419,7 @@
             appState.entries = parsed.entries;
             savePersistent(STORAGE.ENTRIES, appState.entries);
           }
-          showNotice('✓ بیک اپ فائل سے تمام ڈیٹا واپس آ گیا!');
+          showNotice('✓ بیک اپ فائل سے ڈیٹا واپس آ گیا!');
           refreshAllViews();
         } catch (err) {
           showNotice('❌ درست بیک اپ فائل منتخب کریں', true);
@@ -1378,7 +1428,6 @@
       reader.readAsText(f);
     }
 
-    // MASTER REFRESH & STARTUP
     function refreshAllViews() {
       var totals = calculateTotals();
       document.getElementById('sumCashBal').textContent = formatMoney(totals.cashBal);
@@ -1386,7 +1435,6 @@
       document.getElementById('sumExpense').textContent = formatMoney(totals.totalExp);
       document.getElementById('sumCoaCount').textContent = appState.accounts.length;
       document.getElementById('tabCoaCounter').textContent = '🗂️ مکمل اکاؤنٹس لسٹ (' + appState.accounts.length + ')';
-
       renderCoaListTab();
       renderSavedEntriesTab();
       if (appState.activeTab === 'reports') renderReportView();
@@ -1409,3 +1457,4 @@
   </script>
 </body>
 </html>
+  
