@@ -67,7 +67,7 @@
     .app-shell { display: flex; min-height: 100vh; }
 
     .sidebar {
-      width: 272px;
+      width: 268px;
       background: var(--surface);
       border-right: 1px solid var(--border);
       display: flex;
@@ -104,7 +104,7 @@
     .sidebar-footer { margin: 14px; padding: 15px; border-radius: 15px; background: #0f172a; color: #f8fafc; font-size: 12px; }
     .sidebar-footer div { display: flex; justify-content: space-between; margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(255, 255, 255, 0.1); font-weight: 700; }
 
-    .main-area { flex: 1; margin-left: 272px; display: flex; flex-direction: column; min-width: 0; }
+    .main-area { flex: 1; margin-left: 268px; display: flex; flex-direction: column; min-width: 0; }
     .topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; }
     .topbar-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .topbar h1 { font-size: 18px; font-weight: 800; color: var(--emerald); }
@@ -122,6 +122,7 @@
     .btn-amber { background: #d97706; color: #fff; border-color: transparent; }
     .btn-rose { background: var(--rose-soft); color: var(--rose); border-color: rgba(225, 29, 72, 0.25); }
     .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+    .btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
 
     .filter-bar { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
     .search-wrap { position: relative; flex: 1; min-width: 240px; max-width: 460px; }
@@ -133,7 +134,7 @@
     .pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
     html.dark .pill.active { background: #10b981; color: #020617; }
 
-    .content { padding: 24px; max-width: 1360px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .content { padding: 22px; max-width: 1460px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
     .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 
     .head-card { padding: 18px 20px; border-radius: 16px; color: #fff; cursor: pointer; box-shadow: var(--shadow-sm); }
@@ -148,35 +149,74 @@
 
     .action-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
 
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow-sm); }
-    .panel-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-    .panel-title { font-size: 16px; font-weight: 800; }
-    .panel-sub { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: var(--shadow-sm); }
+    .panel-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 11px; border-bottom: 1px solid var(--border); }
+    .panel-title { font-size: 15.5px; font-weight: 800; }
+    .panel-sub { font-size: 11.5px; color: var(--text-muted); font-weight: 500; }
 
-    .two-col { display: grid; grid-template-columns: 1.85fr 1.15fr; gap: 20px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .two-col { display: grid; grid-template-columns: 1.85fr 1.15fr; gap: 18px; }
+    .voucher-workspace { display: grid; grid-template-columns: 2.35fr 1fr; gap: 18px; align-items: start; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
 
     .field { position: relative; }
-    .field label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 5px; color: var(--text-muted); }
-    .field input, .field select { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 600; }
-    .field input:focus, .field select:focus { outline: none; border-color: var(--emerald); background: var(--surface); }
+    .field label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 4px; color: var(--text-muted); }
+    .field input, .field select { width: 100%; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 600; }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--emerald); background: var(--surface); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12); }
+
+    /* Dual Search Group (Code + Description) */
+    .dual-search-box {
+      display: grid;
+      grid-template-columns: 135px 1fr;
+      gap: 6px;
+      align-items: center;
+    }
+    .dual-search-box input.code-search-inp {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 800;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+    .selected-coa-pill {
+      margin-top: 4px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    html.dark .selected-coa-pill { color: #6ee7b7; }
 
     /* Muted / Disabled Fields */
-    .field.muted-field { opacity: 0.4; pointer-events: none; }
+    .field.muted-field { opacity: 0.38; pointer-events: none; }
     .field input:disabled, .field select:disabled { opacity: 0.42; background: var(--border); cursor: not-allowed; border-style: dashed; }
 
-    /* Searchable COA Dropdown */
+    /* Rich Searchable COA Dropdown */
     .coa-dropdown-list {
-      position: absolute; left: 0; right: 0; top: calc(100% + 4px); max-height: 230px; overflow-y: auto;
-      background: var(--surface); border: 1px solid var(--emerald); border-radius: 10px; box-shadow: var(--shadow-lg); z-index: 45; display: none;
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px); max-height: 270px; overflow-y: auto;
+      background: var(--surface); border: 1.5px solid var(--emerald); border-radius: 11px; box-shadow: var(--shadow-lg); z-index: 50; display: none;
     }
     .coa-dropdown-list.open { display: block; }
-    .coa-opt-item { padding: 8px 12px; font-size: 12.5px; cursor: pointer; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; }
+    .coa-opt-item { padding: 8px 12px; font-size: 12px; cursor: pointer; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
     .coa-opt-item:hover, .coa-opt-item.active-opt { background: var(--emerald-soft); }
+    .coa-opt-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .coa-opt-code { font-family: "JetBrains Mono", monospace; font-weight: 800; color: var(--emerald); font-size: 11.5px; }
+    .coa-opt-desc { font-size: 11px; color: var(--text-muted); font-weight: 500; }
 
-    .line-box { padding: 12px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--border); display: grid; grid-template-columns: 3.1fr 1.9fr 1.2fr 1.2fr auto; gap: 10px; align-items: end; margin-bottom: 10px; }
+    .line-box { padding: 12px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--border); display: grid; grid-template-columns: 3.4fr 1.6fr 1.1fr 1.1fr auto; gap: 10px; align-items: start; margin-bottom: 10px; }
     .mat-box { padding: 12px; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--border); display: grid; grid-template-columns: 2.4fr 1fr 1fr 1.1fr 1.2fr auto; gap: 10px; align-items: end; margin-bottom: 10px; }
+
+    /* Sticky Side COA Quick Finder */
+    .quick-coa-drawer { position: sticky; top: 112px; max-height: calc(100vh - 135px); display: flex; flex-direction: column; }
+    .quick-coa-scroll { overflow-y: auto; max-height: 520px; margin-top: 10px; display: flex; flex-direction: column; gap: 6px; padding-right: 3px; }
+    .q-coa-card { padding: 8px 10px; border-radius: 9px; background: var(--surface-alt); border: 1px solid var(--border); font-size: 11.5px; }
+    .q-coa-card:hover { border-color: var(--emerald); background: var(--emerald-soft); }
 
     .table-wrap { overflow-x: auto; max-height: 550px; border: 1px solid var(--border); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
@@ -196,11 +236,11 @@
     .vch-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .vch-tag { font-size: 11px; padding: 3px 9px; border-radius: 7px; background: var(--surface); border: 1px solid var(--border-strong); font-weight: 700; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.74); backdrop-filter: blur(6px); z-index: 50; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.74); backdrop-filter: blur(6px); z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 20px; width: 100%; max-width: 540px; padding: 22px; box-shadow: var(--shadow-lg); }
 
-    .toast { position: fixed; top: 20px; right: 20px; z-index: 60; padding: 12px 18px; border-radius: 12px; color: #fff; font-size: 13px; font-weight: 700; box-shadow: var(--shadow-lg); display: none; }
+    .toast { position: fixed; top: 20px; right: 20px; z-index: 70; padding: 12px 18px; border-radius: 12px; color: #fff; font-size: 13px; font-weight: 700; box-shadow: var(--shadow-lg); display: none; }
     .toast.show { display: flex; align-items: center; }
 
     .mobile-nav { display: none; position: fixed; inset: auto 0 0 0; background: var(--surface); border-top: 1px solid var(--border); z-index: 40; padding: 8px; }
@@ -208,11 +248,12 @@
     .m-nav-btn { border: none; background: transparent; color: var(--text-muted); font-size: 11px; font-weight: 700; padding: 8px 4px; border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .m-nav-btn.active { background: #059669; color: #fff; }
 
-    @media (max-width: 960px) { .two-col, .line-box, .mat-box { grid-template-columns: 1fr; } }
+    @media (max-width: 1120px) { .voucher-workspace { grid-template-columns: 1fr; } .quick-coa-drawer { position: static; max-height: none; } }
+    @media (max-width: 960px) { .two-col, .line-box, .mat-box, .dual-search-box { grid-template-columns: 1fr; } }
     @media (max-width: 768px) { .sidebar { display: none; } .main-area { margin-left: 0; padding-bottom: 80px; } .mobile-nav { display: block; } }
 
     @media print {
-      .no-print, .sidebar, .topbar, .mobile-nav { display: none !important; }
+      .no-print, .sidebar, .topbar, .mobile-nav, .quick-coa-drawer { display: none !important; }
       .main-area { margin-left: 0 !important; padding-bottom: 0 !important; }
       .content { padding: 0 !important; max-width: 100% !important; }
       .panel { box-shadow: none !important; border: 1px solid #94a3b8 !important; }
@@ -229,7 +270,7 @@
   <div id="toast" class="toast"></div>
 
   <!-- Startup Lock Screen -->
-  <div id="lockScreen" class="modal-backdrop open" style="z-index: 90;">
+  <div id="lockScreen" class="modal-backdrop open" style="z-index: 95;">
     <div class="modal-card" style="max-width:360px;text-align:center;">
       <div class="brand-badge" style="margin:0 auto 12px;width:54px;height:54px;font-size:19px;">KB</div>
       <h2 style="font-size:18px;font-weight:800;">Khata Vault Locked</h2>
@@ -240,7 +281,7 @@
   </div>
 
   <!-- PIN Security Gate Modal -->
-  <div id="pinConfirmModal" class="modal-backdrop" style="z-index: 80;">
+  <div id="pinConfirmModal" class="modal-backdrop" style="z-index: 85;">
     <div class="modal-card" style="max-width:380px;text-align:center;">
       <div style="width:46px;height:46px;border-radius:13px;background:var(--rose-soft);color:var(--rose);display:flex;align-items:center;justify-content:center;font-size:21px;margin:0 auto 10px;">🛡️</div>
       <h3 id="pinConfirmTitle" style="font-size:16.5px;font-weight:800;">Security Verification</h3>
@@ -322,7 +363,7 @@
       <div style="padding:10px;border-radius:9px;background:var(--amber-soft);margin-bottom:12px;font-size:12px;">
         <strong>Source:</strong> <span id="mergeSourceLabel" class="mono"></span>
       </div>
-      <div class="field" style="margin-bottom:10px;"><label>Search Target</label><input id="mergeSearchInput" type="text" oninput="populateMergeTargets()" /></div>
+      <div class="field" style="margin-bottom:10px;"><label>Search Target (Code or Description)</label><input id="mergeSearchInput" type="text" oninput="populateMergeTargets()" /></div>
       <div class="field"><label>Select Target Account</label><select id="mergeTargetSelect"></select></div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
         <button type="button" class="btn" onclick="closeModal('mergeCoaModal')">Cancel</button>
@@ -418,152 +459,192 @@
           </div>
         </section>
 
-        <!-- TAB 2: VOUCHER ENTRY -->
+        <!-- TAB 2: VOUCHER ENTRY WITH DUAL SEARCH & QUICK COA DRAWER -->
         <section id="tab-voucher" class="tab-section" style="display:none;">
-          <div class="panel">
-            <div class="panel-header" style="margin-bottom:0;padding-bottom:0;border-bottom:none;">
-              <div class="btn-group">
-                <button type="button" id="vModeBtn-standard" class="btn btn-primary" onclick="setVoucherMode('standard')">1. Standard Dr/Cr (01 / 02)</button>
-                <button type="button" id="vModeBtn-neundra" class="btn" onclick="setVoucherMode('neundra')">2. Neundra & Gifts (01-05 / 02-07)</button>
-                <button type="button" id="vModeBtn-material" class="btn" onclick="setVoucherMode('material')">3. Project Material (03 / 04)</button>
+          <div class="voucher-workspace">
+            <!-- Left Main Entry Column -->
+            <div>
+              <div class="panel">
+                <div class="panel-header" style="margin-bottom:0;padding-bottom:0;border-bottom:none;">
+                  <div class="btn-group">
+                    <button type="button" id="vModeBtn-standard" class="btn btn-primary" onclick="setVoucherMode('standard')">1. Standard Dr/Cr (01 / 02)</button>
+                    <button type="button" id="vModeBtn-neundra" class="btn" onclick="setVoucherMode('neundra')">2. Neundra & Gifts (01-05 / 02-07)</button>
+                    <button type="button" id="vModeBtn-material" class="btn" onclick="setVoucherMode('material')">3. Project Material (03 / 04)</button>
+                  </div>
+                  <div class="btn-group">
+                    <span id="editingVchBadge" class="badge" style="display:none;background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);"></span>
+                    <button type="button" id="cancelEditBtn" class="btn btn-sm btn-rose" style="display:none;" onclick="cancelVoucherEdit()">✕ Cancel Edit</button>
+                    <button type="button" class="btn btn-indigo" onclick="openInlineCoaModal()">+ New 9-Digit Code</button>
+                  </div>
+                </div>
               </div>
-              <div class="btn-group">
-                <span id="editingVchBadge" class="badge" style="display:none;background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);"></span>
-                <button type="button" id="cancelEditBtn" class="btn btn-sm btn-rose" style="display:none;" onclick="cancelVoucherEdit()">✕ Cancel Edit</button>
-                <button type="button" class="btn btn-indigo" onclick="openInlineCoaModal()">+ New 9-Digit Code</button>
-              </div>
-            </div>
-          </div>
 
-          <!-- Mode 1: Standard Dr/Cr -->
-          <div id="vForm-standard" class="panel enter-nav-form" style="margin-top:16px;">
-            <div class="panel-header">
-              <div><h3 class="panel-title" style="color:var(--emerald);">Standard Multi-Line Dr / Cr Voucher</h3><p class="panel-sub">Code ya naam type kar ke search karein • Enter dabane se cursor agli active field mein jayega</p></div>
-              <span id="stdBalanceBadge" class="badge badge-exp">Diff: PKR 0</span>
-            </div>
-            <div class="form-grid" style="margin-bottom:14px;">
-              <div class="field"><label>Date</label><input id="stdDate" type="date" /></div>
-              <div class="field"><label>Voucher Type</label>
-                <select id="stdType">
-                  <option value="Standard Dr/Cr Voucher">Standard Dr/Cr Voucher</option>
-                  <option value="01 Income Receipt Voucher">01 Income Receipt Voucher</option>
-                  <option value="02 Expense Payment Voucher">02 Expense Payment Voucher</option>
-                </select>
+              <!-- Mode 1: Standard Dr/Cr -->
+              <div id="vForm-standard" class="panel enter-nav-form" style="margin-top:16px;">
+                <div class="panel-header">
+                  <div><h3 class="panel-title" style="color:var(--emerald);">Standard Multi-Line Dr / Cr Voucher</h3><p class="panel-sub">Har line mein <strong>Search by Code</strong> aur <strong>Search by Description/Name</strong> dono mojood hain</p></div>
+                  <span id="stdBalanceBadge" class="badge badge-exp">Diff: PKR 0</span>
+                </div>
+                <div class="form-grid" style="margin-bottom:14px;">
+                  <div class="field"><label>Date</label><input id="stdDate" type="date" /></div>
+                  <div class="field"><label>Voucher Type</label>
+                    <select id="stdType">
+                      <option value="Standard Dr/Cr Voucher">Standard Dr/Cr Voucher</option>
+                      <option value="01 Income Receipt Voucher">01 Income Receipt Voucher</option>
+                      <option value="02 Expense Payment Voucher">02 Expense Payment Voucher</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Primary Party / Contact (Searchable)</label>
+                    <input id="stdParty" type="text" autocomplete="off" data-picker-type="stdParty" placeholder="Search party name or address..." onfocus="openPartyPicker('stdParty')" oninput="filterPartyPicker('stdParty')" />
+                    <div id="stdPartyList" class="coa-dropdown-list"></div>
+                  </div>
+                  <div class="field"><label>Payment Mode</label>
+                    <select id="stdPayMode">
+                      <option value="Cash">Cash</option>
+                      <option value="Bank">Bank Transfer</option>
+                      <option value="JazzCash / EasyPaisa">JazzCash / EasyPaisa</option>
+                    </select>
+                  </div>
+                  <div class="field" style="grid-column:1/-1;"><label>Narration / General Note</label><input id="stdNarration" type="text" placeholder="Voucher summary..." /></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:8px;">
+                  <strong style="font-size:12.5px;">Voucher Lines (Code ya Description likhein → ↑↓ se chunein → Enter)</strong>
+                  <div class="btn-group">
+                    <button type="button" class="btn btn-sm" onclick="autoBalanceStdLines()">⚖️ Auto-Balance Last Line</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="addStdLine()">+ Add Line</button>
+                  </div>
+                </div>
+                <div id="stdLinesContainer"></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
+                  <div style="font-weight:800;font-size:14px;">
+                    <span style="color:var(--emerald);margin-right:16px;">Debit: <span id="stdDrTotal" class="mono">PKR 0</span></span>
+                    <span style="color:var(--amber);">Credit: <span id="stdCrTotal" class="mono">PKR 0</span></span>
+                  </div>
+                  <button type="button" id="stdSubmitBtn" class="btn btn-primary" onclick="submitStandardVoucher()">✓ Post Standard Voucher</button>
+                </div>
               </div>
-              <div class="field"><label>Primary Party / Contact</label><input id="stdParty" type="text" placeholder="e.g. Muhammad Abbas Talib" /></div>
-              <div class="field"><label>Payment Mode</label>
-                <select id="stdPayMode">
-                  <option value="Cash">Cash</option>
-                  <option value="Bank">Bank Transfer</option>
-                  <option value="JazzCash / EasyPaisa">JazzCash / EasyPaisa</option>
-                </select>
-              </div>
-              <div class="field" style="grid-column:1/-1;"><label>Narration / General Note</label><input id="stdNarration" type="text" placeholder="Voucher summary..." /></div>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:8px;">
-              <strong style="font-size:13px;">Voucher Lines (Debit likhne par Credit mute aur Credit likhne par Debit mute)</strong>
-              <div class="btn-group">
-                <button type="button" class="btn btn-sm" onclick="autoBalanceStdLines()">⚖️ Auto-Balance Last Line</button>
-                <button type="button" class="btn btn-sm btn-primary" onclick="addStdLine()">+ Add Line</button>
-              </div>
-            </div>
-            <div id="stdLinesContainer"></div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
-              <div style="font-weight:800;font-size:14px;">
-                <span style="color:var(--emerald);margin-right:16px;">Debit: <span id="stdDrTotal" class="mono">PKR 0</span></span>
-                <span style="color:var(--amber);">Credit: <span id="stdCrTotal" class="mono">PKR 0</span></span>
-              </div>
-              <button type="button" id="stdSubmitBtn" class="btn btn-primary" onclick="submitStandardVoucher()">✓ Post Standard Voucher</button>
-            </div>
-          </div>
 
-          <!-- Mode 2: Neundra & Gifts -->
-          <div id="vForm-neundra" class="panel enter-nav-form" style="margin-top:16px;display:none;">
-            <div class="panel-header">
-              <div><h3 class="panel-title" style="color:var(--amber);">Neundra & Gifts Voucher (01-05 Income / 02-07 Expense)</h3><p class="panel-sub">Leya mein ghair-zaroori khane mute rehte hain • Code/Event search & Enter navigation active</p></div>
-            </div>
-            <div class="form-grid" style="margin-bottom:14px;">
-              <div class="field"><label>Date</label><input id="ndDate" type="date" /></div>
-              <div class="field"><label>Transaction Flow (لیا / دیا)</label>
-                <select id="ndFlow" onchange="onNeundraFlowChange()">
-                  <option value="Leya">Leya — Received -> 01 Income (لیا / وصولی)</option>
-                  <option value="Deya">Deya — Given -> 02 Expense (دیا / خرچہ)</option>
-                </select>
+              <!-- Mode 2: Neundra & Gifts -->
+              <div id="vForm-neundra" class="panel enter-nav-form" style="margin-top:16px;display:none;">
+                <div class="panel-header">
+                  <div><h3 class="panel-title" style="color:var(--amber);">Neundra & Gifts Voucher (01-05 Income / 02-07 Expense)</h3><p class="panel-sub">Event Code aur Event Description dono se alag-alag search karein • Guest Directory bhi searchable hai</p></div>
+                </div>
+                <div class="form-grid" style="margin-bottom:14px;">
+                  <div class="field"><label>Date</label><input id="ndDate" type="date" /></div>
+                  <div class="field"><label>Transaction Flow (لیا / دیا)</label>
+                    <select id="ndFlow" onchange="onNeundraFlowChange()">
+                      <option value="Leya">Leya — Received -> 01 Income (لیا / وصولی)</option>
+                      <option value="Deya">Deya — Given -> 02 Expense (دیا / خرچہ)</option>
+                    </select>
+                  </div>
+                  <div class="field" style="grid-column:span 2;">
+                    <label>Event / Occasion (Search by Code & Search by Description)</label>
+                    <div class="dual-search-box">
+                      <input id="ndEventCodeSearch" type="text" class="code-search-inp" autocomplete="off" data-picker-type="ndEvent" placeholder="Code (e.g. 07-01)" onfocus="openCoaPicker('ndEvent','code')" oninput="filterCoaPicker('ndEvent','code')" />
+                      <input id="ndEventDescSearch" type="text" autocomplete="off" data-picker-type="ndEvent" placeholder="Search event description (e.g. Wedding, Umrah)..." onfocus="openCoaPicker('ndEvent','desc')" oninput="filterCoaPicker('ndEvent','desc')" />
+                    </div>
+                    <input id="ndEventCode" type="hidden" />
+                    <div id="ndEventBadge" class="selected-coa-pill"></div>
+                    <div id="ndEventList" class="coa-dropdown-list"></div>
+                  </div>
+                  <div class="field" style="grid-column:span 2;">
+                    <label>Guest / Relative Name (Search Name, Son Of, Phone or Village)</label>
+                    <input id="ndGuestName" type="text" autocomplete="off" data-picker-type="ndGuest" placeholder="Type name, s/o, phone or village..." onfocus="openPartyPicker('ndGuest')" oninput="filterPartyPicker('ndGuest')" />
+                    <div id="ndGuestList" class="coa-dropdown-list"></div>
+                  </div>
+                  <div class="field" id="ndFieldSonOf"><label>Son Of (ولدیت)</label><input id="ndSonOf" type="text" placeholder="s/o..." /></div>
+                  <div class="field" id="ndFieldPhone"><label>Phone</label><input id="ndPhone" type="text" placeholder="0300-..." /></div>
+                  <div class="field" id="ndFieldAddress" style="grid-column:span 2;"><label>Address / Village</label><input id="ndAddress" type="text" placeholder="Sahjowal, Pattoki..." /></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:8px;">
+                  <strong style="font-size:13px;">Neundra & Gift Items</strong>
+                  <button type="button" class="btn btn-sm btn-amber" onclick="addNeundraItem()">+ Add Item</button>
+                </div>
+                <div id="ndItemsContainer"></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
+                  <div style="font-weight:800;font-size:14.5px;color:var(--amber);">Total Neundra / Gift Amount: <span id="ndTotalAmt" class="mono">PKR 0</span></div>
+                  <button type="button" id="ndSubmitBtn" class="btn btn-amber" onclick="submitNeundraVoucher()">✓ Post Neundra Voucher</button>
+                </div>
               </div>
-              <div class="field" style="grid-column:span 2;">
-                <label>Search & Select Event / Code (تقریب یا کوڈ تلاش کریں)</label>
-                <input id="ndEventSearch" type="text" autocomplete="off" data-picker-type="ndEvent" placeholder="Type code or event..." onfocus="openCoaPicker('ndEvent')" oninput="filterCoaPicker('ndEvent')" />
-                <input id="ndEventCode" type="hidden" />
-                <div id="ndEventList" class="coa-dropdown-list"></div>
-              </div>
-              <div class="field"><label>Guest / Relative Name</label><input id="ndGuestName" type="text" list="ndContactsList" placeholder="Select or type name..." /><datalist id="ndContactsList"></datalist></div>
-              <div class="field" id="ndFieldSonOf"><label>Son Of (ولدیت)</label><input id="ndSonOf" type="text" placeholder="s/o..." /></div>
-              <div class="field" id="ndFieldPhone"><label>Phone</label><input id="ndPhone" type="text" placeholder="0300-..." /></div>
-              <div class="field" id="ndFieldAddress"><label>Address / Village</label><input id="ndAddress" type="text" placeholder="Sahjowal, Pattoki..." /></div>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:8px;">
-              <strong style="font-size:13px;">Neundra & Gift Items</strong>
-              <button type="button" class="btn btn-sm btn-amber" onclick="addNeundraItem()">+ Add Item</button>
-            </div>
-            <div id="ndItemsContainer"></div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
-              <div style="font-weight:800;font-size:14.5px;color:var(--amber);">Total Neundra / Gift Amount: <span id="ndTotalAmt" class="mono">PKR 0</span></div>
-              <button type="button" id="ndSubmitBtn" class="btn btn-amber" onclick="submitNeundraVoucher()">✓ Post Neundra Voucher</button>
-            </div>
-          </div>
 
-          <!-- Mode 3: Material Purchase -->
-          <div id="vForm-material" class="panel enter-nav-form" style="margin-top:16px;display:none;">
-            <div class="panel-header">
-              <div><h3 class="panel-title" style="color:var(--indigo);">Project Material Purchase Voucher (03 Pull Dhool / 04 Sanwal Home)</h3><p class="panel-sub">Searchable Project & Clearing Codes • Paid Amount muted unless Partial Paid</p></div>
-            </div>
-            <div class="form-grid" style="margin-bottom:14px;">
-              <div class="field"><label>Purchase Date</label><input id="matDate" type="date" /></div>
-              <div class="field" style="grid-column:span 2;">
-                <label>Search Project Account (03 Pull Dhool / 04 Sanwal Home)</label>
-                <input id="matProjSearch" type="text" autocomplete="off" data-picker-type="matProj" placeholder="Type code or project..." onfocus="openCoaPicker('matProj')" oninput="filterCoaPicker('matProj')" />
-                <input id="matProjCode" type="hidden" />
-                <div id="matProjList" class="coa-dropdown-list"></div>
+              <!-- Mode 3: Material Purchase -->
+              <div id="vForm-material" class="panel enter-nav-form" style="margin-top:16px;display:none;">
+                <div class="panel-header">
+                  <div><h3 class="panel-title" style="color:var(--indigo);">Project Material Purchase Voucher (03 Pull Dhool / 04 Sanwal Home)</h3><p class="panel-sub">Project aur Clearing dono accounts mein <strong>Code</strong> aur <strong>Description</strong> se fori search</p></div>
+                </div>
+                <div class="form-grid" style="margin-bottom:14px;">
+                  <div class="field"><label>Purchase Date</label><input id="matDate" type="date" /></div>
+                  <div class="field" style="grid-column:span 2;">
+                    <label>Project Account (Search by Code & Description)</label>
+                    <div class="dual-search-box">
+                      <input id="matProjCodeSearch" type="text" class="code-search-inp" autocomplete="off" data-picker-type="matProj" placeholder="03 / 04 code" onfocus="openCoaPicker('matProj','code')" oninput="filterCoaPicker('matProj','code')" />
+                      <input id="matProjDescSearch" type="text" autocomplete="off" data-picker-type="matProj" placeholder="Search Pull Dhool, Sanwal Home, Cement, Arif..." onfocus="openCoaPicker('matProj','desc')" oninput="filterCoaPicker('matProj','desc')" />
+                    </div>
+                    <input id="matProjCode" type="hidden" />
+                    <div id="matProjBadge" class="selected-coa-pill"></div>
+                    <div id="matProjList" class="coa-dropdown-list"></div>
+                  </div>
+                  <div class="field"><label>Vendor / Supplier Name</label><input id="matVendorName" type="text" placeholder="e.g. Arif Building Material Store" /></div>
+                  <div class="field"><label>Payment Status</label>
+                    <select id="matStatus" onchange="recalcMaterialTotals()">
+                      <option value="Paid">Paid (مکمل ادا)</option>
+                      <option value="Partial Paid">Partial Paid (جزوی ادائیگی)</option>
+                      <option value="Unpaid">Unpaid (ادھار / باقی)</option>
+                    </select>
+                  </div>
+                  <div class="field" id="matPaidFieldWrap"><label>Paid Amount (PKR)</label><input id="matPaidInput" type="number" min="0" value="0" oninput="recalcMaterialTotals()" /></div>
+                  <div class="field" style="grid-column:span 2;">
+                    <label>Payment Clearing Account (Search by Code & Description)</label>
+                    <div class="dual-search-box">
+                      <input id="matClrCodeSearch" type="text" class="code-search-inp" autocomplete="off" data-picker-type="matClr" placeholder="02-03 code" onfocus="openCoaPicker('matClr','code')" oninput="filterCoaPicker('matClr','code')" />
+                      <input id="matClrDescSearch" type="text" autocomplete="off" data-picker-type="matClr" placeholder="Search clearing account..." onfocus="openCoaPicker('matClr','desc')" oninput="filterCoaPicker('matClr','desc')" />
+                    </div>
+                    <input id="matClrCode" type="hidden" />
+                    <div id="matClrBadge" class="selected-coa-pill"></div>
+                    <div id="matClrList" class="coa-dropdown-list"></div>
+                  </div>
+                  <div class="field" style="grid-column:1/-1;"><label>Bill No. / Narration</label><input id="matNarration" type="text" placeholder="Optional bill memo..." /></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:8px;">
+                  <strong style="font-size:13px;">Material Items</strong>
+                  <button type="button" class="btn btn-sm btn-indigo" onclick="addMaterialItem()">+ Add Material</button>
+                </div>
+                <div id="matItemsContainer"></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
+                  <div style="font-weight:800;font-size:13.5px;">
+                    <span style="color:var(--indigo);margin-right:12px;">Total: <span id="matTotalLbl" class="mono">PKR 0</span></span>
+                    <span style="color:var(--emerald);margin-right:12px;">Paid: <span id="matPaidLbl" class="mono">PKR 0</span></span>
+                    <span style="color:var(--rose);">Due: <span id="matDueLbl" class="mono">PKR 0</span></span>
+                  </div>
+                  <button type="button" id="matSubmitBtn" class="btn btn-indigo" onclick="submitMaterialVoucher()">✓ Post Material Voucher</button>
+                </div>
               </div>
-              <div class="field"><label>Vendor / Supplier Name</label><input id="matVendorName" type="text" placeholder="e.g. Arif Building Material Store" /></div>
-              <div class="field"><label>Payment Status</label>
-                <select id="matStatus" onchange="recalcMaterialTotals()">
-                  <option value="Paid">Paid (مکمل ادا)</option>
-                  <option value="Partial Paid">Partial Paid (جزوی ادائیگی)</option>
-                  <option value="Unpaid">Unpaid (ادھار / باقی)</option>
-                </select>
-              </div>
-              <div class="field" id="matPaidFieldWrap"><label>Paid Amount (PKR)</label><input id="matPaidInput" type="number" min="0" value="0" oninput="recalcMaterialTotals()" /></div>
-              <div class="field" style="grid-column:span 2;">
-                <label>Search Payment Clearing Account</label>
-                <input id="matClrSearch" type="text" autocomplete="off" data-picker-type="matClr" placeholder="Search clearing code..." onfocus="openCoaPicker('matClr')" oninput="filterCoaPicker('matClr')" />
-                <input id="matClrCode" type="hidden" />
-                <div id="matClrList" class="coa-dropdown-list"></div>
-              </div>
-              <div class="field" style="grid-column:1/-1;"><label>Bill No. / Narration</label><input id="matNarration" type="text" placeholder="Optional bill memo..." /></div>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:8px;">
-              <strong style="font-size:13px;">Material Items</strong>
-              <button type="button" class="btn btn-sm btn-indigo" onclick="addMaterialItem()">+ Add Material</button>
-            </div>
-            <div id="matItemsContainer"></div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
-              <div style="font-weight:800;font-size:13.5px;">
-                <span style="color:var(--indigo);margin-right:12px;">Total: <span id="matTotalLbl" class="mono">PKR 0</span></span>
-                <span style="color:var(--emerald);margin-right:12px;">Paid: <span id="matPaidLbl" class="mono">PKR 0</span></span>
-                <span style="color:var(--rose);">Due: <span id="matDueLbl" class="mono">PKR 0</span></span>
-              </div>
-              <button type="button" id="matSubmitBtn" class="btn btn-indigo" onclick="submitMaterialVoucher()">✓ Post Material Voucher</button>
-            </div>
-          </div>
 
-          <!-- Posted Vouchers Register -->
-          <div class="panel" style="margin-top:16px;">
-            <div class="panel-header">
-              <div><h3 class="panel-title">Posted Vouchers Register (<span id="regVchCount">0</span>)</h3><p class="panel-sub">Har voucher ke saath Edit aur Delete button (PIN required)</p></div>
-              <button type="button" class="btn btn-sm btn-rose" onclick="clearAllVouchersWithPin()">🗑️ Clear All Entries</button>
+              <!-- Posted Vouchers Register -->
+              <div class="panel" style="margin-top:16px;">
+                <div class="panel-header">
+                  <div><h3 class="panel-title">Posted Vouchers Register (<span id="regVchCount">0</span>)</h3><p class="panel-sub">Har voucher ke saath Edit aur Delete button (PIN required)</p></div>
+                  <button type="button" class="btn btn-sm btn-rose" onclick="clearAllVouchersWithPin()">🗑️ Clear All Entries</button>
+                </div>
+                <div id="registerVoucherList"></div>
+              </div>
             </div>
-            <div id="registerVoucherList"></div>
+
+            <!-- Right Side Live COA Lookup Drawer (No Need to Leave Voucher Tab!) -->
+            <aside class="panel quick-coa-drawer no-print">
+              <div class="panel-header" style="margin-bottom:10px;padding-bottom:8px;">
+                <div>
+                  <h3 class="panel-title" style="color:var(--emerald);">🔍 Quick COA Lookup</h3>
+                  <p class="panel-sub">Code ya Description se dhoond kar seedha voucher mein dalen</p>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:7px;">
+                <input id="qCoaCodeFilter" type="text" class="search-input mono" style="padding-left:11px;font-size:12px;" placeholder="Filter by 9-digit Code (e.g. 02-01)..." oninput="renderQuickCoaDrawer()" />
+                <input id="qCoaDescFilter" type="text" class="search-input" style="padding-left:11px;font-size:12px;" placeholder="Filter by Name / Description..." oninput="renderQuickCoaDrawer()" />
+              </div>
+              <div id="quickCoaDrawerList" class="quick-coa-scroll"></div>
+            </aside>
           </div>
         </section>
 
@@ -922,19 +1003,42 @@
       if (typeof fn === 'function') fn();
     }
 
-    // Enter Key Navigation Skipping Muted/Disabled Fields
+    // Keyboard Arrow & Enter Navigation Inside Searchable Dropdowns & Forms
     document.addEventListener('keydown', function(e) {
-      if (e.key !== 'Enter') return;
       var target = e.target;
       if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'SELECT')) return;
-      if (target.closest('.modal-backdrop') || target.id === 'globalSearch') return;
+
+      // Handle Up/Down Arrow in Open Dropdown
+      var fieldWrap = target.closest('.field');
+      var openList = fieldWrap ? fieldWrap.querySelector('.coa-dropdown-list.open') : null;
+      if (openList && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault();
+        var items = Array.prototype.slice.call(openList.querySelectorAll('.coa-opt-item[data-pick-val]'));
+        if (!items.length) return;
+        var activeIdx = items.findIndex(function(el) { return el.classList.contains('active-opt'); });
+        if (activeIdx > -1) items[activeIdx].classList.remove('active-opt');
+        if (e.key === 'ArrowDown') activeIdx = (activeIdx + 1) % items.length;
+        else activeIdx = (activeIdx - 1 + items.length) % items.length;
+        items[activeIdx].classList.add('active-opt');
+        items[activeIdx].scrollIntoView({ block: 'nearest' });
+        return;
+      }
+
+      if (e.key !== 'Enter') return;
+      if (target.closest('.modal-backdrop') || target.id === 'globalSearch' || target.id === 'qCoaCodeFilter' || target.id === 'qCoaDescFilter') return;
+
       var formContainer = target.closest('.enter-nav-form');
       if (!formContainer) return;
       e.preventDefault();
-      if (target.dataset && target.dataset.pickerType) {
-        selectFirstVisiblePickerItem(target.dataset.pickerType, target.dataset.pickerIdx);
+
+      if (openList) {
+        var activeOpt = openList.querySelector('.coa-opt-item.active-opt[data-pick-val]') || openList.querySelector('.coa-opt-item[data-pick-val]');
+        if (activeOpt) {
+          activeOpt.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        }
       }
       document.querySelectorAll('.coa-dropdown-list').forEach(function(d) { d.classList.remove('open'); });
+
       var focusables = Array.prototype.slice.call(
         formContainer.querySelectorAll('input:not([type="hidden"]):not(:disabled), select:not(:disabled), button[id$="SubmitBtn"]')
       ).filter(function(el) {
@@ -958,9 +1062,10 @@
       }
     });
 
-    // Searchable COA Code Picker
-    function getFilteredAccountsByQuery(prefixFilter, queryStr) {
-      var q = (queryStr || '').trim().toLowerCase();
+    // Dual Search (Code + Description) Helpers
+    function queryAccountsDual(prefixFilter, codeQuery, descQuery) {
+      var cq = (codeQuery || '').trim().toLowerCase();
+      var dq = (descQuery || '').trim().toLowerCase();
       return state.accounts.filter(function(a) {
         if (a.level !== 'Account') return false;
         if (prefixFilter) {
@@ -970,40 +1075,60 @@
             return false;
           }
         }
-        if (!q) return true;
-        return a.code.toLowerCase().indexOf(q) !== -1 ||
-               a.title.toLowerCase().indexOf(q) !== -1 ||
-               (a.description || '').toLowerCase().indexOf(q) !== -1;
-      }).slice(0, 60);
+        if (cq && a.code.toLowerCase().indexOf(cq) === -1) return false;
+        if (dq) {
+          var blob = (a.title + ' ' + (a.description || '') + ' ' + (a.address || '') + ' ' + (a.sonOf || '')).toLowerCase();
+          if (blob.indexOf(dq) === -1) return false;
+        }
+        return true;
+      }).slice(0, 75);
     }
 
-    function buildPickerItemsHtml(accs, fnName, extraIdx) {
+    function buildDualPickerItemsHtml(accs, fnName, extraIdx) {
       if (!accs.length) {
-        return '<div class="coa-opt-item" style="color:var(--rose);">Koi code nahi mila — "+ New 9-Digit Code" se banayein</div>';
+        return '<div class="coa-opt-item" style="color:var(--rose);">Koi matching code ya description nahi mili — "+ New 9-Digit Code" se banayein</div>';
       }
       return accs.map(function(a, i) {
         var idxArg = (extraIdx !== undefined && extraIdx !== null) ? (extraIdx + ', ') : '';
-        return '<div class="coa-opt-item' + (i === 0 ? ' active-opt' : '') + '" data-code="' + escHtml(a.code) + '" onmousedown="' + fnName + '(' + idxArg + '\'' + escHtml(a.code) + '\')">' +
-          '<span class="coa-opt-code">[' + escHtml(a.code) + ']</span>' +
-          '<span style="font-weight:700;">' + escHtml(a.title) + '</span>' +
+        var subLine = [a.description, a.sonOf ? ('s/o ' + a.sonOf) : '', a.address].filter(Boolean).join(' • ');
+        return '<div class="coa-opt-item' + (i === 0 ? ' active-opt' : '') + '" data-pick-val="' + escHtml(a.code) + '" onmousedown="' + fnName + '(' + idxArg + '\'' + escHtml(a.code) + '\')">' +
+          '<div class="coa-opt-top">' +
+            '<span class="coa-opt-code">[' + escHtml(a.code) + ']</span>' +
+            '<span style="font-size:10px;color:var(--text-muted);font-weight:700;">' + escHtml(a.type) + '</span>' +
+          '</div>' +
+          '<div style="font-weight:700;">' + escHtml(a.title) + '</div>' +
+          (subLine ? '<div class="coa-opt-desc">' + escHtml(subLine) + '</div>' : '') +
         '</div>';
       }).join('');
     }
 
-    function openStdLinePicker(idx) {
+    // Standard Line Dual Picker
+    function openStdLinePicker(idx, mode) {
       document.querySelectorAll('.coa-dropdown-list').forEach(function(d) { d.classList.remove('open'); });
-      var inp = document.getElementById('stdLineSearch-' + idx);
+      var cInp = document.getElementById('stdLineCodeSearch-' + idx);
+      var dInp = document.getElementById('stdLineDescSearch-' + idx);
       var listEl = document.getElementById('stdLineList-' + idx);
-      if (!inp || !listEl) return;
-      inp.select();
-      listEl.innerHTML = buildPickerItemsHtml(getFilteredAccountsByQuery('', ''), 'pickStdLineCode', idx);
+      if (!listEl) return;
+      if (mode === 'code' && cInp) cInp.select();
+      if (mode === 'desc' && dInp) dInp.select();
+      listEl.innerHTML = buildDualPickerItemsHtml(
+        queryAccountsDual('', cInp ? cInp.value : '', dInp ? dInp.value : ''),
+        'pickStdLineCode',
+        idx
+      );
       listEl.classList.add('open');
     }
 
     function filterStdLinePicker(idx) {
-      var inp = document.getElementById('stdLineSearch-' + idx);
+      var cInp = document.getElementById('stdLineCodeSearch-' + idx);
+      var dInp = document.getElementById('stdLineDescSearch-' + idx);
       var listEl = document.getElementById('stdLineList-' + idx);
-      listEl.innerHTML = buildPickerItemsHtml(getFilteredAccountsByQuery('', inp.value), 'pickStdLineCode', idx);
+      if (!listEl) return;
+      listEl.innerHTML = buildDualPickerItemsHtml(
+        queryAccountsDual('', cInp ? cInp.value : '', dInp ? dInp.value : ''),
+        'pickStdLineCode',
+        idx
+      );
       listEl.classList.add('open');
     }
 
@@ -1011,12 +1136,17 @@
       var acc = state.accounts.find(function(a) { return a.code === code; });
       if (!acc) return;
       state.stdLines[idx].code = acc.code;
-      var inp = document.getElementById('stdLineSearch-' + idx);
+      var cInp = document.getElementById('stdLineCodeSearch-' + idx);
+      var dInp = document.getElementById('stdLineDescSearch-' + idx);
+      var badge = document.getElementById('stdLineBadge-' + idx);
       var listEl = document.getElementById('stdLineList-' + idx);
-      if (inp) inp.value = '[' + acc.code + '] ' + acc.title;
+      if (cInp) cInp.value = acc.code;
+      if (dInp) dInp.value = acc.title;
+      if (badge) badge.innerHTML = '<span>✓ <strong>[' + escHtml(acc.code) + ']</strong> ' + escHtml(acc.title) + '</span><span>' + escHtml(acc.type) + '</span>';
       if (listEl) listEl.classList.remove('open');
     }
 
+    // Named Dual Pickers (ndEvent, matProj, matClr)
     function getPrefixForNamedPicker(type) {
       if (type === 'ndEvent') return (document.getElementById('ndFlow').value === 'Leya') ? '01-05-' : '02-07-';
       if (type === 'matProj') return ['03-', '04-'];
@@ -1024,20 +1154,32 @@
       return '';
     }
 
-    function openCoaPicker(type) {
+    function openCoaPicker(type, mode) {
       document.querySelectorAll('.coa-dropdown-list').forEach(function(d) { d.classList.remove('open'); });
-      var inp = document.getElementById(type + 'Search');
+      var cInp = document.getElementById(type + 'CodeSearch');
+      var dInp = document.getElementById(type + 'DescSearch');
       var listEl = document.getElementById(type + 'List');
-      if (!inp || !listEl) return;
-      inp.select();
-      listEl.innerHTML = buildPickerItemsHtml(getFilteredAccountsByQuery(getPrefixForNamedPicker(type), ''), 'pickNamedCoa_' + type, null);
+      if (!listEl) return;
+      if (mode === 'code' && cInp) cInp.select();
+      if (mode === 'desc' && dInp) dInp.select();
+      listEl.innerHTML = buildDualPickerItemsHtml(
+        queryAccountsDual(getPrefixForNamedPicker(type), '', ''),
+        'pickNamedCoa_' + type,
+        null
+      );
       listEl.classList.add('open');
     }
 
     function filterCoaPicker(type) {
-      var inp = document.getElementById(type + 'Search');
+      var cInp = document.getElementById(type + 'CodeSearch');
+      var dInp = document.getElementById(type + 'DescSearch');
       var listEl = document.getElementById(type + 'List');
-      listEl.innerHTML = buildPickerItemsHtml(getFilteredAccountsByQuery(getPrefixForNamedPicker(type), inp.value), 'pickNamedCoa_' + type, null);
+      if (!listEl) return;
+      listEl.innerHTML = buildDualPickerItemsHtml(
+        queryAccountsDual(getPrefixForNamedPicker(type), cInp ? cInp.value : '', dInp ? dInp.value : ''),
+        'pickNamedCoa_' + type,
+        null
+      );
       listEl.classList.add('open');
     }
 
@@ -1045,7 +1187,12 @@
       var acc = state.accounts.find(function(a) { return a.code === code; });
       if (!acc) return;
       document.getElementById(type + 'Code').value = acc.code;
-      document.getElementById(type + 'Search').value = '[' + acc.code + '] ' + acc.title;
+      var cInp = document.getElementById(type + 'CodeSearch');
+      var dInp = document.getElementById(type + 'DescSearch');
+      var badge = document.getElementById(type + 'Badge');
+      if (cInp) cInp.value = acc.code;
+      if (dInp) dInp.value = acc.title;
+      if (badge) badge.innerHTML = '<span>✓ Selected: <strong>[' + escHtml(acc.code) + ']</strong> ' + escHtml(acc.title) + '</span><span>' + escHtml(acc.description || '') + '</span>';
       document.getElementById(type + 'List').classList.remove('open');
     }
 
@@ -1053,19 +1200,112 @@
     function pickNamedCoa_matProj(c) { applyNamedCoaSelection('matProj', c); }
     function pickNamedCoa_matClr(c) { applyNamedCoaSelection('matClr', c); }
 
-    function selectFirstVisiblePickerItem(pType, pIdx) {
-      if (pType === 'stdLine') {
-        var el = document.getElementById('stdLineList-' + pIdx);
-        if (el && el.classList.contains('open')) {
-          var f = el.querySelector('.coa-opt-item[data-code]');
-          if (f) pickStdLineCode(Number(pIdx), f.getAttribute('data-code'));
+    // Searchable Party / Guest Directory Picker
+    function openPartyPicker(targetId) {
+      document.querySelectorAll('.coa-dropdown-list').forEach(function(d) { d.classList.remove('open'); });
+      filterPartyPicker(targetId);
+    }
+
+    function filterPartyPicker(targetId) {
+      var inp = document.getElementById(targetId);
+      var listEl = document.getElementById(targetId + 'List');
+      if (!inp || !listEl) return;
+      var q = inp.value.trim().toLowerCase();
+      var contacts = state.accounts.filter(function(a) {
+        if (a.level !== 'Account') return false;
+        if (a.code.indexOf('01-05-02-') !== 0 && !a.sonOf && !a.phone) return false;
+        if (!q) return true;
+        var blob = (a.code + ' ' + a.title + ' ' + (a.sonOf || '') + ' ' + (a.phone || '') + ' ' + (a.address || '')).toLowerCase();
+        return blob.indexOf(q) !== -1;
+      }).slice(0, 50);
+
+      if (!contacts.length) {
+        listEl.classList.remove('open');
+        return;
+      }
+
+      listEl.innerHTML = contacts.map(function(c, i) {
+        var meta = [c.sonOf ? ('s/o ' + c.sonOf) : '', c.phone, c.address].filter(Boolean).join(' • ');
+        return '<div class="coa-opt-item' + (i === 0 ? ' active-opt' : '') + '" data-pick-val="' + escHtml(c.title) + '" onmousedown="pickPartyContact(\'' + targetId + '\', \'' + escHtml(c.code) + '\')">' +
+          '<div class="coa-opt-top"><span style="font-weight:700;">' + escHtml(c.title) + '</span><span class="coa-opt-code">[' + escHtml(c.code) + ']</span></div>' +
+          (meta ? '<div class="coa-opt-desc">' + escHtml(meta) + '</div>' : '') +
+        '</div>';
+      }).join('');
+      listEl.classList.add('open');
+    }
+
+    function pickPartyContact(targetId, code) {
+      var c = state.accounts.find(function(a) { return a.code === code; });
+      if (!c) return;
+      document.getElementById(targetId).value = c.title;
+      if (targetId === 'ndGuestName') {
+        var sonEl = document.getElementById('ndSonOf');
+        var phEl = document.getElementById('ndPhone');
+        var adEl = document.getElementById('ndAddress');
+        if (sonEl && !sonEl.disabled) sonEl.value = c.sonOf || '';
+        if (phEl && !phEl.disabled) phEl.value = c.phone || '';
+        if (adEl && !adEl.disabled) adEl.value = c.address || '';
+      }
+      var listEl = document.getElementById(targetId + 'List');
+      if (listEl) listEl.classList.remove('open');
+    }
+
+    // Quick Side COA Lookup Drawer
+    function renderQuickCoaDrawer() {
+      var cq = (document.getElementById('qCoaCodeFilter') ? document.getElementById('qCoaCodeFilter').value : '').trim().toLowerCase();
+      var dq = (document.getElementById('qCoaDescFilter') ? document.getElementById('qCoaDescFilter').value : '').trim().toLowerCase();
+      var listEl = document.getElementById('quickCoaDrawerList');
+      if (!listEl) return;
+
+      var matches = state.accounts.filter(function(a) {
+        if (a.level !== 'Account') return false;
+        if (cq && a.code.toLowerCase().indexOf(cq) === -1) return false;
+        if (dq) {
+          var blob = (a.title + ' ' + (a.description || '') + ' ' + (a.address || '') + ' ' + (a.sonOf || '')).toLowerCase();
+          if (blob.indexOf(dq) === -1) return false;
         }
-      } else {
-        var el2 = document.getElementById(pType + 'List');
-        if (el2 && el2.classList.contains('open')) {
-          var f2 = el2.querySelector('.coa-opt-item[data-code]');
-          if (f2) applyNamedCoaSelection(pType, f2.getAttribute('data-code'));
+        return true;
+      }).slice(0, 80);
+
+      if (!matches.length) {
+        listEl.innerHTML = '<p class="panel-sub" style="padding:10px;">Koi matching account nahi mila.</p>';
+        return;
+      }
+
+      listEl.innerHTML = matches.map(function(a) {
+        return '<div class="q-coa-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+            '<span class="mono" style="font-weight:800;color:var(--emerald);">' + escHtml(a.code) + '</span>' +
+            '<button type="button" class="btn btn-xs btn-primary" onclick="insertCodeFromDrawer(\'' + escHtml(a.code) + '\')">+ Use</button>' +
+          '</div>' +
+          '<div style="font-weight:700;margin-top:2px;">' + escHtml(a.title) + '</div>' +
+          (a.description ? '<div class="panel-sub" style="font-size:10.5px;">' + escHtml(a.description) + '</div>' : '') +
+        '</div>';
+      }).join('');
+    }
+
+    function insertCodeFromDrawer(code) {
+      var acc = state.accounts.find(function(a) { return a.code === code; });
+      if (!acc) return;
+      if (state.voucherMode === 'standard') {
+        var emptyIdx = state.stdLines.findIndex(function(l) { return !l.debit && !l.credit; });
+        var targetIdx = emptyIdx !== -1 ? emptyIdx : 0;
+        pickStdLineCode(targetIdx, code);
+        showToast('✓ [' + code + '] Line #' + (targetIdx + 1) + ' mein lag gaya!');
+      } else if (state.voucherMode === 'neundra') {
+        if (code.indexOf('01-05-02-') === 0) {
+          pickPartyContact('ndGuestName', code);
+          showToast('✓ Guest "' + acc.title + '" select ho gaya!');
+        } else {
+          if (code.indexOf('01-05-') === 0) { document.getElementById('ndFlow').value = 'Leya'; onNeundraFlowChange(); }
+          else if (code.indexOf('02-07-') === 0) { document.getElementById('ndFlow').value = 'Deya'; onNeundraFlowChange(); }
+          applyNamedCoaSelection('ndEvent', code);
+          showToast('✓ Event [' + code + '] select ho gaya!');
         }
+      } else if (state.voucherMode === 'material') {
+        if (code.indexOf('02-03-') === 0) applyNamedCoaSelection('matClr', code);
+        else applyNamedCoaSelection('matProj', code);
+        showToast('✓ [' + code + '] Material form mein lag gaya!');
       }
     }
 
@@ -1357,6 +1597,7 @@
       ];
       populateMaterialDropdowns();
       renderMaterialItems();
+      renderQuickCoaDrawer();
     }
 
     function editVoucherWithPin(vId) {
@@ -1480,17 +1721,24 @@
     function renderStdLines() {
       document.getElementById('stdLinesContainer').innerHTML = state.stdLines.map(function(ln, idx) {
         var acc = state.accounts.find(function(a) { return a.code === ln.code; });
-        var displayLabel = acc ? ('[' + acc.code + '] ' + acc.title) : ln.code;
+        var codeVal = acc ? acc.code : ln.code;
+        var titleVal = acc ? acc.title : ln.code;
+        var typeTag = acc ? acc.type : '';
         var drVal = Number(ln.debit) || 0, crVal = Number(ln.credit) || 0;
         return '<div class="line-box">' +
-          '<div class="field"><label>Line #' + (idx + 1) + ' Search Code / Head</label>' +
-            '<input id="stdLineSearch-' + idx + '" type="text" autocomplete="off" data-picker-type="stdLine" data-picker-idx="' + idx + '" value="' + escHtml(displayLabel) + '" onfocus="openStdLinePicker(' + idx + ')" oninput="filterStdLinePicker(' + idx + ')" placeholder="Type code or name..." />' +
+          '<div class="field">' +
+            '<label>Line #' + (idx + 1) + ' Search by Code & Description</label>' +
+            '<div class="dual-search-box">' +
+              '<input id="stdLineCodeSearch-' + idx + '" type="text" class="code-search-inp" autocomplete="off" value="' + escHtml(codeVal) + '" onfocus="openStdLinePicker(' + idx + ',\'code\')" oninput="filterStdLinePicker(' + idx + ')" placeholder="Code..." />' +
+              '<input id="stdLineDescSearch-' + idx + '" type="text" autocomplete="off" value="' + escHtml(titleVal) + '" onfocus="openStdLinePicker(' + idx + ',\'desc\')" oninput="filterStdLinePicker(' + idx + ')" placeholder="Search account name or description..." />' +
+            '</div>' +
+            '<div id="stdLineBadge-' + idx + '" class="selected-coa-pill"><span>✓ <strong>[' + escHtml(codeVal) + ']</strong> ' + escHtml(titleVal) + '</span><span>' + escHtml(typeTag) + '</span></div>' +
             '<div id="stdLineList-' + idx + '" class="coa-dropdown-list"></div>' +
           '</div>' +
-          '<div class="field"><label>Memo</label><input type="text" value="' + escHtml(ln.memo) + '" oninput="updateStdLine(' + idx + ',\'memo\',this.value)" /></div>' +
+          '<div class="field"><label>Memo / Line Note</label><input type="text" value="' + escHtml(ln.memo) + '" oninput="updateStdLine(' + idx + ',\'memo\',this.value)" placeholder="Details..." /></div>' +
           '<div class="field"><label>Debit (Dr)</label><input id="stdDr-' + idx + '" type="number" min="0" value="' + (drVal || '') + '" placeholder="0"' + (crVal > 0 ? ' disabled' : '') + ' oninput="updateStdLine(' + idx + ',\'debit\',this.value)" /></div>' +
           '<div class="field"><label>Credit (Cr)</label><input id="stdCr-' + idx + '" type="number" min="0" value="' + (crVal || '') + '" placeholder="0"' + (drVal > 0 ? ' disabled' : '') + ' oninput="updateStdLine(' + idx + ',\'credit\',this.value)" /></div>' +
-          '<button type="button" class="btn btn-sm btn-rose" tabindex="-1" onclick="removeStdLine(' + idx + ')">✕</button>' +
+          '<button type="button" class="btn btn-sm btn-rose" style="margin-top:20px;" tabindex="-1" onclick="removeStdLine(' + idx + ')">✕</button>' +
         '</div>';
       }).join('');
       recalcStdTotals();
@@ -1597,10 +1845,6 @@
           if (inp) inp.disabled = isLeya;
         }
       });
-
-      document.getElementById('ndContactsList').innerHTML = getDetailAccounts('01-05-02-').map(function(c) {
-        return '<option value="' + escHtml(c.title) + '">' + escHtml(c.address) + '</option>';
-      }).join('');
     }
 
     function renderNeundraItems() {
@@ -1689,9 +1933,9 @@
     }
 
     function populateMaterialDropdowns() {
-      var p = getFilteredAccountsByQuery(['03-', '04-'], '');
+      var p = queryAccountsDual(['03-', '04-'], '', '');
       if (p.length > 0) applyNamedCoaSelection('matProj', p[0].code);
-      var c = getFilteredAccountsByQuery('02-03-', '');
+      var c = queryAccountsDual('02-03-', '', '');
       if (c.length > 0) applyNamedCoaSelection('matClr', c[0].code);
     }
 
@@ -1954,6 +2198,7 @@
       renderStdLines();
       onNeundraFlowChange();
       populateMaterialDropdowns();
+      renderQuickCoaDrawer();
       renderAll();
     }
 
@@ -2020,7 +2265,7 @@
       var srcRow = Number(document.getElementById('mergeSourceRowNo').value);
       var q = document.getElementById('mergeSearchInput').value.trim().toLowerCase();
       document.getElementById('mergeTargetSelect').innerHTML = state.accounts.filter(function(a) {
-        return a.rowNo !== srcRow && (!q || a.code.toLowerCase().indexOf(q) !== -1 || a.title.toLowerCase().indexOf(q) !== -1);
+        return a.rowNo !== srcRow && (!q || a.code.toLowerCase().indexOf(q) !== -1 || a.title.toLowerCase().indexOf(q) !== -1 || (a.description || '').toLowerCase().indexOf(q) !== -1);
       }).map(function(c) {
         return '<option value="' + c.rowNo + '">[' + escHtml(c.code) + '] ' + escHtml(c.title) + '</option>';
       }).join('');
@@ -2289,6 +2534,7 @@
       document.getElementById('regVchCount').textContent = state.vouchers.length;
       document.getElementById('registerVoucherList').innerHTML = renderVoucherCardsHtml(state.vouchers, true);
       renderCoaTable(ledger);
+      renderQuickCoaDrawer();
       if (state.activeTab === 'reports') renderReportsTab();
     }
 
