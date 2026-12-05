@@ -357,8 +357,8 @@
 <body>
   <div id="toast" class="toast"></div>
 
-  <!-- Startup Lock Screen -->
-  <div id="lockModal" class="modal-bg open" style="z-index:95;">
+  <!-- Startup Lock Screen (Closed by default so dashboard opens immediately; click Lock anytime to lock) -->
+  <div id="lockModal" class="modal-bg" style="z-index:95;">
     <div class="modal-box" style="max-width:370px;text-align:center;">
       <h2 style="font-size:20px;font-weight:800;color:#047857;">🔒 کھاتہ لاک (Khata Lock)</h2>
       <p style="font-size:13.5px;color:#475569;margin:8px 0 14px;">اپنا PIN کوڈ لکھیں (شروع میں: <strong>1234</strong>)</p>
@@ -718,7 +718,9 @@
         </button>
       </div>
     </div>
-   <script>
+  </div>
+
+  <script>
     var STORAGE = {
       COA: 'kb_master_coa_v4',
       ENTRIES: 'kb_master_entries_v4',
@@ -1229,7 +1231,143 @@
       }
       drop.classList.add('open');
     }
-function resetCoaSearch() {
+
+    function selectEntryAccount(code) {
+      var acc = appState.accounts.find(function(a) { return a.code === code; });
+      if (!acc) {
+        acc = appState.accounts.find(function(a) { return normalizeLevelName(a) === 'Account' && String(a.code).indexOf('01-04-') !== 0; });
+        if (!acc) return;
+      }
+      document.getElementById('entAccCode').value = acc.code;
+      document.getElementById('entAccSearch').value = '';
+      document.getElementById('entAccDropdown').classList.remove('open');
+      document.getElementById('entSelectedChip').innerHTML =
+        '<span>✓ منتخب شدہ کھاتہ: <span class="mono" style="color:#047857;">[' + escapeStr(acc.code) + ']</span> ' + escapeStr(acc.title) + '</span>' +
+        '<span style="font-size:12px;color:#475569;">' + escapeStr(acc.description || '') + '</span>';
+    }
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.field')) {
+        var d = document.getElementById('entAccDropdown');
+        if (d) d.classList.remove('open');
+      }
+    });
+
+    function saveEntryRecord() {
+      var amt = Math.max(0, Number(document.getElementById('entAmount').value) || 0);
+      if (amt <= 0) {
+        document.getElementById('entAmount').focus();
+        return showNotice('⚠️ براہ کرم پہلے رقم (Amount) لکھیں!', true);
+      }
+      var accCode = document.getElementById('entAccCode').value;
+      var walletCode = document.getElementById('entWallet').value;
+      var dateVal = document.getElementById('entDate').value || new Date().toISOString().slice(0, 10);
+      var partyVal = document.getElementById('entParty').value.trim();
+      var noteVal = document.getElementById('entNote').value.trim();
+
+      var effectiveKind = appState.entryKind;
+      if (effectiveKind === 'neundra') {
+        effectiveKind = (String(accCode).indexOf('01-') === 0) ? 'income' : 'expense';
+      }
+
+      if (appState.editingId) {
+        var idx = appState.entries.findIndex(function(item) { return item.id === appState.editingId; });
+        if (idx !== -1) {
+          appState.entries[idx] = {
+            id: appState.editingId,
+            date: dateVal,
+            kind: effectiveKind,
+            accountCode: accCode,
+            walletCode: walletCode,
+            amount: amt,
+            party: partyVal,
+            note: noteVal
+          };
+        }
+        showNotice('✓ انٹری مستقل اپڈیٹ ہو گئی!');
+        cancelEditEntry(true);
+      } else {
+        var newId = 'ENT-' + dateVal.replace(/-/g, '') + '-' + String(appState.entries.length + 1).padStart(4, '0');
+        appState.entries.unshift({
+          id: newId,
+          date: dateVal,
+          kind: effectiveKind,
+          accountCode: accCode,
+          walletCode: walletCode,
+          amount: amt,
+          party: partyVal,
+          note: noteVal
+        });
+        showNotice('✓ انٹری (' + newId + ') مستقل محفوظ ہو گئی!');
+      }
+
+      savePersistent(STORAGE.ENTRIES, appState.entries);
+      document.getElementById('entAmount').value = '';
+      document.getElementById('entParty').value = '';
+      document.getElementById('entNote').value = '';
+      refreshAllViews();
+    }
+
+    function startEditEntry(entryId) {
+      var item = appState.entries.find(function(x) { return x.id === entryId; });
+      if (!item) return;
+      askPinBeforeAction('انٹری میں ترمیم کریں (' + entryId + ')', 'ترمیم کے لیے اپنا PIN لکھیں:', function() {
+        appState.editingId = item.id;
+        switchTab('entry');
+        setEntryKind(item.kind === 'income' ? 'income' : 'expense');
+        document.getElementById('entDate').value = item.date;
+        document.getElementById('entWallet').value = item.walletCode || '01-04-01-0001';
+        selectEntryAccount(item.accountCode);
+        document.getElementById('entAmount').value = item.amount;
+        document.getElementById('entParty').value = item.party || '';
+        document.getElementById('entNote').value = item.note || '';
+        document.getElementById('editBanner').style.display = 'flex';
+        document.getElementById('editBannerText').textContent = '✏️ آپ انٹری ' + item.id + ' میں ترمیم کر رہے ہیں';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    function cancelEditEntry(silent) {
+      appState.editingId = null;
+      document.getElementById('editBanner').style.display = 'none';
+      setEntryKind(appState.entryKind);
+      if (!silent) showNotice('ترمیم منسوخ کر دی گئی');
+    }
+
+    function deleteEntryItem(entryId) {
+      askPinBeforeAction('انٹری حذف کریں (' + entryId + ')', 'حذف کرنے کے لیے PIN لکھیں:', function() {
+        appState.entries = appState.entries.filter(function(x) { return x.id !== entryId; });
+        savePersistent(STORAGE.ENTRIES, appState.entries);
+        showNotice('✓ انٹری حذف ہو گئی!');
+        refreshAllViews();
+      });
+    }
+
+    function calculateTotals() {
+      var cashBal = 0;
+      var totalInc = 0;
+      var totalExp = 0;
+      var accBalances = {};
+
+      appState.entries.forEach(function(e) {
+        var amt = Number(e.amount) || 0;
+        if (e.kind === 'income') {
+          cashBal += amt;
+          totalInc += amt;
+        } else {
+          cashBal -= amt;
+          totalExp += amt;
+        }
+        accBalances[e.accountCode] = (accBalances[e.accountCode] || 0) + amt;
+        if (e.walletCode) {
+          accBalances[e.walletCode] = (accBalances[e.walletCode] || 0) + (e.kind === 'income' ? amt : -amt);
+        }
+      });
+
+      return { cashBal: cashBal, totalInc: totalInc, totalExp: totalExp, accBalances: accBalances };
+    }
+
+    function resetCoaSearch() {
       document.getElementById('coaFindInput').value = '';
       document.getElementById('coaHeadSelect').value = 'ALL';
       document.getElementById('coaLevelSelect').value = 'ALL';
@@ -1449,12 +1587,7 @@ function resetCoaSearch() {
         savePersistent(STORAGE.ENTRIES, appState.entries);
       });
       refreshAllViews();
-      setTimeout(function() {
-        var inp = document.getElementById('lockPinField');
-        if (inp) inp.focus();
-      }, 80);
     })();
   </script>
 </body>
 </html>
-  
