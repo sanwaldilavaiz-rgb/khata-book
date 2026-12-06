@@ -1,2283 +1,863 @@
 <!DOCTYPE html>
-<html lang="ur" dir="ltr">
+<html lang="ur" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>آسان کھاتہ بک — Muhammad Abbas Talib (Admin & Firebase Sync Ready)</title>
-  <meta name="theme-color" content="#047857" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Nastaliq+Urdu:wght@400;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آسان کھاتہ بک — محمد عباس طالب</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b6e4f" />
   <style>
     :root {
-      --bg: #eef2f6;
-      --surface: #ffffff;
+      --primary: #0b6e4f;
+      --primary-dark: #084c36;
+      --accent: #1d4ed8;
+      --danger: #b91c1c;
+      --warning: #b45309;
+      --bg: #f1f5f9;
+      --card: #ffffff;
       --text: #0f172a;
-      --text-muted: #475569;
+      --muted: #475569;
       --border: #cbd5e1;
-      --green: #047857;
-      --red: #be123c;
-      --blue: #1d4ed8;
-      --amber: #b45309;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      padding-bottom: 92px;
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 16px;
+      border-bottom-left-radius: 18px;
+      border-bottom-right-radius: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
     }
-
-    .mono {
-      font-family: "JetBrains Mono", monospace;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .app-header {
-      background: linear-gradient(135deg, #064e3b, #047857);
-      color: #ffffff;
-      padding: 14px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-    }
-
-    .header-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .header-title { font-size: 19px; font-weight: 800; color: #ffffff; }
-    .header-sub { font-size: 12.5px; color: #d1fae5; font-weight: 600; }
-
-    .status-pill {
+    header h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    header p { margin: 0 0 12px; font-size: 0.85rem; opacity: 0.92; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge {
+      background: rgba(255,255,255,0.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      background: rgba(255,255,255,0.16);
-      color: #ffffff;
-      border: 1px solid rgba(255,255,255,0.35);
     }
-
-    .main-tabs {
-      max-width: 1280px;
-      margin: 14px auto 0;
-      padding: 0 14px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 10px;
-    }
-
-    .tab-btn {
-      background: #ffffff;
-      color: #0f172a;
-      border: 2px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 12px 12px;
-      font-size: 14px;
-      font-weight: 800;
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      position: relative;
-    }
-
-    .tab-btn:hover { border-color: #047857; background: #f0fdf4; }
-    .tab-btn.active {
-      background: #0f172a !important;
-      color: #ffffff !important;
-      border-color: #0f172a !important;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
-    }
-    .tab-btn .urdu-lbl { font-size: 12.5px; font-weight: 700; }
-
-    .badge-count {
-      background: #be123c;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 1px 7px;
-      border-radius: 999px;
-      margin-left: 4px;
-    }
-
-    .container { max-width: 1280px; margin: 16px auto; padding: 0 14px; }
-
-    .card {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
-
-    .card-title { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
-    .card-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .sum-box { padding: 15px; border-radius: 14px; color: #ffffff; cursor: pointer; }
-    .bg-green { background: linear-gradient(135deg, #047857, #059669); }
-    .bg-red { background: linear-gradient(135deg, #be123c, #e11d48); }
-    .bg-blue { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
-    .bg-purple { background: linear-gradient(135deg, #4338ca, #4f46e5); }
-    .bg-amber { background: linear-gradient(135deg, #b45309, #d97706); }
-    .sum-box .big-num { font-size: 21px; font-weight: 800; margin-top: 6px; }
-
-    .action-btn {
+      font-size: 0.9rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-      border: 2px solid transparent;
-      user-select: none;
+      gap: 6px;
     }
-
-    .action-btn:active { transform: scale(0.98); }
-
-    .btn-save-green { background-color: #047857 !important; color: #ffffff !important; border-color: #064e3b !important; }
-    .btn-save-green:hover { background-color: #065f46 !important; }
-
-    .btn-save-red { background-color: #be123c !important; color: #ffffff !important; border-color: #881337 !important; }
-    .btn-save-red:hover { background-color: #9f1239 !important; }
-
-    .btn-save-blue { background-color: #1d4ed8 !important; color: #ffffff !important; border-color: #1e3a8a !important; }
-    .btn-save-blue:hover { background-color: #1e40af !important; }
-
-    .btn-save-amber { background-color: #b45309 !important; color: #ffffff !important; border-color: #78350f !important; }
-
-    .btn-outline { background-color: #ffffff !important; color: #0f172a !important; border-color: #94a3b8 !important; }
-    .btn-outline:hover { background-color: #f1f5f9 !important; }
-
-    .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 9px; }
-
-    .sticky-save-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #0f172a;
-      color: #ffffff;
-      padding: 12px 18px;
-      z-index: 45;
-      border-top: 3px solid #10b981;
-      display: none;
-    }
-    .sticky-save-bar.show { display: block; }
-    .sticky-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .form-grid {
+    .btn-light { background: #fff; color: var(--primary-dark); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-blue { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .container { max-width: 980px; margin: 0 auto; padding: 14px; }
+    .nav-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-    }
-
-    .field { position: relative; }
-    .field label { display: block; font-size: 13px; font-weight: 800; margin-bottom: 5px; color: #1e293b; }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 11px;
-      border: 2px solid #94a3b8;
-      background: #ffffff;
-      color: #0f172a;
-      font-family: inherit;
-      font-size: 14.5px;
-      font-weight: 700;
-    }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      outline: none;
-      border-color: #047857;
-      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.18);
-    }
-
-    .amount-box {
-      font-family: "JetBrains Mono", monospace !important;
-      font-size: 22px !important;
-      font-weight: 800 !important;
-      background: #ecfdf5 !important;
-      border-color: #059669 !important;
-      color: #064e3b !important;
-    }
-
-    .picker-dropdown {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: calc(100% + 4px);
-      max-height: 310px;
-      overflow-y: auto;
-      background: #ffffff;
-      border: 2px solid #047857;
-      border-radius: 12px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
-      z-index: 60;
-      display: none;
-    }
-    .picker-dropdown.open { display: block; }
-
-    .picker-item {
-      padding: 10px 12px;
-      border-bottom: 1px solid #e2e8f0;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
+      margin-bottom: 14px;
     }
-    .picker-item:hover { background: #ecfdf5; }
-
-    .selected-chip {
-      margin-top: 7px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: #ecfdf5;
-      border: 1.5px solid #6ee7b7;
-      color: #064e3b;
-      font-size: 13.5px;
-      font-weight: 800;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+    @media (min-width: 720px) {
+      .nav-grid { grid-template-columns: repeat(3, 1fr); }
     }
-
-    .builder-box {
-      background: #f8fafc;
-      border: 2px solid #047857;
+    .nav-card {
+      background: var(--card);
+      border: 2px solid transparent;
       border-radius: 14px;
-      padding: 16px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .nav-card.active {
+      background: #0f172a;
+      color: #fff;
+    }
+    .nav-card h3 { margin: 0 0 4px; font-size: 0.98rem; }
+    .nav-card small { font-size: 0.78rem; opacity: 0.82; display: block; }
+    .pill-count {
+      background: #dc2626;
+      color: #fff;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
       margin-bottom: 16px;
     }
-
-    .step-badge {
-      display: inline-block;
-      background: #047857;
-      color: #ffffff;
-      font-size: 11.5px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-right: 6px;
+    @media (min-width: 720px) {
+      .summary-grid { grid-template-columns: repeat(3, 1fr); }
     }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      max-height: 580px;
+    .sum-card {
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
-
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
-    th {
-      position: sticky;
-      top: 0;
-      background: #0f172a;
-      color: #ffffff;
-      padding: 11px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      z-index: 5;
-    }
-    td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
-
-    tr.row-main { background: #d1fae5; font-weight: 800; }
-    tr.row-sub { background: #e0e7ff; font-weight: 700; }
-    tr.row-detail { background: #e0f2fe; font-weight: 700; }
-    .text-right { text-align: right; }
-
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.78);
-      z-index: 80;
+    .sum-balance { background: #047857; }
+    .sum-income { background: #1d4ed8; }
+    .sum-expense { background: #be123c; }
+    .sum-card span { font-size: 0.85rem; opacity: 0.92; display: block; margin-bottom: 4px; }
+    .sum-card strong { font-size: 1.45rem; }
+    .panel {
       display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      overflow-y: auto;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
     }
-    .modal-bg.open { display: flex; }
-
-    .modal-box {
-      background: #ffffff;
-      border-radius: 18px;
+    .panel.active { display: block; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 0.9rem; }
+    input, select, textarea {
       width: 100%;
-      max-width: 640px;
-      padding: 20px;
-      border: 2px solid #94a3b8;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
     }
-
-    .toast {
-      position: fixed;
-      top: 18px;
-      right: 18px;
-      background: #064e3b;
-      color: #ffffff;
-      padding: 13px 18px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 14px;
-      z-index: 99;
-      display: none;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
-    }
-    .toast.show { display: block; }
-
-    .vch-card {
-      border: 1.5px solid #cbd5e1;
-      border-left: 5px solid #047857;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+    .row-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .row-2 { grid-template-columns: 1fr 1fr; } }
+    .type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .type-btn {
+      padding: 11px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
       background: #f8fafc;
+      font-weight: 700;
+      cursor: pointer;
     }
-
-    .pending-card {
-      border: 2px solid #f59e0b;
-      border-left: 6px solid #d97706;
-      border-radius: 13px;
-      padding: 14px;
-      margin-bottom: 12px;
-      background: #fffbeb;
-    }
-
-    .conflict-card {
-      border: 2px solid #be123c;
-      border-left: 6px solid #be123c;
-      background: #fff1f2;
-    }
-
-    .role-chip-admin {
-      background: #dcfce7;
-      color: #065f46;
-      border: 1.5px solid #34d399;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .role-chip-operator {
+    .type-btn.active-expense { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    .type-btn.active-income { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 10px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: right; }
+    th { background: #f1f5f9; }
+    .alert {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
       background: #fef3c7;
-      color: #92400e;
-      border: 1.5px solid #f59e0b;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
+      border: 1px solid #f59e0b;
+      color: #78350f;
     }
-
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 420px;
+    }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; display: inline-block; }
     @media print {
-      .no-print, .app-header, .main-tabs, .sticky-save-bar { display: none !important; }
-      body { padding-bottom: 0; background: #fff; }
-      .card { border: none; box-shadow: none; }
-      .table-wrap { max-height: none; overflow: visible; }
+      header, .nav-grid, .no-print { display: none !important; }
+      .panel { display: block !important; box-shadow: none; }
     }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
-
-  <!-- Startup / Role Switch Lock Screen -->
-  <div id="lockModal" class="modal-bg" style="z-index:95;">
-    <div class="modal-box" style="max-width:410px;text-align:center;">
-      <h2 style="font-size:20px;font-weight:800;color:#047857;">🔐 یوزر لاگ اِن / رول انتخاب (Role Login)</h2>
-      <p style="font-size:13px;color:#475569;margin:8px 0 12px;">ایڈمن یا اسائن کردہ آپریٹر کا یوزر نام اور پاسورڈ / PIN درج کریں:</p>
-      <div class="field" style="text-align:left;margin-bottom:10px;">
-        <label>یوزر منتخب کریں (User)</label>
-        <select id="loginUserSelect"></select>
-      </div>
-      <div class="field" style="text-align:left;margin-bottom:14px;">
-        <label>پاسورڈ / PIN کوڈ (Admin Default: 1234)</label>
-        <input id="lockPinField" type="password" class="mono" placeholder="••••" style="font-size:18px;text-align:center;letter-spacing:4px;" onkeydown="if(event.key==='Enter') doUnlock()" />
-      </div>
-      <button type="button" class="action-btn btn-save-green" style="width:100%;" onclick="doUnlock()">🔓 لاگ اِن کریں (Login)</button>
-      <button type="button" class="action-btn btn-outline btn-sm" style="width:100%;margin-top:8px;" onclick="document.getElementById('lockModal').classList.remove('open')">بند کریں</button>
+  <header>
+    <h1>📒 آسان کھاتہ بک — محمد عباس طالب</h1>
+    <p>خودکار کلاؤڈ سنک (Auto-Sync) • ایڈمن کنٹرول • تھرڈ پارٹی منظوری قطار</p>
+    <div class="badges">
+      <span class="badge" id="roleBadge">👑 Admin: Muhammad Abbas (Admin)</span>
+      <span class="badge" id="fbSyncBadge">☁️ Firebase Synced</span>
+      <span class="badge" id="lastSyncBadge">⏱️ آٹو سنک فعال</span>
     </div>
-  </div>
-
-  <!-- PIN Confirm Modal -->
-  <div id="pinModal" class="modal-bg" style="z-index:90;">
-    <div class="modal-box" style="max-width:380px;text-align:center;">
-      <h3 id="pinModalTitle" style="font-size:18px;font-weight:800;color:#be123c;">ایڈمن تصدیق (Admin PIN)</h3>
-      <p id="pinModalMsg" style="font-size:13px;color:#475569;margin:8px 0 12px;">اس عمل کے لیے ایڈمن PIN لکھیں:</p>
-      <input id="pinCheckField" type="password" inputmode="numeric" class="mono" placeholder="••••" style="width:100%;padding:11px;font-size:20px;text-align:center;letter-spacing:6px;border:2px solid #be123c;border-radius:11px;margin-bottom:14px;" onkeydown="if(event.key==='Enter') confirmPinAction()" />
-      <div style="display:flex;gap:10px;">
-        <button type="button" class="action-btn btn-outline" style="flex:1;" onclick="closePinModal()">واپس</button>
-        <button type="button" class="action-btn btn-save-red" style="flex:1;" onclick="confirmPinAction()">✓ تصدیق کریں</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- EDIT COA ACCOUNT MODAL -->
-  <div id="editCoaModal" class="modal-bg" style="z-index:86;">
-    <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3 style="font-size:18px;font-weight:800;color:#1d4ed8;">✏️ اکاؤنٹ کوڈ میں ترمیم (Edit COA Account)</h3>
-        <button type="button" class="action-btn btn-outline btn-sm" onclick="closeEditCoaModal()">✕ بند کریں</button>
-      </div>
-      <input id="editCoaOrigCode" type="hidden" />
-      <div class="form-grid">
-        <div class="field">
-          <label>کوڈ (Account Code)</label>
-          <input id="editCoaCodeInput" type="text" class="mono" />
-        </div>
-        <div class="field">
-          <label>درجہ (Level)</label>
-          <select id="editCoaLevelInput">
-            <option value="Main Head">Main Head (بڑا ہیڈ)</option>
-            <option value="Sub Head">Sub Head (ذیلی ہیڈ)</option>
-            <option value="Detail">Detail / Sub-Sub Head (تفصیل)</option>
-            <option value="Account">Account (اصل کھاتہ)</option>
-          </select>
-        </div>
-        <div class="field" style="grid-column:1/-1;">
-          <label>کھاتے کا نام (Account Title) *</label>
-          <input id="editCoaTitleInput" type="text" />
-        </div>
-        <div class="field" style="grid-column:1/-1;">
-          <label>تفصیل / نوٹ (Description)</label>
-          <input id="editCoaDescInput" type="text" />
-        </div>
-      </div>
-      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
-        <button type="button" class="action-btn btn-outline" onclick="closeEditCoaModal()">منسوخ</button>
-        <button type="button" class="action-btn btn-save-blue" onclick="saveEditedCoaAccount()">✓ تبدیلی محفوظ کریں</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- EDIT PENDING QUEUE ITEM MODAL (For Admin Review Before Deploy) -->
-  <div id="editPendingModal" class="modal-bg" style="z-index:87;">
-    <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3 style="font-size:18px;font-weight:800;color:#b45309;">🔍 زیرِ جائزہ انٹری میں ترمیم (Review & Edit)</h3>
-        <button type="button" class="action-btn btn-outline btn-sm" onclick="closeEditPendingModal()">✕ بند کریں</button>
-      </div>
-      <input id="pendEditId" type="hidden" />
-      <div class="form-grid">
-        <div class="field">
-          <label>تاریخ (Date)</label>
-          <input id="pendEditDate" type="date" />
-        </div>
-        <div class="field">
-          <label>قسم (Kind)</label>
-          <select id="pendEditKind">
-            <option value="expense">💸 خرچہ (Expense)</option>
-            <option value="income">💰 آمدنی (Income)</option>
-          </select>
-        </div>
-        <div class="field" style="grid-column:1/-1;">
-          <label>کھاتہ کوڈ (Account Code)</label>
-          <select id="pendEditAcc"></select>
-        </div>
-        <div class="field">
-          <label>رقم (Amount PKR)</label>
-          <input id="pendEditAmount" type="number" class="mono" />
-        </div>
-        <div class="field">
-          <label>شخص / پارٹی (Party)</label>
-          <input id="pendEditParty" type="text" />
-        </div>
-        <div class="field" style="grid-column:1/-1;">
-          <label>تفصیل / نوٹ (Note)</label>
-          <input id="pendEditNote" type="text" />
-        </div>
-      </div>
-      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap;">
-        <button type="button" class="action-btn btn-outline" onclick="closeEditPendingModal()">منسوخ</button>
-        <button type="button" class="action-btn btn-save-blue" onclick="savePendingEditsOnly()">💾 صرف اپڈیٹ رکھیں</button>
-        <button type="button" class="action-btn btn-save-green" onclick="saveAndDeployPendingItem()">✅ اپڈیٹ اور منظور کر کے کھاتے میں جوڑیں</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Header -->
-  <header class="app-header no-print">
-    <div class="header-inner">
-      <div>
-        <div class="header-title">📒 آسان کھاتہ بک — محمد عباس طالب</div>
-        <div class="header-sub">ایڈمن کنٹرول • تھرڈ پارٹی منظوری قطار (Approval Queue) • Firebase سنک تیار</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <span id="activeUserBadge" class="status-pill">👑 Admin: Muhammad Abbas</span>
-        <span id="fbSyncBadge" class="status-pill">💾 Local Offline Mode</span>
-        <button type="button" class="action-btn btn-outline btn-sm" onclick="openRoleSwitcher()">🔄 یوزر / رول بدلیں</button>
-        <button type="button" class="action-btn btn-outline btn-sm" onclick="window.print()">🖨️ پرنٹ</button>
-      </div>
+    <div class="header-actions no-print">
+      <button class="btn btn-light" onclick="openRoleModal()">🔄 یوزر / رول بدلیں</button>
+      <button class="btn btn-light" onclick="manualSyncNow()">⚡ فوری ریفریش</button>
+      <button class="btn btn-light" onclick="window.print()">🖨️ پرنٹ</button>
     </div>
   </header>
 
-  <!-- Big Navigation Tabs -->
-  <nav class="main-tabs no-print">
-    <button type="button" class="tab-btn active" data-tab="entry" onclick="switchTab('entry')">
-      <span>✍️ نئی انٹری کریں</span>
-      <span class="urdu-lbl" id="entryTabSubLbl">براہِ راست یا منظوری کے لیے</span>
-    </button>
-    <button type="button" class="tab-btn" data-tab="approval" onclick="switchTab('approval')">
-      <span>🛡️ ایڈمن منظوری قطار <span id="pendingTabBadge" class="badge-count">0</span></span>
-      <span class="urdu-lbl">تھرڈ پارٹی انٹریاں و ڈپلیکیٹ چیک</span>
-    </button>
-    <button type="button" class="tab-btn" data-tab="coa" onclick="switchTab('coa')">
-      <span id="tabCoaCounter">🗂️ COA بلڈر / لسٹ</span>
-      <span class="urdu-lbl">مرحلہ وار بنائیں، ترمیم یا حذف</span>
-    </button>
-    <button type="button" class="tab-btn" data-tab="ledger" onclick="switchTab('ledger')">
-      <span>📒 منظور شدہ کھاتہ</span>
-      <span class="urdu-lbl">مکمل ریکارڈ اور لیجر</span>
-    </button>
-    <button type="button" class="tab-btn" data-tab="reports" onclick="switchTab('reports')">
-      <span>📑 رپورٹس اور بیلنس</span>
-      <span class="urdu-lbl">کھاتہ رپورٹ و PDF</span>
-    </button>
-    <button type="button" class="tab-btn" data-tab="admin" onclick="switchTab('admin')">
-      <span>⚙️ ایڈمن، یوزرز و Firebase</span>
-      <span class="urdu-lbl">یوزر پاسورڈ، سنک اور بیک اپ</span>
-    </button>
-  </nav>
-
-  <main class="container">
-    <div class="summary-grid">
-      <div class="sum-box bg-green" onclick="switchTab('ledger')">
-        <div style="font-size:13px;font-weight:700;">💰 موجودہ کیش / بینک بیلنس</div>
-        <div id="sumCashBal" class="big-num mono">PKR 0</div>
+  <div class="container">
+    <div class="nav-grid no-print">
+      <div class="nav-card active" data-tab="entry" onclick="switchTab('entry')">
+        <h3>✍️ نئی انٹری کریں</h3>
+        <small id="entrySubLabel">براہِ راست کھاتے میں محفوظ</small>
       </div>
-      <div class="sum-box bg-blue" onclick="switchTab('ledger')">
-        <div style="font-size:13px;font-weight:700;">📥 کل منظور شدہ آمدنی</div>
-        <div id="sumIncome" class="big-num mono">PKR 0</div>
+      <div class="nav-card" data-tab="queue" onclick="switchTab('queue')">
+        <h3>🛡️ ایڈمن منظوری قطار <span class="pill-count" id="pendingCountBadge">0</span></h3>
+        <small>تھرڈ پارٹی انٹریاں و منظوری</small>
       </div>
-      <div class="sum-box bg-red" onclick="switchTab('ledger')">
-        <div style="font-size:13px;font-weight:700;">💸 کل منظور شدہ اخراجات</div>
-        <div id="sumExpense" class="big-num mono">PKR 0</div>
+      <div class="nav-card" data-tab="coa" onclick="switchTab('coa')">
+        <h3>🗂️ بلڈر / لسٹ COA (<span id="coaCountLabel">0</span>)</h3>
+        <small>مرحل وار بنائیں، ترمیم یا حذف</small>
       </div>
-      <div class="sum-box bg-amber" onclick="switchTab('approval')">
-        <div style="font-size:13px;font-weight:700;">⏳ زیرِ منظوری انٹریاں (Pending)</div>
-        <div id="sumPendingCount" class="big-num mono">0</div>
+      <div class="nav-card" data-tab="ledger" onclick="switchTab('ledger')">
+        <h3>📒 منظور شدہ کھاتہ</h3>
+        <small>مکمل ریکارڈ اور لیجر</small>
       </div>
-      <div class="sum-box bg-purple" onclick="switchTab('coa')">
-        <div style="font-size:13px;font-weight:700;">🗂️ کل اکاؤنٹ کوڈز (COA)</div>
-        <div id="sumCoaCount" class="big-num mono">0</div>
+      <div class="nav-card" data-tab="reports" onclick="switchTab('reports')">
+        <h3>📊 رپورٹس اور بیلنس</h3>
+        <small>PDF کھاتہ رپورٹ و خلاصہ</small>
+      </div>
+      <div class="nav-card" data-tab="settings" onclick="switchTab('settings')">
+        <h3>⚙️ ایڈمن، یوزرز و Firebase</h3>
+        <small>یوزر پاسورڈ، سنک اور بیک اپ</small>
       </div>
     </div>
 
-    <!-- TAB 1: EASY ENTRY SCREEN -->
-    <section id="sec-entry" class="tab-sec">
-      <div id="operatorNoticeBar" style="display:none;background:#fffbeb;border:2px solid #f59e0b;padding:12px 16px;border-radius:14px;margin-bottom:14px;color:#92400e;font-weight:800;font-size:13.5px;">
-        ⏳ آپ اس وقت <span id="opUserNameDisplay">Third-Party Operator</span> کے طور پر لاگ اِن ہیں — آپ کی تمام انٹریاں پہلے ایڈمن کی منظوری قطار (Approval Queue) میں محفوظ ہوں گی، اور ایڈمن کے منظور (Deploy) کرنے پر اصل کھاتے میں شامل ہوں گی۔
+    <div class="summary-grid">
+      <div class="sum-card sum-balance">
+        <span>💰 موجودہ کیش / بینک بیلنس</span>
+        <strong id="sumBalance">PKR 0</strong>
       </div>
+      <div class="sum-card sum-income">
+        <span>📥 کل منظور شدہ آمدنی</span>
+        <strong id="sumIncome">PKR 0</strong>
+      </div>
+      <div class="sum-card sum-expense">
+        <span>💸 کل منظور شدہ اخراجات</span>
+        <strong id="sumExpense">PKR 0</strong>
+      </div>
+    </div>
 
-      <div class="card">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
-          <div>
-            <h2 class="card-title">✍️ آسان انٹری فارم (Easy Entry)</h2>
-            <p class="card-sub" style="margin-bottom:0;">کھاتہ والے خانے پر کلک کریں تو آپ کے بنائے ہوئے COA کھاتے کھل جائیں گے</p>
+    <!-- ENTRY PANEL -->
+    <section class="panel active" id="panel-entry">
+      <h2 style="margin-top:0;">✍️ آسان انٹری فارم (Easy Entry)</h2>
+      <div id="operatorNotice" class="alert" style="display:none;">
+        آپ تھرڈ پارٹی آپریٹر کے طور پر لاگ اِن ہیں۔ آپ کی انٹری خودکار طور پر <strong>ایڈمن منظوری قطار</strong> میں جائے گی اور ایڈمن کے منظور کرتے ہی خود بخود اپڈیٹ ہو جائے گی۔
+      </div>
+      <div class="type-toggle">
+        <button type="button" class="type-btn active-expense" id="btnTypeExpense" onclick="setEntryType('expense')">💸 خرچہ (Expense)</button>
+        <button type="button" class="type-btn" id="btnTypeIncome" onclick="setEntryType('income')">📥 آمدنی (Income)</button>
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>1. تاریخ (Date)</label>
+          <input type="date" id="entryDate" />
+        </div>
+        <div class="form-group">
+          <label>2. کیش / بینک کھاتہ</label>
+          <select id="entryCashAccount"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>3. کھاتہ منتخب کریں (COA)</label>
+        <select id="entryAccount"></select>
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>4. رقم لکھیں (Amount PKR) *</label>
+          <input type="number" id="entryAmount" placeholder="0" min="1" />
+        </div>
+        <div class="form-group">
+          <label>5. شخص / دکان / پارٹی کا نام</label>
+          <input type="text" id="entryParty" placeholder="نام لکھیں (اختیاری)" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>6. تفصیل / نوٹ (Description)</label>
+        <input type="text" id="entryDesc" placeholder="مثلاً بجلی بل، راشن، سپلائر ادائیگی" />
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%; padding:13px;" id="submitEntryBtn" onclick="saveEntry()">
+        💾 انٹری محفوظ کریں
+      </button>
+    </section>
+
+    <!-- QUEUE PANEL -->
+    <section class="panel" id="panel-queue">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0;">🛡️ ایڈمن منظوری قطار (Approval Queue)</h2>
+        <button class="btn btn-primary" id="btnApproveAll" onclick="approveAllPending()">✅ تمام انٹریاں منظور کریں</button>
+      </div>
+      <p style="color:var(--muted); font-size:0.88rem;">منظور کرتے ہی ڈیٹا خودکار طور پر کلاؤڈ پر محفوظ ہو کر تمام ڈیوائسز پر اپڈیٹ ہو جاتا ہے۔</p>
+      <div id="queueList"></div>
+    </section>
+
+    <!-- COA PANEL -->
+    <section class="panel" id="panel-coa">
+      <h2 style="margin-top:0;">🗂️ چارٹ آف اکاؤنٹس (COA)</h2>
+      <div id="coaAdminForm">
+        <div class="row-2">
+          <div class="form-group">
+            <label>اکاؤنٹ کوڈ (مثلاً 02-01-01-0005)</label>
+            <input type="text" id="newCoaCode" placeholder="30-01-001" />
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="modeBtnExp" class="action-btn btn-save-red btn-sm" onclick="setEntryKind('expense')">💸 خرچہ (Expense)</button>
-            <button type="button" id="modeBtnInc" class="action-btn btn-outline btn-sm" onclick="setEntryKind('income')">💰 آمدنی (Income)</button>
-            <button type="button" id="modeBtnNeu" class="action-btn btn-outline btn-sm" onclick="setEntryKind('neundra')">🎁 نیوندرا (Neundra)</button>
+          <div class="form-group">
+            <label>اکاؤنٹ کا نام</label>
+            <input type="text" id="newCoaName" placeholder="کھاتے کا نام لکھیں" />
           </div>
         </div>
-
-        <div id="editBanner" style="display:none;background:#fffbeb;border:2px solid #f59e0b;padding:10px 14px;border-radius:11px;margin-bottom:14px;justify-content:space-between;align-items:center;">
-          <strong id="editBannerText" style="color:#b45309;">✏️ آپ پرانی انٹری میں ترمیم کر رہے ہیں</strong>
-          <button type="button" class="action-btn btn-outline btn-sm" onclick="cancelEditEntry()">✕ ترمیم منسوخ کریں</button>
-        </div>
-
-        <div class="form-grid">
-          <div class="field">
-            <label>1. تاریخ (Date)</label>
-            <input id="entDate" type="date" />
-          </div>
-
-          <div class="field">
-            <label id="entWalletLabel">2. کس کھاتے سے رقم گئی / آئی؟ (Cash/Bank)</label>
-            <select id="entWallet">
-              <option value="01-04-01-0001">01-04-01-0001 — نقد کیش (Cash in Hand)</option>
-              <option value="01-04-01-0002">01-04-01-0002 — بینک کھاتہ (Bank Account)</option>
-              <option value="01-04-01-0003">01-04-01-0003 — جیز کیش / ایزی پیسہ</option>
+        <div class="row-2">
+          <div class="form-group">
+            <label>قسم (Category)</label>
+            <select id="newCoaType">
+              <option value="expense">خرچہ (Expense)</option>
+              <option value="income">آمدنی (Income)</option>
+              <option value="cash">کیش / بینک (Cash/Bank)</option>
             </select>
           </div>
-
-          <div class="field" style="grid-column:1/-1;">
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-              <label id="entAccLabel" style="margin-bottom:0;">3. کھاتہ منتخب کریں (کلک کریں تو لسٹ کھلے گی)</label>
-              <button type="button" id="quickNewCoaBtn" class="action-btn btn-save-amber btn-sm" onclick="switchTab('coa')">
-                ➕ نیا Main / Sub / Detail / Account بنائیں
-              </button>
-            </div>
-            <input id="entAccSearch" type="text" autocomplete="off" placeholder="یہاں کلک کریں (کھاتے چننے کے لیے) یا کوڈ / نام لکھ کر تلاش کریں..." onfocus="openAccountPicker()" oninput="filterAccountPicker()" />
-            <input id="entAccCode" type="hidden" value="02-01-01-0001" />
-            <div id="entAccDropdown" class="picker-dropdown"></div>
-            <div id="entSelectedChip" class="selected-chip"></div>
+          <div class="form-group" style="display:flex; align-items:flex-end;">
+            <button class="btn btn-primary" style="width:100%;" onclick="addCoaAccount()">➕ نیا کھاتہ شامل کریں</button>
           </div>
-
-          <div class="field">
-            <label>4. رقم لکھیں (Amount PKR) *</label>
-            <input id="entAmount" type="number" min="0" class="amount-box" placeholder="0" />
-          </div>
-
-          <div class="field">
-            <label>5. شخص / دکان / مہمان کا نام (اختیاری)</label>
-            <input id="entParty" type="text" placeholder="نام لکھیں..." />
-          </div>
-
-          <div class="field" style="grid-column:1/-1;">
-            <label>6. تفصیل / نوٹ (Description)</label>
-            <input id="entNote" type="text" placeholder="مثلاً: ماہانہ بجلی بل، راشن، سیمنٹ 10 بوری..." />
-          </div>
-        </div>
-
-        <div style="margin-top:18px;padding-top:14px;border-top:2px solid #e2e8f0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-          <span id="saveHelpNote" style="font-size:13px;color:#475569;font-weight:700;">💾 محفوظ کرنے کے بعد ڈیٹا مستقل محفوظ ہو جائے گا</span>
-          <button type="button" id="inlineSaveBtn" class="action-btn btn-save-red" style="min-width:240px;font-size:16px;" onclick="saveEntryRecord()">
-            💾 انٹری محفوظ کریں (Save Entry)
-          </button>
         </div>
       </div>
+      <div id="coaTableWrap"></div>
     </section>
 
-    <!-- TAB 2: ADMIN APPROVAL QUEUE & DUPLICATE / CONFLICT RESOLVER -->
-    <section id="sec-approval" class="tab-sec" style="display:none;">
-      <div class="card">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
-          <div>
-            <h2 class="card-title">🛡️ ایڈمن منظوری قطار (Third-Party Approval & Duplicate Check)</h2>
-            <p class="card-sub" style="margin-bottom:0;">تھرڈ پارٹی یوزرز کی بھیجی گئی تمام انٹریاں یہاں مارک ہوتی ہیں — ایڈمن جائزہ لے کر ترمیم (Edit)، ڈپلوئے (Deploy) یا حذف (Remove) کر سکتا ہے</p>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="action-btn btn-outline btn-sm" onclick="addDemoThirdPartyEntry()">🧪 ٹیسٹ تھرڈ پارٹی انٹری ڈالیں</button>
-            <button type="button" id="approveAllBtn" class="action-btn btn-save-green btn-sm" onclick="approveAllPendingEntries()">✅ تمام صاف انٹریاں Deploy کریں</button>
-          </div>
-        </div>
-
-        <div id="duplicateAlertBanner" style="display:none;background:#fff1f2;border:2px solid #be123c;padding:12px 15px;border-radius:12px;margin-bottom:14px;color:#881337;font-weight:800;font-size:13.5px;">
-          ⚠️ خبردار: ایک ہی تاریخ، کھاتہ اور رقم والی ملتی جلتی یا ڈپلیکیٹ انٹریاں موجود ہیں! نیچے سرخ نشان والی انٹریوں کا جائزہ لے کر جسے رکھنا ہو Deploy کریں اور فالتو کو Remove کر دیں۔
-        </div>
-
-        <div id="pendingQueueList"></div>
+    <!-- LEDGER PANEL -->
+    <section class="panel" id="panel-ledger">
+      <h2 style="margin-top:0;">📒 منظور شدہ کھاتہ (Approved Ledger)</h2>
+      <div class="form-group no-print">
+        <input type="text" id="ledgerSearch" placeholder="🔍 نام، کوڈ یا تفصیل سے تلاش کریں..." oninput="renderAll()" />
       </div>
+      <div id="ledgerTableWrap"></div>
     </section>
 
-    <!-- TAB 3: STEP-BY-STEP COA BUILDER -->
-    <section id="sec-coa" class="tab-sec" style="display:none;">
-      <div class="card">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
-          <div>
-            <h2 class="card-title">🗂️ Chart of Accounts — مرحلہ وار بلڈر اور لسٹ</h2>
-            <p class="card-sub" style="margin-bottom:0;">پہلے Main Head، پھر Sub Head، پھر Sub-Sub Head (Detail) اور پھر 1 بائی 1 Account آئٹمز بنائیں</p>
-          </div>
-          <div id="coaAdminTopBtns" style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="action-btn btn-outline btn-sm" onclick="restoreDefaultCoaWithConfirm()">↺ بنیادی COA ہیڈز بحال کریں</button>
-            <button type="button" class="action-btn btn-save-red btn-sm" onclick="clearAllCoaAccounts()">🗑️ تمام COA ڈیلیٹ کریں</button>
-          </div>
-        </div>
-
-        <div id="coaBuilderPanel" class="builder-box">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-            <strong style="font-size:15px;color:#064e3b;">✍️ نیا کوڈ مرحلہ وار شامل کریں (Admin Only)</strong>
-            <span id="builderPreviewBadge" class="mono" style="background:#ffffff;border:1.5px solid #047857;color:#047857;padding:4px 10px;border-radius:8px;font-weight:800;font-size:12.5px;"></span>
-          </div>
-
-          <div class="form-grid">
-            <div class="field">
-              <label><span class="step-badge">1</span>بنانے کا درجہ (Level)</label>
-              <select id="bLevel" onchange="onBuilderLevelChange()">
-                <option value="Main Head">1. Main Head (بڑا ہیڈ — مثلاً 01)</option>
-                <option value="Sub Head">2. Sub Head (ذیلی ہیڈ — مثلاً 01-01)</option>
-                <option value="Detail">3. Sub-Sub Head / Detail (مثلاً 01-01-01)</option>
-                <option value="Account" selected>4. Account Item (آئٹم — مثلاً 01-01-01-0001)</option>
-              </select>
-            </div>
-
-            <div class="field" id="bMainWrap">
-              <label><span class="step-badge">2</span>Main Head منتخب کریں</label>
-              <select id="bMainSelect" onchange="onBuilderMainChange()"></select>
-            </div>
-
-            <div class="field" id="bSubWrap">
-              <label><span class="step-badge">3</span>Sub Head منتخب کریں</label>
-              <select id="bSubSelect" onchange="onBuilderSubChange()"></select>
-            </div>
-
-            <div class="field" id="bDetailWrap">
-              <label><span class="step-badge">4</span>Sub-Sub Head / Detail منتخب کریں</label>
-              <select id="bDetailSelect" onchange="updateBuilderSuggestedCode()"></select>
-            </div>
-
-            <div class="field">
-              <label>کوڈ نمبر (تجویز کردہ یا خود لکھیں)</label>
-              <input id="bCodeInput" type="text" class="mono" placeholder="مثلاً 01-01-01-0001" />
-            </div>
-
-            <div class="field">
-              <label>نام / عنوان (Title) *</label>
-              <input id="bTitleInput" type="text" placeholder="نام لکھیں..." onkeydown="if(event.key==='Enter') addAccountFromBuilder()" />
-            </div>
-
-            <div class="field" style="grid-column:1/-1;">
-              <label>تفصیل / نوٹ (اختیاری)</label>
-              <input id="bDescInput" type="text" placeholder="مختصر تفصیل یا نوٹ..." />
-            </div>
-          </div>
-
-          <div style="margin-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-            <span style="font-size:12.5px;color:#475569;font-weight:700;">💡 ٹپ: Main Head یا Sub Head بنانے کے بعد اوپر ڈراپ ڈاؤن میں فوراً نظر آئے گا</span>
-            <button type="button" class="action-btn btn-save-green" onclick="addAccountFromBuilder()">
-              ➕ لسٹ میں شامل کریں (Add to COA)
-            </button>
-          </div>
-        </div>
-
-        <div style="background:#f1f5f9;padding:14px;border-radius:12px;border:1.5px solid #cbd5e1;margin-bottom:14px;">
-          <div class="form-grid">
-            <div class="field" style="grid-column:span 2;">
-              <label>🔍 تلاش کریں (Find by Code, Title, or Description)</label>
-              <input id="coaFindInput" type="text" placeholder="کوڈ یا نام لکھ کر تلاش کریں..." oninput="renderCoaListTab()" />
-            </div>
-            <div class="field">
-              <label>درجہ (Level) فلٹر</label>
-              <select id="coaLevelSelect" onchange="renderCoaListTab()">
-                <option value="ALL">تمام درجات (All Levels)</option>
-                <option value="Main Head">Main Head</option>
-                <option value="Sub Head">Sub Head</option>
-                <option value="Detail">Detail / Sub-Sub Head</option>
-                <option value="Account">Account</option>
-              </select>
-            </div>
-          </div>
-          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;">
-            <span>ملنے والے کوڈز: <strong id="coaMatchCount" class="mono">0</strong></span>
-            <button type="button" class="action-btn btn-outline btn-sm" onclick="resetCoaSearch()">تلاش صاف کریں</button>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>کوڈ (Code)</th>
-                <th>نام اور تفصیل</th>
-                <th>درجہ (Level)</th>
-                <th class="text-right">رقم (Balance)</th>
-                <th class="text-right">عمل</th>
-              </tr>
-            </thead>
-            <tbody id="coaTableRows"></tbody>
-          </table>
-        </div>
-      </div>
+    <!-- REPORTS PANEL -->
+    <section class="panel" id="panel-reports">
+      <h2 style="margin-top:0;">📊 کھاتہ خلاصہ و رپورٹ</h2>
+      <div id="reportSummaryWrap"></div>
     </section>
 
-    <!-- TAB 4: APPROVED ENTRIES REGISTER -->
-    <section id="sec-ledger" class="tab-sec" style="display:none;">
-      <div class="card">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
-          <div>
-            <h2 class="card-title">📒 منظور شدہ کھاتہ انٹریاں (<span id="savedCountLbl">0</span>)</h2>
-            <p class="card-sub" style="margin-bottom:0;">صرف ایڈمن کی منظور شدہ (Deployed) انٹریاں یہاں شامل ہوتی ہیں اور بیلنس میں شمار ہوتی ہیں</p>
-          </div>
-          <input id="ledgerFindInput" type="text" placeholder="انٹری تلاش کریں..." style="padding:10px 12px;border:2px solid #94a3b8;border-radius:10px;font-weight:700;min-width:230px;" oninput="renderSavedEntriesTab()" />
+    <!-- SETTINGS PANEL -->
+    <section class="panel" id="panel-settings">
+      <h2 style="margin-top:0;">⚙️ ایڈمن، یوزرز و Firebase آٹو سنک</h2>
+      <div id="settingsLockedMsg" class="alert" style="display:none;">
+        آپریٹر موڈ میں Firebase سیٹنگز مقفل ہیں۔ آٹو سنک پسِ پردہ خودکار چل رہا ہے، تبدیلی صرف ایڈمن کر سکتا ہے۔
+      </div>
+      <div id="settingsAdminArea">
+        <div class="form-group">
+          <label>Firebase Realtime Database URL (بغیر آخر میں / یا :null کے)</label>
+          <input type="text" id="fbUrlInput" placeholder="https://khata-book-abbas-default-rtdb.asia-southeast1.firebasedatabase.app" />
         </div>
-        <div id="savedEntriesList"></div>
+        <div class="form-group">
+          <label>Workspace ID (مشترکہ کھاتہ کوڈ)</label>
+          <input type="text" id="fbWorkspaceInput" value="abbas_khata_main" />
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+          <button class="btn btn-blue" onclick="saveFirebaseConfig()">💾 کنفیگ محفوظ کریں و سنک چلائیں</button>
+          <button class="btn btn-outline" onclick="manualSyncNow()">🔄 ابھی سنک کریں</button>
+        </div>
+
+        <hr />
+        <h3>👥 آپریٹر / تھرڈ پارٹی یوزرز مینجمنٹ</h3>
+        <div class="row-2">
+          <div class="form-group">
+            <label>نئے آپریٹر کا نام</label>
+            <input type="text" id="newOpName" placeholder="مثلاً Samra Abbas" />
+          </div>
+          <div class="form-group">
+            <label>آپریٹر PIN</label>
+            <input type="text" id="newOpPin" placeholder="مثلاً 1122" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addOperator()">➕ آپریٹر شامل کریں</button>
+        <div id="operatorsList" style="margin-top:10px;"></div>
       </div>
     </section>
+  </div>
 
-    <!-- TAB 5: REPORTS -->
-    <section id="sec-reports" class="tab-sec" style="display:none;">
-      <div class="card no-print">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
-          <h2 class="card-title" style="margin:0;">📑 کھاتہ رپورٹس اور پرنٹ</h2>
-          <button type="button" class="action-btn btn-save-blue btn-sm" onclick="window.print()">🖨️ رپورٹ پرنٹ / PDF محفوظ کریں</button>
-        </div>
-        <div class="form-grid">
-          <div class="field">
-            <label>رپورٹ کی قسم منتخب کریں</label>
-            <select id="reportKindSelect" onchange="renderReportView()">
-              <option value="summary">1. بڑے ہیڈز کا خلاصہ (Main Heads Summary)</option>
-              <option value="account">2. کسی ایک کھاتے کا مکمل لیجر (Account Ledger)</option>
-              <option value="daybook">3. روزنامچہ (All Vouchers Daybook)</option>
-              <option value="coa">4. مکمل کوڈ لسٹ رپورٹ (COA Directory)</option>
-            </select>
-          </div>
-          <div class="field" id="repAccBox" style="grid-column:span 2;display:none;">
-            <label>کھاتہ منتخب کریں</label>
-            <select id="repAccSelect" onchange="renderReportView()"></select>
-          </div>
-        </div>
+  <!-- ROLE SWITCH MODAL -->
+  <div class="modal-backdrop" id="roleModal">
+    <div class="modal">
+      <h3 style="margin-top:0;">🔄 یوزر / رول تبدیل کریں</h3>
+      <div class="form-group">
+        <label>یوزر منتخب کریں</label>
+        <select id="roleUserSelect"></select>
       </div>
-      <div class="card" id="reportPaper"></div>
-    </section>
-
-    <!-- TAB 6: ADMIN RIGHTS, USER PASSWORDS, FIREBASE SYNC & BACKUP -->
-    <section id="sec-admin" class="tab-sec" style="display:none;">
-      <!-- User & Role Assignment (Admin Right) -->
-      <div class="card">
-        <h2 class="card-title">👑 ایڈمنسٹریٹر رائٹس اور تھرڈ پارٹی یوزرز (User & Password Management)</h2>
-        <p class="card-sub">مستقبل میں جس آپریٹر یا ساتھی کو رسائی دینی ہو، ایڈمن یہاں سے اس کا یوزر نام اور پاسورڈ/PIN بنا سکتا ہے۔ تھرڈ پارٹی کی ہر انٹری پہلے ایڈمن کی منظوری قطار میں جائے گی۔</p>
-
-        <div id="userManagementBox">
-          <div class="form-grid" style="background:#f8fafc;padding:14px;border-radius:12px;border:1.5px solid #cbd5e1;margin-bottom:14px;">
-            <div class="field">
-              <label>نئے یوزر کا نام (Operator Name) *</label>
-              <input id="newUserName" type="text" placeholder="مثلاً: Usman Operator / Bilal" />
-            </div>
-            <div class="field">
-              <label>پاسورڈ / PIN کوڈ (کم از کم 4 ہندسے) *</label>
-              <input id="newUserPass" type="text" class="mono" placeholder="مثلاً: 5566" />
-            </div>
-            <div class="field">
-              <label>کردار (Role)</label>
-              <select id="newUserRole">
-                <option value="operator">Third-Party Operator (صرف انٹری بھیجے — ایڈمن منظور کرے)</option>
-                <option value="admin">Administrator (مکمل اختیار)</option>
-              </select>
-            </div>
-            <div class="field" style="display:flex;align-items:flex-end;">
-              <button type="button" class="action-btn btn-save-green" style="width:100%;" onclick="createAssignedUser()">➕ یوزر اور پاسورڈ بنائیں</button>
-            </div>
-          </div>
-
-          <div class="table-wrap" style="margin-bottom:14px;">
-            <table>
-              <thead>
-                <tr>
-                  <th>یوزر نام</th>
-                  <th>کردار (Role)</th>
-                  <th>پاسورڈ / PIN</th>
-                  <th class="text-right">عمل</th>
-                </tr>
-              </thead>
-              <tbody id="usersTableBody"></tbody>
-            </table>
-          </div>
-        </div>
+      <div class="form-group">
+        <label>PIN درج کریں</label>
+        <input type="password" id="rolePinInput" placeholder="PIN لکھیں" />
       </div>
-
-      <!-- Firebase Cloud Multi-Device Sync Config -->
-      <div class="card">
-        <h2 class="card-title">☁️ Firebase آٹو سنک سیٹ اپ (Laptop + Mobile + Multi-User Sync)</h2>
-        <p class="card-sub">اپنے Firebase پراجیکٹ کا Realtime Database URL (اور اختیاری API Key) یہاں محفوظ کریں تو لیپ ٹاپ، موبائل اور اسائن کردہ یوزرز کے درمیان خودکار سنک شروع ہو جائے گا۔</p>
-        <div class="form-grid">
-          <div class="field" style="grid-column:1/-1;">
-            <label>Firebase Realtime Database URL (مثلاً: https://your-project-default-rtdb.firebaseio.com)</label>
-            <input id="fbDbUrlInput" type="text" class="mono" placeholder="https://your-project-default-rtdb.firebaseio.com" />
-          </div>
-          <div class="field">
-            <label>Workspace ID (مشترکہ کھاتہ کوڈ)</label>
-            <input id="fbWorkspaceInput" type="text" class="mono" value="abbas_khata_main" />
-          </div>
-          <div class="field">
-            <label>Firebase Web API Key / Auth Secret (اختیاری)</label>
-            <input id="fbSecretInput" type="text" class="mono" placeholder="اختیاری..." />
-          </div>
-        </div>
-        <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;">
-          <button type="button" class="action-btn btn-save-blue" onclick="saveFirebaseSettings()">💾 Firebase کنفیگ محفوظ کریں و سنک چلائیں</button>
-          <button type="button" class="action-btn btn-outline" onclick="syncNowWithFirebase(true)">🔄 ابھی سنک کریں (Sync Now)</button>
-        </div>
-      </div>
-
-      <!-- Backup & Restore -->
-      <div class="card">
-        <h2 class="card-title">💾 ڈیٹا بیک اپ اور ریکوری (JSON Backup & Restore)</h2>
-        <p class="card-sub">مکمل COA، منظور شدہ انٹریاں، زیرِ منظوری قطار اور یوزرز سب ایک بیک اپ فائل میں محفوظ ہوتے ہیں۔</p>
-        <div style="display:flex;flex-wrap:wrap;gap:12px;">
-          <button type="button" class="action-btn btn-save-green" onclick="downloadBackupFile()">⬇️ مکمل بیک اپ ڈاؤن لوڈ کریں (JSON)</button>
-          <button type="button" class="action-btn btn-save-blue" onclick="document.getElementById('restoreFileInp').click()">⬆️ بیک اپ فائل واپس لوڈ کریں</button>
-          <input id="restoreFileInp" type="file" accept=".json" style="display:none;" onchange="restoreBackupFile(event)" />
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <div id="stickySaveBar" class="sticky-save-bar no-print show">
-    <div class="sticky-inner">
-      <div style="font-size:13.5px;font-weight:700;">
-        <span id="stickyModeText">💸 خرچہ درج ہو رہا ہے</span>
-      </div>
-      <div style="display:flex;gap:10px;align-items:center;">
-        <button type="button" id="stickyCoaBtn" class="action-btn btn-outline btn-sm" onclick="switchTab('coa')">➕ نیا COA کوڈ</button>
-        <button type="button" id="stickySaveBtn" class="action-btn btn-save-red" style="min-width:205px;" onclick="saveEntryRecord()">
-          💾 محفوظ کریں (Save)
-        </button>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeRoleModal()">بند کریں</button>
+        <button class="btn btn-primary" onclick="confirmRoleSwitch()">لاگ اِن کریں</button>
       </div>
     </div>
   </div>
 
   <script>
-    var STORAGE = {
-      COA: 'kb_master_coa_v6',
-      ENTRIES: 'kb_master_entries_v6',
-      PENDING: 'kb_master_pending_v6',
-      USERS: 'kb_master_users_v6',
-      ACTIVE_USER: 'kb_master_active_user_v6',
-      FB_CFG: 'kb_master_fb_cfg_v6'
+    const DEFAULT_FB_URL = "https://khata-book-abbas-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const DEFAULT_WORKSPACE = "abbas_khata_main";
+
+    const DEFAULT_STATE = {
+      updatedAt: 0,
+      coa: [
+        { code: "01-04-01-0001", name: "نقد کیش (Cash in Hand)", type: "cash" },
+        { code: "01-04-02-0001", name: "بینک اکاؤنٹ (Bank Account)", type: "cash" },
+        { code: "02-01-01-0001", name: "بجلی بل (WAPDA/LESCO)", type: "expense" },
+        { code: "02-01-02-0001", name: "گھر و کچن راشن", type: "expense" },
+        { code: "03-01-01-0001", name: "نیوندرا / آمدنی (Neundra / Income)", type: "income" }
+      ],
+      approved: [],
+      pending: [],
+      operators: [
+        { id: "op_samra", name: "Samra Abbas", pin: "1111" },
+        { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
+      ]
     };
 
-    function sortAccounts(list) {
-      return list.slice().sort(function(a, b) {
-        return String(a.code || '').localeCompare(String(b.code || ''));
-      });
+    let state = loadLocalState();
+    let config = loadConfig();
+    let session = loadSession();
+    let entryType = "expense";
+    let isSyncing = false;
+    let lastRemoteHash = "";
+
+    function cleanFbUrl(url) {
+      if (!url) return "";
+      return url.trim().replace(/\/:null$/i, "").replace(/:null$/i, "").replace(/\/+$/, "");
     }
 
-    function normalizeLevelName(a) {
-      var lvl = String((a && a.level) || '').trim();
-      if (lvl === 'Sub-Sub Head' || lvl === 'Detail') return 'Detail';
-      if (lvl === 'Sub Head') return 'Sub Head';
-      if (lvl === 'Main Head') return 'Main Head';
-      var c = String((a && a.code) || '');
-      if (c.length === 2 || /^\d{2}(-00){2,3}$/.test(c)) return 'Main Head';
-      if (c.length === 5 || /^\d{2}-\d{2}(-00){1,2}$/.test(c)) return 'Sub Head';
-      if (c.length === 8 || /^\d{2}-\d{2}-\d{2}-0{3,4}$/.test(c)) return 'Detail';
-      return 'Account';
-    }
-
-    function buildStarterCoaList() {
-      var rows = [
-        ['01', 'آمدنی و کیش/بینک (Income & Cash/Bank)', 'بڑا ہیڈ — آمدنی و کیش/بینک', 'Income', 'Main Head'],
-        ['01-01', 'تنخواہ و الاؤنس (Salary & Allowances)', 'ذیلی ہیڈ', 'Income', 'Sub Head'],
-        ['01-01-01', 'ماہانہ تنخواہ (Monthly Salary)', 'تفصیل / کیٹیگری', 'Income', 'Detail'],
-        ['01-01-01-0001', 'ماہانہ تنخواہ — محمد عباس طالب', 'اکاؤنٹ', 'Income', 'Account'],
-        ['01-04', 'کیش اور بینک کھاتے (Cash & Bank)', 'ذیلی ہیڈ', 'Income', 'Sub Head'],
-        ['01-04-01', 'نقد کیش و بینک والٹس', 'تفصیل / کیٹیگری', 'Income', 'Detail'],
-        ['01-04-01-0001', 'نقد کیش (Cash in Hand)', 'نقد بیلنس', 'Income', 'Account'],
-        ['01-04-01-0002', 'بینک کھاتہ (Bank Account)', 'بینک بیلنس', 'Income', 'Account'],
-        ['01-04-01-0003', 'جیز کیش / ایزی پیسہ', 'موبائل والٹ', 'Income', 'Account'],
-        ['02', 'اخراجات (Expenses)', 'بڑا ہیڈ — اخراجات', 'Expense', 'Main Head'],
-        ['02-01', 'بجلی، گیس و فون بلز (Utility Bills)', 'ذیلی ہیڈ', 'Expense', 'Sub Head'],
-        ['02-01-01', 'گھریلو یوٹیلیٹی بلز', 'تفصیل / کیٹیگری', 'Expense', 'Detail'],
-        ['02-01-01-0001', 'بجلی بل (WAPDA / LESCO)', 'اکاؤنٹ', 'Expense', 'Account']
-      ];
-      return sortAccounts(rows.map(function(r, idx) {
-        return { id: idx + 1, code: r[0], title: r[1], description: r[2], type: r[3], level: r[4], updatedAt: Date.now() };
-      }));
-    }
-
-    var idbHandle = null;
-    function initIndexedDBBackup(cb) {
-      if (!window.indexedDB) { if (cb) cb(); return; }
+    function loadConfig() {
       try {
-        var req = indexedDB.open('AbbasKhataPermanentDB', 3);
-        req.onupgradeneeded = function(e) {
-          var db = e.target.result;
-          if (!db.objectStoreNames.contains('vault')) db.createObjectStore('vault');
+        const saved = JSON.parse(localStorage.getItem("khata_fb_cfg") || "{}");
+        return {
+          fbUrl: cleanFbUrl(saved.fbUrl) || DEFAULT_FB_URL,
+          workspace: (saved.workspace || DEFAULT_WORKSPACE).trim()
         };
-        req.onsuccess = function(e) { idbHandle = e.target.result; if (cb) cb(); };
-        req.onerror = function() { if (cb) cb(); };
-      } catch (err) { if (cb) cb(); }
-    }
-
-    function savePersistent(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
-      if (idbHandle) {
-        try {
-          var tx = idbHandle.transaction('vault', 'readwrite');
-          tx.objectStore('vault').put(val, key);
-        } catch (err) {}
+      } catch (e) {
+        return { fbUrl: DEFAULT_FB_URL, workspace: DEFAULT_WORKSPACE };
       }
     }
 
-    function loadInitialData() {
-      var coa = null, entries = null, pending = null, users = null, activeUserId = null, fbCfg = null;
-      try { coa = JSON.parse(localStorage.getItem(STORAGE.COA)); } catch (e) {}
-      try { entries = JSON.parse(localStorage.getItem(STORAGE.ENTRIES)); } catch (e) {}
-      try { pending = JSON.parse(localStorage.getItem(STORAGE.PENDING)); } catch (e) {}
-      try { users = JSON.parse(localStorage.getItem(STORAGE.USERS)); } catch (e) {}
-      try { fbCfg = JSON.parse(localStorage.getItem(STORAGE.FB_CFG)); } catch (e) {}
-      activeUserId = localStorage.getItem(STORAGE.ACTIVE_USER) || 'admin_1';
-
-      if (!Array.isArray(coa)) {
-        coa = buildStarterCoaList();
-        savePersistent(STORAGE.COA, coa);
-      }
-      if (!Array.isArray(entries)) entries = [];
-      if (!Array.isArray(pending)) pending = [];
-      if (!Array.isArray(users) || !users.length) {
-        users = [
-          { id: 'admin_1', name: 'Muhammad Abbas (Admin)', role: 'admin', pass: localStorage.getItem('kb_master_pin_v4') || '1234' },
-          { id: 'op_1', name: 'Third-Party Operator 1', role: 'operator', pass: '2222' }
-        ];
-        savePersistent(STORAGE.USERS, users);
-      }
-      if (!fbCfg || typeof fbCfg !== 'object') {
-        fbCfg = { dbUrl: '', workspace: 'abbas_khata_main', secret: '' };
-      }
-      return { coa: coa, entries: entries, pending: pending, users: users, activeUserId: activeUserId, fbCfg: fbCfg };
+    function saveConfigToStorage() {
+      localStorage.setItem("khata_fb_cfg", JSON.stringify(config));
     }
 
-    var initData = loadInitialData();
-    var appState = {
-      accounts: initData.coa,
-      entries: initData.entries,
-      pending: initData.pending,
-      users: initData.users,
-      activeUserId: initData.activeUserId,
-      fbCfg: initData.fbCfg,
-      activeTab: 'entry',
-      entryKind: 'expense',
-      editingId: null,
-      pendingPinCallback: null
-    };
-
-    function getCurrentUser() {
-      var u = appState.users.find(function(x) { return x.id === appState.activeUserId; });
-      return u || appState.users[0];
-    }
-
-    function isAdmin() {
-      return getCurrentUser().role === 'admin';
-    }
-
-    function getAdminPass() {
-      var adm = appState.users.find(function(x) { return x.role === 'admin'; });
-      return adm ? adm.pass : '1234';
-    }
-
-    function formatMoney(v) {
-      var n = Math.round(Number(v) || 0);
-      return (n < 0 ? '-' : '') + 'PKR ' + Math.abs(n).toLocaleString('en-US');
-    }
-
-    function escapeStr(s) {
-      return String(s == null ? '' : s)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function showNotice(msg, isErr) {
-      var t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.background = isErr ? '#be123c' : '#064e3b';
-      t.classList.add('show');
-      setTimeout(function() { t.classList.remove('show'); }, 3400);
-    }
-
-    // ROLE & LOGIN SWITCHER
-    function openRoleSwitcher() {
-      var sel = document.getElementById('loginUserSelect');
-      sel.innerHTML = appState.users.map(function(u) {
-        var tag = u.role === 'admin' ? '👑 Admin' : '👤 Third-Party';
-        return '<option value="' + escapeStr(u.id) + '">' + tag + ' — ' + escapeStr(u.name) + '</option>';
-      }).join('');
-      sel.value = getCurrentUser().id;
-      document.getElementById('lockPinField').value = '';
-      document.getElementById('lockModal').classList.add('open');
-      setTimeout(function() { document.getElementById('lockPinField').focus(); }, 60);
-    }
-
-    function doUnlock() {
-      var uid = document.getElementById('loginUserSelect').value;
-      var pass = document.getElementById('lockPinField').value.trim();
-      var target = appState.users.find(function(u) { return u.id === uid; });
-      if (!target) return;
-      if (pass !== target.pass) {
-        return showNotice('❌ غلط پاسورڈ / PIN کوڈ!', true);
-      }
-      appState.activeUserId = target.id;
-      localStorage.setItem(STORAGE.ACTIVE_USER, target.id);
-      document.getElementById('lockModal').classList.remove('open');
-      showNotice('✓ خوش آمدید: ' + target.name);
-      refreshAllViews();
-    }
-
-    function askAdminPin(title, msg, cb) {
-      appState.pendingPinCallback = cb;
-      document.getElementById('pinModalTitle').textContent = title;
-      document.getElementById('pinModalMsg').textContent = msg;
-      document.getElementById('pinCheckField').value = '';
-      document.getElementById('pinModal').classList.add('open');
-      setTimeout(function() { document.getElementById('pinCheckField').focus(); }, 60);
-    }
-
-    function closePinModal() {
-      appState.pendingPinCallback = null;
-      document.getElementById('pinModal').classList.remove('open');
-    }
-
-    function confirmPinAction() {
-      var val = document.getElementById('pinCheckField').value.trim();
-      if (val !== getAdminPass()) {
-        return showNotice('❌ غلط ایڈمن PIN کوڈ!', true);
-      }
-      var fn = appState.pendingPinCallback;
-      closePinModal();
-      if (fn) fn();
-    }
-
-    // ADMIN USER CREATION & DELETION
-    function createAssignedUser() {
-      if (!isAdmin()) return showNotice('⚠️ صرف ایڈمن نئے یوزر بنا سکتا ہے', true);
-      var name = document.getElementById('newUserName').value.trim();
-      var pass = document.getElementById('newUserPass').value.trim();
-      var role = document.getElementById('newUserRole').value;
-      if (!name || pass.length < 4) {
-        return showNotice('⚠️ یوزر کا نام اور کم از کم 4 ہندسوں کا پاسورڈ لکھیں', true);
-      }
-      appState.users.push({
-        id: 'usr_' + Date.now(),
-        name: name,
-        role: role,
-        pass: pass
-      });
-      savePersistent(STORAGE.USERS, appState.users);
-      pushStateToFirebase();
-      document.getElementById('newUserName').value = '';
-      document.getElementById('newUserPass').value = '';
-      showNotice('✓ نیا یوزر (' + name + ') بنا دیا گیا!');
-      renderUsersTable();
-    }
-
-    function deleteAssignedUser(uid) {
-      if (!isAdmin()) return;
-      if (uid === 'admin_1') return showNotice('⚠️ بنیادی ایڈمن حذف نہیں ہو سکتا', true);
-      askAdminPin('یوزر حذف کریں', 'تصدیق کے لیے ایڈمن PIN لکھیں:', function() {
-        appState.users = appState.users.filter(function(u) { return u.id !== uid; });
-        savePersistent(STORAGE.USERS, appState.users);
-        pushStateToFirebase();
-        showNotice('✓ یوزر حذف ہو گیا');
-        renderUsersTable();
-      });
-    }
-
-    function renderUsersTable() {
-      var tbody = document.getElementById('usersTableBody');
-      if (!tbody) return;
-      tbody.innerHTML = appState.users.map(function(u) {
-        var chip = u.role === 'admin'
-          ? '<span class="role-chip-admin">👑 Administrator</span>'
-          : '<span class="role-chip-operator">👤 Third-Party Operator</span>';
-        var delBtn = (u.id === 'admin_1')
-          ? '<span style="font-size:12px;color:#64748b;">Primary Admin</span>'
-          : '<button type="button" class="action-btn btn-save-red btn-sm" onclick="deleteAssignedUser(\'' + escapeStr(u.id) + '\')">🗑️ حذف</button>';
-        return '<tr>' +
-          '<td><strong>' + escapeStr(u.name) + '</strong></td>' +
-          '<td>' + chip + '</td>' +
-          '<td class="mono">' + (isAdmin() ? escapeStr(u.pass) : '••••') + '</td>' +
-          '<td class="text-right">' + delBtn + '</td>' +
-        '</tr>';
-      }).join('');
-    }
-
-    // DUPLICATE / CONFLICT DETECTION FOR PENDING QUEUE
-    function detectDuplicateKeys() {
-      var counts = {};
-      var allItems = appState.pending.concat(appState.entries);
-      allItems.forEach(function(item) {
-        var sig = String(item.date || '') + '|' + String(item.accountCode || '') + '|' + String(Math.round(Number(item.amount) || 0));
-        counts[sig] = (counts[sig] || 0) + 1;
-      });
-      return counts;
-    }
-
-    function renderPendingQueueTab() {
-      var listEl = document.getElementById('pendingQueueList');
-      var dupBanner = document.getElementById('duplicateAlertBanner');
-      var sigCounts = detectDuplicateKeys();
-      var hasAnyConflict = false;
-
-      if (!appState.pending.length) {
-        dupBanner.style.display = 'none';
-        listEl.innerHTML = '<div style="padding:20px;text-align:center;color:#475569;font-weight:700;background:#f8fafc;border-radius:12px;border:1.5px dashed #cbd5e1;">اس وقت کوئی زیرِ منظوری (Pending) انٹری موجود نہیں ہے۔</div>';
-        return;
-      }
-
-      var accMap = {};
-      appState.accounts.forEach(function(a) { accMap[a.code] = a; });
-
-      listEl.innerHTML = appState.pending.map(function(item) {
-        var sig = String(item.date || '') + '|' + String(item.accountCode || '') + '|' + String(Math.round(Number(item.amount) || 0));
-        var isDup = (sigCounts[sig] || 0) > 1;
-        if (isDup) hasAnyConflict = true;
-        var acc = accMap[item.accountCode] || { code: item.accountCode, title: item.accountCode };
-        var isInc = item.kind === 'income';
-
-        var adminBtns = isAdmin()
-          ? '<button type="button" class="action-btn btn-save-green btn-sm" onclick="deployPendingItem(\'' + escapeStr(item.id) + '\')">✅ منظور و Deploy کریں</button> ' +
-            '<button type="button" class="action-btn btn-outline btn-sm" onclick="openEditPendingModal(\'' + escapeStr(item.id) + '\')">✏️ جائزہ / ترمیم</button> ' +
-            '<button type="button" class="action-btn btn-save-red btn-sm" onclick="removePendingItem(\'' + escapeStr(item.id) + '\')">🗑️ ریمو کریں</button>'
-          : '<span class="role-chip-operator">⏳ ایڈمن منظوری کا انتظار</span>';
-
-        return '<div class="pending-card ' + (isDup ? 'conflict-card' : '') + '">' +
-          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
-            '<div>' +
-              '<span class="mono" style="font-weight:800;color:#b45309;">' + escapeStr(item.id) + '</span> • ' +
-              '<strong>' + escapeStr(item.date) + '</strong> • ' +
-              '<strong>' + (isInc ? '💰 آمدنی' : '💸 خرچہ') + '</strong> • ' +
-              '<span class="role-chip-operator">👤 بھیجنے والا: ' + escapeStr(item.submittedBy || 'Third-Party') + '</span>' +
-              (isDup ? ' <span style="background:#be123c;color:#fff;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:800;">⚠️ ممکنہ ڈپلیکیٹ / ایک جیسی انٹری</span>' : '') +
-            '</div>' +
-            '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-              '<strong class="mono" style="font-size:17px;color:#0f172a;margin-right:6px;">' + formatMoney(item.amount) + '</strong>' +
-              adminBtns +
-            '</div>' +
-          '</div>' +
-          '<div style="margin-top:8px;font-size:13.5px;">' +
-            'کھاتہ: <span class="mono" style="font-weight:800;color:#047857;">[' + escapeStr(acc.code) + ']</span> <strong>' + escapeStr(acc.title) + '</strong>' +
-            (item.party ? ' • پارٹی: <strong>' + escapeStr(item.party) + '</strong>' : '') +
-            (item.note ? ' • تفصیل: ' + escapeStr(item.note) : '') +
-          '</div>' +
-        '</div>';
-      }).join('');
-
-      dupBanner.style.display = hasAnyConflict ? 'block' : 'none';
-    }
-
-    function deployPendingItem(pendId) {
-      if (!isAdmin()) return showNotice('⚠️ صرف ایڈمن انٹری Deploy کر سکتا ہے', true);
-      var idx = appState.pending.findIndex(function(x) { return x.id === pendId; });
-      if (idx === -1) return;
-      var item = appState.pending[idx];
-      var deployedEntry = {
-        id: item.id.replace('PEND-', 'ENT-'),
-        date: item.date,
-        kind: item.kind,
-        accountCode: item.accountCode,
-        walletCode: item.walletCode || '01-04-01-0001',
-        amount: item.amount,
-        party: item.party || '',
-        note: item.note || '',
-        submittedBy: item.submittedBy || 'Third-Party',
-        approvedBy: getCurrentUser().name,
-        approvedAt: new Date().toISOString()
-      };
-      appState.entries.unshift(deployedEntry);
-      appState.pending.splice(idx, 1);
-      savePersistent(STORAGE.ENTRIES, appState.entries);
-      savePersistent(STORAGE.PENDING, appState.pending);
-      pushStateToFirebase();
-      showNotice('✅ انٹری منظور ہو کر اصل کھاتے میں جڑ گئی!');
-      refreshAllViews();
-    }
-
-    function approveAllPendingEntries() {
-      if (!isAdmin()) return showNotice('⚠️ صرف ایڈمن منظور کر سکتا ہے', true);
-      if (!appState.pending.length) return showNotice('کوئی زیرِ منظوری انٹری نہیں ہے');
-      var sigCounts = detectDuplicateKeys();
-      var cleanItems = [];
-      var remainingConflicts = [];
-
-      appState.pending.forEach(function(item) {
-        var sig = String(item.date || '') + '|' + String(item.accountCode || '') + '|' + String(Math.round(Number(item.amount) || 0));
-        if ((sigCounts[sig] || 0) > 1) {
-          remainingConflicts.push(item);
-        } else {
-          cleanItems.push(item);
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem("khata_state_v2");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return Object.assign({}, DEFAULT_STATE, parsed);
         }
-      });
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
 
-      cleanItems.forEach(function(item) {
-        appState.entries.unshift({
-          id: item.id.replace('PEND-', 'ENT-'),
-          date: item.date,
-          kind: item.kind,
-          accountCode: item.accountCode,
-          walletCode: item.walletCode || '01-04-01-0001',
-          amount: item.amount,
-          party: item.party || '',
-          note: item.note || '',
-          submittedBy: item.submittedBy || 'Third-Party',
-          approvedBy: getCurrentUser().name,
-          approvedAt: new Date().toISOString()
+    function saveLocalState() {
+      localStorage.setItem("khata_state_v2", JSON.stringify(state));
+    }
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem("khata_session_v2");
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { role: "admin", id: "admin", name: "Muhammad Abbas (Admin)" };
+    }
+
+    function saveSession() {
+      localStorage.setItem("khata_session_v2", JSON.stringify(session));
+    }
+
+    function setSyncStatus(text, ok = true) {
+      const badge = document.getElementById("fbSyncBadge");
+      badge.textContent = text;
+      badge.style.background = ok ? "rgba(34,197,94,0.28)" : "rgba(239,68,68,0.35)";
+    }
+
+    function getEndpoint() {
+      const base = cleanFbUrl(config.fbUrl);
+      const ws = (config.workspace || DEFAULT_WORKSPACE).replace(/[^a-zA-Z0-9_-]/g, "_");
+      return `${base}/workspaces/${ws}.json`;
+    }
+
+    // Push local state immediately to Firebase (auto-called on every change)
+    async function pushToCloud() {
+      if (!config.fbUrl) return;
+      try {
+        isSyncing = true;
+        setSyncStatus("⏳ آٹو سنک ہو رہا ہے...", true);
+        state.updatedAt = Date.now();
+        saveLocalState();
+        const res = await fetch(getEndpoint(), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
         });
-      });
-
-      appState.pending = remainingConflicts;
-      savePersistent(STORAGE.ENTRIES, appState.entries);
-      savePersistent(STORAGE.PENDING, appState.pending);
-      pushStateToFirebase();
-
-      if (remainingConflicts.length) {
-        showNotice('✓ ' + cleanItems.length + ' انٹریاں Deploy ہو گئیں؛ ڈپلیکیٹ انٹریاں جائزے کے لیے روک لی گئیں', true);
-      } else {
-        showNotice('✅ تمام ' + cleanItems.length + ' انٹریاں منظور ہو کر کھاتے میں جڑ گئیں!');
-      }
-      refreshAllViews();
-    }
-
-    function removePendingItem(pendId) {
-      if (!isAdmin()) return showNotice('⚠️ صرف ایڈمن ریمو کر سکتا ہے', true);
-      appState.pending = appState.pending.filter(function(x) { return x.id !== pendId; });
-      savePersistent(STORAGE.PENDING, appState.pending);
-      pushStateToFirebase();
-      showNotice('🗑️ زیرِ منظوری انٹری ریمو کر دی گئی');
-      refreshAllViews();
-    }
-
-    function openEditPendingModal(pendId) {
-      if (!isAdmin()) return;
-      var item = appState.pending.find(function(x) { return x.id === pendId; });
-      if (!item) return;
-      document.getElementById('pendEditId').value = item.id;
-      document.getElementById('pendEditDate').value = item.date;
-      document.getElementById('pendEditKind').value = item.kind;
-      var accSel = document.getElementById('pendEditAcc');
-      accSel.innerHTML = sortAccounts(appState.accounts).filter(function(a) { return normalizeLevelName(a) === 'Account'; }).map(function(a) {
-        return '<option value="' + escapeStr(a.code) + '">[' + escapeStr(a.code) + '] ' + escapeStr(a.title) + '</option>';
-      }).join('');
-      accSel.value = item.accountCode;
-      document.getElementById('pendEditAmount').value = item.amount;
-      document.getElementById('pendEditParty').value = item.party || '';
-      document.getElementById('pendEditNote').value = item.note || '';
-      document.getElementById('editPendingModal').classList.add('open');
-    }
-
-    function closeEditPendingModal() {
-      document.getElementById('editPendingModal').classList.remove('open');
-    }
-
-    function applyPendingModalChanges() {
-      var id = document.getElementById('pendEditId').value;
-      var item = appState.pending.find(function(x) { return x.id === id; });
-      if (!item) return null;
-      item.date = document.getElementById('pendEditDate').value;
-      item.kind = document.getElementById('pendEditKind').value;
-      item.accountCode = document.getElementById('pendEditAcc').value;
-      item.amount = Math.max(0, Number(document.getElementById('pendEditAmount').value) || 0);
-      item.party = document.getElementById('pendEditParty').value.trim();
-      item.note = document.getElementById('pendEditNote').value.trim();
-      savePersistent(STORAGE.PENDING, appState.pending);
-      pushStateToFirebase();
-      return item;
-    }
-
-    function savePendingEditsOnly() {
-      applyPendingModalChanges();
-      closeEditPendingModal();
-      showNotice('✓ زیرِ منظوری انٹری اپڈیٹ ہو گئی');
-      refreshAllViews();
-    }
-
-    function saveAndDeployPendingItem() {
-      var item = applyPendingModalChanges();
-      closeEditPendingModal();
-      if (item) deployPendingItem(item.id);
-    }
-
-    function addDemoThirdPartyEntry() {
-      var d = new Date().toISOString().slice(0, 10);
-      appState.pending.unshift({
-        id: 'PEND-' + d.replace(/-/g, '') + '-' + String(Math.floor(100 + Math.random() * 900)),
-        date: d,
-        kind: 'expense',
-        accountCode: '02-01-01-0001',
-        walletCode: '01-04-01-0001',
-        amount: 3500,
-        party: 'WAPDA Office',
-        note: 'تھرڈ پارٹی آپریٹر کی طرف سے بھیجی گئی ٹیسٹ انٹری',
-        submittedBy: 'Third-Party Operator 1',
-        submittedAt: new Date().toISOString()
-      });
-      savePersistent(STORAGE.PENDING, appState.pending);
-      pushStateToFirebase();
-      showNotice('⏳ ٹیسٹ تھرڈ پارٹی انٹری منظوری قطار میں آ گئی!');
-      refreshAllViews();
-    }
-
-    // STEP-BY-STEP COA BUILDER LOGIC
-    function syncCoaBuilderSelectors() {
-      var lvl = document.getElementById('bLevel').value;
-      var mainSel = document.getElementById('bMainSelect');
-      var subSel = document.getElementById('bSubSelect');
-      var detSel = document.getElementById('bDetailSelect');
-
-      document.getElementById('bMainWrap').style.display = (lvl === 'Main Head') ? 'none' : 'block';
-      document.getElementById('bSubWrap').style.display = (lvl === 'Main Head' || lvl === 'Sub Head') ? 'none' : 'block';
-      document.getElementById('bDetailWrap').style.display = (lvl === 'Account') ? 'block' : 'none';
-
-      var mains = sortAccounts(appState.accounts).filter(function(a) { return normalizeLevelName(a) === 'Main Head'; });
-      var prevMain = mainSel.value;
-      if (mains.length) {
-        mainSel.innerHTML = mains.map(function(m) {
-          var prefix = String(m.code).slice(0, 2);
-          return '<option value="' + escapeStr(prefix) + '">[' + escapeStr(m.code) + '] ' + escapeStr(m.title) + '</option>';
-        }).join('');
-        if (prevMain && mains.some(function(m) { return String(m.code).slice(0, 2) === prevMain; })) {
-          mainSel.value = prevMain;
-        }
-      } else {
-        mainSel.innerHTML = '<option value="01">01 — پہلا Main Head بنائیں</option>';
-      }
-      onBuilderMainChange();
-    }
-
-    function onBuilderMainChange() {
-      var mPrefix = document.getElementById('bMainSelect').value || '01';
-      var subSel = document.getElementById('bSubSelect');
-      var subs = sortAccounts(appState.accounts).filter(function(a) {
-        return normalizeLevelName(a) === 'Sub Head' && String(a.code).indexOf(mPrefix + '-') === 0;
-      });
-      var prevSub = subSel.value;
-      if (subs.length) {
-        subSel.innerHTML = subs.map(function(s) {
-          var p = String(s.code).split('-').slice(0, 2).join('-');
-          return '<option value="' + escapeStr(p) + '">[' + escapeStr(s.code) + '] ' + escapeStr(s.title) + '</option>';
-        }).join('');
-        if (prevSub && subs.some(function(s) { return String(s.code).split('-').slice(0, 2).join('-') === prevSub; })) {
-          subSel.value = prevSub;
-        }
-      } else {
-        subSel.innerHTML = '<option value="' + mPrefix + '-01">' + mPrefix + '-01 — نیا Sub Head</option>';
-      }
-      onBuilderSubChange();
-    }
-
-    function onBuilderSubChange() {
-      var sPrefix = document.getElementById('bSubSelect').value || '01-01';
-      var detSel = document.getElementById('bDetailSelect');
-      var dets = sortAccounts(appState.accounts).filter(function(a) {
-        return normalizeLevelName(a) === 'Detail' && String(a.code).indexOf(sPrefix + '-') === 0;
-      });
-      var prevDet = detSel.value;
-      if (dets.length) {
-        detSel.innerHTML = dets.map(function(d) {
-          var p = String(d.code).split('-').slice(0, 3).join('-');
-          return '<option value="' + escapeStr(p) + '">[' + escapeStr(d.code) + '] ' + escapeStr(d.title) + '</option>';
-        }).join('');
-        if (prevDet && dets.some(function(d) { return String(d.code).split('-').slice(0, 3).join('-') === prevDet; })) {
-          detSel.value = prevDet;
-        }
-      } else {
-        detSel.innerHTML = '<option value="' + sPrefix + '-01">' + sPrefix + '-01 — نیا Sub-Sub Head</option>';
-      }
-      updateBuilderSuggestedCode();
-    }
-
-    function onBuilderLevelChange() { syncCoaBuilderSelectors(); }
-
-    function updateBuilderSuggestedCode() {
-      var lvl = document.getElementById('bLevel').value;
-      var mPrefix = document.getElementById('bMainSelect').value || '01';
-      var sPrefix = document.getElementById('bSubSelect').value || (mPrefix + '-01');
-      var dPrefix = document.getElementById('bDetailSelect').value || (sPrefix + '-01');
-
-      var used = {};
-      appState.accounts.forEach(function(a) { used[a.code] = true; });
-      var nextCode = '';
-
-      if (lvl === 'Main Head') {
-        for (var i = 1; i <= 99; i++) {
-          var c1 = String(i).padStart(2, '0');
-          if (!used[c1]) { nextCode = c1; break; }
-        }
-        document.getElementById('builderPreviewBadge').textContent = 'مرحلہ 1: Main Head → ' + nextCode;
-      } else if (lvl === 'Sub Head') {
-        for (var j = 1; j <= 99; j++) {
-          var c2 = mPrefix + '-' + String(j).padStart(2, '0');
-          if (!used[c2]) { nextCode = c2; break; }
-        }
-        document.getElementById('builderPreviewBadge').textContent = 'مرحلہ 2: ' + mPrefix + ' کے تحت Sub Head → ' + nextCode;
-      } else if (lvl === 'Detail') {
-        for (var k = 1; k <= 99; k++) {
-          var c3 = sPrefix + '-' + String(k).padStart(2, '0');
-          if (!used[c3]) { nextCode = c3; break; }
-        }
-        document.getElementById('builderPreviewBadge').textContent = 'مرحلہ 3: ' + sPrefix + ' کے تحت Detail → ' + nextCode;
-      } else {
-        for (var n = 1; n <= 9999; n++) {
-          var c4 = dPrefix + '-' + String(n).padStart(4, '0');
-          if (!used[c4]) { nextCode = c4; break; }
-        }
-        document.getElementById('builderPreviewBadge').textContent = 'مرحلہ 4: ' + dPrefix + ' کے تحت Account → ' + nextCode;
-      }
-      document.getElementById('bCodeInput').value = nextCode;
-    }
-
-    function addAccountFromBuilder() {
-      if (!isAdmin()) return showNotice('⚠️ صرف ایڈمن COA بنا سکتا ہے', true);
-      var lvl = document.getElementById('bLevel').value;
-      var code = document.getElementById('bCodeInput').value.trim();
-      var title = document.getElementById('bTitleInput').value.trim();
-      var desc = document.getElementById('bDescInput').value.trim();
-
-      if (!code || !title) return showNotice('⚠️ براہ کرم کوڈ اور نام دونوں لکھیں!', true);
-      if (appState.accounts.some(function(a) { return a.code === code; })) {
-        return showNotice('⚠️ کوڈ [' + code + '] پہلے سے موجود ہے!', true);
-      }
-
-      appState.accounts.push({
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        code: code,
-        title: title,
-        description: desc,
-        type: String(code).indexOf('01') === 0 ? 'Income' : 'Expense',
-        level: lvl,
-        updatedAt: Date.now()
-      });
-      appState.accounts = sortAccounts(appState.accounts);
-      savePersistent(STORAGE.COA, appState.accounts);
-      pushStateToFirebase();
-
-      document.getElementById('bTitleInput').value = '';
-      document.getElementById('bDescInput').value = '';
-      showNotice('✓ [' + code + '] ' + title + ' (' + lvl + ') شامل ہو گیا!');
-      refreshAllViews();
-      document.getElementById('bTitleInput').focus();
-    }
-
-    function openEditCoaModal(code) {
-      if (!isAdmin()) return;
-      var acc = appState.accounts.find(function(a) { return a.code === code; });
-      if (!acc) return;
-      askAdminPin('COA کوڈ میں ترمیم (' + code + ')', 'ترمیم کے لیے ایڈمن PIN لکھیں:', function() {
-        document.getElementById('editCoaOrigCode').value = acc.code;
-        document.getElementById('editCoaCodeInput').value = acc.code;
-        document.getElementById('editCoaLevelInput').value = normalizeLevelName(acc);
-        document.getElementById('editCoaTitleInput').value = acc.title || '';
-        document.getElementById('editCoaDescInput').value = acc.description || '';
-        document.getElementById('editCoaModal').classList.add('open');
-      });
-    }
-
-    function closeEditCoaModal() { document.getElementById('editCoaModal').classList.remove('open'); }
-
-    function saveEditedCoaAccount() {
-      var origCode = document.getElementById('editCoaOrigCode').value;
-      var newCode = document.getElementById('editCoaCodeInput').value.trim();
-      var newLevel = document.getElementById('editCoaLevelInput').value;
-      var newTitle = document.getElementById('editCoaTitleInput').value.trim();
-      var newDesc = document.getElementById('editCoaDescInput').value.trim();
-
-      if (!newCode || !newTitle) return showNotice('⚠️ کوڈ اور نام خالی نہ چھوڑیں!', true);
-      if (newCode !== origCode && appState.accounts.some(function(a) { return a.code === newCode; })) {
-        return showNotice('⚠️ یہ نیا کوڈ پہلے سے موجود ہے!', true);
-      }
-
-      appState.accounts = sortAccounts(appState.accounts.map(function(a) {
-        if (a.code === origCode) {
-          return { id: a.id, code: newCode, title: newTitle, description: newDesc, type: String(newCode).indexOf('01') === 0 ? 'Income' : 'Expense', level: newLevel, updatedAt: Date.now() };
-        }
-        return a;
-      }));
-
-      savePersistent(STORAGE.COA, appState.accounts);
-      pushStateToFirebase();
-      closeEditCoaModal();
-      showNotice('✓ کوڈ [' + newCode + '] اپڈیٹ ہو گیا!');
-      refreshAllViews();
-    }
-
-    function deleteCoaAccount(code) {
-      if (!isAdmin()) return;
-      askAdminPin('کوڈ حذف کریں (' + code + ')', 'کیا آپ واقعی کوڈ [' + code + '] حذف کرنا چاہتے ہیں؟ ایڈمن PIN لکھیں:', function() {
-        appState.accounts = appState.accounts.filter(function(a) { return a.code !== code; });
-        savePersistent(STORAGE.COA, appState.accounts);
-        pushStateToFirebase();
-        showNotice('✓ کوڈ [' + code + '] حذف کر دیا گیا!');
-        refreshAllViews();
-      });
-    }
-
-    function clearAllCoaAccounts() {
-      if (!isAdmin()) return;
-      askAdminPin('تمام COA ڈیلیٹ کریں', 'خبردار! اس سے Chart of Accounts خالی ہو جائے گا۔ ایڈمن PIN لکھیں:', function() {
-        appState.accounts = [];
-        savePersistent(STORAGE.COA, appState.accounts);
-        pushStateToFirebase();
-        showNotice('✓ تمام COA کوڈز صاف کر دیے گئے!');
-        refreshAllViews();
-      });
-    }
-
-    function restoreDefaultCoaWithConfirm() {
-      if (!isAdmin()) return;
-      askAdminPin('بنیادی COA ہیڈز بحال کریں', 'تصدیق کے لیے ایڈمن PIN لکھیں:', function() {
-        var existingMap = {};
-        appState.accounts.forEach(function(a) { existingMap[a.code] = a; });
-        buildStarterCoaList().forEach(function(s) {
-          if (!existingMap[s.code]) existingMap[s.code] = s;
-        });
-        appState.accounts = sortAccounts(Object.keys(existingMap).map(function(k) { return existingMap[k]; }));
-        savePersistent(STORAGE.COA, appState.accounts);
-        pushStateToFirebase();
-        showNotice('✓ بنیادی COA ہیڈز بحال ہو گئے!');
-        refreshAllViews();
-      });
-    }
-
-    // TAB SWITCHING & ENTRY LOGIC
-    function switchTab(tabId) {
-      appState.activeTab = tabId;
-      document.querySelectorAll('.tab-sec').forEach(function(sec) {
-        sec.style.display = (sec.id === 'sec-' + tabId) ? 'block' : 'none';
-      });
-      document.querySelectorAll('.tab-btn').forEach(function(btn) {
-        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
-      });
-      var stickyBar = document.getElementById('stickySaveBar');
-      if (stickyBar) stickyBar.classList.toggle('show', tabId === 'entry');
-      refreshAllViews();
-    }
-
-    function setEntryKind(kind) {
-      appState.entryKind = kind;
-      var btnExp = document.getElementById('modeBtnExp');
-      var btnInc = document.getElementById('modeBtnInc');
-      var btnNeu = document.getElementById('modeBtnNeu');
-      var inlineSave = document.getElementById('inlineSaveBtn');
-      var stickySave = document.getElementById('stickySaveBtn');
-      var stickyText = document.getElementById('stickyModeText');
-      var adm = isAdmin();
-
-      btnExp.className = 'action-btn btn-sm ' + (kind === 'expense' ? 'btn-save-red' : 'btn-outline');
-      btnInc.className = 'action-btn btn-sm ' + (kind === 'income' ? 'btn-save-green' : 'btn-outline');
-      btnNeu.className = 'action-btn btn-sm ' + (kind === 'neundra' ? 'btn-save-amber' : 'btn-outline');
-
-      var suffixText = adm ? 'محفوظ کریں' : 'ایڈمن منظوری کے لیے بھیجیں';
-
-      if (kind === 'income') {
-        document.getElementById('entWalletLabel').textContent = '2. کس کھاتے میں رقم آئی؟ (Received In)';
-        document.getElementById('entAccLabel').textContent = '3. آمدنی کا کھاتہ منتخب کریں';
-        inlineSave.className = 'action-btn btn-save-green';
-        inlineSave.textContent = appState.editingId ? '💾 آمدنی اپڈیٹ کریں' : ('💾 آمدنی ' + suffixText);
-        stickySave.className = 'action-btn btn-save-green';
-        stickySave.textContent = appState.editingId ? '💾 اپڈیٹ کریں' : ('💾 ' + suffixText);
-        stickyText.textContent = '💰 آمدنی درج ہو رہی ہے';
-        if (!appState.editingId) selectEntryAccount('01-01-01-0001');
-      } else if (kind === 'neundra') {
-        document.getElementById('entWalletLabel').textContent = '2. کیش / بینک کھاتہ (Cash/Bank)';
-        document.getElementById('entAccLabel').textContent = '3. نیوندرا کھاتہ چنیں';
-        inlineSave.className = 'action-btn btn-save-amber';
-        inlineSave.textContent = appState.editingId ? '💾 نیوندرا اپڈیٹ کریں' : ('💾 نیوندرا ' + suffixText);
-        stickySave.className = 'action-btn btn-save-amber';
-        stickySave.textContent = appState.editingId ? '💾 اپڈیٹ کریں' : ('💾 ' + suffixText);
-        stickyText.textContent = '🎁 نیوندرا انٹری ہو رہی ہے';
-        if (!appState.editingId) selectEntryAccount('02-01-01-0001');
-      } else {
-        document.getElementById('entWalletLabel').textContent = '2. کس کھاتے سے ادائیگی ہوئی؟ (Paid From)';
-        document.getElementById('entAccLabel').textContent = '3. خرچے کا کھاتہ چنیں';
-        inlineSave.className = 'action-btn btn-save-red';
-        inlineSave.textContent = appState.editingId ? '💾 خرچہ اپڈیٹ کریں' : ('💾 خرچہ ' + suffixText);
-        stickySave.className = 'action-btn btn-save-red';
-        stickySave.textContent = appState.editingId ? '💾 اپڈیٹ کریں' : ('💾 ' + suffixText);
-        stickyText.textContent = '💸 خرچہ درج ہو رہا ہے';
-        if (!appState.editingId) selectEntryAccount('02-01-01-0001');
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        lastRemoteHash = JSON.stringify(state);
+        setSyncStatus("☁️ Firebase Auto-Synced", true);
+        document.getElementById("lastSyncBadge").textContent = "⏱️ اپڈیٹ: " + new Date().toLocaleTimeString();
+      } catch (err) {
+        setSyncStatus("⚠️ آف لائن / سنک رکاوٹ", false);
+      } finally {
+        isSyncing = false;
       }
     }
 
-    function openAccountPicker() { filterAccountPicker(); }
-
-    function filterAccountPicker() {
-      var q = (document.getElementById('entAccSearch').value || '').trim().toLowerCase();
-      var drop = document.getElementById('entAccDropdown');
-      var kind = appState.entryKind;
-
-      var matches = appState.accounts.filter(function(a) {
-        if (normalizeLevelName(a) !== 'Account') return false;
-        if (String(a.code || '').indexOf('01-04-') === 0) return false;
-        if (!q) {
-          if (kind === 'income') return String(a.code || '').indexOf('01-') === 0;
-          return true;
-        }
-        return (a.code + ' ' + a.title + ' ' + (a.description || '')).toLowerCase().indexOf(q) !== -1;
-      });
-
-      var headerBar = '<div style="position:sticky;top:0;background:#0f172a;color:#fff;padding:8px 12px;font-size:12px;font-weight:800;display:flex;justify-content:space-between;align-items:center;z-index:2;">' +
-        '<span>دستیاب کھاتے: ' + matches.length + '</span>' +
-        (isAdmin() ? '<button type="button" onmousedown="switchTab(\'coa\')" style="background:#f59e0b;color:#000;border:none;padding:4px 10px;border-radius:6px;font-weight:800;cursor:pointer;">➕ نیا کوڈ بنائیں</button>' : '') +
-      '</div>';
-
-      if (!matches.length) {
-        drop.innerHTML = headerBar + '<div style="padding:12px;color:#be123c;font-weight:700;">کوئی کھاتہ نہیں ملا</div>';
-      } else {
-        drop.innerHTML = headerBar + matches.map(function(a) {
-          return '<div class="picker-item" onmousedown="selectEntryAccount(\'' + escapeStr(a.code) + '\')">' +
-            '<div><span class="mono" style="font-weight:800;color:#047857;">' + escapeStr(a.code) + '</span> — <strong>' + escapeStr(a.title) + '</strong></div>' +
-            '<span style="font-size:11px;background:#ecfdf5;color:#047857;padding:3px 8px;border-radius:6px;font-weight:800;">منتخب</span>' +
-          '</div>';
-        }).join('');
-      }
-      drop.classList.add('open');
-    }
-
-    function selectEntryAccount(code) {
-      var acc = appState.accounts.find(function(a) { return a.code === code; });
-      if (!acc) {
-        acc = appState.accounts.find(function(a) { return normalizeLevelName(a) === 'Account' && String(a.code).indexOf('01-04-') !== 0; });
-      }
-      if (!acc) {
-        document.getElementById('entAccCode').value = code || '';
-        document.getElementById('entSelectedChip').innerHTML = '<span>کوئی Account منتخب نہیں</span>';
-        return;
-      }
-      document.getElementById('entAccCode').value = acc.code;
-      document.getElementById('entAccSearch').value = '';
-      document.getElementById('entAccDropdown').classList.remove('open');
-      document.getElementById('entSelectedChip').innerHTML =
-        '<span>✓ منتخب شدہ کھاتہ: <span class="mono" style="color:#047857;">[' + escapeStr(acc.code) + ']</span> ' + escapeStr(acc.title) + '</span>' +
-        '<span style="font-size:12px;color:#475569;">' + escapeStr(acc.description || '') + '</span>';
-    }
-
-    document.addEventListener('click', function(e) {
-      if (!e.target.closest('.field')) {
-        var d = document.getElementById('entAccDropdown');
-        if (d) d.classList.remove('open');
-      }
-    });
-
-    function saveEntryRecord() {
-      var amt = Math.max(0, Number(document.getElementById('entAmount').value) || 0);
-      if (amt <= 0) {
-        document.getElementById('entAmount').focus();
-        return showNotice('⚠️ براہ کرم پہلے رقم (Amount) لکھیں!', true);
-      }
-      var accCode = document.getElementById('entAccCode').value;
-      if (!accCode) return showNotice('⚠️ پہلے کھاتہ منتخب کریں!', true);
-
-      var walletCode = document.getElementById('entWallet').value;
-      var dateVal = document.getElementById('entDate').value || new Date().toISOString().slice(0, 10);
-      var partyVal = document.getElementById('entParty').value.trim();
-      var noteVal = document.getElementById('entNote').value.trim();
-      var curUser = getCurrentUser();
-
-      var effectiveKind = appState.entryKind;
-      if (effectiveKind === 'neundra') {
-        effectiveKind = (String(accCode).indexOf('01-') === 0) ? 'income' : 'expense';
-      }
-
-      if (!isAdmin()) {
-        // Third-Party Operator: Always send to Admin Approval Queue first
-        var pendId = 'PEND-' + dateVal.replace(/-/g, '') + '-' + String(appState.pending.length + 1).padStart(4, '0');
-        appState.pending.unshift({
-          id: pendId,
-          date: dateVal,
-          kind: effectiveKind,
-          accountCode: accCode,
-          walletCode: walletCode,
-          amount: amt,
-          party: partyVal,
-          note: noteVal,
-          submittedBy: curUser.name,
-          submittedAt: new Date().toISOString()
-        });
-        savePersistent(STORAGE.PENDING, appState.pending);
-        pushStateToFirebase();
-        showNotice('⏳ انٹری (' + pendId + ') ایڈمن کی منظوری قطار میں بھیج دی گئی!');
-      } else if (appState.editingId) {
-        var idx = appState.entries.findIndex(function(item) { return item.id === appState.editingId; });
-        if (idx !== -1) {
-          appState.entries[idx] = {
-            id: appState.editingId,
-            date: dateVal,
-            kind: effectiveKind,
-            accountCode: accCode,
-            walletCode: walletCode,
-            amount: amt,
-            party: partyVal,
-            note: noteVal,
-            submittedBy: curUser.name,
-            approvedBy: curUser.name
-          };
-        }
-        savePersistent(STORAGE.ENTRIES, appState.entries);
-        pushStateToFirebase();
-        showNotice('✓ انٹری اپڈیٹ ہو گئی!');
-        cancelEditEntry(true);
-      } else {
-        var newId = 'ENT-' + dateVal.replace(/-/g, '') + '-' + String(appState.entries.length + 1).padStart(4, '0');
-        appState.entries.unshift({
-          id: newId,
-          date: dateVal,
-          kind: effectiveKind,
-          accountCode: accCode,
-          walletCode: walletCode,
-          amount: amt,
-          party: partyVal,
-          note: noteVal,
-          submittedBy: curUser.name,
-          approvedBy: curUser.name
-        });
-        savePersistent(STORAGE.ENTRIES, appState.entries);
-        pushStateToFirebase();
-        showNotice('✓ انٹری (' + newId + ') کھاتے میں محفوظ ہو گئی!');
-      }
-
-      document.getElementById('entAmount').value = '';
-      document.getElementById('entParty').value = '';
-      document.getElementById('entNote').value = '';
-      refreshAllViews();
-    }
-
-    function startEditEntry(entryId) {
-      if (!isAdmin()) return showNotice('⚠️ صرف ایڈمن منظور شدہ انٹری میں ترمیم کر سکتا ہے', true);
-      var item = appState.entries.find(function(x) { return x.id === entryId; });
-      if (!item) return;
-      askAdminPin('انٹری میں ترمیم (' + entryId + ')', 'ترمیم کے لیے ایڈمن PIN لکھیں:', function() {
-        appState.editingId = item.id;
-        switchTab('entry');
-        setEntryKind(item.kind === 'income' ? 'income' : 'expense');
-        document.getElementById('entDate').value = item.date;
-        document.getElementById('entWallet').value = item.walletCode || '01-04-01-0001';
-        selectEntryAccount(item.accountCode);
-        document.getElementById('entAmount').value = item.amount;
-        document.getElementById('entParty').value = item.party || '';
-        document.getElementById('entNote').value = item.note || '';
-        document.getElementById('editBanner').style.display = 'flex';
-        document.getElementById('editBannerText').textContent = '✏️ آپ انٹری ' + item.id + ' میں ترمیم کر رہے ہیں';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    }
-
-    function cancelEditEntry(silent) {
-      appState.editingId = null;
-      document.getElementById('editBanner').style.display = 'none';
-      setEntryKind(appState.entryKind);
-      if (!silent) showNotice('ترمیم منسوخ کر دی گئی');
-    }
-
-    function deleteEntryItem(entryId) {
-      if (!isAdmin()) return showNotice('⚠️ صرف ایڈمن حذف کر سکتا ہے', true);
-      askAdminPin('انٹری حذف کریں (' + entryId + ')', 'حذف کرنے کے لیے ایڈمن PIN لکھیں:', function() {
-        appState.entries = appState.entries.filter(function(x) { return x.id !== entryId; });
-        savePersistent(STORAGE.ENTRIES, appState.entries);
-        pushStateToFirebase();
-        showNotice('✓ انٹری حذف ہو گئی!');
-        refreshAllViews();
-      });
-    }
-
-    function calculateTotals() {
-      var cashBal = 0, totalInc = 0, totalExp = 0, accBalances = {};
-      appState.entries.forEach(function(e) {
-        var amt = Number(e.amount) || 0;
-        if (e.kind === 'income') { cashBal += amt; totalInc += amt; }
-        else { cashBal -= amt; totalExp += amt; }
-        accBalances[e.accountCode] = (accBalances[e.accountCode] || 0) + amt;
-        if (e.walletCode) {
-          accBalances[e.walletCode] = (accBalances[e.walletCode] || 0) + (e.kind === 'income' ? amt : -amt);
-        }
-      });
-      return { cashBal: cashBal, totalInc: totalInc, totalExp: totalExp, accBalances: accBalances };
-    }
-
-    function resetCoaSearch() {
-      document.getElementById('coaFindInput').value = '';
-      document.getElementById('coaLevelSelect').value = 'ALL';
-      renderCoaListTab();
-    }
-
-    function renderCoaListTab() {
-      var q = (document.getElementById('coaFindInput').value || '').trim().toLowerCase();
-      var lvlF = document.getElementById('coaLevelSelect').value;
-      var totals = calculateTotals();
-      var adm = isAdmin();
-
-      var filtered = sortAccounts(appState.accounts).filter(function(a) {
-        var normLvl = normalizeLevelName(a);
-        if (lvlF !== 'ALL' && normLvl !== lvlF) return false;
-        if (q) {
-          var text = (a.code + ' ' + a.title + ' ' + (a.description || '') + ' ' + normLvl).toLowerCase();
-          if (text.indexOf(q) === -1) return false;
-        }
-        return true;
-      });
-
-      document.getElementById('coaMatchCount').textContent = filtered.length + ' / ' + appState.accounts.length;
-      var tbody = document.getElementById('coaTableRows');
-      if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:18px;font-weight:700;color:#475569;">کوئی COA کوڈ موجود نہیں ہے</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(function(a, idx) {
-        var normLvl = normalizeLevelName(a);
-        var cls = normLvl === 'Main Head' ? 'row-main' : (normLvl === 'Sub Head' ? 'row-sub' : (normLvl === 'Detail' ? 'row-detail' : ''));
-        var bal = totals.accBalances[a.code] || 0;
-        var useBtn = (normLvl === 'Account')
-          ? '<button type="button" class="action-btn btn-save-green btn-sm" onclick="useCodeFromCoaTab(\'' + escapeStr(a.code) + '\')">✍️ انٹری</button> '
-          : '';
-        var admBtns = adm
-          ? '<button type="button" class="action-btn btn-outline btn-sm" onclick="openEditCoaModal(\'' + escapeStr(a.code) + '\')">✏️ ترمیم</button> ' +
-            '<button type="button" class="action-btn btn-save-red btn-sm" onclick="deleteCoaAccount(\'' + escapeStr(a.code) + '\')">🗑️ حذف</button>'
-          : '';
-        return '<tr class="' + cls + '">' +
-          '<td class="mono">' + (idx + 1) + '</td>' +
-          '<td class="mono" style="font-weight:800;color:#047857;">' + escapeStr(a.code) + '</td>' +
-          '<td><strong>' + escapeStr(a.title) + '</strong>' + (a.description ? '<div style="font-size:12px;color:#475569;">' + escapeStr(a.description) + '</div>' : '') + '</td>' +
-          '<td>' + escapeStr(normLvl) + '</td>' +
-          '<td class="text-right mono" style="font-weight:800;">' + formatMoney(bal) + '</td>' +
-          '<td class="text-right" style="white-space:nowrap;">' + useBtn + admBtns + '</td>' +
-        '</tr>';
-      }).join('');
-    }
-
-    function useCodeFromCoaTab(code) {
-      switchTab('entry');
-      if (String(code).indexOf('01-') === 0 && String(code).indexOf('01-04-') !== 0) setEntryKind('income');
-      else setEntryKind('expense');
-      selectEntryAccount(code);
-      document.getElementById('entAmount').focus();
-    }
-
-    function renderSavedEntriesTab() {
-      var q = (document.getElementById('ledgerFindInput').value || '').trim().toLowerCase();
-      var accMap = {};
-      appState.accounts.forEach(function(a) { accMap[a.code] = a; });
-      var adm = isAdmin();
-
-      var filtered = appState.entries.filter(function(e) {
-        if (!q) return true;
-        var acc = accMap[e.accountCode] || {};
-        var blob = (e.id + ' ' + e.date + ' ' + e.accountCode + ' ' + (acc.title || '') + ' ' + (e.party || '') + ' ' + (e.note || '')).toLowerCase();
-        return blob.indexOf(q) !== -1;
-      });
-
-      document.getElementById('savedCountLbl').textContent = filtered.length;
-      var box = document.getElementById('savedEntriesList');
-      if (!filtered.length) {
-        box.innerHTML = '<p style="color:#475569;font-weight:700;">ابھی کوئی منظور شدہ انٹری موجود نہیں ہے۔</p>';
-        return;
-      }
-
-      box.innerHTML = filtered.map(function(e) {
-        var acc = accMap[e.accountCode] || { code: e.accountCode, title: e.accountCode };
-        var isInc = e.kind === 'income';
-        var borderClr = isInc ? '#047857' : '#be123c';
-        var admBtns = adm
-          ? '<button type="button" class="action-btn btn-outline btn-sm" onclick="startEditEntry(\'' + escapeStr(e.id) + '\')">✏️ ترمیم</button>' +
-            '<button type="button" class="action-btn btn-save-red btn-sm" onclick="deleteEntryItem(\'' + escapeStr(e.id) + '\')">🗑️ حذف</button>'
-          : '';
-        return '<div class="vch-card" style="border-left-color:' + borderClr + ';">' +
-          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
-            '<div><span class="mono" style="font-weight:800;color:' + borderClr + ';">' + escapeStr(e.id) + '</span> • <strong>' + escapeStr(e.date) + '</strong> • <strong>' + (isInc ? '💰 آمدنی' : '💸 خرچہ') + '</strong>' +
-            (e.submittedBy ? ' • <span style="font-size:12px;color:#475569;">انٹری: ' + escapeStr(e.submittedBy) + '</span>' : '') + '</div>' +
-            '<div style="display:flex;align-items:center;gap:8px;">' +
-              '<strong class="mono" style="font-size:16px;color:' + borderClr + ';">' + formatMoney(e.amount) + '</strong>' +
-              admBtns +
-            '</div>' +
-          '</div>' +
-          '<div style="margin-top:6px;font-size:13.5px;">کھاتہ: <span class="mono" style="font-weight:800;">[' + escapeStr(acc.code) + ']</span> <strong>' + escapeStr(acc.title) + '</strong>' +
-          (e.party ? ' • شخص: <strong>' + escapeStr(e.party) + '</strong>' : '') +
-          (e.note ? ' • تفصیل: ' + escapeStr(e.note) : '') + '</div>' +
-        '</div>';
-      }).join('');
-    }
-
-    function renderReportView() {
-      var kind = document.getElementById('reportKindSelect').value;
-      var accBox = document.getElementById('repAccBox');
-      var accSel = document.getElementById('repAccSelect');
-      var paper = document.getElementById('reportPaper');
-      var accMap = {};
-      appState.accounts.forEach(function(a) { accMap[a.code] = a; });
-
-      var header = '<div style="border-bottom:2px solid #047857;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;">' +
-        '<div><strong style="font-size:17px;color:#047857;">محمد عباس طالب — کھاتہ بک رپورٹ</strong></div>' +
-        '<div class="mono" style="font-weight:800;">منظور شدہ انٹریاں: ' + appState.entries.length + '</div></div>';
-
-      if (kind === 'account') {
-        accBox.style.display = 'block';
-        var prev = accSel.value;
-        accSel.innerHTML = sortAccounts(appState.accounts).filter(function(a) { return normalizeLevelName(a) === 'Account'; }).map(function(a) {
-          return '<option value="' + escapeStr(a.code) + '">[' + escapeStr(a.code) + '] ' + escapeStr(a.title) + '</option>';
-        }).join('');
-        if (prev) accSel.value = prev;
-        var chosen = accSel.value;
-        var chosenObj = accMap[chosen] || { code: chosen, title: chosen };
-        var list = appState.entries.filter(function(e) { return e.accountCode === chosen || e.walletCode === chosen; });
-        var total = 0;
-        var rows = list.map(function(e) {
-          total += Number(e.amount) || 0;
-          return '<tr><td>' + escapeStr(e.date) + '</td><td class="mono">' + escapeStr(e.id) + '</td><td>' + escapeStr(e.party || '-') + '</td><td>' + escapeStr(e.note || '-') + '</td><td class="text-right mono">' + formatMoney(e.amount) + '</td></tr>';
-        }).join('');
-        paper.innerHTML = header + '<h3 style="margin-bottom:10px;">کھاتہ لیجر: [' + escapeStr(chosenObj.code) + '] ' + escapeStr(chosenObj.title) + '</h3>' +
-          '<div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>نمبر</th><th>شخص</th><th>تفصیل</th><th class="text-right">رقم</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5">کوئی انٹری نہیں۔</td></tr>') + '</tbody>' +
-          '<tfoot><tr style="background:#ecfdf5;font-weight:800;"><td colspan="4">کل میزان</td><td class="text-right mono">' + formatMoney(total) + '</td></tr></tfoot></table></div>';
-      } else if (kind === 'daybook') {
-        accBox.style.display = 'none';
-        var dRows = appState.entries.map(function(e) {
-          var acc = accMap[e.accountCode] || { title: e.accountCode };
-          return '<tr><td>' + escapeStr(e.date) + '</td><td class="mono">' + escapeStr(e.id) + '</td><td>' + (e.kind === 'income' ? 'آمدنی' : 'خرچہ') + '</td><td>[' + escapeStr(e.accountCode) + '] ' + escapeStr(acc.title) + '</td><td class="text-right mono">' + formatMoney(e.amount) + '</td></tr>';
-        }).join('');
-        paper.innerHTML = header + '<h3 style="margin-bottom:10px;">مکمل روزنامچہ (Daybook)</h3>' +
-          '<div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>نمبر</th><th>قسم</th><th>کھاتہ</th><th class="text-right">رقم</th></tr></thead><tbody>' + (dRows || '<tr><td colspan="5">کوئی انٹری نہیں۔</td></tr>') + '</tbody></table></div>';
-      } else if (kind === 'coa') {
-        accBox.style.display = 'none';
-        var cRows = sortAccounts(appState.accounts).map(function(a, i) {
-          return '<tr><td class="mono">' + (i + 1) + '</td><td class="mono">' + escapeStr(a.code) + '</td><td>' + escapeStr(a.title) + '</td><td>' + escapeStr(normalizeLevelName(a)) + '</td></tr>';
-        }).join('');
-        paper.innerHTML = header + '<h3 style="margin-bottom:10px;">مکمل کوڈ لسٹ (' + appState.accounts.length + ')</h3>' +
-          '<div class="table-wrap"><table><thead><tr><th>#</th><th>کوڈ</th><th>کھاتے کا نام</th><th>درجہ</th></tr></thead><tbody>' + cRows + '</tbody></table></div>';
-      } else {
-        accBox.style.display = 'none';
-        var mains = sortAccounts(appState.accounts).filter(function(a) { return normalizeLevelName(a) === 'Main Head'; });
-        var headSums = {};
-        appState.entries.forEach(function(e) {
-          var h = String(e.accountCode || '').slice(0, 2);
-          headSums[h] = (headSums[h] || 0) + (Number(e.amount) || 0);
-        });
-        var hRows = mains.map(function(m) {
-          var prefix = String(m.code).slice(0, 2);
-          return '<tr><td class="mono">' + escapeStr(m.code) + '</td><td>' + escapeStr(m.title) + '</td><td class="text-right mono">' + formatMoney(headSums[prefix] || 0) + '</td></tr>';
-        }).join('');
-        paper.innerHTML = header + '<h3 style="margin-bottom:10px;">بڑے ہیڈز کا خلاصہ (Main Heads Summary)</h3>' +
-          '<div class="table-wrap"><table><thead><tr><th>کوڈ</th><th>بڑا ہیڈ</th><th class="text-right">کل رقم</th></tr></thead><tbody>' + (hRows || '<tr><td colspan="3">کوئی Main Head موجود نہیں۔</td></tr>') + '</tbody></table></div>';
-      }
-    }
-
-    // FIREBASE REST REALTIME SYNC ENGINE (Works Offline + Auto-Syncs When Online)
-    function saveFirebaseSettings() {
-      if (!isAdmin()) return showNotice('⚠️ صرف ایڈمن Firebase کنفیگ تبدیل کر سکتا ہے', true);
-      var url = document.getElementById('fbDbUrlInput').value.trim().replace(/\/+$/, '');
-      var ws = document.getElementById('fbWorkspaceInput').value.trim() || 'abbas_khata_main';
-      var sec = document.getElementById('fbSecretInput').value.trim();
-      appState.fbCfg = { dbUrl: url, workspace: ws, secret: sec };
-      savePersistent(STORAGE.FB_CFG, appState.fbCfg);
-      showNotice('✓ Firebase کنفیگ محفوظ ہو گئی!');
-      syncNowWithFirebase(true);
-    }
-
-    function getFirebaseEndpoint() {
-      if (!appState.fbCfg || !appState.fbCfg.dbUrl) return null;
-      var base = appState.fbCfg.dbUrl.replace(/\/+$/, '');
-      var ws = encodeURIComponent(appState.fbCfg.workspace || 'abbas_khata_main');
-      var authQ = appState.fbCfg.secret ? ('?auth=' + encodeURIComponent(appState.fbCfg.secret)) : '';
-      return base + '/workspaces/' + ws + '.json' + authQ;
-    }
-
-    function pushStateToFirebase() {
-      var endpoint = getFirebaseEndpoint();
-      if (!endpoint || !navigator.onLine) return;
-      var payload = {
-        accounts: appState.accounts,
-        entries: appState.entries,
-        pending: appState.pending,
-        users: appState.users,
-        syncedAt: new Date().toISOString()
-      };
-      fetch(endpoint, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }).then(function(r) {
-        if (r.ok) {
-          document.getElementById('fbSyncBadge').textContent = '☁️ Firebase Synced';
-        }
-      }).catch(function() {
-        document.getElementById('fbSyncBadge').textContent = '💾 Offline (Queued)';
-      });
-    }
-
-    function syncNowWithFirebase(manual) {
-      var endpoint = getFirebaseEndpoint();
-      if (!endpoint) {
-        document.getElementById('fbSyncBadge').textContent = '💾 Local Offline Mode';
-        if (manual) showNotice('ℹ️ پہلے Firebase Database URL درج کر کے محفوظ کریں');
-        return;
-      }
-      if (!navigator.onLine) {
-        document.getElementById('fbSyncBadge').textContent = '💾 Offline Mode';
-        if (manual) showNotice('⚠️ انٹرنیٹ بند ہے — آن لائن ہوتے ہی آٹو سنک ہو جائے گا', true);
-        return;
-      }
-      fetch(endpoint).then(function(r) { return r.json(); }).then(function(cloud) {
-        if (!cloud || typeof cloud !== 'object') {
-          pushStateToFirebase();
-          if (manual) showNotice('☁️ مقامی ڈیٹا پہلی بار Firebase پر اپلوڈ ہو گیا!');
+    // Pull latest state automatically for BOTH Admin and Third-Party Operators
+    async function pullFromCloud(forceOverwrite = false) {
+      if (!config.fbUrl || isSyncing) return;
+      try {
+        const res = await fetch(getEndpoint() + "?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const remote = await res.json();
+        if (!remote) {
+          // Initialize cloud if empty
+          await pushToCloud();
           return;
         }
-        // Merge COA by code
-        if (Array.isArray(cloud.accounts) && cloud.accounts.length) {
-          var coaMap = {};
-          cloud.accounts.forEach(function(a) { coaMap[a.code] = a; });
-          appState.accounts.forEach(function(a) {
-            if (!coaMap[a.code] || (a.updatedAt || 0) > (coaMap[a.code].updatedAt || 0)) {
-              coaMap[a.code] = a;
+        const remoteStr = JSON.stringify(remote);
+        if (remoteStr !== lastRemoteHash) {
+          // Merge safely so pending items submitted offline aren't lost
+          const localPendingIds = new Set((remote.pending || []).map(x => x.id));
+          const unsyncedLocalPending = (state.pending || []).filter(x => !localPendingIds.has(x.id) && x._unsynced);
+
+          if (forceOverwrite || (remote.updatedAt || 0) >= (state.updatedAt || 0)) {
+            state = Object.assign({}, DEFAULT_STATE, remote);
+            if (unsyncedLocalPending.length > 0) {
+              state.pending = [...state.pending, ...unsyncedLocalPending];
+              saveLocalState();
+              await pushToCloud();
+            } else {
+              saveLocalState();
             }
-          });
-          appState.accounts = sortAccounts(Object.keys(coaMap).map(function(k) { return coaMap[k]; }));
-          savePersistent(STORAGE.COA, appState.accounts);
+          }
+          lastRemoteHash = JSON.stringify(state);
+          renderAll();
         }
-        // Merge Approved Entries by ID
-        if (Array.isArray(cloud.entries)) {
-          var entMap = {};
-          cloud.entries.forEach(function(e) { entMap[e.id] = e; });
-          appState.entries.forEach(function(e) { entMap[e.id] = e; });
-          appState.entries = Object.keys(entMap).map(function(k) { return entMap[k]; });
-          savePersistent(STORAGE.ENTRIES, appState.entries);
-        }
-        // Merge Pending Queue by ID
-        if (Array.isArray(cloud.pending)) {
-          var pendMap = {};
-          cloud.pending.forEach(function(p) { pendMap[p.id] = p; });
-          appState.pending.forEach(function(p) { pendMap[p.id] = p; });
-          appState.pending = Object.keys(pendMap).map(function(k) { return pendMap[k]; });
-          savePersistent(STORAGE.PENDING, appState.pending);
-        }
-        if (Array.isArray(cloud.users) && cloud.users.length) {
-          appState.users = cloud.users;
-          savePersistent(STORAGE.USERS, appState.users);
-        }
-        pushStateToFirebase();
-        document.getElementById('fbSyncBadge').textContent = '☁️ Firebase Synced';
-        if (manual) showNotice('✅ Firebase کے ساتھ تمام ڈیٹا ہم آہنگ ہو گیا!');
-        refreshAllViews();
-      }).catch(function() {
-        document.getElementById('fbSyncBadge').textContent = '⚠️ Sync Retry Pending';
-        if (manual) showNotice('❌ Firebase کنکشن چیک کریں', true);
-      });
+        setSyncStatus("☁️ Firebase Auto-Synced", true);
+        document.getElementById("lastSyncBadge").textContent = "⏱️ لائیو: " + new Date().toLocaleTimeString();
+      } catch (err) {
+        setSyncStatus("⚠️ آف لائن موڈ", false);
+      }
     }
 
-    window.addEventListener('online', function() { syncNowWithFirebase(false); });
-    window.addEventListener('offline', function() {
-      document.getElementById('fbSyncBadge').textContent = '💾 Offline Mode';
+    async function manualSyncNow() {
+      await pullFromCloud(true);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".nav-card").forEach(el => {
+        el.classList.toggle("active", el.dataset.tab === tab);
+      });
+      document.querySelectorAll(".panel").forEach(el => {
+        el.classList.toggle("active", el.id === "panel-" + tab);
+      });
+      renderAll();
+    }
+
+    function setEntryType(type) {
+      entryType = type;
+      document.getElementById("btnTypeExpense").className = "type-btn" + (type === "expense" ? " active-expense" : "");
+      document.getElementById("btnTypeIncome").className = "type-btn" + (type === "income" ? " active-income" : "");
+      populateAccountDropdowns();
+    }
+
+    function populateAccountDropdowns() {
+      const cashSel = document.getElementById("entryCashAccount");
+      const accSel = document.getElementById("entryAccount");
+      const cashList = state.coa.filter(a => a.type === "cash");
+      const accList = state.coa.filter(a => a.type === entryType);
+
+      cashSel.innerHTML = cashList.map(a => `<option value="${a.code}">${a.code} - ${a.name}</option>`).join("");
+      accSel.innerHTML = accList.map(a => `<option value="${a.code}">${a.code} - ${a.name}</option>`).join("");
+    }
+
+    async function saveEntry() {
+      const date = document.getElementById("entryDate").value || new Date().toISOString().slice(0, 10);
+      const cashCode = document.getElementById("entryCashAccount").value;
+      const accCode = document.getElementById("entryAccount").value;
+      const amount = parseFloat(document.getElementById("entryAmount").value);
+      const party = document.getElementById("entryParty").value.trim();
+      const desc = document.getElementById("entryDesc").value.trim();
+
+      if (!amount || amount <= 0) {
+        alert("براہ کرم درست رقم درج کریں۔");
+        return;
+      }
+
+      const accObj = state.coa.find(a => a.code === accCode) || { code: accCode, name: accCode };
+      const cashObj = state.coa.find(a => a.code === cashCode) || { code: cashCode, name: cashCode };
+
+      const record = {
+        id: "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        date,
+        type: entryType,
+        cashCode,
+        cashName: cashObj.name,
+        accCode,
+        accName: accObj.name,
+        amount,
+        party,
+        desc,
+        enteredBy: session.name,
+        enteredRole: session.role,
+        createdAt: new Date().toISOString()
+      };
+
+      if (session.role === "admin") {
+        state.approved.unshift(record);
+      } else {
+        record._unsynced = true;
+        state.pending.unshift(record);
+      }
+
+      document.getElementById("entryAmount").value = "";
+      document.getElementById("entryParty").value = "";
+      document.getElementById("entryDesc").value = "";
+
+      saveLocalState();
+      renderAll();
+      await pushToCloud();
+      if (record._unsynced) {
+        delete record._unsynced;
+        saveLocalState();
+      }
+      alert(session.role === "admin"
+        ? "✅ انٹری منظور شدہ کھاتے میں محفوظ اور خودکار سنک ہو گئی!"
+        : "📤 انٹری ایڈمن منظوری قطار میں بھیج دی گئی ہے!");
+    }
+
+    async function approveEntry(id) {
+      if (session.role !== "admin") return;
+      const idx = state.pending.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const [item] = state.pending.splice(idx, 1);
+      delete item._unsynced;
+      item.approvedBy = session.name;
+      item.approvedAt = new Date().toISOString();
+      state.approved.unshift(item);
+
+      saveLocalState();
+      renderAll();
+      // Auto push immediately so third-party device gets updated without manual sync
+      await pushToCloud();
+    }
+
+    async function rejectEntry(id) {
+      if (session.role !== "admin") return;
+      state.pending = state.pending.filter(x => x.id !== id);
+      saveLocalState();
+      renderAll();
+      await pushToCloud();
+    }
+
+    async function approveAllPending() {
+      if (session.role !== "admin" || !state.pending.length) return;
+      const items = state.pending.splice(0, state.pending.length);
+      items.forEach(item => {
+        delete item._unsynced;
+        item.approvedBy = session.name;
+        item.approvedAt = new Date().toISOString();
+        state.approved.unshift(item);
+      });
+      saveLocalState();
+      renderAll();
+      await pushToCloud();
+    }
+
+    async function addCoaAccount() {
+      if (session.role !== "admin") return;
+      const code = document.getElementById("newCoaCode").value.trim();
+      const name = document.getElementById("newCoaName").value.trim();
+      const type = document.getElementById("newCoaType").value;
+      if (!code || !name) {
+        alert("کوڈ اور نام دونوں لکھیں۔");
+        return;
+      }
+      state.coa.push({ code, name, type });
+      document.getElementById("newCoaCode").value = "";
+      document.getElementById("newCoaName").value = "";
+      saveLocalState();
+      renderAll();
+      await pushToCloud();
+    }
+
+    async function saveFirebaseConfig() {
+      if (session.role !== "admin") return;
+      config.fbUrl = cleanFbUrl(document.getElementById("fbUrlInput").value);
+      config.workspace = document.getElementById("fbWorkspaceInput").value.trim() || DEFAULT_WORKSPACE;
+      saveConfigToStorage();
+      await pushToCloud();
+      alert("✅ Firebase کنفیگ محفوظ ہو گئی اور آٹو سنک فعال ہو گیا!");
+    }
+
+    async function addOperator() {
+      if (session.role !== "admin") return;
+      const name = document.getElementById("newOpName").value.trim();
+      const pin = document.getElementById("newOpPin").value.trim();
+      if (!name || !pin) {
+        alert("آپریٹر کا نام اور PIN درج کریں۔");
+        return;
+      }
+      state.operators.push({ id: "op_" + Date.now(), name, pin });
+      document.getElementById("newOpName").value = "";
+      document.getElementById("newOpPin").value = "";
+      saveLocalState();
+      renderAll();
+      await pushToCloud();
+    }
+
+    function openRoleModal() {
+      const sel = document.getElementById("roleUserSelect");
+      const opts = [`<option value="admin">👑 Muhammad Abbas (Admin)</option>`]
+        .concat((state.operators || []).map(op => `<option value="${op.id}">👤 ${op.name} (Operator)</option>`));
+      sel.innerHTML = opts.join("");
+      document.getElementById("rolePinInput").value = "";
+      document.getElementById("roleModal").classList.add("open");
+    }
+
+    function closeRoleModal() {
+      document.getElementById("roleModal").classList.remove("open");
+    }
+
+    function confirmRoleSwitch() {
+      const val = document.getElementById("roleUserSelect").value;
+      const pin = document.getElementById("rolePinInput").value.trim();
+      if (val === "admin") {
+        if (pin !== "1234") {
+          alert("غلط ایڈمن PIN!");
+          return;
+        }
+        session = { role: "admin", id: "admin", name: "Muhammad Abbas (Admin)" };
+      } else {
+        const op = (state.operators || []).find(o => o.id === val);
+        if (!op || op.pin !== pin) {
+          alert("غلط آپریٹر PIN!");
+          return;
+        }
+        session = { role: "operator", id: op.id, name: op.name };
+      }
+      saveSession();
+      closeRoleModal();
+      renderAll();
+    }
+
+    function formatPKR(num) {
+      return "PKR " + Number(num || 0).toLocaleString("en-US");
+    }
+
+    function renderAll() {
+      const isAdmin = session.role === "admin";
+      document.getElementById("roleBadge").textContent = isAdmin
+        ? `👑 Admin: ${session.name}`
+        : `👤 Operator: ${session.name}`;
+      document.getElementById("entrySubLabel").textContent = isAdmin
+        ? "براہِ راست کھاتے میں محفوظ"
+        : "ایڈمن منظوری کے لیے بھیجیں";
+      document.getElementById("operatorNotice").style.display = isAdmin ? "none" : "block";
+      document.getElementById("submitEntryBtn").textContent = isAdmin
+        ? "💾 انٹری محفوظ کریں"
+        : "📤 ایڈمن منظوری کے لیے بھیجیں";
+
+      document.getElementById("pendingCountBadge").textContent = (state.pending || []).length;
+      document.getElementById("coaCountLabel").textContent = (state.coa || []).length;
+
+      let totalIncome = 0;
+      let totalExpense = 0;
+      (state.approved || []).forEach(tx => {
+        if (tx.type === "income") totalIncome += Number(tx.amount || 0);
+        else totalExpense += Number(tx.amount || 0);
+      });
+      document.getElementById("sumIncome").textContent = formatPKR(totalIncome);
+      document.getElementById("sumExpense").textContent = formatPKR(totalExpense);
+      document.getElementById("sumBalance").textContent = formatPKR(totalIncome - totalExpense);
+
+      populateAccountDropdowns();
+
+      // Render Queue
+      const qWrap = document.getElementById("queueList");
+      document.getElementById("btnApproveAll").style.display = isAdmin ? "inline-flex" : "none";
+      if (!state.pending || state.pending.length === 0) {
+        qWrap.innerHTML = "<p>کوئی زیرِ منظوری انٹری موجود نہیں ہے۔</p>";
+      } else {
+        qWrap.innerHTML = `<table>
+          <thead><tr><th>تاریخ</th><th>قسم</th><th>کھاتہ</th><th>رقم</th><th>درج کنندہ</th><th>عمل</th></tr></thead>
+          <tbody>
+            ${state.pending.map(item => `
+              <tr>
+                <td>${item.date}</td>
+                <td>${item.type === "income" ? "آمدنی" : "خرچہ"}</td>
+                <td>${item.accName}<br><small>${item.desc || item.party || ""}</small></td>
+                <td><strong>${formatPKR(item.amount)}</strong></td>
+                <td>${item.enteredBy}</td>
+                <td>
+                  ${isAdmin
+                    ? `<button class="btn btn-primary" onclick="approveEntry('${item.id}')">✅ منظور</button>
+                       <button class="btn btn-danger" onclick="rejectEntry('${item.id}')">✖</button>`
+                    : `<span>⏳ زیرِ منظوری</span>`}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+      }
+
+      // Render COA
+      document.getElementById("coaAdminForm").style.display = isAdmin ? "block" : "none";
+      document.getElementById("coaTableWrap").innerHTML = `<table>
+        <thead><tr><th>کوڈ</th><th>کھاتے کا نام</th><th>قسم</th></tr></thead>
+        <tbody>
+          ${(state.coa || []).map(c => `<tr><td>${c.code}</td><td>${c.name}</td><td>${c.type}</td></tr>`).join("")}
+        </tbody>
+      </table>`;
+
+      // Render Ledger
+      const q = (document.getElementById("ledgerSearch").value || "").toLowerCase();
+      const filtered = (state.approved || []).filter(tx =>
+        !q || JSON.stringify(tx).toLowerCase().includes(q)
+      );
+      document.getElementById("ledgerTableWrap").innerHTML = filtered.length === 0
+        ? "<p>کوئی منظور شدہ انٹری موجود نہیں ہے۔</p>"
+        : `<table>
+          <thead><tr><th>تاریخ</th><th>قسم</th><th>کھاتہ</th><th>پارٹی / تفصیل</th><th>رقم</th></tr></thead>
+          <tbody>
+            ${filtered.map(tx => `
+              <tr>
+                <td>${tx.date}</td>
+                <td>${tx.type === "income" ? "📥 آمدنی" : "💸 خرچہ"}</td>
+                <td>${tx.accCode} - ${tx.accName}</td>
+                <td>${tx.party || ""} ${tx.desc ? "— " + tx.desc : ""}</td>
+                <td><strong>${formatPKR(tx.amount)}</strong></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+
+      // Render Report
+      document.getElementById("reportSummaryWrap").innerHTML = `
+        <p><strong>کل منظور شدہ انٹریاں:</strong> ${(state.approved || []).length}</p>
+        <p><strong>کل آمدنی:</strong> ${formatPKR(totalIncome)}</p>
+        <p><strong>کل اخراجات:</strong> ${formatPKR(totalExpense)}</p>
+        <p><strong>خالص بیلنس:</strong> ${formatPKR(totalIncome - totalExpense)}</p>
+      `;
+
+      // Settings visibility
+      document.getElementById("settingsLockedMsg").style.display = isAdmin ? "none" : "block";
+      document.getElementById("settingsAdminArea").style.display = isAdmin ? "block" : "none";
+      document.getElementById("fbUrlInput").value = config.fbUrl;
+      document.getElementById("fbWorkspaceInput").value = config.workspace;
+      document.getElementById("operatorsList").innerHTML = (state.operators || [])
+        .map(o => `<div>• <strong>${o.name}</strong> (PIN: ${o.pin})</div>`).join("");
+    }
+
+    // Boot
+    document.getElementById("entryDate").value = new Date().toISOString().slice(0, 10);
+    renderAll();
+
+    // Auto-pull immediately on open, on tab focus, and every 5 seconds for all users
+    pullFromCloud(false);
+    setInterval(() => pullFromCloud(false), 5000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) pullFromCloud(false);
     });
 
-    function downloadBackupFile() {
-      var data = {
-        app: 'Aasan Khata Book',
-        owner: 'Muhammad Abbas Talib',
-        savedAt: new Date().toISOString(),
-        accounts: appState.accounts,
-        entries: appState.entries,
-        pending: appState.pending,
-        users: appState.users
-      };
-      var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'Khata_Backup_' + new Date().toISOString().slice(0, 10) + '.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      showNotice('✓ مکمل بیک اپ فائل ڈاؤن لوڈ ہو گئی!');
-    }
-
-    function restoreBackupFile(event) {
-      var f = event.target.files[0];
-      if (!f) return;
-      var reader = new FileReader();
-      reader.onload = function(ev) {
-        try {
-          var parsed = JSON.parse(ev.target.result);
-          if (Array.isArray(parsed.accounts)) {
-            appState.accounts = sortAccounts(parsed.accounts);
-            savePersistent(STORAGE.COA, appState.accounts);
-          }
-          if (Array.isArray(parsed.entries)) {
-            appState.entries = parsed.entries;
-            savePersistent(STORAGE.ENTRIES, appState.entries);
-          }
-          if (Array.isArray(parsed.pending)) {
-            appState.pending = parsed.pending;
-            savePersistent(STORAGE.PENDING, appState.pending);
-          }
-          if (Array.isArray(parsed.users) && parsed.users.length) {
-            appState.users = parsed.users;
-            savePersistent(STORAGE.USERS, appState.users);
-          }
-          pushStateToFirebase();
-          showNotice('✓ بیک اپ فائل سے مکمل ڈیٹا بحال ہو گیا!');
-          refreshAllViews();
-        } catch (err) {
-          showNotice('❌ درست بیک اپ فائل منتخب کریں', true);
-        }
-      };
-      reader.readAsText(f);
-    }
-
-    function applyRolePermissionsUI() {
-      var curUser = getCurrentUser();
-      var adm = isAdmin();
-
-      document.getElementById('activeUserBadge').textContent = (adm ? '👑 Admin: ' : '👤 Operator: ') + curUser.name;
-      document.getElementById('operatorNoticeBar').style.display = adm ? 'none' : 'block';
-      document.getElementById('opUserNameDisplay').textContent = curUser.name;
-      document.getElementById('entryTabSubLbl').textContent = adm ? 'براہِ راست کھاتے میں محفوظ' : 'ایڈمن منظوری کے لیے بھیجیں';
-      document.getElementById('saveHelpNote').textContent = adm
-        ? '💾 محفوظ کرنے کے بعد ڈیٹا مستقل محفوظ ہو جائے گا'
-        : '⏳ آپریٹر موڈ: انٹری پہلے ایڈمن کی منظوری قطار میں جائے گی';
-
-      document.getElementById('quickNewCoaBtn').style.display = adm ? 'inline-flex' : 'none';
-      document.getElementById('stickyCoaBtn').style.display = adm ? 'inline-flex' : 'none';
-      document.getElementById('coaBuilderPanel').style.display = adm ? 'block' : 'none';
-      document.getElementById('coaAdminTopBtns').style.display = adm ? 'flex' : 'none';
-      document.getElementById('approveAllBtn').style.display = adm ? 'inline-flex' : 'none';
-      document.getElementById('userManagementBox').style.display = adm ? 'block' : 'none';
-
-      setEntryKind(appState.entryKind);
-    }
-
-    function refreshAllViews() {
-      var totals = calculateTotals();
-      document.getElementById('sumCashBal').textContent = formatMoney(totals.cashBal);
-      document.getElementById('sumIncome').textContent = formatMoney(totals.totalInc);
-      document.getElementById('sumExpense').textContent = formatMoney(totals.totalExp);
-      document.getElementById('sumPendingCount').textContent = appState.pending.length;
-      document.getElementById('pendingTabBadge').textContent = appState.pending.length;
-      document.getElementById('sumCoaCount').textContent = appState.accounts.length;
-      document.getElementById('tabCoaCounter').textContent = '🗂️ COA بلڈر / لسٹ (' + appState.accounts.length + ')';
-
-      applyRolePermissionsUI();
-      syncCoaBuilderSelectors();
-      renderPendingQueueTab();
-      renderCoaListTab();
-      renderSavedEntriesTab();
-      renderUsersTable();
-      if (appState.activeTab === 'reports') renderReportView();
-    }
-
-    (function startApp() {
-      document.getElementById('entDate').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('fbDbUrlInput').value = appState.fbCfg.dbUrl || '';
-      document.getElementById('fbWorkspaceInput').value = appState.fbCfg.workspace || 'abbas_khata_main';
-      document.getElementById('fbSecretInput').value = appState.fbCfg.secret || '';
-
-      initIndexedDBBackup(function() {
-        savePersistent(STORAGE.COA, appState.accounts);
-        savePersistent(STORAGE.ENTRIES, appState.entries);
-        savePersistent(STORAGE.PENDING, appState.pending);
-      });
-      refreshAllViews();
-      syncNowWithFirebase(false);
-    })();
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
-      });
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
     }
   </script>
 </body>
