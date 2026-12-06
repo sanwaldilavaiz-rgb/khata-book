@@ -410,7 +410,6 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
-    // Store approved & pending as ID-keyed maps so atomic PUT/DELETE per ID never duplicates or resurrects!
     let state = loadLocalState();
     let config = loadConfig();
     let session = loadSession();
@@ -505,21 +504,19 @@
       if (!res.ok) {
         const errText = await res.text().catch(() => "");
         if (res.status === 401 || res.status === 403) {
-          throw new Error("Firebase Rules نے لکھنے/پڑھنے سے روک دیا (Permission Denied)۔ Firebase Console میں Realtime Database -> Rules میں read/write کو true کریں۔");
+          throw new Error("Firebase Rules نے لکھنے/پڑھنے سے روک دیا (Permission Denied)۔");
         }
         throw new Error(`Firebase Error (${res.status}): ${errText}`);
       }
       return res.json();
     }
 
-    // Pull full workspace node & normalize arrays/objects safely
     async function pullFromCloud() {
       if (!config.fbUrl || isPulling) return;
       isPulling = true;
       try {
         const remote = await fbRequest("", "GET");
         if (!remote) {
-          // Initialize cloud structure once
           await fbRequest("/meta", "PUT", {
             coa: state.coa,
             operators: state.operators,
@@ -537,9 +534,7 @@
         const remoteApproved = (remote.approved && typeof remote.approved === "object") ? remote.approved : {};
         const remotePending = (remote.pending && typeof remote.pending === "object") ? remote.pending : {};
 
-        // Merge approvedMap (idempotent by ID - never duplicates!)
         const nextApproved = Object.assign({}, remoteApproved);
-        // Keep any local approved item not yet pushed
         for (const [id, item] of Object.entries(state.approvedMap || {})) {
           if (item && item._localOnly && !nextApproved[id]) {
             nextApproved[id] = item;
@@ -551,19 +546,16 @@
         }
         state.approvedMap = nextApproved;
 
-        // Build pendingMap from cloud, excluding anything already in approvedMap or locally deleted/approved
         const nextPending = {};
         for (const [id, item] of Object.entries(remotePending)) {
           if (!item) continue;
           if (state.approvedMap[id] || state.deletedPendingIds[id] || busyIds.has(id)) {
-            // Ensure stale pending node on Firebase is deleted
             fbRequest(`/pending/${id}`, "DELETE").catch(() => {});
             continue;
           }
           nextPending[id] = item;
         }
 
-        // Also re-push any offline local pending items that haven't reached cloud yet
         for (const [id, item] of Object.entries(state.pendingMap || {})) {
           if (item && item._localOnly && !state.approvedMap[id] && !state.deletedPendingIds[id]) {
             nextPending[id] = item;
@@ -696,7 +688,6 @@
       }
     }
 
-    // Atomic single-item approval: write to /approved/{id} AND delete /pending/{id}
     async function approveEntry(id) {
       if (session.role !== "admin" || busyIds.has(id)) return;
       const item = state.pendingMap[id];
@@ -709,7 +700,6 @@
       approvedItem.approvedBy = session.name;
       approvedItem.approvedAt = new Date().toISOString();
 
-      // Update local state atomically
       state.deletedPendingIds[id] = true;
       delete state.pendingMap[id];
       state.approvedMap[id] = Object.assign({}, approvedItem, { _localOnly: true });
@@ -717,11 +707,8 @@
       renderAll();
 
       try {
-        // 1. Save to /approved/{id}
         await fbRequest(`/approved/${id}`, "PUT", approvedItem);
-        // 2. Delete from /pending/{id} so it can NEVER come back on refresh
         await fbRequest(`/pending/${id}`, "DELETE");
-
         delete state.approvedMap[id]._localOnly;
         saveLocalState();
         setSyncStatus("☁️ Firebase Auto-Synced", true, "");
@@ -838,6 +825,78 @@
       pullFromCloud();
     }
 
+    async function editApprovedEntry(id) {
+      if (session.role !== "admin") return;
+      const tx = state.approvedMap[id];
+      if (!tx) return;
+      const newAmountRaw = prompt("نئی رقم (PKR) لکھیں:", tx.amount);
+      if (newAmountRaw === null) return;
+      const newAmount = parseFloat(newAmountRaw);
+      if (!newAmount || newAmount <= 0) {
+        alert("درست رقم درج کریں۔");
+        return;
+      }
+      const newParty = prompt("شخص / دکان / پارٹی کا نام:", tx.party || "");
+      if (newParty === null) return;
+      const newDesc = prompt("تفصیل / نوٹ:", tx.desc || "");
+      if (newDesc === null) return;
+
+      tx.amount = newAmount;
+      tx.party = newParty.trim();
+      tx.desc = newDesc.trim();
+      tx.updatedAt = new Date().toISOString();
+      state.approvedMap[id] = Object.assign({}, tx, { _localOnly: true });
+      saveLocalState();
+      renderAll();
+
+      try {
+        await fbRequest(`/approved/${id}`, "PUT", cleanRecord(tx));
+        delete state.approvedMap[id]._localOnly;
+        saveLocalState();
+        setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+      } catch (err) {
+        setSyncStatus("⚠️ سنک خرابی", false, err.message);
+      }
+    }
+
+    async function deleteApprovedEntry(id) {
+      if (session.role !== "admin") return;
+      if (!confirm("کیا آپ واقعی اس منظور شدہ انٹری کو حذف کرنا چاہتے ہیں؟")) return;
+      delete state.approvedMap[id];
+      saveLocalState();
+      renderAll();
+
+      try {
+        await fbRequest(`/approved/${id}`, "DELETE");
+        setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+      } catch (err) {
+        setSyncStatus("⚠️ سنک خرابی", false, err.message);
+      }
+    }
+
+    async function editCoaAccount(idx) {
+      if (session.role !== "admin") return;
+      const item = state.coa[idx];
+      if (!item) return;
+      const code = prompt("اکاؤنٹ کوڈ:", item.code);
+      if (code === null || !code.trim()) return;
+      const name = prompt("اکاؤنٹ کا نام:", item.name);
+      if (name === null || !name.trim()) return;
+      state.coa[idx] = Object.assign({}, item, { code: code.trim(), name: name.trim() });
+      saveLocalState();
+      renderAll();
+      await fbRequest("/meta/coa", "PUT", state.coa).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
+    }
+
+    async function deleteCoaAccount(idx) {
+      if (session.role !== "admin") return;
+      if (!confirm("کیا آپ اس کھاتے کو COA لسٹ سے حذف کرنا چاہتے ہیں؟")) return;
+      state.coa.splice(idx, 1);
+      saveLocalState();
+      renderAll();
+      await fbRequest("/meta/coa", "PUT", state.coa).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
+    }
+
     function formatPKR(num) {
       return "PKR " + Number(num || 0).toLocaleString("en-US");
     }
@@ -885,7 +944,6 @@
 
       populateAccountDropdowns();
 
-      // Render Queue
       const qWrap = document.getElementById("queueList");
       document.getElementById("btnApproveAll").style.display = (isAdmin && pendingList.length > 0) ? "inline-flex" : "none";
       if (pendingList.length === 0) {
@@ -913,16 +971,24 @@
         </table>`;
       }
 
-      // Render COA
       document.getElementById("coaAdminForm").style.display = isAdmin ? "block" : "none";
       document.getElementById("coaTableWrap").innerHTML = `<table>
-        <thead><tr><th>کوڈ</th><th>کھاتے کا نام</th><th>قسم</th></tr></thead>
+        <thead><tr><th>کوڈ</th><th>کھاتے کا نام</th><th>قسم</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
         <tbody>
-          ${(state.coa || []).map(c => `<tr><td>${c.code}</td><td>${c.name}</td><td>${c.type}</td></tr>`).join("")}
+          ${(state.coa || []).map((c, idx) => `
+            <tr>
+              <td>${c.code}</td>
+              <td>${c.name}</td>
+              <td>${c.type}</td>
+              ${isAdmin ? `<td>
+                <button class="btn btn-outline" style="padding:5px 8px; font-size:0.8rem;" onclick="editCoaAccount(${idx})">✏️ ترمیم</button>
+                <button class="btn btn-danger" style="padding:5px 8px; font-size:0.8rem;" onclick="deleteCoaAccount(${idx})">🗑️ حذف</button>
+              </td>` : ""}
+            </tr>
+          `).join("")}
         </tbody>
       </table>`;
 
-      // Render Ledger
       const q = (document.getElementById("ledgerSearch").value || "").toLowerCase();
       const filtered = approvedList.filter(tx =>
         !q || JSON.stringify(tx).toLowerCase().includes(q)
@@ -930,7 +996,7 @@
       document.getElementById("ledgerTableWrap").innerHTML = filtered.length === 0
         ? "<p>کوئی منظور شدہ انٹری موجود نہیں ہے۔</p>"
         : `<table>
-          <thead><tr><th>تاریخ</th><th>قسم</th><th>کھاتہ</th><th>پارٹی / تفصیل</th><th>رقم</th></tr></thead>
+          <thead><tr><th>تاریخ</th><th>قسم</th><th>کھاتہ</th><th>پارٹی / تفصیل</th><th>رقم</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
           <tbody>
             ${filtered.map(tx => `
               <tr>
@@ -939,12 +1005,15 @@
                 <td>${tx.accCode} - ${tx.accName}</td>
                 <td>${tx.party || ""} ${tx.desc ? "— " + tx.desc : ""}</td>
                 <td><strong>${formatPKR(tx.amount)}</strong></td>
+                ${isAdmin ? `<td>
+                  <button class="btn btn-outline" style="padding:5px 8px; font-size:0.8rem;" onclick="editApprovedEntry('${tx.id}')">✏️ ترمیم</button>
+                  <button class="btn btn-danger" style="padding:5px 8px; font-size:0.8rem;" onclick="deleteApprovedEntry('${tx.id}')">🗑️ حذف</button>
+                </td>` : ""}
               </tr>
             `).join("")}
           </tbody>
         </table>`;
 
-      // Render Report
       document.getElementById("reportSummaryWrap").innerHTML = `
         <p><strong>کل منظور شدہ انٹریاں:</strong> ${approvedList.length}</p>
         <p><strong>کل آمدنی:</strong> ${formatPKR(totalIncome)}</p>
@@ -952,7 +1021,6 @@
         <p><strong>خالص بیلنس:</strong> ${formatPKR(totalIncome - totalExpense)}</p>
       `;
 
-      // Settings visibility
       document.getElementById("settingsLockedMsg").style.display = isAdmin ? "none" : "block";
       document.getElementById("settingsAdminArea").style.display = isAdmin ? "block" : "none";
       document.getElementById("fbUrlInput").value = config.fbUrl;
@@ -961,7 +1029,6 @@
         .map(o => `<div>• <strong>${o.name}</strong> (PIN: ${o.pin})</div>`).join("");
     }
 
-    // Boot
     document.getElementById("entryDate").value = new Date().toISOString().slice(0, 10);
     renderAll();
 
