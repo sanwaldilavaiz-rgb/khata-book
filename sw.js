@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khata-book-autosync-v4';
+const CACHE_NAME = 'khata-book-atomic-v5';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -18,7 +18,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
-  // Never cache Firebase Realtime Database calls so auto-sync always gets live data
   if (url.includes('firebasedatabase.app') || url.includes('firebaseio.com')) {
     event.respondWith(fetch(event.request));
     return;

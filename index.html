@@ -55,6 +55,7 @@
       justify-content: center;
       gap: 6px;
     }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-light { background: #fff; color: var(--primary-dark); }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-blue { background: var(--accent); color: #fff; }
@@ -156,6 +157,11 @@
       border: 1px solid #f59e0b;
       color: #78350f;
     }
+    .alert-error {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15,23,42,0.55);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
@@ -164,7 +170,6 @@
     .modal {
       background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 420px;
     }
-    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; display: inline-block; }
     @media print {
       header, .nav-grid, .no-print { display: none !important; }
       .panel { display: block !important; box-shadow: none; }
@@ -174,10 +179,10 @@
 <body>
   <header>
     <h1>📒 آسان کھاتہ بک — محمد عباس طالب</h1>
-    <p>خودکار کلاؤڈ سنک (Auto-Sync) • ایڈمن کنٹرول • تھرڈ پارٹی منظوری قطار</p>
+    <p>ایٹامک کلاؤڈ سنک (Atomic Node Sync) • ایڈمن کنٹرول • تھرڈ پارٹی منظوری قطار</p>
     <div class="badges">
       <span class="badge" id="roleBadge">👑 Admin: Muhammad Abbas (Admin)</span>
-      <span class="badge" id="fbSyncBadge">☁️ Firebase Synced</span>
+      <span class="badge" id="fbSyncBadge">☁️ Firebase Auto-Synced</span>
       <span class="badge" id="lastSyncBadge">⏱️ آٹو سنک فعال</span>
     </div>
     <div class="header-actions no-print">
@@ -188,6 +193,8 @@
   </header>
 
   <div class="container">
+    <div id="syncErrorBanner" class="alert alert-error no-print" style="display:none;"></div>
+
     <div class="nav-grid no-print">
       <div class="nav-card active" data-tab="entry" onclick="switchTab('entry')">
         <h3>✍️ نئی انٹری کریں</h3>
@@ -279,7 +286,7 @@
         <h2 style="margin:0;">🛡️ ایڈمن منظوری قطار (Approval Queue)</h2>
         <button class="btn btn-primary" id="btnApproveAll" onclick="approveAllPending()">✅ تمام انٹریاں منظور کریں</button>
       </div>
-      <p style="color:var(--muted); font-size:0.88rem;">منظور کرتے ہی ڈیٹا خودکار طور پر کلاؤڈ پر محفوظ ہو کر تمام ڈیوائسز پر اپڈیٹ ہو جاتا ہے۔</p>
+      <p style="color:var(--muted); font-size:0.88rem;">ہر انٹری الگ نوڈ (`pending/{id}` اور `approved/{id}`) پر محفوظ ہوتی ہے تاکہ دوبارہ کبھی واپس نہ آئے اور نہ ڈبل ہو۔</p>
       <div id="queueList"></div>
     </section>
 
@@ -337,7 +344,7 @@
       </div>
       <div id="settingsAdminArea">
         <div class="form-group">
-          <label>Firebase Realtime Database URL (بغیر آخر میں / یا :null کے)</label>
+          <label>Firebase Realtime Database URL</label>
           <input type="text" id="fbUrlInput" placeholder="https://khata-book-abbas-default-rtdb.asia-southeast1.firebasedatabase.app" />
         </div>
         <div class="form-group">
@@ -390,29 +397,26 @@
     const DEFAULT_FB_URL = "https://khata-book-abbas-default-rtdb.asia-southeast1.firebasedatabase.app";
     const DEFAULT_WORKSPACE = "abbas_khata_main";
 
-    const DEFAULT_STATE = {
-      updatedAt: 0,
-      coa: [
-        { code: "01-04-01-0001", name: "نقد کیش (Cash in Hand)", type: "cash" },
-        { code: "01-04-02-0001", name: "بینک اکاؤنٹ (Bank Account)", type: "cash" },
-        { code: "02-01-01-0001", name: "بجلی بل (WAPDA/LESCO)", type: "expense" },
-        { code: "02-01-02-0001", name: "گھر و کچن راشن", type: "expense" },
-        { code: "03-01-01-0001", name: "نیوندرا / آمدنی (Neundra / Income)", type: "income" }
-      ],
-      approved: [],
-      pending: [],
-      operators: [
-        { id: "op_samra", name: "Samra Abbas", pin: "1111" },
-        { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
-      ]
-    };
+    const DEFAULT_COA = [
+      { code: "01-04-01-0001", name: "نقد کیش (Cash in Hand)", type: "cash" },
+      { code: "01-04-02-0001", name: "بینک اکاؤنٹ (Bank Account)", type: "cash" },
+      { code: "02-01-01-0001", name: "بجلی بل (WAPDA/LESCO)", type: "expense" },
+      { code: "02-01-02-0001", name: "گھر و کچن راشن", type: "expense" },
+      { code: "03-01-01-0001", name: "نیوندرا / آمدنی (Neundra / Income)", type: "income" }
+    ];
 
+    const DEFAULT_OPERATORS = [
+      { id: "op_samra", name: "Samra Abbas", pin: "1111" },
+      { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
+    ];
+
+    // Store approved & pending as ID-keyed maps so atomic PUT/DELETE per ID never duplicates or resurrects!
     let state = loadLocalState();
     let config = loadConfig();
     let session = loadSession();
     let entryType = "expense";
-    let isSyncing = false;
-    let lastRemoteHash = "";
+    let isPulling = false;
+    let busyIds = new Set();
 
     function cleanFbUrl(url) {
       if (!url) return "";
@@ -421,7 +425,7 @@
 
     function loadConfig() {
       try {
-        const saved = JSON.parse(localStorage.getItem("khata_fb_cfg") || "{}");
+        const saved = JSON.parse(localStorage.getItem("khata_fb_cfg_v3") || "{}");
         return {
           fbUrl: cleanFbUrl(saved.fbUrl) || DEFAULT_FB_URL,
           workspace: (saved.workspace || DEFAULT_WORKSPACE).trim()
@@ -432,112 +436,164 @@
     }
 
     function saveConfigToStorage() {
-      localStorage.setItem("khata_fb_cfg", JSON.stringify(config));
+      localStorage.setItem("khata_fb_cfg_v3", JSON.stringify(config));
     }
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem("khata_state_v2");
+        const raw = localStorage.getItem("khata_state_v3");
         if (raw) {
           const parsed = JSON.parse(raw);
-          return Object.assign({}, DEFAULT_STATE, parsed);
+          return {
+            coa: Array.isArray(parsed.coa) && parsed.coa.length ? parsed.coa : DEFAULT_COA,
+            approvedMap: parsed.approvedMap || {},
+            pendingMap: parsed.pendingMap || {},
+            deletedPendingIds: parsed.deletedPendingIds || {},
+            operators: Array.isArray(parsed.operators) && parsed.operators.length ? parsed.operators : DEFAULT_OPERATORS
+          };
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      return {
+        coa: JSON.parse(JSON.stringify(DEFAULT_COA)),
+        approvedMap: {},
+        pendingMap: {},
+        deletedPendingIds: {},
+        operators: JSON.parse(JSON.stringify(DEFAULT_OPERATORS))
+      };
     }
 
     function saveLocalState() {
-      localStorage.setItem("khata_state_v2", JSON.stringify(state));
+      localStorage.setItem("khata_state_v3", JSON.stringify(state));
     }
 
     function loadSession() {
       try {
-        const raw = localStorage.getItem("khata_session_v2");
+        const raw = localStorage.getItem("khata_session_v3");
         if (raw) return JSON.parse(raw);
       } catch (e) {}
       return { role: "admin", id: "admin", name: "Muhammad Abbas (Admin)" };
     }
 
     function saveSession() {
-      localStorage.setItem("khata_session_v2", JSON.stringify(session));
+      localStorage.setItem("khata_session_v3", JSON.stringify(session));
     }
 
-    function setSyncStatus(text, ok = true) {
-      const badge = document.getElementById("fbSyncBadge");
-      badge.textContent = text;
-      badge.style.background = ok ? "rgba(34,197,94,0.28)" : "rgba(239,68,68,0.35)";
-    }
-
-    function getEndpoint() {
+    function baseWsUrl() {
       const base = cleanFbUrl(config.fbUrl);
       const ws = (config.workspace || DEFAULT_WORKSPACE).replace(/[^a-zA-Z0-9_-]/g, "_");
-      return `${base}/workspaces/${ws}.json`;
+      return `${base}/workspaces_v3/${ws}`;
     }
 
-    // Push local state immediately to Firebase (auto-called on every change)
-    async function pushToCloud() {
-      if (!config.fbUrl) return;
-      try {
-        isSyncing = true;
-        setSyncStatus("⏳ آٹو سنک ہو رہا ہے...", true);
-        state.updatedAt = Date.now();
-        saveLocalState();
-        const res = await fetch(getEndpoint(), {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        lastRemoteHash = JSON.stringify(state);
-        setSyncStatus("☁️ Firebase Auto-Synced", true);
-        document.getElementById("lastSyncBadge").textContent = "⏱️ اپڈیٹ: " + new Date().toLocaleTimeString();
-      } catch (err) {
-        setSyncStatus("⚠️ آف لائن / سنک رکاوٹ", false);
-      } finally {
-        isSyncing = false;
+    function setSyncStatus(text, ok = true, errMsg = "") {
+      const badge = document.getElementById("fbSyncBadge");
+      badge.textContent = text;
+      badge.style.background = ok ? "rgba(34,197,94,0.28)" : "rgba(239,68,68,0.45)";
+      const banner = document.getElementById("syncErrorBanner");
+      if (errMsg) {
+        banner.style.display = "block";
+        banner.textContent = errMsg;
+      } else {
+        banner.style.display = "none";
       }
     }
 
-    // Pull latest state automatically for BOTH Admin and Third-Party Operators
-    async function pullFromCloud(forceOverwrite = false) {
-      if (!config.fbUrl || isSyncing) return;
+    async function fbRequest(path, method = "GET", body = null) {
+      const url = `${baseWsUrl()}${path}.json${method === "GET" ? "?t=" + Date.now() : ""}`;
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        if (res.status === 401 || res.status === 403) {
+          throw new Error("Firebase Rules نے لکھنے/پڑھنے سے روک دیا (Permission Denied)۔ Firebase Console میں Realtime Database -> Rules میں read/write کو true کریں۔");
+        }
+        throw new Error(`Firebase Error (${res.status}): ${errText}`);
+      }
+      return res.json();
+    }
+
+    // Pull full workspace node & normalize arrays/objects safely
+    async function pullFromCloud() {
+      if (!config.fbUrl || isPulling) return;
+      isPulling = true;
       try {
-        const res = await fetch(getEndpoint() + "?t=" + Date.now());
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const remote = await res.json();
+        const remote = await fbRequest("", "GET");
         if (!remote) {
-          // Initialize cloud if empty
-          await pushToCloud();
+          // Initialize cloud structure once
+          await fbRequest("/meta", "PUT", {
+            coa: state.coa,
+            operators: state.operators,
+            initializedAt: Date.now()
+          });
+          setSyncStatus("☁️ Firebase Auto-Synced", true, "");
           return;
         }
-        const remoteStr = JSON.stringify(remote);
-        if (remoteStr !== lastRemoteHash) {
-          // Merge safely so pending items submitted offline aren't lost
-          const localPendingIds = new Set((remote.pending || []).map(x => x.id));
-          const unsyncedLocalPending = (state.pending || []).filter(x => !localPendingIds.has(x.id) && x._unsynced);
 
-          if (forceOverwrite || (remote.updatedAt || 0) >= (state.updatedAt || 0)) {
-            state = Object.assign({}, DEFAULT_STATE, remote);
-            if (unsyncedLocalPending.length > 0) {
-              state.pending = [...state.pending, ...unsyncedLocalPending];
-              saveLocalState();
-              await pushToCloud();
-            } else {
-              saveLocalState();
-            }
-          }
-          lastRemoteHash = JSON.stringify(state);
-          renderAll();
+        if (remote.meta) {
+          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length) state.coa = remote.meta.coa;
+          if (Array.isArray(remote.meta.operators) && remote.meta.operators.length) state.operators = remote.meta.operators;
         }
-        setSyncStatus("☁️ Firebase Auto-Synced", true);
+
+        const remoteApproved = (remote.approved && typeof remote.approved === "object") ? remote.approved : {};
+        const remotePending = (remote.pending && typeof remote.pending === "object") ? remote.pending : {};
+
+        // Merge approvedMap (idempotent by ID - never duplicates!)
+        const nextApproved = Object.assign({}, remoteApproved);
+        // Keep any local approved item not yet pushed
+        for (const [id, item] of Object.entries(state.approvedMap || {})) {
+          if (item && item._localOnly && !nextApproved[id]) {
+            nextApproved[id] = item;
+            fbRequest(`/approved/${id}`, "PUT", cleanRecord(item)).then(() => {
+              delete state.approvedMap[id]._localOnly;
+              saveLocalState();
+            }).catch(() => {});
+          }
+        }
+        state.approvedMap = nextApproved;
+
+        // Build pendingMap from cloud, excluding anything already in approvedMap or locally deleted/approved
+        const nextPending = {};
+        for (const [id, item] of Object.entries(remotePending)) {
+          if (!item) continue;
+          if (state.approvedMap[id] || state.deletedPendingIds[id] || busyIds.has(id)) {
+            // Ensure stale pending node on Firebase is deleted
+            fbRequest(`/pending/${id}`, "DELETE").catch(() => {});
+            continue;
+          }
+          nextPending[id] = item;
+        }
+
+        // Also re-push any offline local pending items that haven't reached cloud yet
+        for (const [id, item] of Object.entries(state.pendingMap || {})) {
+          if (item && item._localOnly && !state.approvedMap[id] && !state.deletedPendingIds[id]) {
+            nextPending[id] = item;
+            fbRequest(`/pending/${id}`, "PUT", cleanRecord(item)).then(() => {
+              if (state.pendingMap[id]) delete state.pendingMap[id]._localOnly;
+              saveLocalState();
+            }).catch(() => {});
+          }
+        }
+        state.pendingMap = nextPending;
+
+        saveLocalState();
+        renderAll();
+        setSyncStatus("☁️ Firebase Auto-Synced", true, "");
         document.getElementById("lastSyncBadge").textContent = "⏱️ لائیو: " + new Date().toLocaleTimeString();
       } catch (err) {
-        setSyncStatus("⚠️ آف لائن موڈ", false);
+        setSyncStatus("⚠️ سنک خرابی", false, err.message);
+      } finally {
+        isPulling = false;
       }
+    }
+
+    function cleanRecord(rec) {
+      const copy = Object.assign({}, rec);
+      delete copy._localOnly;
+      return copy;
     }
 
     async function manualSyncNow() {
-      await pullFromCloud(true);
+      await pullFromCloud();
     }
 
     function switchTab(tab) {
@@ -560,11 +616,17 @@
     function populateAccountDropdowns() {
       const cashSel = document.getElementById("entryCashAccount");
       const accSel = document.getElementById("entryAccount");
+      const prevCash = cashSel.value;
+      const prevAcc = accSel.value;
+
       const cashList = state.coa.filter(a => a.type === "cash");
       const accList = state.coa.filter(a => a.type === entryType);
 
       cashSel.innerHTML = cashList.map(a => `<option value="${a.code}">${a.code} - ${a.name}</option>`).join("");
       accSel.innerHTML = accList.map(a => `<option value="${a.code}">${a.code} - ${a.name}</option>`).join("");
+
+      if (prevCash && cashList.some(a => a.code === prevCash)) cashSel.value = prevCash;
+      if (prevAcc && accList.some(a => a.code === prevAcc)) accSel.value = prevAcc;
     }
 
     async function saveEntry() {
@@ -582,9 +644,10 @@
 
       const accObj = state.coa.find(a => a.code === accCode) || { code: accCode, name: accCode };
       const cashObj = state.coa.find(a => a.code === cashCode) || { code: cashCode, name: cashCode };
+      const id = "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
 
       const record = {
-        id: "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        id,
         date,
         type: entryType,
         cashCode,
@@ -596,68 +659,105 @@
         desc,
         enteredBy: session.name,
         enteredRole: session.role,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        _localOnly: true
       };
-
-      if (session.role === "admin") {
-        state.approved.unshift(record);
-      } else {
-        record._unsynced = true;
-        state.pending.unshift(record);
-      }
 
       document.getElementById("entryAmount").value = "";
       document.getElementById("entryParty").value = "";
       document.getElementById("entryDesc").value = "";
 
-      saveLocalState();
-      renderAll();
-      await pushToCloud();
-      if (record._unsynced) {
-        delete record._unsynced;
+      if (session.role === "admin") {
+        state.approvedMap[id] = record;
         saveLocalState();
+        renderAll();
+        try {
+          await fbRequest(`/approved/${id}`, "PUT", cleanRecord(record));
+          delete state.approvedMap[id]._localOnly;
+          saveLocalState();
+          setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+        } catch (err) {
+          setSyncStatus("⚠️ سنک خرابی", false, err.message);
+        }
+        alert("✅ انٹری منظور شدہ کھاتے میں محفوظ ہو گئی!");
+      } else {
+        state.pendingMap[id] = record;
+        saveLocalState();
+        renderAll();
+        try {
+          await fbRequest(`/pending/${id}`, "PUT", cleanRecord(record));
+          delete state.pendingMap[id]._localOnly;
+          saveLocalState();
+          setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+        } catch (err) {
+          setSyncStatus("⚠️ سنک خرابی", false, err.message);
+        }
+        alert("📤 انٹری ایڈمن منظوری قطار میں بھیج دی گئی ہے!");
       }
-      alert(session.role === "admin"
-        ? "✅ انٹری منظور شدہ کھاتے میں محفوظ اور خودکار سنک ہو گئی!"
-        : "📤 انٹری ایڈمن منظوری قطار میں بھیج دی گئی ہے!");
     }
 
+    // Atomic single-item approval: write to /approved/{id} AND delete /pending/{id}
     async function approveEntry(id) {
-      if (session.role !== "admin") return;
-      const idx = state.pending.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      const [item] = state.pending.splice(idx, 1);
-      delete item._unsynced;
-      item.approvedBy = session.name;
-      item.approvedAt = new Date().toISOString();
-      state.approved.unshift(item);
+      if (session.role !== "admin" || busyIds.has(id)) return;
+      const item = state.pendingMap[id];
+      if (!item) return;
 
+      busyIds.add(id);
+      renderAll();
+
+      const approvedItem = cleanRecord(item);
+      approvedItem.approvedBy = session.name;
+      approvedItem.approvedAt = new Date().toISOString();
+
+      // Update local state atomically
+      state.deletedPendingIds[id] = true;
+      delete state.pendingMap[id];
+      state.approvedMap[id] = Object.assign({}, approvedItem, { _localOnly: true });
       saveLocalState();
       renderAll();
-      // Auto push immediately so third-party device gets updated without manual sync
-      await pushToCloud();
+
+      try {
+        // 1. Save to /approved/{id}
+        await fbRequest(`/approved/${id}`, "PUT", approvedItem);
+        // 2. Delete from /pending/{id} so it can NEVER come back on refresh
+        await fbRequest(`/pending/${id}`, "DELETE");
+
+        delete state.approvedMap[id]._localOnly;
+        saveLocalState();
+        setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+      } catch (err) {
+        setSyncStatus("⚠️ منظوری سنک خرابی", false, err.message);
+      } finally {
+        busyIds.delete(id);
+        renderAll();
+      }
     }
 
     async function rejectEntry(id) {
-      if (session.role !== "admin") return;
-      state.pending = state.pending.filter(x => x.id !== id);
+      if (session.role !== "admin" || busyIds.has(id)) return;
+      busyIds.add(id);
+      state.deletedPendingIds[id] = true;
+      delete state.pendingMap[id];
       saveLocalState();
       renderAll();
-      await pushToCloud();
+
+      try {
+        await fbRequest(`/pending/${id}`, "DELETE");
+        setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+      } catch (err) {
+        setSyncStatus("⚠️ سنک خرابی", false, err.message);
+      } finally {
+        busyIds.delete(id);
+        renderAll();
+      }
     }
 
     async function approveAllPending() {
-      if (session.role !== "admin" || !state.pending.length) return;
-      const items = state.pending.splice(0, state.pending.length);
-      items.forEach(item => {
-        delete item._unsynced;
-        item.approvedBy = session.name;
-        item.approvedAt = new Date().toISOString();
-        state.approved.unshift(item);
-      });
-      saveLocalState();
-      renderAll();
-      await pushToCloud();
+      if (session.role !== "admin") return;
+      const ids = Object.keys(state.pendingMap || {});
+      for (const id of ids) {
+        await approveEntry(id);
+      }
     }
 
     async function addCoaAccount() {
@@ -674,7 +774,7 @@
       document.getElementById("newCoaName").value = "";
       saveLocalState();
       renderAll();
-      await pushToCloud();
+      await fbRequest("/meta/coa", "PUT", state.coa).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
     }
 
     async function saveFirebaseConfig() {
@@ -682,8 +782,8 @@
       config.fbUrl = cleanFbUrl(document.getElementById("fbUrlInput").value);
       config.workspace = document.getElementById("fbWorkspaceInput").value.trim() || DEFAULT_WORKSPACE;
       saveConfigToStorage();
-      await pushToCloud();
-      alert("✅ Firebase کنفیگ محفوظ ہو گئی اور آٹو سنک فعال ہو گیا!");
+      await pullFromCloud();
+      alert("✅ Firebase کنفیگ محفوظ ہو گئی اور آٹو سنک چلا دیا گیا!");
     }
 
     async function addOperator() {
@@ -699,7 +799,7 @@
       document.getElementById("newOpPin").value = "";
       saveLocalState();
       renderAll();
-      await pushToCloud();
+      await fbRequest("/meta/operators", "PUT", state.operators).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
     }
 
     function openRoleModal() {
@@ -735,10 +835,23 @@
       saveSession();
       closeRoleModal();
       renderAll();
+      pullFromCloud();
     }
 
     function formatPKR(num) {
       return "PKR " + Number(num || 0).toLocaleString("en-US");
+    }
+
+    function getSortedApproved() {
+      return Object.values(state.approvedMap || {})
+        .filter(Boolean)
+        .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+    }
+
+    function getSortedPending() {
+      return Object.values(state.pendingMap || {})
+        .filter(item => item && !state.approvedMap[item.id] && !state.deletedPendingIds[item.id])
+        .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
     }
 
     function renderAll() {
@@ -754,12 +867,15 @@
         ? "💾 انٹری محفوظ کریں"
         : "📤 ایڈمن منظوری کے لیے بھیجیں";
 
-      document.getElementById("pendingCountBadge").textContent = (state.pending || []).length;
+      const pendingList = getSortedPending();
+      const approvedList = getSortedApproved();
+
+      document.getElementById("pendingCountBadge").textContent = pendingList.length;
       document.getElementById("coaCountLabel").textContent = (state.coa || []).length;
 
       let totalIncome = 0;
       let totalExpense = 0;
-      (state.approved || []).forEach(tx => {
+      approvedList.forEach(tx => {
         if (tx.type === "income") totalIncome += Number(tx.amount || 0);
         else totalExpense += Number(tx.amount || 0);
       });
@@ -771,14 +887,14 @@
 
       // Render Queue
       const qWrap = document.getElementById("queueList");
-      document.getElementById("btnApproveAll").style.display = isAdmin ? "inline-flex" : "none";
-      if (!state.pending || state.pending.length === 0) {
+      document.getElementById("btnApproveAll").style.display = (isAdmin && pendingList.length > 0) ? "inline-flex" : "none";
+      if (pendingList.length === 0) {
         qWrap.innerHTML = "<p>کوئی زیرِ منظوری انٹری موجود نہیں ہے۔</p>";
       } else {
         qWrap.innerHTML = `<table>
           <thead><tr><th>تاریخ</th><th>قسم</th><th>کھاتہ</th><th>رقم</th><th>درج کنندہ</th><th>عمل</th></tr></thead>
           <tbody>
-            ${state.pending.map(item => `
+            ${pendingList.map(item => `
               <tr>
                 <td>${item.date}</td>
                 <td>${item.type === "income" ? "آمدنی" : "خرچہ"}</td>
@@ -787,8 +903,8 @@
                 <td>${item.enteredBy}</td>
                 <td>
                   ${isAdmin
-                    ? `<button class="btn btn-primary" onclick="approveEntry('${item.id}')">✅ منظور</button>
-                       <button class="btn btn-danger" onclick="rejectEntry('${item.id}')">✖</button>`
+                    ? `<button class="btn btn-primary" ${busyIds.has(item.id) ? "disabled" : ""} onclick="approveEntry('${item.id}')">✅ منظور</button>
+                       <button class="btn btn-danger" ${busyIds.has(item.id) ? "disabled" : ""} onclick="rejectEntry('${item.id}')">✖</button>`
                     : `<span>⏳ زیرِ منظوری</span>`}
                 </td>
               </tr>
@@ -808,7 +924,7 @@
 
       // Render Ledger
       const q = (document.getElementById("ledgerSearch").value || "").toLowerCase();
-      const filtered = (state.approved || []).filter(tx =>
+      const filtered = approvedList.filter(tx =>
         !q || JSON.stringify(tx).toLowerCase().includes(q)
       );
       document.getElementById("ledgerTableWrap").innerHTML = filtered.length === 0
@@ -830,7 +946,7 @@
 
       // Render Report
       document.getElementById("reportSummaryWrap").innerHTML = `
-        <p><strong>کل منظور شدہ انٹریاں:</strong> ${(state.approved || []).length}</p>
+        <p><strong>کل منظور شدہ انٹریاں:</strong> ${approvedList.length}</p>
         <p><strong>کل آمدنی:</strong> ${formatPKR(totalIncome)}</p>
         <p><strong>کل اخراجات:</strong> ${formatPKR(totalExpense)}</p>
         <p><strong>خالص بیلنس:</strong> ${formatPKR(totalIncome - totalExpense)}</p>
@@ -849,11 +965,10 @@
     document.getElementById("entryDate").value = new Date().toISOString().slice(0, 10);
     renderAll();
 
-    // Auto-pull immediately on open, on tab focus, and every 5 seconds for all users
-    pullFromCloud(false);
-    setInterval(() => pullFromCloud(false), 5000);
+    pullFromCloud();
+    setInterval(() => pullFromCloud(), 4000);
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) pullFromCloud(false);
+      if (!document.hidden) pullFromCloud();
     });
 
     if ("serviceWorker" in navigator) {
