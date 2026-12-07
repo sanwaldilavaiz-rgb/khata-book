@@ -1018,9 +1018,9 @@
     ];
 
     let state = loadLocalState();
-    if (!state.coaVersion || state.coaVersion < 8) {
+    if (!state.coaVersion || Number(state.coaVersion) < 9) {
       state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
-      state.coaVersion = 7;
+      state.coaVersion = 9;
       saveLocalState();
     }
     let config = loadConfig();
@@ -1071,7 +1071,7 @@
       } catch (e) {}
       return {
         coa: JSON.parse(JSON.stringify(DEFAULT_COA)),
-        coaVersion: 8,
+        coaVersion: 9,
         approvedMap: {},
         pendingMap: {},
         deletedPendingIds: {},
@@ -1143,7 +1143,7 @@
         if (!remote) {
           await fbRequest("/meta", "PUT", {
             coa: state.coa,
-            coaVersion: 8,
+            coaVersion: 9,
             operators: state.operators,
             initializedAt: Date.now()
           });
@@ -1152,14 +1152,14 @@
         }
 
         if (remote.meta) {
-          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && remote.meta.coaVersion >= 8) {
+          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && Number(remote.meta.coaVersion || 0) >= 9) {
             state.coa = remote.meta.coa;
-            state.coaVersion = remote.meta.coaVersion;
+            state.coaVersion = Number(remote.meta.coaVersion);
           } else {
             state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
-            state.coaVersion = 7;
+            state.coaVersion = 9;
             fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
-            fbRequest("/meta/coaVersion", "PUT", 8).catch(() => {});
+            fbRequest("/meta/coaVersion", "PUT", 9).catch(() => {});
           }
           if (Array.isArray(remote.meta.operators) && remote.meta.operators.length) state.operators = remote.meta.operators;
         }
