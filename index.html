@@ -433,26 +433,7 @@
             </div>
 
             <div class="form-group">
-              <label>2. Voucher Date</label>
-              <input type="date" id="vDate" />
-            </div>
-
-            <div class="form-group">
-              <label>3. Vendor Name & Code (Required) *</label>
-              <input type="text" id="vVendorSearch" class="mini-search field-med" placeholder="Search by Name or Code (e.g. 20-02-01 or Sahjowal)..." oninput="populateVendorSelect()" />
-              <select id="vVendor" class="field-med" onchange="onVendorCodeChange()"></select>
-            </div>
-
-            <div id="neundraEventWrap" class="neundra-event-box" style="display:none;">
-              <div class="form-group" style="margin-bottom:0;">
-                <label>4. Event Name (Required) *</label>
-                <input type="text" id="vNeundraEvent" class="field-med" list="neundraEventOptions" oninput="onNeundraEventChange()" placeholder="Select or type Event (e.g. Ayesha Birthday, Wedding Sadia Abbas)..." />
-                <datalist id="neundraEventOptions"></datalist>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label>5. Voucher Type</label>
+              <label>2. Voucher Type</label>
               <select id="vType" class="field-short" onchange="onVoucherTypeChange()">
                 <option value="neundra">Neundrajaat</option>
                 <option value="expense">Expense</option>
@@ -462,8 +443,27 @@
             </div>
 
             <div class="form-group">
-              <label>5B. Voucher Title / Hint (Ref Prefix)</label>
+              <label>2B. Voucher Title / Hint (Ref Prefix)</label>
               <select id="vSubHint" class="field-med" onchange="updateAutoVoucherNumber()"></select>
+            </div>
+
+            <div class="form-group">
+              <label>3. Voucher Date (DD-MM-YYYY)</label>
+              <input type="text" id="vDate" class="field-short" placeholder="DD-MM-YYYY" maxlength="10" onblur="normalizeVoucherDateInput()" />
+            </div>
+
+            <div class="form-group">
+              <label>4. Vendor Name & Code (Required) *</label>
+              <input type="text" id="vVendorSearch" class="mini-search field-med" placeholder="Search by Name or Code (e.g. 20-02-01 or Sahjowal)..." oninput="populateVendorSelect()" />
+              <select id="vVendor" class="field-med" onchange="onVendorCodeChange()"></select>
+            </div>
+
+            <div id="neundraEventWrap" class="neundra-event-box" style="display:none;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>5. Event Name (Required) *</label>
+                <input type="text" id="vNeundraEvent" class="field-med" list="neundraEventOptions" oninput="onNeundraEventChange()" placeholder="Select or type Event (e.g. Ayesha Birthday, Wedding Sadia Abbas)..." />
+                <datalist id="neundraEventOptions"></datalist>
+              </div>
             </div>
           </div>
 
@@ -1127,6 +1127,34 @@
       updateAutoVoucherNumber();
     }
 
+    function formatDateDDMMYYYY(val) {
+      if (!val) {
+        const d = new Date();
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const yyyy = d.getFullYear();
+        return `${dd}-${mm}-${yyyy}`;
+      }
+      const s = String(val).trim();
+      // Already DD-MM-YYYY
+      const mDMY = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+      if (mDMY) {
+        return `${mDMY[1].padStart(2, "0")}-${mDMY[2].padStart(2, "0")}-${mDMY[3]}`;
+      }
+      // ISO YYYY-MM-DD
+      const mYMD = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if (mYMD) {
+        return `${mYMD[3].padStart(2, "0")}-${mYMD[2].padStart(2, "0")}-${mYMD[1]}`;
+      }
+      return s;
+    }
+
+    function normalizeVoucherDateInput() {
+      const el = document.getElementById("vDate");
+      if (!el) return;
+      el.value = formatDateDDMMYYYY(el.value);
+    }
+
     function nextVoucherNumber(prefixOverride) {
       const prefix = (prefixOverride || document.getElementById("vSubHint")?.value || "NDI").toUpperCase();
       const allVouchers = [
@@ -1551,6 +1579,8 @@
       draftLines = [];
       const vNoEl = document.getElementById("vVoucherNo");
       if (vNoEl) vNoEl.value = nextVoucherNumber();
+      const vDateEl = document.getElementById("vDate");
+      if (vDateEl) vDateEl.value = formatDateDDMMYYYY();
       const vendorSel = document.getElementById("vVendor");
       if (vendorSel) {
         vendorSel.value = "";
@@ -1640,7 +1670,7 @@
 
       const voucherNo = (document.getElementById("vVoucherNo")?.value || "").trim() || nextVoucherNumber();
       const voucherType = document.getElementById("vType").value;
-      const voucherDate = document.getElementById("vDate").value || new Date().toISOString().slice(0, 10);
+      const voucherDate = formatDateDDMMYYYY(document.getElementById("vDate").value);
       const neundraEventInput = document.getElementById("vNeundraEvent");
       const neundraEvent = (neundraEventInput ? neundraEventInput.value : "").trim();
 
@@ -2088,7 +2118,7 @@
         lines.forEach((l, idx) => {
           rows.push({
             voucherNo: v.voucherNo || v.id,
-            date: v.date || "",
+            date: formatDateDDMMYYYY(v.date),
             voucherType: v.voucherType || "",
             vendorName: v.vendorName || "",
             neundraEvent: v.neundraEvent || "",
@@ -2689,7 +2719,7 @@
               <tr>
                 <td>${v.voucherNo || v.id}</td>
                 <td>${typeLabel(v.voucherType)}</td>
-                <td>${v.date}</td>
+                <td>${formatDateDDMMYYYY(v.date)}</td>
                 <td>${v.vendorName || "-"}</td>
                 <td>${v.neundraEvent ? `<strong>${v.neundraEvent}</strong>` : "-"}</td>
                 <td>${(v.lines || []).map(l => `${l.combinedCode}: ${l.description} (${formatPKR(l.amount)})`).join("<br>")}</td>
@@ -2719,7 +2749,7 @@
               <tr>
                 <td><strong>${v.voucherNo || v.id}</strong></td>
                 <td>${typeLabel(v.voucherType)}</td>
-                <td>${v.date}</td>
+                <td>${formatDateDDMMYYYY(v.date)}</td>
                 <td>${v.vendorName || "-"}</td>
                 <td>${v.neundraEvent ? `<strong>${v.neundraEvent}</strong>` : "-"}</td>
                 <td>${(v.lines || []).map(l => {
@@ -2909,7 +2939,7 @@
       e.preventDefault();
       if (idx + 1 < fields.length) {
         fields[idx + 1].focus();
-        if (fields[idx + 1].tagName === "INPUT" && typeof fields[idx + 1].select === "function" && fields[idx + 1].type !== "date") {
+        if (fields[idx + 1].tagName === "INPUT" && typeof fields[idx + 1].select === "function") {
           fields[idx + 1].select();
         }
       } else {
@@ -2921,7 +2951,7 @@
     });
 
     populateVoucherSubHints();
-    document.getElementById("vDate").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("vDate").value = formatDateDDMMYYYY();
     renderAll();
     onCombinedCodeChange();
 
