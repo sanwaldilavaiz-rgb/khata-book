@@ -584,6 +584,15 @@
       { code: "03", name: "Neundrajaat", type: "neundra" },
       { code: "04", name: "Construction Project", type: "journal" },
 
+      // 03 Neundrajaat Sub Heads & Detail Accounts
+      { code: "03-01", name: "Neudra inflow", type: "neundra" },
+      { code: "03-02", name: "Neudra Out Flow", type: "neundra" },
+      { code: "03-01-01", name: "Wedding Sadia Abbas", type: "neundra" },
+      { code: "03-01-02", name: "Wedding Sadia Abbas", type: "neundra" },
+      { code: "03-01-03", name: "Wedding Samra Abbas", type: "neundra" },
+      { code: "03-01-04", name: "Wedding Muhammad Aun Usman", type: "neundra" },
+      { code: "03-02-01", name: "Neudra Out Flow", type: "neundra" },
+
       // 01 Income Sub Heads
       { code: "01-01", name: "Regular monthly salary", type: "income" },
       { code: "01-02", name: "Allowances", type: "income" },
@@ -669,9 +678,9 @@
     ];
 
     let state = loadLocalState();
-    if (!state.coaVersion || state.coaVersion < 4) {
+    if (!state.coaVersion || state.coaVersion < 5) {
       state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
-      state.coaVersion = 4;
+      state.coaVersion = 5;
       saveLocalState();
     }
     let config = loadConfig();
@@ -718,7 +727,7 @@
       } catch (e) {}
       return {
         coa: JSON.parse(JSON.stringify(DEFAULT_COA)),
-        coaVersion: 4,
+        coaVersion: 5,
         approvedMap: {},
         pendingMap: {},
         deletedPendingIds: {},
@@ -790,7 +799,7 @@
         if (!remote) {
           await fbRequest("/meta", "PUT", {
             coa: state.coa,
-            coaVersion: 4,
+            coaVersion: 5,
             operators: state.operators,
             initializedAt: Date.now()
           });
@@ -799,14 +808,14 @@
         }
 
         if (remote.meta) {
-          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && remote.meta.coaVersion >= 4) {
+          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && remote.meta.coaVersion >= 5) {
             state.coa = remote.meta.coa;
             state.coaVersion = remote.meta.coaVersion;
           } else {
             state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
-            state.coaVersion = 4;
+            state.coaVersion = 5;
             fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
-            fbRequest("/meta/coaVersion", "PUT", 4).catch(() => {});
+            fbRequest("/meta/coaVersion", "PUT", 5).catch(() => {});
           }
           if (Array.isArray(remote.meta.operators) && remote.meta.operators.length) state.operators = remote.meta.operators;
         }
