@@ -202,6 +202,34 @@
     th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: right; vertical-align: top; }
     th { background: #f1f5f9; font-weight: 800; }
 
+    .graph-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 210px 1fr 90px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .bar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 18px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
     .alert {
       padding: 9px 12px;
       border-radius: 9px;
@@ -237,7 +265,8 @@
       .summary-strip,
       .voucher-header-grid,
       .line-grid-top,
-      .line-grid-detail {
+      .line-grid-detail,
+      .bar-row {
         grid-template-columns: 1fr;
       }
     }
@@ -268,8 +297,11 @@
       <div class="rail-title">📁 فولڈرز (اوپر سے نیچے ایک قطار میں)</div>
 
       <button class="folder-item active" data-tab="voucher" onclick="switchTab('voucher')">
-        <div class="f-head"><span>📁 1. واؤچر انٹری (Voucher Entry)</span></div>
-        <small class="f-sub">ایک واؤچر میں متعدد انٹریاں و تفصیل</small>
+        <div class="f-head">
+          <span>📁 1. واؤچر انٹری (Voucher Entry)</span>
+          <span class="pill-count" style="background:#0284c7;" id="countFolder1">0</span>
+        </div>
+        <small class="f-sub">موجودہ واؤچر لائنوں کی تعداد</small>
       </button>
 
       <button class="folder-item" data-tab="queue" onclick="switchTab('queue')">
@@ -281,23 +313,35 @@
       </button>
 
       <button class="folder-item" data-tab="coa" onclick="switchTab('coa')">
-        <div class="f-head"><span>📁 3. چارٹ آف اکاؤنٹس (COA)</span></div>
-        <small class="f-sub">مرحلہ وار بنائیں، ترمیم یا حذف</small>
+        <div class="f-head">
+          <span>📁 3. چارٹ آف اکاؤنٹس (COA)</span>
+          <span class="pill-count" style="background:#059669;" id="countFolder3">0</span>
+        </div>
+        <small class="f-sub">کل رجسٹرڈ کوڈز / اکاؤنٹس</small>
       </button>
 
       <button class="folder-item" data-tab="ledger" onclick="switchTab('ledger')">
-        <div class="f-head"><span>📁 4. 📒 منظور شدہ کھاتہ</span></div>
-        <small class="f-sub">مکمل ریکارڈ اور لیجر</small>
+        <div class="f-head">
+          <span>📁 4. 📒 منظور شدہ کھاتہ</span>
+          <span class="pill-count" style="background:#1d4ed8;" id="countFolder4">0</span>
+        </div>
+        <small class="f-sub">کل منظور شدہ واؤچرز</small>
       </button>
 
       <button class="folder-item" data-tab="reports" onclick="switchTab('reports')">
-        <div class="f-head"><span>📁 5. 📊 رپورٹس اور بیلنس</span></div>
-        <small class="f-sub">PDF کھاتہ رپورٹ و خلاصہ</small>
+        <div class="f-head">
+          <span>📁 5. 📊 رپورٹس اور بیلنس</span>
+          <span class="pill-count" style="background:#7c3aed;" id="countFolder5">0</span>
+        </div>
+        <small class="f-sub">کل ریکارڈز و گراف تجزیہ</small>
       </button>
 
       <button class="folder-item" data-tab="settings" onclick="switchTab('settings')">
-        <div class="f-head"><span>📁 6. ⚙️ ایڈمن، یوزرز و Firebase</span></div>
-        <small class="f-sub">یوزر پاسورڈ، سنک اور بیک اپ</small>
+        <div class="f-head">
+          <span>📁 6. ⚙️ ایڈمن، یوزرز و Firebase</span>
+          <span class="pill-count" style="background:#475569;" id="countFolder6">0</span>
+        </div>
+        <small class="f-sub">کل رجسٹرڈ آپریٹرز / یوزرز</small>
       </button>
     </aside>
 
@@ -1301,11 +1345,67 @@
           </tbody>
         </table>`;
 
+      const f1Count = draftLines.length;
+      const f2Count = pendingList.length;
+      const f3Count = (state.coa || []).length;
+      const f4Count = approvedList.length;
+      const f5Count = f1Count + f2Count + f3Count + f4Count;
+      const f6Count = (state.operators || []).length;
+
+      document.getElementById("countFolder1").textContent = f1Count;
+      document.getElementById("pendingCountBadge").textContent = f2Count;
+      document.getElementById("countFolder3").textContent = f3Count;
+      document.getElementById("countFolder4").textContent = f4Count;
+      document.getElementById("countFolder5").textContent = f5Count;
+      document.getElementById("countFolder6").textContent = f6Count;
+
+      const folderStats = [
+        { name: "1. واؤچر انٹری (لائنز)", count: f1Count, color: "#0284c7" },
+        { name: "2. منظوری قطار (Pending)", count: f2Count, color: "#dc2626" },
+        { name: "3. چارٹ آف اکاؤنٹس (COA)", count: f3Count, color: "#059669" },
+        { name: "4. منظور شدہ کھاتہ", count: f4Count, color: "#1d4ed8" },
+        { name: "5. رپورٹس / کل ریکارڈز", count: f5Count, color: "#7c3aed" },
+        { name: "6. ایڈمن و یوزرز", count: f6Count, color: "#475569" }
+      ];
+      const maxCount = Math.max(1, ...folderStats.map(x => x.count));
+      const maxMoney = Math.max(1, totalIncome, totalExpense, Math.abs(totalIncome - totalExpense));
+
       document.getElementById("reportSummaryWrap").innerHTML = `
         <p><strong>کل منظور شدہ واؤچرز:</strong> ${approvedList.length}</p>
         <p><strong>کل آمدنی / وصولی:</strong> ${formatPKR(totalIncome)}</p>
         <p><strong>کل اخراجات:</strong> ${formatPKR(totalExpense)}</p>
         <p><strong>خالص بیلنس:</strong> ${formatPKR(totalIncome - totalExpense)}</p>
+
+        <div class="graph-box">
+          <h3 style="margin-top:0;">📈 تمام 6 فولڈرز کے ریکارڈز کی تعداد کا گراف</h3>
+          ${folderStats.map(fs => {
+            const pct = Math.round((fs.count / maxCount) * 100);
+            return `<div class="bar-row">
+              <span>${fs.name}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${fs.color};"></div></div>
+              <span style="text-align:left;">${fs.count}</span>
+            </div>`;
+          }).join("")}
+        </div>
+
+        <div class="graph-box">
+          <h3 style="margin-top:0;">📊 آمدنی، اخراجات اور بیلنس کا گراف</h3>
+          <div class="bar-row">
+            <span>📥 کل آمدنی</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((totalIncome / maxMoney) * 100)}%; background:#1d4ed8;"></div></div>
+            <span style="text-align:left;">${formatPKR(totalIncome)}</span>
+          </div>
+          <div class="bar-row">
+            <span>💸 کل اخراجات</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((totalExpense / maxMoney) * 100)}%; background:#be123c;"></div></div>
+            <span style="text-align:left;">${formatPKR(totalExpense)}</span>
+          </div>
+          <div class="bar-row">
+            <span>💰 موجودہ بیلنس</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((Math.max(0, totalIncome - totalExpense) / maxMoney) * 100)}%; background:#047857;"></div></div>
+            <span style="text-align:left;">${formatPKR(totalIncome - totalExpense)}</span>
+          </div>
+        </div>
       `;
 
       document.getElementById("settingsLockedMsg").style.display = isAdmin ? "none" : "block";
