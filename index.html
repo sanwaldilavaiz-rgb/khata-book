@@ -205,6 +205,24 @@
       border-radius: 8px;
       padding: 8px;
     }
+    .coa-search-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr 0.9fr auto;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1.5px solid #93c5fd;
+      border-radius: 10px;
+      padding: 9px;
+      margin: 10px 0;
+      align-items: end;
+    }
+    .mini-search {
+      margin-top: 4px;
+      padding: 5px 8px !important;
+      font-size: 0.74rem !important;
+      background: #f0f9ff !important;
+      border-color: #7dd3fc !important;
+    }
     .form-group { margin-bottom: 6px; }
     label { display: block; font-weight: 700; font-size: 0.74rem; margin-bottom: 3px; }
     input, select {
@@ -288,6 +306,7 @@
       .voucher-header-grid,
       .line-grid-top,
       .line-grid-detail,
+      .coa-search-grid,
       .bar-row {
         grid-template-columns: 1fr;
       }
@@ -410,6 +429,7 @@
           <div class="form-group">
             <label>3. وینڈر / پارٹی کوڈ و نام (Vendor Code - لازمی) *</label>
             <select id="vVendor" onchange="onVendorCodeChange()"></select>
+            <input type="text" id="vVendorSearch" class="mini-search" placeholder="🔍 وینڈر تلاش کریں: Code یا Name کا کوئی بھی حصہ (مثلاً 20-02-01 یا Sahjowal)..." oninput="populateVendorSelect()" />
           </div>
         </div>
 
@@ -422,6 +442,7 @@
             <div class="form-group">
               <label>4. مین ہیڈ، سب ہیڈ کوڈ اور آئٹم کوڈ (ایک ہی کالم میں ایک ہی بار)</label>
               <select id="lineCombinedCode" onchange="onCombinedCodeChange()"></select>
+              <input type="text" id="lineCoaSearch" class="mini-search" placeholder="🔍 کوڈ یا نام تلاش کریں: Code No. یا Name کا کوئی بھی حصہ (مثلاً 02-07 یا Electric)..." oninput="populateCombinedCodeSelect()" />
             </div>
             <div class="form-group">
               <label>5. رقم (Amount PKR) *</label>
@@ -488,6 +509,31 @@
             <button type="button" class="btn btn-primary" onclick="exportCoaExcel()">📊 Export COA Excel</button>
           </div>
         </div>
+
+        <div class="coa-search-grid no-print">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>🔢 سرچ بذریعہ کوڈ نمبر (By Code No.)</label>
+            <input type="text" id="coaSearchCode" placeholder="مثلاً 01, 02-01, 20-02-01-015..." oninput="renderCoaTable()" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>🔤 سرچ بذریعہ نام / کسی بھی حصہ سے (By Any Part of Name)</label>
+            <input type="text" id="coaSearchName" placeholder="نام، ولدیت، پتہ یا فون کا کوئی بھی حصہ لکھیں..." oninput="renderCoaTable()" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>📂 زمرہ (Category)</label>
+            <select id="coaSearchType" onchange="renderCoaTable()">
+              <option value="all">تمام زمروں میں</option>
+              <option value="income">آمدنی (Income)</option>
+              <option value="expense">خرچہ (Expense)</option>
+              <option value="neundra">نیوندرا (Neundra)</option>
+              <option value="journal">جنرل / متفرق (Journal)</option>
+              <option value="cash">کیش / بینک (Cash/Bank)</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-outline" style="height:31px;" onclick="resetCoaSearch()">↺ ری سیٹ</button>
+        </div>
+        <div id="coaFilterSummary" style="font-size:0.74rem; color:var(--muted); margin-bottom:6px; font-weight:700;"></div>
+
         <div id="coaAdminForm">
           <div class="voucher-header-grid">
             <div class="form-group">
@@ -1135,11 +1181,43 @@
       renderAll();
     }
 
+    function matchesAnyPart(text, query) {
+      const q = (query || "").trim().toLowerCase();
+      if (!q) return true;
+      return String(text || "").toLowerCase().includes(q);
+    }
+
+    function getFilteredCoa() {
+      const codeQ = (document.getElementById("coaSearchCode")?.value || "").trim().toLowerCase();
+      const nameQ = (document.getElementById("coaSearchName")?.value || "").trim().toLowerCase();
+      const typeQ = document.getElementById("coaSearchType")?.value || "all";
+
+      return (state.coa || []).filter(c => {
+        const matchCode = !codeQ || String(c.code || "").toLowerCase().includes(codeQ);
+        const matchName = !nameQ || String(c.name || "").toLowerCase().includes(nameQ);
+        const matchType = typeQ === "all" || c.type === typeQ;
+        return matchCode && matchName && matchType;
+      });
+    }
+
+    function resetCoaSearch() {
+      if (document.getElementById("coaSearchCode")) document.getElementById("coaSearchCode").value = "";
+      if (document.getElementById("coaSearchName")) document.getElementById("coaSearchName").value = "";
+      if (document.getElementById("coaSearchType")) document.getElementById("coaSearchType").value = "all";
+      renderCoaTable();
+    }
+
     function populateVendorSelect() {
       const sel = document.getElementById("vVendor");
       if (!sel) return;
       const prevVal = sel.value;
-      const vendors = (state.coa || []).filter(c => c.code && c.code.startsWith("20-"));
+      const q = (document.getElementById("vVendorSearch")?.value || "").trim().toLowerCase();
+
+      const vendors = (state.coa || []).filter(c => {
+        if (!c.code || !c.code.startsWith("20-")) return false;
+        if (!q) return true;
+        return c.code.toLowerCase().includes(q) || String(c.name || "").toLowerCase().includes(q);
+      });
 
       sel.innerHTML = `<option value="">-- وینڈر / پارٹی کوڈ منتخب کریں (لازمی) --</option>` +
         vendors.map(v => {
@@ -1149,6 +1227,9 @@
 
       if (prevVal && vendors.some(v => `${v.code} — ${v.name}` === prevVal)) {
         sel.value = prevVal;
+      } else if (q && vendors.length > 0) {
+        sel.selectedIndex = 1;
+        onVendorCodeChange();
       }
     }
 
@@ -1178,11 +1259,23 @@
       const vType = document.getElementById("vType").value;
       const sel = document.getElementById("lineCombinedCode");
       const prevVal = sel.value;
+      const q = (document.getElementById("lineCoaSearch")?.value || "").trim().toLowerCase();
 
-      const accountHeads = (state.coa || []).filter(c => c.code && !c.code.startsWith("20"));
+      let accountHeads = (state.coa || []).filter(c => c.code && !c.code.startsWith("20"));
+      if (q) {
+        accountHeads = accountHeads.filter(c =>
+          c.code.toLowerCase().includes(q) || String(c.name || "").toLowerCase().includes(q)
+        );
+      }
+
       const matching = accountHeads.filter(c => c.type === vType);
       const others = accountHeads.filter(c => c.type !== vType);
       const ordered = [...matching, ...others];
+
+      if (ordered.length === 0) {
+        sel.innerHTML = `<option value="">-- کوئی کوڈ یا نام نہیں ملا --</option>`;
+        return;
+      }
 
       sel.innerHTML = ordered.map(c =>
         `<option value="${c.code}" data-name="${c.name}">${c.code} — ${c.name}</option>`
@@ -1190,6 +1283,9 @@
 
       if (prevVal && ordered.some(c => c.code === prevVal)) {
         sel.value = prevVal;
+      } else if (q) {
+        sel.selectedIndex = 0;
+        document.getElementById("lineDescription").value = ordered[0].name || "";
       }
     }
 
@@ -1197,7 +1293,7 @@
       const sel = document.getElementById("lineCombinedCode");
       const opt = sel.options[sel.selectedIndex];
       const descInput = document.getElementById("lineDescription");
-      if (opt && !descInput.value.trim()) {
+      if (opt && opt.value && !descInput.value.trim()) {
         descInput.value = opt.dataset.name || "";
       }
     }
@@ -1270,6 +1366,8 @@
         vendorSel.value = "";
         vendorSel.classList.remove("field-invalid");
       }
+      if (document.getElementById("vVendorSearch")) document.getElementById("vVendorSearch").value = "";
+      if (document.getElementById("lineCoaSearch")) document.getElementById("lineCoaSearch").value = "";
       const banner = document.getElementById("voucherValidationBanner");
       if (banner) banner.style.display = "none";
       clearLineInputs();
@@ -1323,7 +1421,6 @@
       const vendorSel = document.getElementById("vVendor");
       const vendorName = (vendorSel ? vendorSel.value : "").trim();
 
-      // اگر یوزر نے براہِ راست رقم لکھی ہے اور ابھی 'لائن شامل کریں' نہیں دبایا، تو پہلے لائن محفوظ کر لیں تاکہ انٹری ضائع نہ ہو
       if (draftLines.length === 0) {
         const directAmt = parseFloat(document.getElementById("lineAmount").value) || 0;
         const qty = parseFloat(document.getElementById("lineQty").value) || 0;
@@ -1333,7 +1430,6 @@
         }
       }
 
-      // خانہ نمبر 3 (Vendor Code) لازمی چیک — اس کے بغیر انٹری Save نہیں ہوگی مگر ضائع بھی نہیں ہوگی
       if (!vendorName) {
         if (vendorSel) {
           vendorSel.classList.add("field-invalid");
@@ -1478,10 +1574,11 @@
       await fbRequest("/meta/coa", "PUT", state.coa).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
     }
 
-    async function editCoaAccount(idx) {
+    async function editCoaAccount(codeValue, nameValue) {
       if (session.role !== "admin") return;
+      const idx = (state.coa || []).findIndex(c => c.code === codeValue && c.name === nameValue);
+      if (idx === -1) return;
       const item = state.coa[idx];
-      if (!item) return;
       const code = prompt("مین / سب / آئٹم کوڈ:", item.code);
       if (code === null || !code.trim()) return;
       const name = prompt("تفصیل / نام:", item.name);
@@ -1492,8 +1589,10 @@
       await fbRequest("/meta/coa", "PUT", state.coa).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
     }
 
-    async function deleteCoaAccount(idx) {
+    async function deleteCoaAccount(codeValue, nameValue) {
       if (session.role !== "admin") return;
+      const idx = (state.coa || []).findIndex(c => c.code === codeValue && c.name === nameValue);
+      if (idx === -1) return;
       if (!confirm("کیا آپ اس کوڈ کو حذف کرنا چاہتے ہیں؟")) return;
       state.coa.splice(idx, 1);
       saveLocalState();
@@ -1501,8 +1600,41 @@
       await fbRequest("/meta/coa", "PUT", state.coa).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
     }
 
+    function renderCoaTable() {
+      const isAdmin = session.role === "admin";
+      document.getElementById("coaAdminForm").style.display = isAdmin ? "block" : "none";
+      const totalAll = (state.coa || []).length;
+      const list = getFilteredCoa();
+
+      const summaryEl = document.getElementById("coaFilterSummary");
+      if (summaryEl) {
+        summaryEl.textContent = `دکھائے گئے ریکارڈز: ${list.length} از کل ${totalAll} کوڈز`;
+      }
+
+      document.getElementById("coaTableWrap").innerHTML = `<table>
+        <thead><tr><th>#</th><th>مین / سب / آئٹم کوڈ</th><th>تفصیل / نام</th><th>زمرہ</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
+        <tbody>
+          ${list.map((c, idx) => {
+            const safeCode = String(c.code || "").replace(/'/g, "\\'");
+            const safeName = String(c.name || "").replace(/'/g, "\\'");
+            return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${c.code}</strong></td>
+              <td>${c.name}</td>
+              <td>${c.type}</td>
+              ${isAdmin ? `<td>
+                <button class="btn btn-outline" style="padding:3px 7px; font-size:0.72rem;" onclick="editCoaAccount('${safeCode}', '${safeName}')">✏️ ترمیم</button>
+                <button class="btn btn-danger" style="padding:3px 7px; font-size:0.72rem;" onclick="deleteCoaAccount('${safeCode}', '${safeName}')">🗑️ حذف</button>
+              </td>` : ""}
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>`;
+    }
+
     function viewCoaPdfReport() {
-      const list = state.coa || [];
+      const list = getFilteredCoa();
       const win = window.open("", "_blank");
       if (!win) {
         alert("براہ کرم پاپ اپ (Pop-up) کی اجازت دیں تاکہ PDF رپورٹ کھل سکے۔");
@@ -1539,7 +1671,7 @@
   <div class="hdr">
     <div>
       <h1>Chart of Accounts (COA) — View Report</h1>
-      <div class="meta">Account Holder: Muhammad Abbas Talib | Total Codes: ${list.length} | Generated: ${new Date().toLocaleDateString()}</div>
+      <div class="meta">Account Holder: Muhammad Abbas Talib | Showing Codes: ${list.length} | Generated: ${new Date().toLocaleDateString()}</div>
     </div>
     <button class="print-btn" onclick="window.print()">🖨️ Save as PDF / Print</button>
   </div>
@@ -1560,7 +1692,7 @@
     }
 
     function exportCoaExcel() {
-      const list = state.coa || [];
+      const list = getFilteredCoa();
       const tableRows = list.map((c, i) => `
         <tr>
           <td>${i + 1}</td>
@@ -1781,23 +1913,7 @@
         </table>`;
       }
 
-      document.getElementById("coaAdminForm").style.display = isAdmin ? "block" : "none";
-      document.getElementById("coaTableWrap").innerHTML = `<table>
-        <thead><tr><th>مین / سب / آئٹم کوڈ</th><th>تفصیل / نام</th><th>زمرہ</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
-        <tbody>
-          ${(state.coa || []).map((c, idx) => `
-            <tr>
-              <td><strong>${c.code}</strong></td>
-              <td>${c.name}</td>
-              <td>${c.type}</td>
-              ${isAdmin ? `<td>
-                <button class="btn btn-outline" style="padding:3px 7px; font-size:0.72rem;" onclick="editCoaAccount(${idx})">✏️ ترمیم</button>
-                <button class="btn btn-danger" style="padding:3px 7px; font-size:0.72rem;" onclick="deleteCoaAccount(${idx})">🗑️ حذف</button>
-              </td>` : ""}
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>`;
+      renderCoaTable();
 
       const q = (document.getElementById("ledgerSearch").value || "").toLowerCase();
       const filtered = approvedList.filter(v => !q || JSON.stringify(v).toLowerCase().includes(q));
