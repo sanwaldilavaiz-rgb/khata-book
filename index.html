@@ -1533,11 +1533,46 @@
       }
     }
 
+    function isNeundraNdiVoucher() {
+      const vType = document.getElementById("vType")?.value || "";
+      const subHint = (document.getElementById("vSubHint")?.value || "").trim().toUpperCase();
+      return vType === "neundra" && subHint === "NDI";
+    }
+
+    function updateComboSectionState() {
+      const active = isNeundraNdiVoucher();
+      const box = document.querySelector(".line-entry-box");
+      const comboSel = document.getElementById("lineCombinedCode");
+      const addBtn = box?.querySelector("button[onclick='addLineToVoucher()']");
+      const clearBtn = box?.querySelector("button[onclick='clearLineInputs()']");
+
+      if (box) {
+        box.style.opacity = active ? "1" : "0.62";
+        box.style.background = active ? "#f0fdf4" : "#f1f5f9";
+        box.style.borderColor = active ? "#86efac" : "#cbd5e1";
+      }
+
+      if (!active) {
+        if (comboSel) {
+          comboSel.value = "";
+          comboSel.classList.remove("field-invalid");
+          comboSel.disabled = true;
+        }
+        if (addBtn) addBtn.disabled = true;
+        if (clearBtn) clearBtn.disabled = true;
+      } else {
+        if (comboSel) comboSel.disabled = false;
+        if (addBtn) addBtn.disabled = false;
+        if (clearBtn) clearBtn.disabled = false;
+      }
+    }
+
     function onVoucherTypeChange() {
       populateVoucherSubHints();
       toggleNeundraEventField();
       populateCombinedCodeSelect();
       onCombinedCodeChange();
+      updateComboSectionState();
     }
 
     function populateCombinedCodeSelect() {
@@ -1590,10 +1625,11 @@
     }
 
     function addLineToVoucher() {
+      const isNdi = isNeundraNdiVoucher();
       const sel = document.getElementById("lineCombinedCode");
-      const combinedCode = sel.value;
-      const opt = sel.options[sel.selectedIndex];
-      const coaName = (opt && opt.dataset.name) || combinedCode;
+      const combinedCode = isNdi ? sel.value : "";
+      const opt = isNdi ? sel.options[sel.selectedIndex] : null;
+      const coaName = isNdi ? ((opt && opt.dataset.name) || combinedCode) : (document.getElementById("vSubHint")?.value || "Line");
       const description = document.getElementById("lineDescription").value.trim() || coaName;
       const uom = document.getElementById("lineUom").value.trim();
       const qty = parseFloat(document.getElementById("lineQty").value) || 0;
@@ -1602,10 +1638,10 @@
       if (!amount && qty > 0 && rate > 0) amount = qty * rate;
       const remarks = document.getElementById("lineRemarks").value.trim();
 
-      if (!combinedCode) {
+      if (isNeundraNdiVoucher() && !combinedCode) {
         sel.classList.add("field-invalid");
         sel.focus();
-        alert("Combo item selection is required (Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other).");
+        alert("Combo item selection is required for NDI (Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other).");
         return;
       }
       if (!amount || amount <= 0) {
@@ -2796,6 +2832,7 @@
       toggleNeundraEventField();
       populateVendorSelect();
       populateCombinedCodeSelect();
+      updateComboSectionState();
       renderDraftLines();
 
       const qWrap = document.getElementById("queueList");
