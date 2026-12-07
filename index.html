@@ -1114,21 +1114,73 @@
       ]
     };
 
+    function getMainCodeForVoucherType(vType) {
+      if (vType === "income") return "01";
+      if (vType === "expense") return "02";
+      if (vType === "neundra") return "03";
+      return "04";
+    }
+
+    function getMainHeadLabel(mainCode) {
+      const found = (state.coa || []).find(c => String(c.code || "").trim() === mainCode);
+      if (found && found.name) return found.name;
+      if (mainCode === "01") return "Income";
+      if (mainCode === "02") return "Expenses";
+      if (mainCode === "03") return "Neundrajaat";
+      return "Construction Project";
+    }
+
     function populateVoucherSubHints() {
       const vType = document.getElementById("vType")?.value || "neundra";
       const subSel = document.getElementById("vSubHint");
       if (!subSel) return;
       const prev = subSel.value;
-      const list = VOUCHER_TITLE_HINTS[vType] || VOUCHER_TITLE_HINTS.journal;
-      subSel.innerHTML = list.map(h => `<option value="${h.code}">${h.label}</option>`).join("");
-      if (prev && list.some(h => h.code === prev)) {
+      const mainCode = getMainCodeForVoucherType(vType);
+      const mainLabel = getMainHeadLabel(mainCode);
+
+      // Show COA items under this main head up to 2nd level (xx-xx or xx-xx-xx without adding a separate 3rd step)
+      const coaList = (state.coa || []).filter(c => {
+        const code = String(c.code || "").trim();
+        if (!code.startsWith(mainCode + "-")) return false;
+        const parts = code.split("-");
+        // Exclude leaf 4-part vendor/detail accounts (xx-xx-xx-xxx)
+        return parts.length <= 3;
+      });
+
+      const subMap = new Map();
+      coaList.forEach(c => {
+        const code = String(c.code || "").trim();
+        const parts = code.split("-");
+        const key2 = parts.slice(0, 2).join("-");
+        if (!subMap.has(key2)) {
+          const baseItem = (state.coa || []).find(x => String(x.code || "").trim() === key2);
+          subMap.set(key2, {
+            code: key2,
+            label: `${key2} — ${mainLabel} - ${(baseItem && baseItem.name) || c.name}`
+          });
+        }
+        // If user already opened a 3-part code like 02-12-01 (Expense - Loan - Business), include it directly without adding a 3rd step
+        if (parts.length === 3) {
+          subMap.set(code, {
+            code: code,
+            label: `${code} — ${mainLabel} - ${c.name}`
+          });
+        }
+      });
+
+      const fallbackHints = VOUCHER_TITLE_HINTS[vType] || VOUCHER_TITLE_HINTS.journal;
+      const options = Array.from(subMap.values());
+      const finalOptions = options.length ? options : fallbackHints;
+
+      subSel.innerHTML = finalOptions.map(h => `<option value="${h.code}">${h.label}</option>`).join("");
+      if (prev && finalOptions.some(h => h.code === prev)) {
         subSel.value = prev;
       }
       updateAutoVoucherNumber();
     }
 
     function formatDateDDMMYYYY(val) {
-      if (!val) {
+      if (val === undefined || val === null) {
         const d = new Date();
         const dd = String(d.getDate()).padStart(2, "0");
         const mm = String(d.getMonth() + 1).padStart(2, "0");
@@ -1136,6 +1188,7 @@
         return `${dd}-${mm}-${yyyy}`;
       }
       const s = String(val).trim();
+      if (!s) return "";
       // Already DD-MM-YYYY
       const mDMY = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
       if (mDMY) {
@@ -1156,14 +1209,15 @@
     }
 
     function nextVoucherNumber(prefixOverride) {
-      const prefix = (prefixOverride || document.getElementById("vSubHint")?.value || "NDI").toUpperCase();
+      const prefix = (prefixOverride || document.getElementById("vSubHint")?.value || "02-01").trim().toUpperCase();
+      const escapedPrefix = prefix.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");
       const allVouchers = [
         ...Object.values(state?.approvedMap || {}),
         ...Object.values(state?.pendingMap || {})
       ].filter(Boolean);
 
       let maxSerial = 0;
-      const rx = new RegExp("^" + prefix + "-(\\d+)$", "i");
+      const rx = new RegExp("^" + escapedPrefix + "-(\\d+)$", "i");
       allVouchers.forEach(v => {
         const vNo = String(v.voucherNo || "").trim();
         const m = vNo.match(rx);
@@ -1670,7 +1724,7 @@
 
       const voucherNo = (document.getElementById("vVoucherNo")?.value || "").trim() || nextVoucherNumber();
       const voucherType = document.getElementById("vType").value;
-      const voucherDate = formatDateDDMMYYYY(document.getElementById("vDate").value);
+      const voucherDate = formatDateDDMMYYYY(document.getElementById("vDate").value) || formatDateDDMMYYYY();
       const neundraEventInput = document.getElementById("vNeundraEvent");
       const neundraEvent = (neundraEventInput ? neundraEventInput.value : "").trim();
 
@@ -2702,6 +2756,7 @@
       document.getElementById("sumExpense").textContent = formatPKR(totalExpense);
       document.getElementById("sumBalance").textContent = formatPKR(totalIncome - totalExpense);
 
+      populateVoucherSubHints();
       toggleNeundraEventField();
       populateVendorSelect();
       populateCombinedCodeSelect();
