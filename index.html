@@ -1541,29 +1541,60 @@
 
     function updateComboSectionState() {
       const active = isNeundraNdiVoucher();
-      const box = document.querySelector(".line-entry-box");
       const comboSel = document.getElementById("lineCombinedCode");
+      const descInp = document.getElementById("lineDescription");
+      const qtyInp = document.getElementById("lineQty");
+      const uomInp = document.getElementById("lineUom");
+      const rateInp = document.getElementById("lineRate");
+      const amtInp = document.getElementById("lineAmount");
+      const remInp = document.getElementById("lineRemarks");
+      const box = document.querySelector(".line-entry-box");
       const addBtn = box?.querySelector("button[onclick='addLineToVoucher()']");
       const clearBtn = box?.querySelector("button[onclick='clearLineInputs()']");
 
-      if (box) {
-        box.style.opacity = active ? "1" : "0.62";
-        box.style.background = active ? "#f0fdf4" : "#f1f5f9";
-        box.style.borderColor = active ? "#86efac" : "#cbd5e1";
-      }
-
-      if (!active) {
-        if (comboSel) {
-          comboSel.value = "";
-          comboSel.classList.remove("field-invalid");
-          comboSel.disabled = true;
+      const mutedFields = [comboSel, descInp, qtyInp, uomInp, rateInp];
+      mutedFields.forEach(el => {
+        if (!el) return;
+        if (!active) {
+          el.value = "";
+          el.classList.remove("field-invalid");
+          el.disabled = true;
+          el.tabIndex = -1;
+          el.style.backgroundColor = "#e2e8f0";
+          el.style.color = "#64748b";
+          el.style.opacity = "0.65";
+          el.style.pointerEvents = "none";
+        } else {
+          el.disabled = false;
+          el.tabIndex = 0;
+          el.style.backgroundColor = "#ffffff";
+          el.style.color = "#0f172a";
+          el.style.opacity = "1";
+          el.style.pointerEvents = "auto";
         }
-        if (addBtn) addBtn.disabled = true;
-        if (clearBtn) clearBtn.disabled = true;
-      } else {
-        if (comboSel) comboSel.disabled = false;
-        if (addBtn) addBtn.disabled = false;
-        if (clearBtn) clearBtn.disabled = false;
+      });
+
+      if (amtInp) {
+        amtInp.disabled = false;
+        amtInp.tabIndex = 0;
+        amtInp.style.backgroundColor = "#ffffff";
+        amtInp.style.opacity = "1";
+        amtInp.style.pointerEvents = "auto";
+      }
+      if (remInp) {
+        remInp.disabled = false;
+        remInp.tabIndex = 0;
+        remInp.style.backgroundColor = "#ffffff";
+        remInp.style.opacity = "1";
+        remInp.style.pointerEvents = "auto";
+      }
+      if (addBtn) {
+        addBtn.disabled = false;
+        addBtn.style.opacity = "1";
+      }
+      if (clearBtn) {
+        clearBtn.disabled = false;
+        clearBtn.style.opacity = "1";
       }
     }
 
@@ -3060,6 +3091,16 @@
         const style = window.getComputedStyle(el);
         return style.display !== "none" && style.visibility !== "hidden";
       });
+
+      if (!isNeundraNdiVoucher() && target.id === "lineAmount") {
+        const remEl = document.getElementById("lineRemarks");
+        if (remEl && !remEl.disabled) {
+          e.preventDefault();
+          remEl.focus();
+          if (typeof remEl.select === "function") remEl.select();
+          return;
+        }
+      }
 
       const idx = fields.indexOf(target);
       if (idx === -1) return;
