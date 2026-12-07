@@ -1112,6 +1112,7 @@
         { code: "ICO", label: "ICO — Other Income" }
       ],
       expense: [
+        { code: "BLE", label: "BLE — Business Loan Expense" },
         { code: "EXC", label: "EXC — Expense for Construction" },
         { code: "EXU", label: "EXU — Utility Bills Expense" },
         { code: "EXG", label: "EXG — Household & Grocery Expense" },
@@ -1130,20 +1131,17 @@
       ]
     };
 
-    function getMainCodeForVoucherType(vType) {
-      if (vType === "income") return "01";
-      if (vType === "expense") return "02";
-      if (vType === "neundra") return "03";
-      return "04";
-    }
-
-    function getMainHeadLabel(mainCode) {
-      const found = (state.coa || []).find(c => String(c.code || "").trim() === mainCode);
-      if (found && found.name) return found.name;
-      if (mainCode === "01") return "Income";
-      if (mainCode === "02") return "Expenses";
-      if (mainCode === "03") return "Neundrajaat";
-      return "Construction Project";
+    function deriveShortHintCode(nameStr, fallbackCode) {
+      const clean = String(nameStr || "").replace(/[^A-Za-z0-9 ]+/g, " ").trim();
+      if (!clean) return fallbackCode;
+      const words = clean.split(/\s+/).filter(Boolean);
+      if (words.length >= 2) {
+        const letters = (words[0][0] + words[1][0] + (words[2] ? words[2][0] : words[0][1] || "E")).toUpperCase();
+        if (/^[A-Z]{2,4}$/.test(letters)) return letters;
+      }
+      const alpha = clean.replace(/[^A-Za-z]/g, "").toUpperCase();
+      if (alpha.length >= 3) return alpha.slice(0, 3);
+      return fallbackCode;
     }
 
     function populateVoucherSubHints() {
@@ -1151,47 +1149,30 @@
       const subSel = document.getElementById("vSubHint");
       if (!subSel) return;
       const prev = subSel.value;
-      const mainCode = getMainCodeForVoucherType(vType);
-      const mainLabel = getMainHeadLabel(mainCode);
 
-      const coaList = (state.coa || []).filter(c => {
+      const baseHints = VOUCHER_TITLE_HINTS[vType] || VOUCHER_TITLE_HINTS.journal;
+      const seenCodes = new Set(baseHints.map(h => h.code));
+      const mergedOptions = baseHints.slice();
+
+      const mainCode = vType === "income" ? "01" : vType === "expense" ? "02" : vType === "neundra" ? "03" : "04";
+      (state.coa || []).forEach(c => {
         const code = String(c.code || "").trim();
-        if (!code.startsWith(mainCode + "-")) return false;
-        const parts = code.split("-");
-        return parts.length <= 3;
-      });
-
-      const subMap = new Map();
-      coaList.forEach(c => {
-        const code = String(c.code || "").trim();
-        const parts = code.split("-");
-        const key2 = parts.slice(0, 2).join("-");
-        const baseItem = (state.coa || []).find(x => String(x.code || "").trim() === key2);
-        const subName = (baseItem && baseItem.name) || c.name;
-
-        if (!subMap.has(key2)) {
-          subMap.set(key2, {
-            code: key2,
-            label: `${key2} — ${mainLabel} - ${subName}`
-          });
-        }
-        if (parts.length === 3) {
-          subMap.set(code, {
-            code: code,
-            label: `${code} — ${mainLabel} - ${subName} - ${c.name}`
+        if (!code.startsWith(mainCode + "-") || code.split("-").length > 3) return;
+        const shortCode = deriveShortHintCode(c.name, vType === "expense" ? "EXO" : vType === "income" ? "ICO" : "JRN");
+        if (!seenCodes.has(shortCode)) {
+          seenCodes.add(shortCode);
+          mergedOptions.push({
+            code: shortCode,
+            label: `${shortCode} — ${c.name} (${code})`
           });
         }
       });
 
-      const fallbackHints = VOUCHER_TITLE_HINTS[vType] || VOUCHER_TITLE_HINTS.journal;
-      const options = Array.from(subMap.values());
-      const finalOptions = options.length ? options : fallbackHints;
-
-      subSel.innerHTML = finalOptions.map(h => `<option value="${h.code}">${h.label}</option>`).join("");
-      if (prev && finalOptions.some(h => h.code === prev)) {
+      subSel.innerHTML = mergedOptions.map(h => `<option value="${h.code}">${h.label}</option>`).join("");
+      if (prev && mergedOptions.some(h => h.code === prev)) {
         subSel.value = prev;
-      } else if (vType === "expense" && finalOptions.some(h => h.code === "02-12-01")) {
-        subSel.value = "02-12-01";
+      } else if (vType === "expense" && mergedOptions.some(h => h.code === "BLE")) {
+        subSel.value = "BLE";
       }
       updateAutoVoucherNumber();
     }
@@ -1252,7 +1233,7 @@
       const vNoEl = document.getElementById("vVoucherNo");
       const subSel = document.getElementById("vSubHint");
       if (!vNoEl) return;
-      const prefix = (subSel?.value || "NDI").toUpperCase();
+      const prefix = (subSel?.value || "BLE").toUpperCase();
       vNoEl.value = nextVoucherNumber(prefix);
     }
 
