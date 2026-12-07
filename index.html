@@ -469,7 +469,6 @@
 
             <div class="form-group">
               <label>Combo Item (Required — Name Only) *</label>
-              <input type="text" id="lineCoaSearch" class="mini-search field-med" placeholder="Search item name (Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other)..." oninput="populateCombinedCodeSelect()" />
               <select id="lineCombinedCode" class="field-med" onchange="onCombinedCodeChange()"></select>
             </div>
 
@@ -517,6 +516,8 @@
             <button type="button" class="btn btn-primary" style="padding:10px 16px;" id="submitVoucherBtn" onclick="submitCompleteVoucher()">
               Save Complete Voucher
             </button>
+            <button type="button" class="btn btn-danger" onclick="viewVoucherPdfReport()">Voucher PDF Report</button>
+            <button type="button" class="btn btn-blue" onclick="exportVoucherExcel()">Voucher Excel</button>
             <button type="button" class="btn btn-outline" onclick="clearDraftVoucher()">New Voucher</button>
           </div>
         </div>
@@ -594,7 +595,13 @@
 
       <!-- FOLDER 4: APPROVED LEDGER -->
       <section class="panel" id="panel-ledger">
-        <h2>📒 منظور شدہ کھاتہ (Approved Ledger)</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2>Approved Ledger & Detail Reports</h2>
+          <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-danger" onclick="viewVoucherPdfReport()">Voucher Detail PDF</button>
+            <button type="button" class="btn btn-primary" onclick="exportVoucherExcel()">Voucher Detail Excel</button>
+          </div>
+        </div>
         <div class="form-group no-print">
           <input type="text" id="ledgerSearch" placeholder="🔍 واؤچر نمبر، وینڈر کوڈ، ایونٹ، کوڈ، تفصیل یا ریمارکس تلاش کریں..." oninput="renderAll()" />
         </div>
@@ -606,8 +613,10 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <h2>📊 رپورٹس اور بیلنس</h2>
           <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-danger" onclick="viewCoaPdfReport()">📄 COA PDF Report</button>
-            <button type="button" class="btn btn-primary" onclick="exportCoaExcel()">📊 COA Excel</button>
+            <button type="button" class="btn btn-danger" onclick="viewVendorComparisonPdfReport()">Comparison & Balance PDF</button>
+            <button type="button" class="btn btn-blue" onclick="exportVendorComparisonExcel()">Comparison & Balance Excel</button>
+            <button type="button" class="btn btn-danger" onclick="viewCoaPdfReport()">COA PDF</button>
+            <button type="button" class="btn btn-primary" onclick="exportCoaExcel()">COA Excel</button>
           </div>
         </div>
         <div id="reportSummaryWrap"></div>
@@ -1334,23 +1343,11 @@
       const sel = document.getElementById("lineCombinedCode");
       if (!sel) return;
       const prevVal = sel.value;
-      const q = (document.getElementById("lineCoaSearch")?.value || "").trim().toLowerCase();
 
-      // Always keep Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other available in the combo
+      // Keep combo items first (name only, no code attached) plus non-vendor COA items
       const comboCodes = new Set(NEUNDRA_COMBO_ITEMS.map(x => x.code));
       const extraCoa = (state.coa || []).filter(c => c.code && !c.code.startsWith("20") && !comboCodes.has(c.code));
-      let fullList = [...NEUNDRA_COMBO_ITEMS, ...extraCoa];
-
-      if (q) {
-        fullList = fullList.filter(c =>
-          String(c.name || "").toLowerCase().includes(q) || String(c.code || "").toLowerCase().includes(q)
-        );
-      }
-
-      if (fullList.length === 0) {
-        sel.innerHTML = `<option value="">-- Select Combo Item --</option>`;
-        return;
-      }
+      const fullList = [...NEUNDRA_COMBO_ITEMS, ...extraCoa];
 
       sel.innerHTML = `<option value="">-- Select Combo Item (Required) --</option>` +
         fullList.map(c =>
@@ -1359,9 +1356,6 @@
 
       if (prevVal && fullList.some(c => c.code === prevVal)) {
         sel.value = prevVal;
-      } else if (q && fullList.length > 0) {
-        sel.value = fullList[0].code;
-        onCombinedCodeChange();
       }
     }
 
@@ -1450,7 +1444,6 @@
         vendorSel.classList.remove("field-invalid");
       }
       if (document.getElementById("vVendorSearch")) document.getElementById("vVendorSearch").value = "";
-      if (document.getElementById("lineCoaSearch")) document.getElementById("lineCoaSearch").value = "";
       if (document.getElementById("vNeundraEvent")) { const evEl = document.getElementById("vNeundraEvent"); evEl.value = ""; evEl.classList.remove("field-invalid"); }
       const banner = document.getElementById("voucherValidationBanner");
       if (banner) banner.style.display = "none";
@@ -1730,6 +1723,355 @@
           }).join("")}
         </tbody>
       </table>`;
+    }
+
+
+    function buildAllVoucherRows(approvedList) {
+      const rows = [];
+      (approvedList || []).forEach(v => {
+        const lines = Array.isArray(v.lines) && v.lines.length ? v.lines : [{
+          lineNo: 1,
+          combinedCode: v.combinedCode || "",
+          itemName: v.itemName || v.description || "",
+          description: v.description || "",
+          uom: v.uom || "",
+          qty: v.qty || 0,
+          rate: v.rate || 0,
+          amount: v.amount || 0,
+          remarks: v.remarks || ""
+        }];
+        lines.forEach((l, idx) => {
+          rows.push({
+            voucherNo: v.voucherNo || v.id,
+            date: v.date || "",
+            voucherType: v.voucherType || "",
+            vendorName: v.vendorName || "",
+            neundraEvent: v.neundraEvent || "",
+            lineNo: l.lineNo || (idx + 1),
+            itemName: l.itemName || l.description || l.combinedCode || "",
+            description: l.description || "",
+            qty: Number(l.qty || 0),
+            uom: l.uom || "",
+            rate: Number(l.rate || 0),
+            amount: Number(l.amount || 0),
+            remarks: l.remarks || ""
+          });
+        });
+      });
+      return rows;
+    }
+
+    function viewVoucherPdfReport() {
+      const approvedList = getSortedApproved();
+      const rows = buildAllVoucherRows(approvedList);
+      const win = window.open("", "_blank");
+      if (!win) {
+        alert("Please allow pop-ups to open the Voucher Detail PDF report.");
+        return;
+      }
+      const totalAmt = rows.reduce((s, r) => s + r.amount, 0);
+      const rowsHtml = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${r.voucherNo}</strong></td>
+          <td>${r.date}</td>
+          <td>${r.voucherType}</td>
+          <td>${r.vendorName || "-"}</td>
+          <td>${r.neundraEvent || "-"}</td>
+          <td><strong>${r.itemName}</strong></td>
+          <td>${r.description}</td>
+          <td style="text-align:right;">${r.qty || "-"}</td>
+          <td>${r.uom || "-"}</td>
+          <td style="text-align:right;">${r.rate ? r.rate.toLocaleString("en-US") : "-"}</td>
+          <td style="text-align:right;"><strong>${r.amount.toLocaleString("en-US")}</strong></td>
+          <td>${r.remarks || "-"}</td>
+        </tr>
+      `).join("");
+
+      win.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Voucher Detail Report - Muhammad Abbas Talib</title>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; margin: 18px; color: #0f172a; font-size: 14px; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0b6e4f; padding-bottom: 8px; margin-bottom: 12px; }
+    h1 { margin: 0; font-size: 18px; color: #0b6e4f; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; }
+    th { background: #0b6e4f; color: #fff; }
+    .print-btn { background: #0b6e4f; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    @media print { .print-btn { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <div>
+      <h1>Voucher & Line-Item Detail Report</h1>
+      <div>Total Lines: ${rows.length} | Total Amount: PKR ${totalAmt.toLocaleString("en-US")} | Generated: ${new Date().toLocaleDateString()}</div>
+    </div>
+    <button class="print-btn" onclick="window.print()">Save as PDF / Print</button>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Voucher No</th><th>Date</th><th>Type</th><th>Vendor</th><th>Event</th>
+        <th>Item</th><th>Description</th><th>Qty</th><th>UOM</th><th>Rate</th><th>Amount</th><th>Remarks</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+</body>
+</html>`);
+      win.document.close();
+    }
+
+    function exportVoucherExcel() {
+      const approvedList = getSortedApproved();
+      const rows = buildAllVoucherRows(approvedList);
+      const tableRows = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${r.voucherNo}</td>
+          <td>${r.date}</td>
+          <td>${r.voucherType}</td>
+          <td>${r.vendorName || "-"}</td>
+          <td>${r.neundraEvent || "-"}</td>
+          <td>${r.itemName}</td>
+          <td>${r.description}</td>
+          <td>${r.qty || 0}</td>
+          <td>${r.uom || "-"}</td>
+          <td>${r.rate || 0}</td>
+          <td>${r.amount || 0}</td>
+          <td>${r.remarks || "-"}</td>
+        </tr>
+      `).join("");
+
+      const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="UTF-8"></head>
+<body>
+  <table border="1">
+    <thead>
+      <tr style="background:#0b6e4f; color:#ffffff; font-weight:bold;">
+        <th>Sr#</th><th>Voucher No</th><th>Date</th><th>Voucher Type</th><th>Vendor</th><th>Event</th>
+        <th>Item</th><th>Description</th><th>Qty</th><th>UOM</th><th>Rate</th><th>Amount (PKR)</th><th>Remarks</th>
+      </tr>
+    </thead>
+    <tbody>${tableRows}</tbody>
+  </table>
+</body>
+</html>`;
+
+      const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Voucher_Detail_Report.xls";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function viewVendorComparisonPdfReport() {
+      const approvedList = getSortedApproved();
+      const vendorMap = {};
+      const itemMap = {};
+
+      approvedList.forEach(v => {
+        const vKey = (v.vendorName || "Unspecified Vendor").trim();
+        if (!vendorMap[vKey]) {
+          vendorMap[vKey] = { vendor: vKey, entries: 0, neundraPlus: 0, incomePlus: 0, expenseMinus: 0, netBalance: 0 };
+        }
+        const amt = Number(v.amount || 0);
+        vendorMap[vKey].entries += 1;
+        if (v.voucherType === "neundra") {
+          vendorMap[vKey].neundraPlus += amt;
+        } else if (v.voucherType === "income") {
+          vendorMap[vKey].incomePlus += amt;
+        } else if (v.voucherType === "expense") {
+          vendorMap[vKey].expenseMinus += amt;
+        }
+        vendorMap[vKey].netBalance = (vendorMap[vKey].neundraPlus + vendorMap[vKey].incomePlus) - vendorMap[vKey].expenseMinus;
+
+        const lines = Array.isArray(v.lines) && v.lines.length ? v.lines : [{
+          itemName: v.itemName || v.description || "Other",
+          qty: v.qty || 0,
+          amount: amt
+        }];
+        lines.forEach(l => {
+          const iKey = (l.itemName || l.description || "Other").trim();
+          if (!itemMap[iKey]) {
+            itemMap[iKey] = { item: iKey, receivedAmt: 0, receivedQty: 0, givenAmt: 0, givenQty: 0 };
+          }
+          const lAmt = Number(l.amount || 0);
+          const lQty = Number(l.qty || 0);
+          if (v.voucherType === "income" || v.voucherType === "neundra") {
+            itemMap[iKey].receivedAmt += lAmt;
+            itemMap[iKey].receivedQty += lQty;
+          } else if (v.voucherType === "expense") {
+            itemMap[iKey].givenAmt += lAmt;
+            itemMap[iKey].givenQty += lQty;
+          }
+        });
+      });
+
+      const vRows = Object.values(vendorMap).map((x, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${x.vendor}</strong></td>
+          <td>${x.entries}</td>
+          <td>${x.neundraPlus.toLocaleString("en-US")}</td>
+          <td>${x.incomePlus.toLocaleString("en-US")}</td>
+          <td>${x.expenseMinus.toLocaleString("en-US")}</td>
+          <td><strong>${x.netBalance.toLocaleString("en-US")}</strong></td>
+        </tr>
+      `).join("");
+
+      const iRows = Object.values(itemMap).map((x, idx) => {
+        const diffAmt = x.receivedAmt - x.givenAmt;
+        const diffQty = x.receivedQty - x.givenQty;
+        return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${x.item}</strong></td>
+          <td>${x.receivedAmt.toLocaleString("en-US")} (Qty: ${x.receivedQty})</td>
+          <td>${x.givenAmt.toLocaleString("en-US")} (Qty: ${x.givenQty})</td>
+          <td><strong>${diffAmt.toLocaleString("en-US")} (Qty: ${diffQty})</strong></td>
+        </tr>`;
+      }).join("");
+
+      const win = window.open("", "_blank");
+      if (!win) {
+        alert("Please allow pop-ups to open the Comparison & Balance PDF report.");
+        return;
+      }
+      win.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vendor Neundrajaat, Income/Expense & Item Comparison Report</title>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; margin: 18px; color: #0f172a; font-size: 14px; }
+    h1, h2 { color: #0b6e4f; margin: 10px 0 6px; font-size: 17px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 16px; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    th { background: #0b6e4f; color: #fff; }
+    .print-btn { background: #0b6e4f; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    @media print { .print-btn { display: none; } }
+  </style>
+</head>
+<body>
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h1>Vendor Neundrajaat + Income/Expense Balance & Item Comparison</h1>
+    <button class="print-btn" onclick="window.print()">Save as PDF / Print</button>
+  </div>
+  <h2>1. Vendor Neundrajaat & Income minus Expense Balance</h2>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Vendor</th><th>Entries</th><th>Neundrajaat (+)</th><th>Income (+)</th><th>Expense (-)</th><th>Net Balance</th></tr>
+    </thead>
+    <tbody>${vRows || '<tr><td colspan="7">No records</td></tr>'}</tbody>
+  </table>
+  <h2>2. Items Given vs Received Comparison</h2>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Item</th><th>Received (Inflow)</th><th>Given (Outflow)</th><th>Comparison (Net)</th></tr>
+    </thead>
+    <tbody>${iRows || '<tr><td colspan="5">No records</td></tr>'}</tbody>
+  </table>
+</body>
+</html>`);
+      win.document.close();
+    }
+
+    function exportVendorComparisonExcel() {
+      const approvedList = getSortedApproved();
+      const vendorMap = {};
+      const itemMap = {};
+
+      approvedList.forEach(v => {
+        const vKey = (v.vendorName || "Unspecified Vendor").trim();
+        if (!vendorMap[vKey]) {
+          vendorMap[vKey] = { vendor: vKey, entries: 0, neundraPlus: 0, incomePlus: 0, expenseMinus: 0, netBalance: 0 };
+        }
+        const amt = Number(v.amount || 0);
+        vendorMap[vKey].entries += 1;
+        if (v.voucherType === "neundra") vendorMap[vKey].neundraPlus += amt;
+        else if (v.voucherType === "income") vendorMap[vKey].incomePlus += amt;
+        else if (v.voucherType === "expense") vendorMap[vKey].expenseMinus += amt;
+        vendorMap[vKey].netBalance = (vendorMap[vKey].neundraPlus + vendorMap[vKey].incomePlus) - vendorMap[vKey].expenseMinus;
+
+        const lines = Array.isArray(v.lines) && v.lines.length ? v.lines : [{
+          itemName: v.itemName || v.description || "Other",
+          qty: v.qty || 0,
+          amount: amt
+        }];
+        lines.forEach(l => {
+          const iKey = (l.itemName || l.description || "Other").trim();
+          if (!itemMap[iKey]) {
+            itemMap[iKey] = { item: iKey, receivedAmt: 0, receivedQty: 0, givenAmt: 0, givenQty: 0 };
+          }
+          const lAmt = Number(l.amount || 0);
+          const lQty = Number(l.qty || 0);
+          if (v.voucherType === "income" || v.voucherType === "neundra") {
+            itemMap[iKey].receivedAmt += lAmt;
+            itemMap[iKey].receivedQty += lQty;
+          } else if (v.voucherType === "expense") {
+            itemMap[iKey].givenAmt += lAmt;
+            itemMap[iKey].givenQty += lQty;
+          }
+        });
+      });
+
+      const vRows = Object.values(vendorMap).map((x, idx) => `
+        <tr>
+          <td>${idx + 1}</td><td>${x.vendor}</td><td>${x.entries}</td>
+          <td>${x.neundraPlus}</td><td>${x.incomePlus}</td><td>${x.expenseMinus}</td><td>${x.netBalance}</td>
+        </tr>
+      `).join("");
+
+      const iRows = Object.values(itemMap).map((x, idx) => `
+        <tr>
+          <td>${idx + 1}</td><td>${x.item}</td>
+          <td>${x.receivedAmt}</td><td>${x.receivedQty}</td>
+          <td>${x.givenAmt}</td><td>${x.givenQty}</td>
+          <td>${x.receivedAmt - x.givenAmt}</td><td>${x.receivedQty - x.givenQty}</td>
+        </tr>
+      `).join("");
+
+      const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="UTF-8"></head>
+<body>
+  <table border="1">
+    <thead>
+      <tr style="background:#0b6e4f; color:#ffffff; font-weight:bold;">
+        <th>Sr#</th><th>Vendor</th><th>Entries</th><th>Neundrajaat (+)</th><th>Income (+)</th><th>Expense (-)</th><th>Net Balance</th>
+      </tr>
+    </thead>
+    <tbody>${vRows}</tbody>
+  </table>
+  <br/>
+  <table border="1">
+    <thead>
+      <tr style="background:#1d4ed8; color:#ffffff; font-weight:bold;">
+        <th>Sr#</th><th>Item</th><th>Received Amt</th><th>Received Qty</th><th>Given Amt</th><th>Given Qty</th><th>Net Amt</th><th>Net Qty</th>
+      </tr>
+    </thead>
+    <tbody>${iRows}</tbody>
+  </table>
+</body>
+</html>`;
+
+      const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Vendor_Balance_And_Items_Comparison.xls";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
     function viewCoaPdfReport() {
@@ -2074,11 +2416,91 @@
       const maxCount = Math.max(1, ...folderStats.map(x => x.count));
       const maxMoney = Math.max(1, totalIncome, totalExpense, Math.abs(totalIncome - totalExpense));
 
+      const vendorStats = {};
+      const itemStats = {};
+      approvedList.forEach(v => {
+        const vk = (v.vendorName || "Unspecified Vendor").trim();
+        if (!vendorStats[vk]) {
+          vendorStats[vk] = { vendor: vk, entries: 0, neundra: 0, income: 0, expense: 0, net: 0 };
+        }
+        const vAmt = Number(v.amount || 0);
+        vendorStats[vk].entries += 1;
+        if (v.voucherType === "neundra") vendorStats[vk].neundra += vAmt;
+        else if (v.voucherType === "income") vendorStats[vk].income += vAmt;
+        else if (v.voucherType === "expense") vendorStats[vk].expense += vAmt;
+        vendorStats[vk].net = (vendorStats[vk].neundra + vendorStats[vk].income) - vendorStats[vk].expense;
+
+        const vLines = Array.isArray(v.lines) && v.lines.length ? v.lines : [{
+          itemName: v.itemName || v.description || "Other",
+          qty: v.qty || 0,
+          amount: vAmt
+        }];
+        vLines.forEach(l => {
+          const ik = (l.itemName || l.description || "Other").trim();
+          if (!itemStats[ik]) {
+            itemStats[ik] = { item: ik, recAmt: 0, recQty: 0, givAmt: 0, givQty: 0 };
+          }
+          const lAmt = Number(l.amount || 0);
+          const lQty = Number(l.qty || 0);
+          if (v.voucherType === "income" || v.voucherType === "neundra") {
+            itemStats[ik].recAmt += lAmt;
+            itemStats[ik].recQty += lQty;
+          } else if (v.voucherType === "expense") {
+            itemStats[ik].givAmt += lAmt;
+            itemStats[ik].givQty += lQty;
+          }
+        });
+      });
+
+      const vendorSummaryHtml = `
+        <h3>Vendor Neundrajaat Entries & Income minus Expense Balance</h3>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Vendor</th><th>Entries</th><th>Neundrajaat (+)</th><th>Income (+)</th><th>Expense (-)</th><th>Net Balance</th></tr>
+          </thead>
+          <tbody>
+            ${Object.values(vendorStats).map((vs, idx) => `
+              <tr>
+                <td>${idx + 1}</td>
+                <td><strong>${vs.vendor}</strong></td>
+                <td>${vs.entries}</td>
+                <td>${formatPKR(vs.neundra)}</td>
+                <td>${formatPKR(vs.income)}</td>
+                <td>${formatPKR(vs.expense)}</td>
+                <td><strong>${formatPKR(vs.net)}</strong></td>
+              </tr>
+            `).join("") || `<tr><td colspan="7">No approved vendor entries yet.</td></tr>`}
+          </tbody>
+        </table>
+
+        <h3>Items Given vs Received Comparison</h3>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Item</th><th>Received (Inflow)</th><th>Given (Outflow)</th><th>Comparison (Net)</th></tr>
+          </thead>
+          <tbody>
+            ${Object.values(itemStats).map((is, idx) => {
+              const dAmt = is.recAmt - is.givAmt;
+              const dQty = is.recQty - is.givQty;
+              return `
+              <tr>
+                <td>${idx + 1}</td>
+                <td><strong>${is.item}</strong></td>
+                <td>${formatPKR(is.recAmt)} (Qty: ${is.recQty})</td>
+                <td>${formatPKR(is.givAmt)} (Qty: ${is.givQty})</td>
+                <td><strong>${formatPKR(dAmt)} (Qty: ${dQty})</strong></td>
+              </tr>`;
+            }).join("") || `<tr><td colspan="5">No item entries yet.</td></tr>`}
+          </tbody>
+        </table>
+      `;
+
       document.getElementById("reportSummaryWrap").innerHTML = `
         <p><strong>کل منظور شدہ واؤچرز:</strong> ${approvedList.length}</p>
         <p><strong>کل آمدنی / وصولی:</strong> ${formatPKR(totalIncome)}</p>
         <p><strong>کل اخراجات:</strong> ${formatPKR(totalExpense)}</p>
         <p><strong>خالص بیلنس:</strong> ${formatPKR(totalIncome - totalExpense)}</p>
+        ${vendorSummaryHtml}
 
         <div class="graph-box">
           <h3>📈 تمام 6 فولڈرز کے ریکارڈز کی تعداد کا گراف</h3>
