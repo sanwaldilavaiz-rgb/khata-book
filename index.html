@@ -24,7 +24,7 @@
       --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Plus Jakarta Sans', system-ui, sans-serif;
       --font-ui: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
     }
-    *, *::before, *::after { box-sizing: border-box; font-family: var(--font-ui); }
+    * { box-sizing: border-box; font-family: var(--font-ui); }
     html { font-size: 14px; }
     body {
       margin: 0;
@@ -452,51 +452,54 @@
             <div class="form-group">
               <label>5. آمدنی / خرچہ / واؤچر قسم (Income / Expense / Voucher Type)</label>
               <select id="vType" onchange="onVoucherTypeChange()">
-                <option value="neundra">نیوندرا جات (Neundrajaat)</option>
-                <option value="expense">خرچہ (Expense)</option>
-                <option value="income">آمدنی (Income)</option>
-                <option value="journal">جنرل / متفرق (Journal / ETC)</option>
+                <option value="neundra_in">🎁 نیوندرا جات — آمدنی / وصولی (Neundrajaat Inflow)</option>
+                <option value="neundra_out">🎁 نیوندرا جات — خرچہ / ادائیگی (Neundrajaat Outflow)</option>
+                <option value="expense">💸 خرچہ (Expense)</option>
+                <option value="income">📥 آمدنی (Income)</option>
+                <option value="journal">📝 جنرل / متفرق (Journal / ETC)</option>
               </select>
             </div>
           </div>
 
           <div class="line-entry-box">
             <div style="font-weight:800; color:#065f46;">
-6. واؤچر لائن آئٹمز / کمبو (Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other — نام اور کوڈ سے سرچ کریں)
+              6. واؤچر لائن آئٹمز / کمبو (1-Salami تا 10-Other — نام اور کوڈ سے سرچ کریں)
             </div>
 
             <div class="form-group">
               <label>آئٹم / کوڈ منتخب کریں (Combo — By Name & By Code)</label>
               <select id="lineCombinedCode" onchange="onCombinedCodeChange()"></select>
-              <input type="text" id="lineCoaSearch" class="mini-search" placeholder="🔍 نام یا کوڈ سے تلاش کریں (By Name & By Code — مثلاً Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other یا Code)..." oninput="populateCombinedCodeSelect()" />
+              <input type="text" id="lineCoaSearch" class="mini-search" placeholder="🔍 نام یا کوڈ سے تلاش کریں (By Name & By Code — 1-Salami, 2-Neudra, 3-Mala, 4-Gana, 5-Sehra, 6-Mehndi, 7-Cheene, 8-Dresses, 9-Gift, 10-Other یا Code)..." oninput="populateCombinedCodeSelect()" />
             </div>
 
-            <div class="form-group">
-              <label>رقم / اماؤنٹ (Amount PKR) *</label>
+            <div id="comboModeHint" style="font-size:13px; color:#065f46; background:#dcfce7; padding:6px 10px; border-radius:6px; font-weight:700;"></div>
+
+            <div class="form-group" id="wrapLineAmount">
+              <label id="lblLineAmount">رقم / اماؤنٹ (Amount PKR) *</label>
               <input type="number" id="lineAmount" placeholder="0" step="any" min="0" />
             </div>
 
-            <div class="form-group">
-              <label>تفصیل / آئٹم یا گفٹ کی تفصیل (Description / Item or Gift Detail)</label>
-              <input type="text" id="lineDescription" placeholder="تفصیل یا گفٹ / آئٹم کی تفصیل لکھیں" />
+            <div class="form-group" id="wrapLineDescription">
+              <label id="lblLineDescription">تفصیل / آئٹم یا گفٹ کی تفصیل (Description)</label>
+              <input type="text" id="lineDescription" placeholder="تفصیل لکھیں" />
             </div>
 
-            <div class="line-detail-stack">
-              <div class="form-group">
-                <label>مقدار / Qty</label>
+            <div class="line-detail-stack" id="wrapLineExtraStack">
+              <div class="form-group" id="wrapLineQty">
+                <label>مقدار / Qty *</label>
                 <input type="number" id="lineQty" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" />
               </div>
-              <div class="form-group">
-                <label>یونٹ / UOM</label>
-                <input type="text" id="lineUom" placeholder="مثلاً KG, Meter, Bag, Nos, Box" />
+              <div class="form-group" id="wrapLineUom">
+                <label>یونٹ / UOM *</label>
+                <input type="text" id="lineUom" placeholder="مثلاً KG, Bora, Suit, Nos, Box" />
               </div>
-              <div class="form-group">
-                <label>ریٹ / Rate</label>
+              <div class="form-group" id="wrapLineRate">
+                <label>ریٹ / Rate (اختیاری)</label>
                 <input type="number" id="lineRate" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" />
               </div>
-              <div class="form-group">
+              <div class="form-group" id="wrapLineRemarks">
                 <label>ریمارکس (Remarks)</label>
-                <input type="text" id="lineRemarks" placeholder="ریمارکس / نوٹ" />
+                <input type="text" id="lineRemarks" placeholder="ریمارکس / نوٹ لکھیں" />
               </div>
             </div>
 
@@ -674,16 +677,16 @@
     const DEFAULT_WORKSPACE = "abbas_khata_main";
 
     const NEUNDRA_COMBO_ITEMS = [
-      { code: "03-01-01", name: "1 - Salami", type: "neundra", defaultDesc: "Salami" },
-      { code: "03-01-02", name: "2 - Neudra", type: "neundra", defaultDesc: "Neudra" },
-      { code: "03-01-03", name: "3 - Mala", type: "neundra", defaultDesc: "Mala" },
-      { code: "03-01-04", name: "4 - Gana", type: "neundra", defaultDesc: "Gana" },
-      { code: "03-01-05", name: "5 - Sahra", type: "neundra", defaultDesc: "Sahra" },
-      { code: "03-01-06", name: "6 - Mehndi", type: "neundra", defaultDesc: "Mehndi" },
-      { code: "03-01-07", name: "7 - Cheene", type: "neundra", defaultDesc: "Cheene (Qty, UOM, Remarks)" },
-      { code: "03-01-08", name: "8 - Dresses", type: "neundra", defaultDesc: "Dresses (Qty, UOM, Remarks)" },
-      { code: "03-01-09", name: "9 - Gift", type: "neundra", defaultDesc: "Gift Detail & Remarks" },
-      { code: "03-01-10", name: "10 - Other", type: "neundra", defaultDesc: "Other Items Detail & Remarks" }
+      { code: "03-01-01", outCode: "03-02-01", name: "1-Salami", mode: "amount", type: "neundra", defaultDesc: "Salami" },
+      { code: "03-01-02", outCode: "03-02-02", name: "2-Neudra", mode: "amount", type: "neundra", defaultDesc: "Neudra" },
+      { code: "03-01-03", outCode: "03-02-03", name: "3-Mala", mode: "amount", type: "neundra", defaultDesc: "Mala" },
+      { code: "03-01-04", outCode: "03-02-04", name: "4-Gana", mode: "amount", type: "neundra", defaultDesc: "Gana" },
+      { code: "03-01-05", outCode: "03-02-05", name: "5-Sehra", mode: "amount", type: "neundra", defaultDesc: "Sehra" },
+      { code: "03-01-06", outCode: "03-02-06", name: "6-Mehndi", mode: "amount", type: "neundra", defaultDesc: "Mehndi" },
+      { code: "03-01-07", outCode: "03-02-07", name: "7-Cheene", mode: "qty_uom", type: "neundra", defaultDesc: "Cheene" },
+      { code: "03-01-08", outCode: "03-02-08", name: "8-Dresses", mode: "qty_uom", type: "neundra", defaultDesc: "Dresses" },
+      { code: "03-01-09", outCode: "03-02-09", name: "9-Gift", mode: "detail_remarks", detailLabel: "گفٹ کی تفصیل (Gift Detail) *", detailPlaceholder: "گفٹ کی مکمل تفصیل لکھیں...", type: "neundra", defaultDesc: "" },
+      { code: "03-01-10", outCode: "03-02-10", name: "10-Other", mode: "detail_remarks", detailLabel: "آئٹمز کی تفصیل (Items Detail) *", detailPlaceholder: "آئٹمز کی مکمل تفصیل لکھیں...", type: "neundra", defaultDesc: "" }
     ];
 
     const DEFAULT_COA = [
@@ -742,9 +745,9 @@
     ];
 
     let state = loadLocalState();
-    if (!state.coaVersion || state.coaVersion < 7) {
+    if (!state.coaVersion || state.coaVersion < 8) {
       state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
-      state.coaVersion = 7;
+      state.coaVersion = 8;
       saveLocalState();
     }
     let config = loadConfig();
@@ -795,7 +798,7 @@
       } catch (e) {}
       return {
         coa: JSON.parse(JSON.stringify(DEFAULT_COA)),
-        coaVersion: 7,
+        coaVersion: 8,
         approvedMap: {},
         pendingMap: {},
         deletedPendingIds: {},
@@ -867,7 +870,7 @@
         if (!remote) {
           await fbRequest("/meta", "PUT", {
             coa: state.coa,
-            coaVersion: 7,
+            coaVersion: 8,
             operators: state.operators,
             initializedAt: Date.now()
           });
@@ -876,14 +879,14 @@
         }
 
         if (remote.meta) {
-          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && remote.meta.coaVersion >= 7) {
+          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && remote.meta.coaVersion >= 8) {
             state.coa = remote.meta.coa;
             state.coaVersion = remote.meta.coaVersion;
           } else {
             state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
-            state.coaVersion = 7;
+            state.coaVersion = 8;
             fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
-            fbRequest("/meta/coaVersion", "PUT", 7).catch(() => {});
+            fbRequest("/meta/coaVersion", "PUT", 8).catch(() => {});
           }
           if (Array.isArray(remote.meta.operators) && remote.meta.operators.length) state.operators = remote.meta.operators;
         }
@@ -964,11 +967,15 @@
       dl.innerHTML = unique.map(ev => `<option value="${ev.replace(/"/g, "&quot;")}"></option>`).join("");
     }
 
+    function isNeundraType(t) {
+      return t === "neundra" || t === "neundra_in" || t === "neundra_out";
+    }
+
     function toggleNeundraEventField() {
       const vType = document.getElementById("vType")?.value;
       const wrap = document.getElementById("neundraEventWrap");
       if (wrap) {
-        wrap.style.display = vType === "neundra" ? "block" : "none";
+        wrap.style.display = isNeundraType(vType) ? "block" : "none";
       }
       populateNeundraEventOptions();
     }
@@ -1051,6 +1058,23 @@
       onCombinedCodeChange();
     }
 
+    function getActiveNeundraComboItems(vType) {
+      const isOut = vType === "neundra_out";
+      return NEUNDRA_COMBO_ITEMS.map(x => ({
+        code: isOut ? x.outCode : x.code,
+        name: x.name,
+        mode: x.mode,
+        type: "neundra",
+        defaultDesc: x.defaultDesc,
+        detailLabel: x.detailLabel || "",
+        detailPlaceholder: x.detailPlaceholder || ""
+      }));
+    }
+
+    function findComboItemByCode(codeVal) {
+      return NEUNDRA_COMBO_ITEMS.find(x => x.code === codeVal || x.outCode === codeVal) || null;
+    }
+
     function populateCombinedCodeSelect() {
       const vType = document.getElementById("vType").value;
       const sel = document.getElementById("lineCombinedCode");
@@ -1058,12 +1082,12 @@
       const q = (document.getElementById("lineCoaSearch")?.value || "").trim().toLowerCase();
 
       let baseList = (state.coa || []).filter(c => c.code && !c.code.startsWith("20"));
-      if (vType === "neundra") {
-        const comboCodes = new Set(NEUNDRA_COMBO_ITEMS.map(x => x.code));
-        const comboFirst = NEUNDRA_COMBO_ITEMS.slice();
+      if (isNeundraType(vType)) {
+        const activeCombos = getActiveNeundraComboItems(vType);
+        const comboCodes = new Set(NEUNDRA_COMBO_ITEMS.flatMap(x => [x.code, x.outCode]));
         const restNeundra = baseList.filter(c => !comboCodes.has(c.code) && c.type === "neundra");
         const others = baseList.filter(c => !comboCodes.has(c.code) && c.type !== "neundra");
-        baseList = [...comboFirst, ...restNeundra, ...others];
+        baseList = [...activeCombos, ...restNeundra, ...others];
       } else {
         const matching = baseList.filter(c => c.type === vType);
         const others = baseList.filter(c => c.type !== vType);
@@ -1089,7 +1113,7 @@
         sel.value = prevVal;
       } else if (q) {
         sel.selectedIndex = 0;
-        document.getElementById("lineDescription").value = baseList[0].name || "";
+        onCombinedCodeChange();
       }
     }
 
@@ -1097,9 +1121,64 @@
       const sel = document.getElementById("lineCombinedCode");
       const opt = sel.options[sel.selectedIndex];
       const descInput = document.getElementById("lineDescription");
-      if (opt && opt.value) {
-        const comboMatch = NEUNDRA_COMBO_ITEMS.find(x => x.code === opt.value);
-        descInput.value = comboMatch ? comboMatch.defaultDesc : (opt.dataset.name || "");
+      const hintEl = document.getElementById("comboModeHint");
+      const wrapAmt = document.getElementById("wrapLineAmount");
+      const wrapDesc = document.getElementById("wrapLineDescription");
+      const lblDesc = document.getElementById("lblLineDescription");
+      const wrapQty = document.getElementById("wrapLineQty");
+      const wrapUom = document.getElementById("wrapLineUom");
+      const wrapRate = document.getElementById("wrapLineRate");
+      const wrapRemarks = document.getElementById("wrapLineRemarks");
+
+      if (!opt || !opt.value) return;
+
+      const comboMatch = findComboItemByCode(opt.value);
+      if (comboMatch) {
+        if (comboMatch.mode === "amount") {
+          // 1-Salami .. 6-Sehra: Amount + Remarks
+          wrapAmt.style.display = "flex";
+          wrapDesc.style.display = "none";
+          wrapQty.style.display = "none";
+          wrapUom.style.display = "none";
+          wrapRate.style.display = "none";
+          wrapRemarks.style.display = "flex";
+          descInput.value = comboMatch.defaultDesc;
+          if (hintEl) hintEl.textContent = `📌 ${comboMatch.name}: صرف رقم (Amount PKR) اور ریمارکس درج کریں۔`;
+        } else if (comboMatch.mode === "qty_uom") {
+          // 7-Cheene, 8-Dresses: Qty, UOM, Remarks (+ optional Amount/Rate)
+          wrapAmt.style.display = "flex";
+          wrapDesc.style.display = "none";
+          wrapQty.style.display = "flex";
+          wrapUom.style.display = "flex";
+          wrapRate.style.display = "flex";
+          wrapRemarks.style.display = "flex";
+          descInput.value = comboMatch.defaultDesc;
+          if (hintEl) hintEl.textContent = `📌 ${comboMatch.name}: مقدار (Qty)، یونٹ (UOM) اور ریمارکس درج کریں (رقم اگر ہو تو لکھیں ورنہ 0 رہے گی)۔`;
+        } else if (comboMatch.mode === "detail_remarks") {
+          // 9-Gift, 10-Other: Gift/Items Detail + Remarks (+ optional Amount)
+          wrapAmt.style.display = "flex";
+          wrapDesc.style.display = "flex";
+          wrapQty.style.display = "none";
+          wrapUom.style.display = "none";
+          wrapRate.style.display = "none";
+          wrapRemarks.style.display = "flex";
+          lblDesc.textContent = comboMatch.detailLabel || "تفصیل *";
+          descInput.placeholder = comboMatch.detailPlaceholder || "تفصیل لکھیں...";
+          descInput.value = "";
+          if (hintEl) hintEl.textContent = `📌 ${comboMatch.name}: ${comboMatch.detailLabel.replace("*", "").trim()} اور ریمارکس درج کریں (رقم اگر ہو تو لکھیں ورنہ 0 رہے گی)۔`;
+        }
+      } else {
+        // Standard COA account
+        wrapAmt.style.display = "flex";
+        wrapDesc.style.display = "flex";
+        wrapQty.style.display = "flex";
+        wrapUom.style.display = "flex";
+        wrapRate.style.display = "flex";
+        wrapRemarks.style.display = "flex";
+        lblDesc.textContent = "تفصیل / آئٹم کی تفصیل (Description)";
+        descInput.placeholder = "تفصیل لکھیں";
+        descInput.value = opt.dataset.name || "";
+        if (hintEl) hintEl.textContent = "📌 عام کھاتہ انٹری: رقم، تفصیل اور ضرورت کے مطابق مقدار/ریمارکس درج کریں۔";
       }
     }
 
@@ -1126,7 +1205,8 @@
       const combinedCode = sel.value;
       const opt = sel.options[sel.selectedIndex];
       const coaName = (opt && opt.dataset.name) || combinedCode;
-      const description = document.getElementById("lineDescription").value.trim() || coaName;
+      const rawDesc = document.getElementById("lineDescription").value.trim();
+      const description = rawDesc || coaName;
       const uom = document.getElementById("lineUom").value.trim();
       const qty = parseFloat(document.getElementById("lineQty").value) || 0;
       const rate = parseFloat(document.getElementById("lineRate").value) || 0;
@@ -1138,15 +1218,30 @@
         alert("براہ کرم کوڈ منتخب کریں۔");
         return;
       }
-      if (!amount || amount <= 0) {
-        alert("براہ کرم درست رقم درج کریں (یا Qty اور Rate لکھیں)۔");
-        return;
+
+      const comboMatch = findComboItemByCode(combinedCode);
+      if (comboMatch && comboMatch.mode === "qty_uom") {
+        if (qty <= 0 || !uom) {
+          alert(`براہ کرم ${comboMatch.name} کے لیے مقدار (Qty) اور یونٹ (UOM) لازمی درج کریں۔`);
+          return;
+        }
+      } else if (comboMatch && comboMatch.mode === "detail_remarks") {
+        if (!rawDesc) {
+          alert(`براہ کرم ${comboMatch.name} کے لیے ${comboMatch.detailLabel.replace("*", "").trim()} لازمی درج کریں۔`);
+          return;
+        }
+      } else {
+        if (!amount || amount <= 0) {
+          alert("براہ کرم درست رقم درج کریں (یا Qty اور Rate لکھیں)۔");
+          return;
+        }
       }
 
       draftLines.push({
         lineNo: draftLines.length + 1,
         combinedCode,
-        description,
+        itemTitle: coaName,
+        description: comboMatch && comboMatch.mode === "detail_remarks" ? `${comboMatch.name}: ${rawDesc}` : description,
         uom,
         qty,
         rate,
@@ -1233,7 +1328,15 @@
         const directAmt = parseFloat(document.getElementById("lineAmount").value) || 0;
         const qty = parseFloat(document.getElementById("lineQty").value) || 0;
         const rate = parseFloat(document.getElementById("lineRate").value) || 0;
-        if (directAmt > 0 || (qty > 0 && rate > 0)) {
+        const uomVal = (document.getElementById("lineUom")?.value || "").trim();
+        const descVal = (document.getElementById("lineDescription")?.value || "").trim();
+        const activeCombo = findComboItemByCode(document.getElementById("lineCombinedCode")?.value || "");
+        if (
+          directAmt > 0 ||
+          (qty > 0 && rate > 0) ||
+          (activeCombo && activeCombo.mode === "qty_uom" && qty > 0 && uomVal) ||
+          (activeCombo && activeCombo.mode === "detail_remarks" && descVal)
+        ) {
           addLineToVoucher();
         }
       }
@@ -1262,7 +1365,7 @@
       const neundraEventInput = document.getElementById("vNeundraEvent");
       const neundraEvent = (neundraEventInput ? neundraEventInput.value : "").trim();
 
-      if (voucherType === "neundra" && !neundraEvent) {
+      if (isNeundraType(voucherType) && !neundraEvent) {
         if (neundraEventInput) {
           neundraEventInput.classList.add("field-invalid");
           neundraEventInput.focus();
@@ -1667,7 +1770,8 @@
 
     function typeLabel(t) {
       if (t === "income") return "📥 آمدنی (Income)";
-      if (t === "neundra") return "🎁 نیوندرا جات (Neundrajaat)";
+      if (t === "neundra_in" || t === "neundra") return "🎁 نیوندرا آمدنی (Neundra Inflow)";
+      if (t === "neundra_out") return "🎁 نیوندرا خرچہ (Neundra Outflow)";
       if (t === "journal") return "📝 جنرل / متفرق (ETC)";
       return "💸 خرچہ (Expense)";
     }
@@ -1702,8 +1806,8 @@
       let totalExpense = 0;
       approvedList.forEach(vch => {
         const amt = Number(vch.amount || 0);
-        if (vch.voucherType === "income" || vch.voucherType === "neundra") totalIncome += amt;
-        else if (vch.voucherType === "expense") totalExpense += amt;
+        if (vch.voucherType === "income" || vch.voucherType === "neundra" || vch.voucherType === "neundra_in") totalIncome += amt;
+        else if (vch.voucherType === "expense" || vch.voucherType === "neundra_out") totalExpense += amt;
       });
       document.getElementById("sumIncome").textContent = formatPKR(totalIncome);
       document.getElementById("sumExpense").textContent = formatPKR(totalExpense);
