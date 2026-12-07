@@ -563,28 +563,29 @@
         </div>
         <div id="coaFilterSummary" style="color:var(--muted); margin-bottom:8px; font-weight:700;"></div>
 
-        <div id="coaAdminForm">
-          <div class="voucher-header-box">
+        <div id="coaAdminForm" style="background:#f0fdf4; border:1.5px solid #16a34a; border-radius:10px; padding:12px; margin-bottom:12px;">
+          <h3 style="margin-top:0; margin-bottom:8px; color:#14532d;">➕ نیا اکاؤنٹ کوڈ کھولیں (Open New Account Code)</h3>
+          <div class="voucher-header-box" style="background:#ffffff;">
             <div class="form-group">
-              <label>مین ہیڈ - سب ہیڈ - آئٹم کوڈ</label>
-              <input type="text" id="newCoaCode" placeholder="03-01-10 یا 20-02-02-076" />
+              <label>نیا اکاؤنٹ کوڈ (Account Code — مین / سب / آئٹم کوڈ)</label>
+              <input type="text" id="newCoaCode" placeholder="مثلاً 02-01-06 یا 20-02-02-076" />
             </div>
             <div class="form-group">
-              <label>تفصیل / کھاتے کا نام / ایونٹ</label>
-              <input type="text" id="newCoaName" placeholder="کھاتے یا ایونٹ کی تفصیل لکھیں" />
+              <label>کھاتے کا نام / تفصیل / ایونٹ (Account Name / Description)</label>
+              <input type="text" id="newCoaName" placeholder="نئے اکاؤنٹ کا نام یا تفصیل لکھیں" />
             </div>
             <div class="form-group">
-              <label>واؤچر / کھاتہ زمرہ</label>
+              <label>زمرہ / قسم (Account Type)</label>
               <select id="newCoaType">
-                <option value="neundra">نیوندرا (Neundra)</option>
                 <option value="expense">خرچہ (Expense)</option>
                 <option value="income">آمدنی (Income)</option>
+                <option value="neundra">نیوندرا (Neundra)</option>
                 <option value="journal">جنرل / متفرق (Journal / ETC)</option>
                 <option value="cash">کیش / بینک (Cash/Bank)</option>
               </select>
             </div>
           </div>
-          <button class="btn btn-primary" style="margin-top:8px;" onclick="addCoaAccount()">➕ نیا کوڈ شامل کریں</button>
+          <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="addCoaAccount()">➕ نیا اکاؤنٹ کوڈ کھولیں (Save Code)</button>
         </div>
         <div id="coaTableWrap"></div>
       </section>
@@ -2119,6 +2120,39 @@
       document.getElementById("operatorsList").innerHTML = (state.operators || [])
         .map(o => `<div>• <strong>${o.name}</strong> (PIN: ${o.pin})</div>`).join("");
     }
+
+
+    // Enter key navigation across Voucher Entry fields (#panel-voucher)
+    document.getElementById("panel-voucher")?.addEventListener("keydown", function(e) {
+      if (e.key !== "Enter") return;
+      const target = e.target;
+      if (!target || !["INPUT", "SELECT"].includes(target.tagName)) return;
+      if (target.type === "button" || target.type === "submit") return;
+
+      const fields = Array.from(
+        this.querySelectorAll("input:not([type='hidden']):not([readonly]), select")
+      ).filter(el => {
+        if (el.disabled || el.offsetParent === null) return false;
+        const style = window.getComputedStyle(el);
+        return style.display !== "none" && style.visibility !== "hidden";
+      });
+
+      const idx = fields.indexOf(target);
+      if (idx === -1) return;
+
+      e.preventDefault();
+      if (idx + 1 < fields.length) {
+        fields[idx + 1].focus();
+        if (fields[idx + 1].tagName === "INPUT" && typeof fields[idx + 1].select === "function" && fields[idx + 1].type !== "date") {
+          fields[idx + 1].select();
+        }
+      } else {
+        // Last field in voucher entry: add line if amount/qty/rate entered
+        if (target.id === "lineRemarks" || target.id === "lineAmount") {
+          addLineToVoucher();
+        }
+      }
+    });
 
     document.getElementById("vVoucherNo").value = nextVoucherNumber();
     document.getElementById("vDate").value = new Date().toISOString().slice(0, 10);
