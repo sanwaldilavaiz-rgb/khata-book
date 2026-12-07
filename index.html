@@ -522,11 +522,11 @@
     const DEFAULT_WORKSPACE = "abbas_khata_main";
 
     const DEFAULT_COA = [
-      // Main Heads (01-00-00-000 to 04-00-00-000)
-      { code: "01-00-00-000", name: "Income", type: "income" },
-      { code: "02-00-00-000", name: "Expenses", type: "expense" },
-      { code: "03-00-00-000", name: "Neundrajaat", type: "neundra" },
-      { code: "04-00-00-000", name: "Construction Project", type: "journal" },
+      // Main Heads (2-digit as requested)
+      { code: "01", name: "Income", type: "income" },
+      { code: "02", name: "Expenses", type: "expense" },
+      { code: "03", name: "Neundrajaat", type: "neundra" },
+      { code: "04", name: "Construction Project", type: "journal" },
 
       // Sub Heads
       { code: "01-01", name: "Regular monthly salary", type: "income" },
@@ -564,11 +564,7 @@
       { code: "01-01-06-003", name: "Muhammad Riaz", type: "income" },
       { code: "01-01-06-004", name: "Mubashir Brothers", type: "income" },
       { code: "01-01-06-005", name: "Tasweeb Ahsan", type: "income" },
-      { code: "01-01-07-001", name: "Reant Sanwal House", type: "income" },
-
-      // Cash / Bank accounts for quick selection
-      { code: "01-04-0001", name: "نقد کیش (Cash in Hand)", type: "cash" },
-      { code: "01-04-0002", name: "بینک اکاؤنٹ (Bank Account)", type: "cash" }
+      { code: "01-01-07-001", name: "Reant Sanwal House", type: "income" }
     ];
 
     const DEFAULT_OPERATORS = [
@@ -693,7 +689,7 @@
         if (!remote) {
           await fbRequest("/meta", "PUT", {
             coa: state.coa,
-            coaVersion: 2,
+            coaVersion: 3,
             operators: state.operators,
             initializedAt: Date.now()
           });
@@ -702,12 +698,12 @@
         }
 
         if (remote.meta) {
-          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && remote.meta.coaVersion === 2) {
+          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && remote.meta.coaVersion === 3) {
             state.coa = remote.meta.coa;
           } else {
             state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
             fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
-            fbRequest("/meta/coaVersion", "PUT", 2).catch(() => {});
+            fbRequest("/meta/coaVersion", "PUT", 3).catch(() => {});
           }
           if (Array.isArray(remote.meta.operators) && remote.meta.operators.length) state.operators = remote.meta.operators;
         }
