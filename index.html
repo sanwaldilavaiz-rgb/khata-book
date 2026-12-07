@@ -20,18 +20,18 @@
       --text: #0f172a;
       --muted: #475569;
       --border: #cbd5e1;
-      --sidebar-w: 255px;
+      --sidebar-w: 265px;
       --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Plus Jakarta Sans', system-ui, sans-serif;
       --font-ui: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
     }
     * { box-sizing: border-box; font-family: var(--font-ui); }
-    html { font-size: 13.5px; }
+    html { font-size: 14px; }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-size: 0.92rem;
-      line-height: 1.55;
+      font-size: 14px;
+      line-height: 1.6;
     }
     h1, h2, h3, .folder-item .f-head, label {
       font-family: var(--font-urdu);
@@ -41,7 +41,7 @@
     header {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
-      padding: 9px 14px;
+      padding: 10px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -49,26 +49,26 @@
       gap: 8px;
       box-shadow: 0 3px 10px rgba(0,0,0,0.12);
     }
-    header h1 { margin: 0; font-size: 1.05rem; font-weight: 700; }
-    header .sub { font-size: 0.72rem; opacity: 0.92; margin-top: 1px; }
+    header h1 { margin: 0; font-size: 15px; font-weight: 700; }
+    header .sub { font-size: 14px; opacity: 0.92; margin-top: 2px; }
     .hdr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .badge {
       background: rgba(255,255,255,0.16);
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.7rem;
+      font-size: 14px;
       font-weight: 700;
     }
     .btn {
       border: none;
-      border-radius: 7px;
-      padding: 6px 10px;
+      border-radius: 8px;
+      padding: 7px 12px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 0.76rem;
+      font-size: 14px;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-light { background: #fff; color: var(--primary-dark); }
@@ -79,23 +79,23 @@
 
     .workspace {
       display: flex;
-      min-height: calc(100vh - 60px);
+      min-height: calc(100vh - 64px);
     }
     .folder-rail {
       width: var(--sidebar-w);
       min-width: var(--sidebar-w);
       background: #ffffff;
       border-left: 2px solid #94a3b8;
-      padding: 8px 7px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
     .rail-title {
-      font-size: 0.7rem;
+      font-size: 14px;
       font-weight: 800;
       color: var(--muted);
-      padding: 3px 6px;
+      padding: 4px 6px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 2px;
     }
@@ -105,7 +105,7 @@
       background: #f8fafc;
       border: 1.5px solid var(--border);
       border-radius: 9px;
-      padding: 7px 9px;
+      padding: 8px 10px;
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -120,125 +120,132 @@
       align-items: center;
       justify-content: space-between;
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: 14px;
     }
     .folder-item .f-sub {
-      font-size: 0.68rem;
-      opacity: 0.82;
-      margin-top: 1px;
+      font-size: 14px;
+      opacity: 0.85;
+      margin-top: 2px;
       display: block;
     }
     .pill-count {
       background: #dc2626;
       color: #fff;
-      padding: 1px 6px;
+      padding: 1px 8px;
       border-radius: 999px;
-      font-size: 0.68rem;
+      font-size: 14px;
     }
 
     .main-area {
       flex: 1;
-      padding: 12px 14px 24px;
+      padding: 14px 16px 28px;
       overflow-x: auto;
     }
 
     .summary-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
     .sum-box {
       border-radius: 10px;
-      padding: 9px 12px;
+      padding: 10px 14px;
       color: #fff;
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
     .sum-bal { background: #047857; }
     .sum-inc { background: #1d4ed8; }
     .sum-exp { background: #be123c; }
-    .sum-box span { font-size: 0.72rem; opacity: 0.92; display: block; }
-    .sum-box strong { font-size: 1.05rem; letter-spacing: 0.01em; }
+    .sum-box span { font-size: 14px; opacity: 0.92; display: block; }
+    .sum-box strong { font-size: 15px; letter-spacing: 0.01em; }
 
     .panel {
       display: none;
       background: var(--card);
       border-radius: 12px;
-      padding: 14px;
+      padding: 16px;
       border: 1px solid var(--border);
       box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      max-width: 920px;
     }
     .panel.active { display: block; }
-    .panel h2 { font-size: 1rem; }
-    .panel h3 { font-size: 0.88rem; }
+    .panel h2 { font-size: 15px; margin-top: 0; }
+    .panel h3 { font-size: 14px; }
 
-    .voucher-header-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1.6fr;
-      gap: 8px;
+    /* Top-to-Bottom Vertical Entry Flow */
+    .vertical-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .voucher-header-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
       background: #f8fafc;
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 12px;
+      padding: 12px;
     }
     .neundra-event-box {
-      grid-column: 1 / -1;
       background: #fefce8;
       border: 1.5px solid #eab308;
       border-radius: 8px;
-      padding: 8px 10px;
-      margin-top: 2px;
+      padding: 10px;
     }
     .line-entry-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
       background: #f0fdf4;
       border: 1.5px solid #86efac;
       border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 12px;
+      padding: 12px;
     }
-    .line-grid-top {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
+    .line-detail-stack {
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-      margin-bottom: 8px;
-    }
-    .line-grid-detail {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 8px;
       background: #ffffff;
       border: 1px dashed #94a3b8;
       border-radius: 8px;
-      padding: 8px;
+      padding: 10px;
     }
-    .coa-search-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.6fr 0.9fr auto;
+    .coa-search-stack {
+      display: flex;
+      flex-direction: column;
       gap: 8px;
       background: #f8fafc;
       border: 1.5px solid #93c5fd;
       border-radius: 10px;
-      padding: 9px;
+      padding: 10px;
       margin: 10px 0;
-      align-items: end;
     }
     .mini-search {
-      margin-top: 4px;
-      padding: 5px 8px !important;
-      font-size: 0.74rem !important;
+      margin-top: 5px;
+      padding: 6px 10px !important;
+      font-size: 14px !important;
       background: #f0f9ff !important;
       border-color: #7dd3fc !important;
     }
-    .form-group { margin-bottom: 6px; }
-    label { display: block; font-weight: 700; font-size: 0.74rem; margin-bottom: 3px; }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 2px;
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
     input, select {
       width: 100%;
-      padding: 6px 8px;
+      padding: 7px 10px;
       border: 1.5px solid var(--border);
-      border-radius: 7px;
-      font-size: 0.8rem;
+      border-radius: 8px;
+      font-size: 14px;
       background: #fff;
     }
     .field-invalid {
@@ -246,9 +253,9 @@
       background: #fef2f2 !important;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.76rem; margin-top: 6px; }
-    th, td { border: 1px solid var(--border); padding: 5px 7px; text-align: right; vertical-align: top; }
-    th { background: #f1f5f9; font-weight: 800; font-size: 0.74rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: right; vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 800; font-size: 14px; }
 
     .graph-box {
       background: #f8fafc;
@@ -259,17 +266,17 @@
     }
     .bar-row {
       display: grid;
-      grid-template-columns: 190px 1fr 85px;
+      grid-template-columns: 220px 1fr 110px;
       align-items: center;
       gap: 8px;
       margin-bottom: 8px;
-      font-size: 0.76rem;
+      font-size: 14px;
       font-weight: 700;
     }
     .bar-track {
       background: #e2e8f0;
       border-radius: 999px;
-      height: 15px;
+      height: 16px;
       overflow: hidden;
     }
     .bar-fill {
@@ -279,10 +286,10 @@
     }
 
     .alert {
-      padding: 8px 10px;
+      padding: 9px 12px;
       border-radius: 8px;
-      font-size: 0.76rem;
-      margin-bottom: 8px;
+      font-size: 14px;
+      margin-bottom: 10px;
       background: #fef3c7;
       border: 1px solid #f59e0b;
       color: #78350f;
@@ -299,7 +306,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #fff; border-radius: 12px; padding: 15px; width: 100%; max-width: 370px;
+      background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 400px;
     }
 
     @media (max-width: 768px) {
@@ -311,17 +318,13 @@
         border-bottom: 2px solid #94a3b8;
       }
       .summary-strip,
-      .voucher-header-grid,
-      .line-grid-top,
-      .line-grid-detail,
-      .coa-search-grid,
       .bar-row {
         grid-template-columns: 1fr;
       }
     }
     @media print {
       header, .folder-rail, .no-print { display: none !important; }
-      .panel { display: block !important; border: none; box-shadow: none; }
+      .panel { display: block !important; border: none; box-shadow: none; max-width: 100%; }
     }
   </style>
 </head>
@@ -329,7 +332,7 @@
   <header>
     <div>
       <h1>📒 آسان کھاتہ بک — محمد عباس طالب</h1>
-      <div class="sub">ورٹیکل فولڈر نیویگیشن • ملٹی-لائن واؤچر انٹری • خودکار Firebase سنک</div>
+      <div class="sub">اوپر سے نیچے عمودی واؤچر انٹری • ملٹی-لائن واؤچر • خودکار Firebase سنک</div>
     </div>
     <div class="hdr-right no-print">
       <span class="badge" id="roleBadge">👑 Admin: Muhammad Abbas (Admin)</span>
@@ -412,105 +415,115 @@
         </div>
       </div>
 
-      <!-- FOLDER 1: MULTI-LINE VOUCHER ENTRY -->
+      <!-- FOLDER 1: TOP-TO-BOTTOM VERTICAL MULTI-LINE VOUCHER ENTRY -->
       <section class="panel active" id="panel-voucher">
-        <h2 style="margin-top:0;">🧾 واؤچر انٹری (Voucher Entry)</h2>
+        <h2>🧾 واؤچر انٹری (Voucher Entry — اوپر سے نیچے)</h2>
         <div id="operatorNotice" class="alert" style="display:none;">
           آپ تھرڈ پارٹی آپریٹر کے طور پر لاگ اِن ہیں۔ واؤچر مکمل کر کے جمع کرائیں گے تو وہ <strong>منظوری قطار</strong> میں جائے گا اور ایڈمن کے منظور کرتے ہی خود بخود اپڈیٹ ہو جائے گا۔
         </div>
         <div id="voucherValidationBanner" class="alert alert-error no-print" style="display:none;"></div>
 
-        <div class="voucher-header-grid">
-          <div class="form-group">
-            <label>1. واؤچر کی قسم (Voucher Type)</label>
-            <select id="vType" onchange="onVoucherTypeChange()">
-              <option value="expense">خرچہ (Expense)</option>
-              <option value="income">آمدنی (Income)</option>
-              <option value="neundra">نیوندرا (Neundra)</option>
-              <option value="journal">جنرل / متفرق (Journal / ETC)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>2. واؤچر تاریخ (Voucher Date)</label>
-            <input type="date" id="vDate" />
-          </div>
-          <div class="form-group">
-            <label>3. وینڈر / پارٹی کوڈ و نام (Vendor Code - لازمی) *</label>
-            <select id="vVendor" onchange="onVendorCodeChange()"></select>
-            <input type="text" id="vVendorSearch" class="mini-search" placeholder="🔍 وینڈر تلاش کریں: Code یا Name کا کوئی بھی حصہ (مثلاً 20-02-01 یا Sahjowal)..." oninput="populateVendorSelect()" />
-          </div>
+        <div class="vertical-flow">
+          <div class="voucher-header-box">
+            <div class="form-group">
+              <label>1. واؤچر نمبر (Voucher No.)</label>
+              <input type="text" id="vVoucherNo" readonly />
+            </div>
 
-          <div id="neundraEventWrap" class="neundra-event-box" style="display:none;">
-            <div class="form-group" style="margin-bottom:0;">
-              <label>🎉 نیوندرا ایونٹ / تقریب (Neundra Event — یہ واؤچر کس ایونٹ کا ہے؟)</label>
-              <input type="text" id="vNeundraEvent" list="neundraEventOptions" placeholder="ایونٹ منتخب کریں یا لکھیں (مثلاً Ayesha Birthday, Wedding Sadia Abbas)..." />
-              <datalist id="neundraEventOptions"></datalist>
+            <div class="form-group">
+              <label>2. واؤچر تاریخ (Voucher Date)</label>
+              <input type="date" id="vDate" />
+            </div>
+
+            <div class="form-group">
+              <label>3. وینڈر / پارٹی کوڈ و نام (Vendor Name & Code - لازمی) *</label>
+              <select id="vVendor" onchange="onVendorCodeChange()"></select>
+              <input type="text" id="vVendorSearch" class="mini-search" placeholder="🔍 نام یا کوڈ سے تلاش کریں (By Name & By Code — مثلاً 20-02-01 یا Sahjowal)..." oninput="populateVendorSelect()" />
+            </div>
+
+            <div id="neundraEventWrap" class="neundra-event-box" style="display:none;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>4. ایونٹ کا نام / تقریب (Event Name — لازمی *) *</label>
+                <input type="text" id="vNeundraEvent" list="neundraEventOptions" oninput="onNeundraEventChange()" placeholder="ایونٹ منتخب کریں یا لکھیں (لازمی — مثلاً Ayesha Birthday, Wedding Sadia Abbas)..." />
+                <datalist id="neundraEventOptions"></datalist>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>5. آمدنی / خرچہ / واؤچر قسم (Income / Expense / Voucher Type)</label>
+              <select id="vType" onchange="onVoucherTypeChange()">
+                <option value="neundra">نیوندرا جات (Neundrajaat)</option>
+                <option value="expense">خرچہ (Expense)</option>
+                <option value="income">آمدنی (Income)</option>
+                <option value="journal">جنرل / متفرق (Journal / ETC)</option>
+              </select>
             </div>
           </div>
-        </div>
 
-        <div class="line-entry-box">
-          <div style="font-weight:800; font-size:0.82rem; margin-bottom:6px; color:#065f46;">
-            ➕ واؤچر میں نئی لائن شامل کریں (ایک واؤچر میں جتنی چاہیں انٹریاں شامل کریں)
-          </div>
+          <div class="line-entry-box">
+            <div style="font-weight:800; color:#065f46;">
+              6. واؤچر لائن آئٹمز / کمبو (Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other — نام اور کوڈ سے سرچ کریں)
+            </div>
 
-          <div class="line-grid-top">
             <div class="form-group">
-              <label>4. مین ہیڈ، سب ہیڈ کوڈ اور آئٹم کوڈ (ایک ہی کالم میں ایک ہی بار)</label>
+              <label>آئٹم / کوڈ منتخب کریں (Combo — By Name & By Code)</label>
               <select id="lineCombinedCode" onchange="onCombinedCodeChange()"></select>
-              <input type="text" id="lineCoaSearch" class="mini-search" placeholder="🔍 کوڈ یا نام تلاش کریں: Code No. یا Name کا کوئی بھی حصہ (مثلاً 02-07 یا Electric)..." oninput="populateCombinedCodeSelect()" />
+              <input type="text" id="lineCoaSearch" class="mini-search" placeholder="🔍 نام یا کوڈ سے تلاش کریں (By Name & By Code — مثلاً Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other یا Code)..." oninput="populateCombinedCodeSelect()" />
             </div>
+
             <div class="form-group">
-              <label>5. رقم (Amount PKR) *</label>
+              <label>رقم / اماؤنٹ (Amount PKR) *</label>
               <input type="number" id="lineAmount" placeholder="0" step="any" min="0" />
             </div>
+
             <div class="form-group">
-              <label>6. ریمارکس (Remarks)</label>
-              <input type="text" id="lineRemarks" placeholder="ریمارکس / نوٹ" />
+              <label>تفصیل / آئٹم یا گفٹ کی تفصیل (Description / Item or Gift Detail)</label>
+              <input type="text" id="lineDescription" placeholder="تفصیل یا گفٹ / آئٹم کی تفصیل لکھیں" />
+            </div>
+
+            <div class="line-detail-stack">
+              <div class="form-group">
+                <label>مقدار / Qty</label>
+                <input type="number" id="lineQty" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" />
+              </div>
+              <div class="form-group">
+                <label>یونٹ / UOM</label>
+                <input type="text" id="lineUom" placeholder="مثلاً KG, Meter, Bag, Nos, Box" />
+              </div>
+              <div class="form-group">
+                <label>ریٹ / Rate</label>
+                <input type="number" id="lineRate" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" />
+              </div>
+              <div class="form-group">
+                <label>ریمارکس (Remarks)</label>
+                <input type="text" id="lineRemarks" placeholder="ریمارکس / نوٹ" />
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button type="button" class="btn btn-blue" onclick="addLineToVoucher()">➕ لائن واؤچر میں شامل کریں</button>
+              <button type="button" class="btn btn-outline" onclick="clearLineInputs()">↺ لائن خانے صاف کریں</button>
             </div>
           </div>
 
-          <div class="form-group">
-            <label>تفصیل (Description - As Per Chart of Account)</label>
-            <input type="text" id="lineDescription" placeholder="چارٹ آف اکاؤنٹس کے مطابق تفصیل" />
+          <div>
+            <h3>موجودہ واؤچر کی لائنیں (<span id="draftLineCount">0</span>) — کل رقم: <span id="draftTotalAmount">PKR 0</span></h3>
+            <div id="draftLinesWrap"></div>
           </div>
 
-          <div class="line-grid-detail">
-            <div class="form-group" style="margin-bottom:0;">
-              <label>یونٹ / UOM (تفصیل درکار ہو تو)</label>
-              <input type="text" id="lineUom" placeholder="مثلاً KG, Meter, Bag, Nos" />
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label>مقدار / Qty</label>
-              <input type="number" id="lineQty" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" />
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label>ریٹ / Rate</label>
-              <input type="number" id="lineRate" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" />
-            </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" class="btn btn-primary" style="padding:10px 16px;" id="submitVoucherBtn" onclick="submitCompleteVoucher()">
+              💾 مکمل واؤچر محفوظ کریں
+            </button>
+            <button type="button" class="btn btn-outline" onclick="clearDraftVoucher()">🗑️ نیا واؤچر شروع کریں</button>
           </div>
-
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-            <button type="button" class="btn btn-blue" onclick="addLineToVoucher()">➕ لائن واؤچر میں شامل کریں</button>
-            <button type="button" class="btn btn-outline" onclick="clearLineInputs()">↺ لائن خانے صاف کریں</button>
-          </div>
-        </div>
-
-        <h3 style="margin:8px 0 6px;">موجودہ واؤچر کی لائنیں (<span id="draftLineCount">0</span>) — کل رقم: <span id="draftTotalAmount">PKR 0</span></h3>
-        <div id="draftLinesWrap"></div>
-
-        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" style="padding:9px 15px;" id="submitVoucherBtn" onclick="submitCompleteVoucher()">
-            💾 مکمل واؤچر محفوظ کریں
-          </button>
-          <button type="button" class="btn btn-outline" onclick="clearDraftVoucher()">🗑️ نیا واؤچر شروع کریں</button>
         </div>
       </section>
 
       <!-- FOLDER 2: APPROVAL QUEUE -->
       <section class="panel" id="panel-queue">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h2 style="margin:0;">🛡️ منظوری قطار (Approval Queue)</h2>
+          <h2>🛡️ منظوری قطار (Approval Queue)</h2>
           <button class="btn btn-primary" id="btnApproveAll" onclick="approveAllPending()">✅ تمام واؤچرز منظور کریں</button>
         </div>
         <div id="queueList"></div>
@@ -518,43 +531,43 @@
 
       <!-- FOLDER 3: COA BUILDER / LIST + PDF & EXCEL EXPORT -->
       <section class="panel" id="panel-coa">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <h2 style="margin:0;">🗂️ چارٹ آف اکاؤنٹس (COA)</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2>🗂️ چارٹ آف اکاؤنٹس (COA)</h2>
           <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-danger" onclick="viewCoaPdfReport()">📄 View COA PDF Report</button>
             <button type="button" class="btn btn-primary" onclick="exportCoaExcel()">📊 Export COA Excel</button>
           </div>
         </div>
 
-        <div class="coa-search-grid no-print">
-          <div class="form-group" style="margin-bottom:0;">
+        <div class="coa-search-stack no-print">
+          <div class="form-group">
             <label>🔢 سرچ بذریعہ کوڈ نمبر (By Code No.)</label>
             <input type="text" id="coaSearchCode" placeholder="مثلاً 01, 02-01, 20-02-02-001..." oninput="renderCoaTable()" />
           </div>
-          <div class="form-group" style="margin-bottom:0;">
+          <div class="form-group">
             <label>🔤 سرچ بذریعہ نام / کسی بھی حصہ سے (By Any Part of Name)</label>
             <input type="text" id="coaSearchName" placeholder="نام، ایونٹ، ولدیت، پتہ یا فون کا کوئی بھی حصہ لکھیں..." oninput="renderCoaTable()" />
           </div>
-          <div class="form-group" style="margin-bottom:0;">
+          <div class="form-group">
             <label>📂 زمرہ (Category)</label>
             <select id="coaSearchType" onchange="renderCoaTable()">
               <option value="all">تمام زمروں میں</option>
+              <option value="neundra">نیوندرا (Neundra)</option>
               <option value="income">آمدنی (Income)</option>
               <option value="expense">خرچہ (Expense)</option>
-              <option value="neundra">نیوندرا (Neundra)</option>
               <option value="journal">جنرل / متفرق (Journal)</option>
               <option value="cash">کیش / بینک (Cash/Bank)</option>
             </select>
           </div>
-          <button type="button" class="btn btn-outline" style="height:31px;" onclick="resetCoaSearch()">↺ ری سیٹ</button>
+          <button type="button" class="btn btn-outline" onclick="resetCoaSearch()">↺ ری سیٹ</button>
         </div>
-        <div id="coaFilterSummary" style="font-size:0.74rem; color:var(--muted); margin-bottom:6px; font-weight:700;"></div>
+        <div id="coaFilterSummary" style="color:var(--muted); margin-bottom:8px; font-weight:700;"></div>
 
         <div id="coaAdminForm">
-          <div class="voucher-header-grid">
+          <div class="voucher-header-box">
             <div class="form-group">
               <label>مین ہیڈ - سب ہیڈ - آئٹم کوڈ</label>
-              <input type="text" id="newCoaCode" placeholder="02-12-01 یا 20-02-02-076" />
+              <input type="text" id="newCoaCode" placeholder="03-01-10 یا 20-02-02-076" />
             </div>
             <div class="form-group">
               <label>تفصیل / کھاتے کا نام / ایونٹ</label>
@@ -563,22 +576,22 @@
             <div class="form-group">
               <label>واؤچر / کھاتہ زمرہ</label>
               <select id="newCoaType">
+                <option value="neundra">نیوندرا (Neundra)</option>
                 <option value="expense">خرچہ (Expense)</option>
                 <option value="income">آمدنی (Income)</option>
-                <option value="neundra">نیوندرا (Neundra)</option>
                 <option value="journal">جنرل / متفرق (Journal / ETC)</option>
                 <option value="cash">کیش / بینک (Cash/Bank)</option>
               </select>
             </div>
           </div>
-          <button class="btn btn-primary" onclick="addCoaAccount()">➕ نیا کوڈ شامل کریں</button>
+          <button class="btn btn-primary" style="margin-top:8px;" onclick="addCoaAccount()">➕ نیا کوڈ شامل کریں</button>
         </div>
         <div id="coaTableWrap"></div>
       </section>
 
       <!-- FOLDER 4: APPROVED LEDGER -->
       <section class="panel" id="panel-ledger">
-        <h2 style="margin-top:0;">📒 منظور شدہ کھاتہ (Approved Ledger)</h2>
+        <h2>📒 منظور شدہ کھاتہ (Approved Ledger)</h2>
         <div class="form-group no-print">
           <input type="text" id="ledgerSearch" placeholder="🔍 واؤچر نمبر، وینڈر کوڈ، ایونٹ، کوڈ، تفصیل یا ریمارکس تلاش کریں..." oninput="renderAll()" />
         </div>
@@ -588,7 +601,7 @@
       <!-- FOLDER 5: REPORTS & BALANCE -->
       <section class="panel" id="panel-reports">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h2 style="margin:0;">📊 رپورٹس اور بیلنس</h2>
+          <h2>📊 رپورٹس اور بیلنس</h2>
           <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-danger" onclick="viewCoaPdfReport()">📄 COA PDF Report</button>
             <button type="button" class="btn btn-primary" onclick="exportCoaExcel()">📊 COA Excel</button>
@@ -599,12 +612,12 @@
 
       <!-- FOLDER 6: SETTINGS, USERS & FIREBASE -->
       <section class="panel" id="panel-settings">
-        <h2 style="margin-top:0;">⚙️ ایڈمن، یوزرز و Firebase</h2>
+        <h2>⚙️ ایڈمن، یوزرز و Firebase</h2>
         <div id="settingsLockedMsg" class="alert" style="display:none;">
           آپریٹر موڈ میں ایڈمن/Firebase سیٹنگز مقفل ہیں۔ آٹو سنک پسِ پردہ خودکار چل رہا ہے۔
         </div>
         <div id="settingsAdminArea">
-          <div class="voucher-header-grid">
+          <div class="voucher-header-box">
             <div class="form-group">
               <label>Firebase Realtime Database URL</label>
               <input type="text" id="fbUrlInput" />
@@ -613,7 +626,7 @@
               <label>Workspace ID</label>
               <input type="text" id="fbWorkspaceInput" />
             </div>
-            <div class="form-group" style="display:flex; align-items:flex-end; gap:6px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-blue" onclick="saveFirebaseConfig()">💾 محفوظ و سنک</button>
               <button class="btn btn-outline" onclick="manualSyncNow()">🔄 سنک</button>
             </div>
@@ -621,7 +634,7 @@
 
           <hr />
           <h3>👥 آپریٹر / تھرڈ پارٹی یوزرز</h3>
-          <div class="voucher-header-grid">
+          <div class="voucher-header-box">
             <div class="form-group">
               <label>آپریٹر کا نام</label>
               <input type="text" id="newOpName" placeholder="نام لکھیں" />
@@ -630,9 +643,7 @@
               <label>آپریٹر PIN</label>
               <input type="text" id="newOpPin" placeholder="PIN لکھیں" />
             </div>
-            <div class="form-group" style="display:flex; align-items:flex-end;">
-              <button class="btn btn-primary" onclick="addOperator()">➕ یوزر شامل کریں</button>
-            </div>
+            <button class="btn btn-primary" onclick="addOperator()">➕ یوزر شامل کریں</button>
           </div>
           <div id="operatorsList"></div>
         </div>
@@ -642,7 +653,7 @@
 
   <div class="modal-backdrop" id="roleModal">
     <div class="modal">
-      <h3 style="margin-top:0;">🔄 یوزر / رول تبدیل کریں</h3>
+      <h3>🔄 یوزر / رول تبدیل کریں</h3>
       <div class="form-group">
         <label>یوزر منتخب کریں</label>
         <select id="roleUserSelect"></select>
@@ -651,7 +662,7 @@
         <label>PIN درج کریں</label>
         <input type="password" id="rolePinInput" placeholder="PIN لکھیں" />
       </div>
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
         <button class="btn btn-outline" onclick="closeRoleModal()">بند کریں</button>
         <button class="btn btn-primary" onclick="confirmRoleSwitch()">لاگ اِن کریں</button>
       </div>
@@ -662,24 +673,34 @@
     const DEFAULT_FB_URL = "https://khata-book-abbas-default-rtdb.asia-southeast1.firebasedatabase.app";
     const DEFAULT_WORKSPACE = "abbas_khata_main";
 
+    const NEUNDRA_COMBO_ITEMS = [
+      { code: "03-01-01", name: "1 - Salami", type: "neundra", defaultDesc: "Salami" },
+      { code: "03-01-02", name: "2 - Neudra", type: "neundra", defaultDesc: "Neudra" },
+      { code: "03-01-03", name: "3 - Mala", type: "neundra", defaultDesc: "Mala" },
+      { code: "03-01-04", name: "4 - Gana", type: "neundra", defaultDesc: "Gana" },
+      { code: "03-01-05", name: "5 - Sahra", type: "neundra", defaultDesc: "Sahra" },
+      { code: "03-01-06", name: "6 - Mehndi", type: "neundra", defaultDesc: "Mehndi" },
+      { code: "03-01-07", name: "7 - Cheene", type: "neundra", defaultDesc: "Cheene (Qty, UOM, Remarks)" },
+      { code: "03-01-08", name: "8 - Dresses", type: "neundra", defaultDesc: "Dresses (Qty, UOM, Remarks)" },
+      { code: "03-01-09", name: "9 - Gift", type: "neundra", defaultDesc: "Gift Detail & Remarks" },
+      { code: "03-01-10", name: "10 - Other", type: "neundra", defaultDesc: "Other Items Detail & Remarks" }
+    ];
+
     const DEFAULT_COA = [
-      // Main Heads
       { code: "01", name: "Income", type: "income" },
       { code: "02", name: "Expenses", type: "expense" },
       { code: "03", name: "Neundrajaat", type: "neundra" },
       { code: "04", name: "Construction Project", type: "journal" },
       { code: "20", name: "Vendors", type: "journal" },
 
-      // 03 Neundrajaat Sub Heads & Detail Accounts
       { code: "03-01", name: "Neudra inflow", type: "neundra" },
       { code: "03-02", name: "Neudra Out Flow", type: "neundra" },
-      { code: "03-01-01", name: "Wedding Sadia Abbas", type: "neundra" },
-      { code: "03-01-02", name: "Wedding Sadia Abbas", type: "neundra" },
-      { code: "03-01-03", name: "Wedding Samra Abbas", type: "neundra" },
-      { code: "03-01-04", name: "Wedding Muhammad Aun Usman", type: "neundra" },
+      ...NEUNDRA_COMBO_ITEMS.map(x => ({ code: x.code, name: x.name, type: x.type })),
+      { code: "03-01-11", name: "Wedding Sadia Abbas", type: "neundra" },
+      { code: "03-01-12", name: "Wedding Samra Abbas", type: "neundra" },
+      { code: "03-01-13", name: "Wedding Muhammad Aun Usman", type: "neundra" },
       { code: "03-02-01", name: "Neudra Out Flow", type: "neundra" },
 
-      // 01 Income Sub Heads
       { code: "01-01", name: "Regular monthly salary", type: "income" },
       { code: "01-02", name: "Allowances", type: "income" },
       { code: "01-03", name: "incentives and overtime", type: "income" },
@@ -687,305 +708,32 @@
       { code: "01-05", name: "Loan", type: "income" },
       { code: "01-06", name: "Commission", type: "income" },
       { code: "01-07", name: "Rental Income", type: "income" },
-
-      // 01 Income SubHead Detail
-      { code: "01-01-01", name: "Salary", type: "income" },
-      { code: "01-02-01", name: "Allownce", type: "income" },
-      { code: "01-03-01", name: "Subsidy", type: "income" },
-      { code: "01-04-01", name: "Nursery", type: "income" },
-      { code: "01-05-01", name: "Loan Teakin", type: "income" },
-      { code: "01-06-01", name: "Commission", type: "income" },
-      { code: "01-07-01", name: "Rental", type: "income" },
-
-      // 01 Income Description
       { code: "01-01-01-001", name: "Muhammad Abbas Talib", type: "income" },
-      { code: "01-01-01-002", name: "Sadia Abbas", type: "income" },
-      { code: "01-01-01-003", name: "Nazia Abbas", type: "income" },
-      { code: "01-01-01-004", name: "Samra Abbas", type: "income" },
-      { code: "01-01-01-005", name: "Muhammad Aun Usman", type: "income" },
-      { code: "01-01-02-001", name: "Anvail Bounce", type: "income" },
-      { code: "01-01-03-001", name: "Food Subsidy", type: "income" },
-      { code: "01-01-03-002", name: "Petrol Subsidy", type: "income" },
-      { code: "01-01-04-001", name: "Nursery", type: "income" },
-      { code: "01-01-05-001", name: "Muhammad Yasin", type: "income" },
-      { code: "01-01-05-002", name: "Pro. Zahid Mamood", type: "income" },
-      { code: "01-01-05-003", name: "Mirza Zain", type: "income" },
-      { code: "01-01-06-001", name: "Waqaas Mangaut", type: "income" },
-      { code: "01-01-06-002", name: "Haji Qamar Nawaz", type: "income" },
-      { code: "01-01-06-003", name: "Muhammad Riaz", type: "income" },
-      { code: "01-01-06-004", name: "Mubashir Brothers", type: "income" },
-      { code: "01-01-06-005", name: "Tasweeb Ahsan", type: "income" },
       { code: "01-01-07-001", name: "Reant Sanwal House", type: "income" },
 
-      // 02 Expenses Sub Heads
       { code: "02-01", name: "Utility Bills", type: "expense" },
       { code: "02-02", name: "Household & Grocery", type: "expense" },
-      { code: "02-03", name: "Education & Academy", type: "expense" },
-      { code: "02-04", name: "Medical & Health", type: "expense" },
-      { code: "02-05", name: "Transpotation", type: "expense" },
-      { code: "02-06", name: "Vehecials Expence", type: "expense" },
       { code: "02-07", name: "Constraction", type: "expense" },
       { code: "02-08", name: "Neudrajaat", type: "expense" },
       { code: "02-09", name: "Wedding Expence", type: "expense" },
       { code: "02-10", name: "Instalment", type: "expense" },
-      { code: "02-11", name: "Charity", type: "expense" },
-
-      // 02 Expenses SubHead Detail / Items
       { code: "02-01-01", name: "Electric", type: "expense" },
       { code: "02-01-02", name: "SNGPL Bills", type: "expense" },
       { code: "02-01-03", name: "Internet", type: "expense" },
       { code: "02-01-04", name: "Mobile", type: "expense" },
       { code: "02-01-05", name: "Water And Sanitaion", type: "expense" },
-      { code: "02-02-01", name: "Grocery", type: "expense" },
-      { code: "02-02-02", name: "Milak", type: "expense" },
-      { code: "02-02-03", name: "Clothing", type: "expense" },
-      { code: "02-02-04", name: "Entertainment", type: "expense" },
-      { code: "02-03-01", name: "Education", type: "expense" },
-      { code: "02-04-01", name: "Medecine", type: "expense" },
-      { code: "02-05-01", name: "Transpotation Expence", type: "expense" },
-      { code: "02-06-01", name: "Mantinance", type: "expense" },
-      { code: "02-06-02", name: "Petrol/Fule", type: "expense" },
-      { code: "02-06-03", name: "Challans", type: "expense" },
-      { code: "02-06-04", name: "Tokans", type: "expense" },
       { code: "02-07-01", name: "Bait ul Mussa", type: "expense" },
       { code: "02-07-02", name: "Sanwal House", type: "expense" },
-      { code: "02-08-01", name: "Neudrajaat", type: "expense" },
-      { code: "02-09-01", name: "Sadia Abbas", type: "expense" },
-      { code: "02-09-02", name: "NAzia Abbas", type: "expense" },
-      { code: "02-09-03", name: "Samra Abbas", type: "expense" },
-      { code: "02-09-004", name: "Muhammad Aun Usman", type: "expense" },
-      { code: "02-10-01", name: "Instalment", type: "expense" },
-      { code: "02-11-01", name: "Chaerity", type: "expense" },
 
-      // 20 Vendors Sub Heads & Detail Heads
       { code: "20-01", name: "Personal", type: "journal" },
       { code: "20-02", name: "Wedding", type: "neundra" },
       { code: "20-03", name: "Construction", type: "expense" },
       { code: "20-04", name: "Others", type: "journal" },
-      { code: "20-01-01", name: "Personal", type: "journal" },
-      { code: "20-01-02", name: "Market", type: "journal" },
       { code: "20-02-01", name: "Wedding Inflow", type: "income" },
       { code: "20-02-02", name: "Wedding Outflow", type: "expense" },
-
-      // 20-02-02 Wedding Outflow (75 Expense Accounts)
       { code: "20-02-02-001", name: "Ayesha Birthday", type: "expense" },
-      { code: "20-02-02-002", name: "Birth of Zohaib", type: "expense" },
-      { code: "20-02-02-003", name: "Circumcision - Moeen Irfan", type: "expense" },
-      { code: "20-02-02-004", name: "Circumcision - Naeem Irfan", type: "expense" },
-      { code: "20-02-02-005", name: "Daughter Marriage", type: "expense" },
-      { code: "20-02-02-006", name: "Engagement - Irfan", type: "expense" },
-      { code: "20-02-02-007", name: "Mazhar Iqbal", type: "expense" },
-      { code: "20-02-02-008", name: "Mazhar Iqbal", type: "expense" },
-      { code: "20-02-02-009", name: "Mehwish Ghafoor", type: "expense" },
-      { code: "20-02-02-010", name: "Other", type: "expense" },
-      { code: "20-02-02-011", name: "Umrah - Shamah", type: "expense" },
-      { code: "20-02-02-012", name: "Wedding - Aasif Ghafoor", type: "expense" },
-      { code: "20-02-02-013", name: "Wedding - Abbas Sisters", type: "expense" },
-      { code: "20-02-02-014", name: "Wedding - Akmal", type: "expense" },
-      { code: "20-02-02-015", name: "Wedding - Ali and Hasnain", type: "expense" },
-      { code: "20-02-02-016", name: "Wedding - Aliza Nazeer", type: "expense" },
-      { code: "20-02-02-017", name: "Wedding - Amin Barkat", type: "expense" },
-      { code: "20-02-02-018", name: "Wedding - Amjad Farooq", type: "expense" },
-      { code: "20-02-02-019", name: "Wedding - Ansar Ali", type: "expense" },
-      { code: "20-02-02-020", name: "Wedding - Asif", type: "expense" },
-      { code: "20-02-02-021", name: "Wedding - Asif Naila Shamaila Muqadas", type: "expense" },
-      { code: "20-02-02-022", name: "Wedding - Azhar", type: "expense" },
-      { code: "20-02-02-023", name: "Wedding - Babar Manzoor", type: "expense" },
-      { code: "20-02-02-024", name: "Wedding - Bushra", type: "expense" },
-      { code: "20-02-02-025", name: "Wedding - Ehsan", type: "expense" },
-      { code: "20-02-02-026", name: "Wedding - Faisal Qazi", type: "expense" },
-      { code: "20-02-02-027", name: "Wedding - Fakhar Abbas", type: "expense" },
-      { code: "20-02-02-028", name: "Wedding - Hafiz Tasawar", type: "expense" },
-      { code: "20-02-02-029", name: "Wedding - Hira Ashraf", type: "expense" },
-      { code: "20-02-02-030", name: "Wedding - Ikram", type: "expense" },
-      { code: "20-02-02-031", name: "Wedding - Imran Hanif", type: "expense" },
-      { code: "20-02-02-032", name: "Wedding - Irfan", type: "expense" },
-      { code: "20-02-02-033", name: "Wedding - Javaid Nazeer", type: "expense" },
-      { code: "20-02-02-034", name: "Wedding - Kalsoom", type: "expense" },
-      { code: "20-02-02-035", name: "Wedding - Majid Bhutto", type: "expense" },
-      { code: "20-02-02-036", name: "Wedding - Mehwish Maqbool", type: "expense" },
-      { code: "20-02-02-037", name: "Wedding - Muazam Ali", type: "expense" },
-      { code: "20-02-02-038", name: "Wedding - Muhammad Ameen", type: "expense" },
-      { code: "20-02-02-039", name: "Wedding - Muhammad Yasin", type: "expense" },
-      { code: "20-02-02-040", name: "Wedding - Muhammad Zubair", type: "expense" },
-      { code: "20-02-02-041", name: "Wedding - Nargus Manzoor", type: "expense" },
-      { code: "20-02-02-042", name: "Wedding - Naveed", type: "expense" },
-      { code: "20-02-02-043", name: "Wedding - Nosheen Sanam", type: "expense" },
-      { code: "20-02-02-044", name: "Wedding - Nusrat", type: "expense" },
-      { code: "20-02-02-045", name: "Wedding - Qadeer", type: "expense" },
-      { code: "20-02-02-046", name: "Wedding - Qurban Ali", type: "expense" },
-      { code: "20-02-02-047", name: "Wedding - Rafaqat", type: "expense" },
-      { code: "20-02-02-048", name: "Wedding - Rafaqat Ali", type: "expense" },
-      { code: "20-02-02-049", name: "Wedding - Rashida Manzoor", type: "expense" },
-      { code: "20-02-02-050", name: "Wedding - Rizwan Manzoor", type: "expense" },
-      { code: "20-02-02-051", name: "Wedding - Rubeena", type: "expense" },
-      { code: "20-02-02-052", name: "Wedding - Saba Shaishta", type: "expense" },
-      { code: "20-02-02-053", name: "Wedding - Sadia Shaheen", type: "expense" },
-      { code: "20-02-02-054", name: "Wedding - Sadia Shaheen", type: "expense" },
-      { code: "20-02-02-055", name: "Wedding - Sadir Sidra", type: "expense" },
-      { code: "20-02-02-056", name: "Wedding - Sahibzadgan", type: "expense" },
-      { code: "20-02-02-057", name: "Wedding - Sajid Ghafoor", type: "expense" },
-      { code: "20-02-02-058", name: "Wedding - Samra Ghafoor", type: "expense" },
-      { code: "20-02-02-059", name: "Wedding - Sana Noor", type: "expense" },
-      { code: "20-02-02-060", name: "Wedding - Shabeer Bhatti", type: "expense" },
-      { code: "20-02-02-061", name: "Wedding - Shafiq", type: "expense" },
-      { code: "20-02-02-062", name: "Wedding - Shahid Sarwar", type: "expense" },
-      { code: "20-02-02-063", name: "Wedding - Shahida", type: "expense" },
-      { code: "20-02-02-064", name: "Wedding - Shamem", type: "expense" },
-      { code: "20-02-02-065", name: "Wedding - Shela", type: "expense" },
-      { code: "20-02-02-066", name: "Wedding - Soni", type: "expense" },
-      { code: "20-02-02-067", name: "Wedding - Sughran Manzoor", type: "expense" },
-      { code: "20-02-02-068", name: "Wedding - Tahir Abbas", type: "expense" },
-      { code: "20-02-02-069", name: "Wedding - Tanveer", type: "expense" },
-      { code: "20-02-02-070", name: "Wedding - Tariq Aslam", type: "expense" },
-      { code: "20-02-02-071", name: "Wedding - Waseem Zafar", type: "expense" },
-      { code: "20-02-02-072", name: "Wedding - Yasmin", type: "expense" },
-      { code: "20-02-02-073", name: "Wedding - Zafar", type: "expense" },
-      { code: "20-02-02-074", name: "Wedding - Zaheer Iqbal Bhatti", type: "expense" },
-      { code: "20-02-02-075", name: "Wedding - Zubair", type: "expense" },
-
-      // 20-02-01 Wedding Inflow (141 Income Accounts)
       { code: "20-02-01-001", name: "Anwar Ul Haq (S/O Abdul Ghafar — Haroon Abad)", type: "income" },
-      { code: "20-02-01-002", name: "Abid Ghafoor (S/O Abdul Ghafoor — Ravi Reyaan, Lahore)", type: "income" },
-      { code: "20-02-01-003", name: "Sajid Ghafoor (S/O Abdul Ghafoor — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-004", name: "Nazeer Ahmad (S/O Abdul Hakeem — Jhugiyan Rahmoowall, Okara | 03014253857)", type: "income" },
-      { code: "20-02-01-005", name: "Rashid Ali (S/O Abdul Majeed — Faisal Town Haibabad, Kasur | 03006594835)", type: "income" },
-      { code: "20-02-01-006", name: "Ashfaq Ahmad Dheeng (S/O Akbar Ali Dheeng — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03008130727)", type: "income" },
-      { code: "20-02-01-007", name: "Nasir Ali (S/O Asghar Ali — Lahore)", type: "income" },
-      { code: "20-02-01-008", name: "Zakir Hussain (S/O Ashaq Ali — Begum Kot, Lahore | 03075416813)", type: "income" },
-      { code: "20-02-01-009", name: "Mahmood Ahmad Sheikh (S/O Ashaq Hussain — Pak Block Allama iqbal Town Lahore | 03008450920)", type: "income" },
-      { code: "20-02-01-010", name: "Shehroz Khan (S/O Azam Khan)", type: "income" },
-      { code: "20-02-01-011", name: "Ansar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-012", name: "Azhar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-013", name: "Allah Ditta Doader (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03064363154)", type: "income" },
-      { code: "20-02-01-014", name: "Maqsood Ahmad Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-015", name: "Muhammad Amin Barkat Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014290200)", type: "income" },
-      { code: "20-02-01-016", name: "Zafar Iqbal Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-017", name: "Zulfiqar Ali Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 3334854624)", type: "income" },
-      { code: "20-02-01-018", name: "Rafaqat Hussain (S/O Basheer Ahmad — Nai Abadi Rajowal)", type: "income" },
-      { code: "20-02-01-019", name: "Pro.Naseem Basshir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03215852827)", type: "income" },
-      { code: "20-02-01-020", name: "Tariq Bashir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004268165)", type: "income" },
-      { code: "20-02-01-021", name: "Shahzeb Chaudhary (S/O Chaudhary Shoukat Ali Ghurkee — Umar Abad HAbibabad, Kasur | 03446747920)", type: "income" },
-      { code: "20-02-01-022", name: "Ashraf Faryad (S/O Faryad Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014433063)", type: "income" },
-      { code: "20-02-01-023", name: "Abdul Qadeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-024", name: "Faqeer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-025", name: "Faqeer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-026", name: "Muhammad shabeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-027", name: "Tanveer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-028", name: "zafar Husain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-029", name: "Nazeer Ahmad (S/O Fateh Din — Mohalah Zahid Pura Hujrah Shahmuqeem, OKara | 03076556424)", type: "income" },
-      { code: "20-02-01-030", name: "Jaffar Hussain doger (S/O Ghulam Muhammad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-031", name: "Haji Sana ullah (S/O Haji Gohar — Ghulam Muhammad abad, Faisalabad)", type: "income" },
-      { code: "20-02-01-032", name: "Mehar LIaquat Ali (S/O Haji Muhammad Yousaf — Gohar Chack No 8, Kasur | 03004207156)", type: "income" },
-      { code: "20-02-01-033", name: "Muhammad Yousaf (S/O Hakam Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-034", name: "Noor Ahmad (S/O Hakim Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-035", name: "Niaz Hussain Langah (S/O Hassan Din — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-036", name: "Muhammad Ilayaas (S/O Imam Din — Pull Dhool, Okara)", type: "income" },
-      { code: "20-02-01-037", name: "Baqir Ali (S/O Jaffar Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-038", name: "Asif Ali Doger (S/O Jaffar Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-039", name: "Safdar jameel Ansari (S/O Jameel Ahmad Ansari — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-040", name: "Ali Raza (S/O Khalidd Parviz — Kharipar Shareef, Kasur | 03034474788)", type: "income" },
-      { code: "20-02-01-041", name: "Rashid Ali (S/O Khushi Muhammad — Central Park, Lahore | 03037118300)", type: "income" },
-      { code: "20-02-01-042", name: "Muhammad Rafiq (S/O Lal Din — Landiyan Wla, Okara)", type: "income" },
-      { code: "20-02-01-043", name: "Muhammad Shareef (S/O Lal Din — Landiyan Wla, Okara)", type: "income" },
-      { code: "20-02-01-044", name: "Laraasab Ali Randhawa (S/O Liaquat Ali Randhawa — Ittifaq Colony Chunian Road HAbibabad, Kasur | 03006971051)", type: "income" },
-      { code: "20-02-01-045", name: "Dr.Tariq Zafar Kashi (S/O Liaquat Ali Zafar — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-046", name: "Malak Javaid (S/O Malak Riyasat Ali — Koray Siyal, Kasur)", type: "income" },
-      { code: "20-02-01-047", name: "Dr.Mahmmod Nasir Malik (S/O Malak Wazir Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-048", name: "Zoya Qazi (S/O Manwar Ali Qazi — Shahdra Lahore)", type: "income" },
-      { code: "20-02-01-049", name: "Irfan Manzoor (S/O Manzoor Ahmad Sajid — Habibabad, Kasur | 03001583315)", type: "income" },
-      { code: "20-02-01-050", name: "Rizwan Manzoor (S/O Manzoor Ahmad Sajid — Lala Zaar colony Habibabad, Kasur | 03035492718)", type: "income" },
-      { code: "20-02-01-051", name: "Tasweeb Ahsan (S/O Mian Ahsan — Barndrath Road, Lahore)", type: "income" },
-      { code: "20-02-01-052", name: "Muhammad Iqbal Bhatti (S/O Molvi Rahmat Ullah — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-053", name: "Muhammad Arshad Javaid (S/O Muhabbat Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03009498067)", type: "income" },
-      { code: "20-02-01-054", name: "Ahmad Ali (S/O Muhammad Amin — Jhugiyan Rahmoowall, Okara | 03098527120)", type: "income" },
-      { code: "20-02-01-055", name: "Majid Ali Arif Doger (S/O Muhammad Arif Bhutto — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03218520653)", type: "income" },
-      { code: "20-02-01-056", name: "Malak Muaazam Ali (Maujoo) (S/O Muhammad Ashaq — Pull Dhool, Okara | 03069185904)", type: "income" },
-      { code: "20-02-01-057", name: "Qubaan Ali Fuji (S/O Muhammad Ashaq — Pull Dhool, Okara | 03016312994)", type: "income" },
-      { code: "20-02-01-058", name: "Shahid Sarwar Murtzai (S/O Muhammad Aslam — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-059", name: "Muhammad Tariq Aslam Doger (S/O Muhammad Aslam Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004308126)", type: "income" },
-      { code: "20-02-01-060", name: "Istkhar Ahmad (S/O Muhammad Bashir — Bonga Sohdi wall, Okara)", type: "income" },
-      { code: "20-02-01-061", name: "Saim Ejaz (S/O Muhammad Ejaz — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-062", name: "Abdul Rasheed (S/O Muhammad Essa — 28/1-A-L, Okara)", type: "income" },
-      { code: "20-02-01-063", name: "Haji Muhammad Hanif (S/O Muhammad Essa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-064", name: "Muhammad Rafiq (S/O Muhammad Essa — 28/1-A-L, Okara)", type: "income" },
-      { code: "20-02-01-065", name: "Muhammad Shareef (S/O Muhammad Essa — 19/1-A-L, Okara)", type: "income" },
-      { code: "20-02-01-066", name: "Ghafoor Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowall, Okara | 03344779316)", type: "income" },
-      { code: "20-02-01-067", name: "Maqbool Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowal, Okara | 03236830655)", type: "income" },
-      { code: "20-02-01-068", name: "Muhammad Manzoor (S/O Muhammad Haleem — Jhugiyan Rahmooowall, Okara | 03017398208)", type: "income" },
-      { code: "20-02-01-069", name: "Abdul Rasheed (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", type: "income" },
-      { code: "20-02-01-070", name: "Nazeer Ahmad (Jauj) (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", type: "income" },
-      { code: "20-02-01-071", name: "Rehmat Ali (S/O Muhammad Husain — Gillan wala Chunian, Kasur)", type: "income" },
-      { code: "20-02-01-072", name: "Zaheer Abbas (S/O Muhammad Hussain — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03219696889)", type: "income" },
-      { code: "20-02-01-073", name: "Amanat Ali (S/O Muhammad Ilyaas — Pull Dhool, Okara)", type: "income" },
-      { code: "20-02-01-074", name: "Asghar Ali (Kala) (S/O Muhammad Ilyaas — Chunian)", type: "income" },
-      { code: "20-02-01-075", name: "Muhammad Amin (S/O Muhammad Ilyaas — Hujra ShahMuqeem, Okara)", type: "income" },
-      { code: "20-02-01-076", name: "Muhammad Ikraam (S/O Muhammad Ilyaas — Pull Dhool, Okara)", type: "income" },
-      { code: "20-02-01-077", name: "Muhammad Yasin (S/O Muhammad Ilyaas — Pull Dhool, Okara | 03026542126)", type: "income" },
-      { code: "20-02-01-078", name: "Dr.Abbas ALi (S/O Muhammad Mushtaq — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03024004521)", type: "income" },
-      { code: "20-02-01-079", name: "Abdul Ghafoor (S/O Muhammad Mussa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004774506)", type: "income" },
-      { code: "20-02-01-080", name: "Qurban Ali (S/O Muhammad Nazeer — Sher Nagar, Okara)", type: "income" },
-      { code: "20-02-01-081", name: "Chaudhary Abdul Qayyum (S/O Muhammad Parviz — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 00354700166)", type: "income" },
-      { code: "20-02-01-082", name: "Haji Safdar (S/O Muhammad Sadiq — Kot Makhan Landiyan wala, Okara)", type: "income" },
-      { code: "20-02-01-083", name: "Rizwan Jamal Doger (S/O Muhammad Sadiq Jamal — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03016956532)", type: "income" },
-      { code: "20-02-01-084", name: "Chaudhary Fayyaz Ahmad (S/O Muhammad Sarwar — Sher Nagar, Okara | 03217770057)", type: "income" },
-      { code: "20-02-01-085", name: "Muhammad Qurban (S/O Muhammad Shareef — 19/1-A-L, Okara)", type: "income" },
-      { code: "20-02-01-086", name: "Muhammad Ashaq (S/O Muhammad Sultan — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-087", name: "Imran Yasin (S/O Muhammad Yasin — Sherin Maafi Depalpur Road, Okara | 03124771664)", type: "income" },
-      { code: "20-02-01-088", name: "Sakhi Muhammad (S/O Muhammad Yasin — Hussain khan wala Chack No 8, Kasur)", type: "income" },
-      { code: "20-02-01-089", name: "Muhammad Altaf (S/O Muhammad Yousaf — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-090", name: "Chaudhary Muhammad Mansha (S/O Nazeer Ahmad — Sher Nagar, Okara | 03006952148)", type: "income" },
-      { code: "20-02-01-091", name: "Muhammad Parvaiz Nazeer (S/O Nazeer Ahmad — Hujra ShahMuqeem, Okara)", type: "income" },
-      { code: "20-02-01-092", name: "Amjad Farooq (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03424156326)", type: "income" },
-      { code: "20-02-01-093", name: "Tahir Abbas (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03076913513)", type: "income" },
-      { code: "20-02-01-094", name: "Talib Faroooq (S/O Noor Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03229410012)", type: "income" },
-      { code: "20-02-01-095", name: "Peer Aasif Raza (S/O Peer faqeer Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03334897894)", type: "income" },
-      { code: "20-02-01-096", name: "Rana Nisar Ahmad Khan (S/O Rana Abdul Lateef — Haveeli Lakha | 03009494722)", type: "income" },
-      { code: "20-02-01-097", name: "Muhammad Shareef (S/O Rehmat Ali — Chack No 5 /L Habibabad, Okara)", type: "income" },
-      { code: "20-02-01-098", name: "Fahad Riaz (S/O Riaz Ahmad — Mehmood Paper Cone Shahkot)", type: "income" },
-      { code: "20-02-01-099", name: "Khalid Hussain (S/O Said Muhammad — Bhutta Mohabat, Okara | 03074265892)", type: "income" },
-      { code: "20-02-01-100", name: "Peer Mushtaq Ahmad (S/O Sain Muhmmad Ashraf(Lala Pak) — Astana Aaliya Khrepar Shareef)", type: "income" },
-      { code: "20-02-01-101", name: "Peer Salman Ahmad Qadri (S/O Sain Sardar Ahmad Aalam — Astana Aaliya Khrepar Shareef)", type: "income" },
-      { code: "20-02-01-102", name: "Muhammad Ashraf (S/O Sakhi Muhammad — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-103", name: "Abbas Barkat (S/O Shahab Din — Pull Dhool, Okara)", type: "income" },
-      { code: "20-02-01-104", name: "Sheikh Anjam Parvaiz (S/O Sheikha Parvaiz Ahmad — Pakistan Tiles Phool Nagar)", type: "income" },
-      { code: "20-02-01-105", name: "Haji Rafaqat Ali Doger (S/O Shoukat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-106", name: "Chaudhary Sarfraz Ali (S/O Subay Khan — Kandowal Saray, Okara)", type: "income" },
-      { code: "20-02-01-107", name: "Muhammad waqar (S/O Zulfiqar — Gid pur, Kasur)", type: "income" },
-      { code: "20-02-01-108", name: "Abdul Razaaq Bajwa T.D (Shadab Textile Mills Habibabad)", type: "income" },
-      { code: "20-02-01-109", name: "Abid Mahmood (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
-      { code: "20-02-01-110", name: "Adeel Anwar Khan CFO (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
-      { code: "20-02-01-111", name: "Areeba Zaib (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-112", name: "Asim Ejaaz T.D (Shadab Textile Mills Limited Shahkot)", type: "income" },
-      { code: "20-02-01-113", name: "Aziz ur Rehman Shakir (Rangeel Pur Sundar)", type: "income" },
-      { code: "20-02-01-114", name: "Chaudhary Khizar Hayyat (Kandowal Saray, Okara)", type: "income" },
-      { code: "20-02-01-115", name: "Hafiz Muhammad Shahbaz (Sialkot)", type: "income" },
-      { code: "20-02-01-116", name: "Hafiz Tasawar Hussain (Sheikham, Kasur | 03016859352)", type: "income" },
-      { code: "20-02-01-117", name: "Haji Qamar Nawaz (Rose Traders Faisalabad)", type: "income" },
-      { code: "20-02-01-118", name: "Hakeem Tasadaq Rasool (Dholan Chack No 7, Kasur | 03018160923)", type: "income" },
-      { code: "20-02-01-119", name: "Iqbal Khan Kashi (Rao Khan Wala)", type: "income" },
-      { code: "20-02-01-120", name: "Khalid Javaid Shah (Shahraiz Traders Bhakar)", type: "income" },
-      { code: "20-02-01-121", name: "Khurram Shahzad (Shadab Textile Mills Habibabad)", type: "income" },
-      { code: "20-02-01-122", name: "Majid Husain (Welder) (Johadh singh Wala, Kasur | 03044456187)", type: "income" },
-      { code: "20-02-01-123", name: "Malak Ahmad Sher Awan (Shadab Textile Mills Habibabad, Kasur | 03084849343)", type: "income" },
-      { code: "20-02-01-124", name: "Malak Atta Ullah (Bhakar)", type: "income" },
-      { code: "20-02-01-125", name: "Malak Jamsheed Awan (Rudki Awan Sialkot)", type: "income" },
-      { code: "20-02-01-126", name: "Mej.Mujeeb Ur Rehman (Askri 10, Lahore)", type: "income" },
-      { code: "20-02-01-127", name: "Mian Aamir Naseem (CEO) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
-      { code: "20-02-01-128", name: "Mirza Muhammad Irfan (Faisal Town Lahore)", type: "income" },
-      { code: "20-02-01-129", name: "Muhammad Aashaq Doger Nehar waly (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-130", name: "Muhammad Farooq Aalam (Accountant) (Shadab Textile Mills Habibabad | 03004706905)", type: "income" },
-      { code: "20-02-01-131", name: "Muhammad Riaz (M.Riaz Traders) (Nishatabad Faisalabad)", type: "income" },
-      { code: "20-02-01-132", name: "Muhammad Waqaas Mangat (Frman Sons ) (Barndrath Road, Lahore)", type: "income" },
-      { code: "20-02-01-133", name: "Muhammad Yousaf (Punjabi) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
-      { code: "20-02-01-134", name: "Naeem Raza (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
-      { code: "20-02-01-135", name: "Noor Mustafa Gilani (DHA, Lahore)", type: "income" },
-      { code: "20-02-01-136", name: "Peer Ashfaq Ahmad (Nain wall)", type: "income" },
-      { code: "20-02-01-137", name: "Rana Faisal Mursleen Store Incharhe (Shadab Textile Mills Habibabad, Okara | 03212763100)", type: "income" },
-      { code: "20-02-01-138", name: "Shahzad Ahmad (Shahzad Sweet Waly) (Habibabad, Kasur | 03004109405)", type: "income" },
-      { code: "20-02-01-139", name: "Sheikh Zia (Dar Chemicals ) (Lahore)", type: "income" },
-      { code: "20-02-01-140", name: "Staff Bismillah Acedmy (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-141", name: "Zainab Friend of Nazia (Gehlan Chak No.9)", type: "income" }
+      { code: "20-02-01-003", name: "Sajid Ghafoor (S/O Abdul Ghafoor — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" }
     ];
 
     const DEFAULT_OPERATORS = [
@@ -994,9 +742,9 @@
     ];
 
     let state = loadLocalState();
-    if (!state.coaVersion || state.coaVersion < 6) {
+    if (!state.coaVersion || state.coaVersion < 7) {
       state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
-      state.coaVersion = 6;
+      state.coaVersion = 7;
       saveLocalState();
     }
     let config = loadConfig();
@@ -1004,6 +752,10 @@
     let draftLines = [];
     let isPulling = false;
     let busyIds = new Set();
+
+    function nextVoucherNumber() {
+      return "VCH-" + String(Date.now()).slice(-6);
+    }
 
     function cleanFbUrl(url) {
       if (!url) return "";
@@ -1043,7 +795,7 @@
       } catch (e) {}
       return {
         coa: JSON.parse(JSON.stringify(DEFAULT_COA)),
-        coaVersion: 6,
+        coaVersion: 7,
         approvedMap: {},
         pendingMap: {},
         deletedPendingIds: {},
@@ -1115,7 +867,7 @@
         if (!remote) {
           await fbRequest("/meta", "PUT", {
             coa: state.coa,
-            coaVersion: 6,
+            coaVersion: 7,
             operators: state.operators,
             initializedAt: Date.now()
           });
@@ -1124,14 +876,14 @@
         }
 
         if (remote.meta) {
-          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && remote.meta.coaVersion >= 6) {
+          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && remote.meta.coaVersion >= 7) {
             state.coa = remote.meta.coa;
             state.coaVersion = remote.meta.coaVersion;
           } else {
             state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
-            state.coaVersion = 6;
+            state.coaVersion = 7;
             fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
-            fbRequest("/meta/coaVersion", "PUT", 6).catch(() => {});
+            fbRequest("/meta/coaVersion", "PUT", 7).catch(() => {});
           }
           if (Array.isArray(remote.meta.operators) && remote.meta.operators.length) state.operators = remote.meta.operators;
         }
@@ -1206,7 +958,7 @@
           (c.code && (c.code.startsWith("03-") || c.code.startsWith("20-02-02-")))
         )
         .map(c => (c.name || "").trim())
-        .filter(n => n && !/^neudra\s*(inflow|out\s*flow)$/i.test(n) && !/^other$/i.test(n));
+        .filter(n => n && !/^neudra\s*(inflow|out\s*flow)$/i.test(n) && !/^[0-9]+\s*-\s*/i.test(n) && !/^other$/i.test(n));
 
       const unique = Array.from(new Set(fromCoa));
       dl.innerHTML = unique.map(ev => `<option value="${ev.replace(/"/g, "&quot;")}"></option>`).join("");
@@ -1253,7 +1005,7 @@
         return c.code.toLowerCase().includes(q) || String(c.name || "").toLowerCase().includes(q);
       });
 
-      sel.innerHTML = `<option value="">-- وینڈر / پارٹی کوڈ منتخب کریں (لازمی) --</option>` +
+      sel.innerHTML = `<option value="">-- وینڈر / پارٹی کوڈ و نام منتخب کریں (لازمی) --</option>` +
         vendors.map(v => {
           const label = `${v.code} — ${v.name}`;
           return `<option value="${label.replace(/"/g, "&quot;")}">${label}</option>`;
@@ -1272,6 +1024,15 @@
       const banner = document.getElementById("voucherValidationBanner");
       if (sel && sel.value) {
         sel.classList.remove("field-invalid");
+        if (banner) banner.style.display = "none";
+      }
+    }
+
+    function onNeundraEventChange() {
+      const evInput = document.getElementById("vNeundraEvent");
+      const banner = document.getElementById("voucherValidationBanner");
+      if (evInput && evInput.value.trim()) {
+        evInput.classList.remove("field-invalid");
         if (banner) banner.style.display = "none";
       }
     }
@@ -1296,31 +1057,39 @@
       const prevVal = sel.value;
       const q = (document.getElementById("lineCoaSearch")?.value || "").trim().toLowerCase();
 
-      let accountHeads = (state.coa || []).filter(c => c.code && !c.code.startsWith("20"));
+      let baseList = (state.coa || []).filter(c => c.code && !c.code.startsWith("20"));
+      if (vType === "neundra") {
+        const comboCodes = new Set(NEUNDRA_COMBO_ITEMS.map(x => x.code));
+        const comboFirst = NEUNDRA_COMBO_ITEMS.slice();
+        const restNeundra = baseList.filter(c => !comboCodes.has(c.code) && c.type === "neundra");
+        const others = baseList.filter(c => !comboCodes.has(c.code) && c.type !== "neundra");
+        baseList = [...comboFirst, ...restNeundra, ...others];
+      } else {
+        const matching = baseList.filter(c => c.type === vType);
+        const others = baseList.filter(c => c.type !== vType);
+        baseList = [...matching, ...others];
+      }
+
       if (q) {
-        accountHeads = accountHeads.filter(c =>
-          c.code.toLowerCase().includes(q) || String(c.name || "").toLowerCase().includes(q)
+        baseList = baseList.filter(c =>
+          String(c.code || "").toLowerCase().includes(q) || String(c.name || "").toLowerCase().includes(q)
         );
       }
 
-      const matching = accountHeads.filter(c => c.type === vType);
-      const others = accountHeads.filter(c => c.type !== vType);
-      const ordered = [...matching, ...others];
-
-      if (ordered.length === 0) {
+      if (baseList.length === 0) {
         sel.innerHTML = `<option value="">-- کوئی کوڈ یا نام نہیں ملا --</option>`;
         return;
       }
 
-      sel.innerHTML = ordered.map(c =>
-        `<option value="${c.code}" data-name="${c.name}">${c.code} — ${c.name}</option>`
+      sel.innerHTML = baseList.map(c =>
+        `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}">${c.code} — ${c.name}</option>`
       ).join("");
 
-      if (prevVal && ordered.some(c => c.code === prevVal)) {
+      if (prevVal && baseList.some(c => c.code === prevVal)) {
         sel.value = prevVal;
       } else if (q) {
         sel.selectedIndex = 0;
-        document.getElementById("lineDescription").value = ordered[0].name || "";
+        document.getElementById("lineDescription").value = baseList[0].name || "";
       }
     }
 
@@ -1328,8 +1097,9 @@
       const sel = document.getElementById("lineCombinedCode");
       const opt = sel.options[sel.selectedIndex];
       const descInput = document.getElementById("lineDescription");
-      if (opt && opt.value && !descInput.value.trim()) {
-        descInput.value = opt.dataset.name || "";
+      if (opt && opt.value) {
+        const comboMatch = NEUNDRA_COMBO_ITEMS.find(x => x.code === opt.value);
+        descInput.value = comboMatch ? comboMatch.defaultDesc : (opt.dataset.name || "");
       }
     }
 
@@ -1396,6 +1166,8 @@
 
     function clearDraftVoucher() {
       draftLines = [];
+      const vNoEl = document.getElementById("vVoucherNo");
+      if (vNoEl) vNoEl.value = nextVoucherNumber();
       const vendorSel = document.getElementById("vVendor");
       if (vendorSel) {
         vendorSel.value = "";
@@ -1403,7 +1175,7 @@
       }
       if (document.getElementById("vVendorSearch")) document.getElementById("vVendorSearch").value = "";
       if (document.getElementById("lineCoaSearch")) document.getElementById("lineCoaSearch").value = "";
-      if (document.getElementById("vNeundraEvent")) document.getElementById("vNeundraEvent").value = "";
+      if (document.getElementById("vNeundraEvent")) { const evEl = document.getElementById("vNeundraEvent"); evEl.value = ""; evEl.classList.remove("field-invalid"); }
       const banner = document.getElementById("voucherValidationBanner");
       if (banner) banner.style.display = "none";
       clearLineInputs();
@@ -1425,12 +1197,12 @@
         <thead>
           <tr>
             <th>#</th>
-            <th>مین / سب / آئٹم کوڈ</th>
-            <th>تفصیل (COA)</th>
-            <th>UOM</th>
+            <th>کوڈ</th>
+            <th>تفصیل</th>
             <th>Qty</th>
+            <th>UOM</th>
             <th>Rate</th>
-            <th>رقم (Amount)</th>
+            <th>رقم</th>
             <th>ریمارکس</th>
             <th class="no-print">حذف</th>
           </tr>
@@ -1441,12 +1213,12 @@
               <td>${l.lineNo}</td>
               <td><strong>${l.combinedCode}</strong></td>
               <td>${l.description}</td>
-              <td>${l.uom || "-"}</td>
               <td>${l.qty || "-"}</td>
+              <td>${l.uom || "-"}</td>
               <td>${l.rate ? formatPKR(l.rate) : "-"}</td>
               <td><strong>${formatPKR(l.amount)}</strong></td>
               <td>${l.remarks || "-"}</td>
-              <td class="no-print"><button class="btn btn-danger" style="padding:3px 7px; font-size:0.72rem;" onclick="removeDraftLine(${idx})">✖</button></td>
+              <td class="no-print"><button class="btn btn-danger" onclick="removeDraftLine(${idx})">✖</button></td>
             </tr>
           `).join("")}
         </tbody>
@@ -1471,7 +1243,7 @@
           vendorSel.classList.add("field-invalid");
           vendorSel.focus();
         }
-        const warnMsg = "⚠️ واؤچر محفوظ نہیں ہوا (Unsaved)! خانہ نمبر 3 سے وینڈر / پارٹی کوڈ منتخب کرنا لازمی ہے۔ آپ کی تمام انٹریاں اور لائنیں محفوظ ہیں، ضائع نہیں ہوئیں — کوڈ منتخب کر کے دوبارہ محفوظ کریں۔";
+        const warnMsg = "⚠️ واؤچر محفوظ نہیں ہوا (Unsaved)! خانہ نمبر 3 سے وینڈر / پارٹی کوڈ و نام منتخب کرنا لازمی ہے۔ آپ کی تمام انٹریاں اور لائنیں محفوظ ہیں، ضائع نہیں ہوئیں۔";
         showVoucherValidationError(warnMsg);
         alert(warnMsg);
         return;
@@ -1484,15 +1256,28 @@
         return;
       }
 
+      const voucherNo = (document.getElementById("vVoucherNo")?.value || "").trim() || nextVoucherNumber();
       const voucherType = document.getElementById("vType").value;
       const voucherDate = document.getElementById("vDate").value || new Date().toISOString().slice(0, 10);
-      const neundraEvent = (document.getElementById("vNeundraEvent")?.value || "").trim();
+      const neundraEventInput = document.getElementById("vNeundraEvent");
+      const neundraEvent = (neundraEventInput ? neundraEventInput.value : "").trim();
+
+      if (voucherType === "neundra" && !neundraEvent) {
+        if (neundraEventInput) {
+          neundraEventInput.classList.add("field-invalid");
+          neundraEventInput.focus();
+        }
+        const evWarn = "⚠️ واؤچر محفوظ نہیں ہوا (Unsaved)! نیوندرا جات واؤچر کے لیے خانہ نمبر 4 (ایونٹ کا نام / Event Name) بھرنا لازمی ہے۔ آپ کی تمام لائنیں اور وینڈر محفوظ ہیں، ضائع نہیں ہوئیں۔";
+        showVoucherValidationError(evWarn);
+        alert(evWarn);
+        return;
+      }
       const totalAmount = draftLines.reduce((sum, l) => sum + Number(l.amount || 0), 0);
       const id = "vch_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
 
       const voucherRecord = {
         id,
-        voucherNo: "VCH-" + String(Date.now()).slice(-6),
+        voucherNo,
         voucherType,
         date: voucherDate,
         vendorName,
@@ -1650,7 +1435,7 @@
       }
 
       document.getElementById("coaTableWrap").innerHTML = `<table>
-        <thead><tr><th>#</th><th>مین / سب / آئٹم کوڈ</th><th>تفصیل / نام</th><th>زمرہ</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
+        <thead><tr><th>#</th><th>کوڈ</th><th>تفصیل / نام</th><th>زمرہ</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
         <tbody>
           ${list.map((c, idx) => {
             const safeCode = String(c.code || "").replace(/'/g, "\\'");
@@ -1662,8 +1447,8 @@
               <td>${c.name}</td>
               <td>${c.type}</td>
               ${isAdmin ? `<td>
-                <button class="btn btn-outline" style="padding:3px 7px; font-size:0.72rem;" onclick="editCoaAccount('${safeCode}', '${safeName}')">✏️ ترمیم</button>
-                <button class="btn btn-danger" style="padding:3px 7px; font-size:0.72rem;" onclick="deleteCoaAccount('${safeCode}', '${safeName}')">🗑️ حذف</button>
+                <button class="btn btn-outline" onclick="editCoaAccount('${safeCode}', '${safeName}')">✏️ ترمیم</button>
+                <button class="btn btn-danger" onclick="deleteCoaAccount('${safeCode}', '${safeName}')">🗑️ حذف</button>
               </td>` : ""}
             </tr>`;
           }).join("")}
@@ -1693,15 +1478,15 @@
   <meta charset="UTF-8" />
   <title>Chart of Accounts (COA) Report - Muhammad Abbas Talib</title>
   <style>
-    body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; margin: 20px; color: #0f172a; font-size: 12px; }
+    body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; margin: 20px; color: #0f172a; font-size: 14px; }
     .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0b6e4f; padding-bottom: 8px; margin-bottom: 14px; }
-    h1 { margin: 0; font-size: 17px; color: #0b6e4f; }
-    .meta { font-size: 11px; color: #475569; margin-top: 3px; }
-    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    h1 { margin: 0; font-size: 18px; color: #0b6e4f; }
+    .meta { font-size: 14px; color: #475569; margin-top: 3px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
     th { background: #0b6e4f; color: #fff; }
     tr:nth-child(even) { background: #f8fafc; }
-    .print-btn { background: #0b6e4f; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 11.5px; }
+    .print-btn { background: #0b6e4f; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
     @media print { .print-btn { display: none; } }
   </style>
 </head>
@@ -1716,10 +1501,10 @@
   <table>
     <thead>
       <tr>
-        <th style="width:45px; text-align:center;">#</th>
-        <th style="width:150px;">Account Code</th>
+        <th style="width:55px; text-align:center;">#</th>
+        <th style="width:160px;">Account Code</th>
         <th>Account Description / Name</th>
-        <th style="width:110px;">Category</th>
+        <th style="width:120px;">Category</th>
       </tr>
     </thead>
     <tbody>${rowsHtml}</tbody>
@@ -1775,7 +1560,7 @@
       const newVendor = prompt("وینڈر / پارٹی کوڈ و نام:", vch.vendorName || "");
       if (newVendor === null) return;
       const newEvent = vch.voucherType === "neundra" || vch.neundraEvent
-        ? prompt("نیوندرا ایونٹ / تقریب:", vch.neundraEvent || "")
+        ? prompt("ایونٹ کا نام / تقریب:", vch.neundraEvent || "")
         : (vch.neundraEvent || "");
       if (newEvent === null) return;
       const newAmtRaw = prompt("کل رقم (PKR):", vch.amount);
@@ -1882,7 +1667,7 @@
 
     function typeLabel(t) {
       if (t === "income") return "📥 آمدنی (Income)";
-      if (t === "neundra") return "🎁 نیوندرا (Neundra)";
+      if (t === "neundra") return "🎁 نیوندرا جات (Neundrajaat)";
       if (t === "journal") return "📝 جنرل / متفرق (ETC)";
       return "💸 خرچہ (Expense)";
     }
@@ -1965,7 +1750,7 @@
       document.getElementById("ledgerTableWrap").innerHTML = filtered.length === 0
         ? "<p>کوئی منظور شدہ واؤچر موجود نہیں ہے۔</p>"
         : `<table>
-          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>وینڈر کوڈ و نام</th><th>ایونٹ</th><th>تفصیلی لائنز (کوڈ، تفصیل، UOM/Qty/Rate، ریمارکس)</th><th>کل رقم</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
+          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>وینڈر کوڈ و نام</th><th>ایونٹ</th><th>تفصیلی لائنز</th><th>کل رقم</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
           <tbody>
             ${filtered.map(v => `
               <tr>
@@ -1975,13 +1760,13 @@
                 <td>${v.vendorName || "-"}</td>
                 <td>${v.neundraEvent ? `<strong>${v.neundraEvent}</strong>` : "-"}</td>
                 <td>${(v.lines || []).map(l => {
-                  const det = [l.uom, l.qty ? "Qty:" + l.qty : "", l.rate ? "Rate:" + l.rate : "", l.remarks ? "Rem:" + l.remarks : ""].filter(Boolean).join(" | ");
+                  const det = [l.qty ? "Qty:" + l.qty : "", l.uom, l.rate ? "Rate:" + l.rate : "", l.remarks ? "Rem:" + l.remarks : ""].filter(Boolean).join(" | ");
                   return `• <strong>${l.combinedCode}</strong> — ${l.description} (${formatPKR(l.amount)})${det ? " [" + det + "]" : ""}`;
                 }).join("<br>")}</td>
                 <td><strong>${formatPKR(v.amount)}</strong></td>
                 ${isAdmin ? `<td>
-                  <button class="btn btn-outline" style="padding:3px 7px; font-size:0.72rem;" onclick="editApprovedVoucher('${v.id}')">✏️ ترمیم</button>
-                  <button class="btn btn-danger" style="padding:3px 7px; font-size:0.72rem;" onclick="deleteApprovedVoucher('${v.id}')">🗑️ حذف</button>
+                  <button class="btn btn-outline" onclick="editApprovedVoucher('${v.id}')">✏️ ترمیم</button>
+                  <button class="btn btn-danger" onclick="deleteApprovedVoucher('${v.id}')">🗑️ حذف</button>
                 </td>` : ""}
               </tr>
             `).join("")}
@@ -2020,7 +1805,7 @@
         <p><strong>خالص بیلنس:</strong> ${formatPKR(totalIncome - totalExpense)}</p>
 
         <div class="graph-box">
-          <h3 style="margin-top:0;">📈 تمام 6 فولڈرز کے ریکارڈز کی تعداد کا گراف</h3>
+          <h3>📈 تمام 6 فولڈرز کے ریکارڈز کی تعداد کا گراف</h3>
           ${folderStats.map(fs => {
             const pct = Math.round((fs.count / maxCount) * 100);
             return `<div class="bar-row">
@@ -2032,7 +1817,7 @@
         </div>
 
         <div class="graph-box">
-          <h3 style="margin-top:0;">📊 آمدنی، اخراجات اور بیلنس کا گراف</h3>
+          <h3>📊 آمدنی، اخراجات اور بیلنس کا گراف</h3>
           <div class="bar-row">
             <span>📥 کل آمدنی</span>
             <div class="bar-track"><div class="bar-fill" style="width:${Math.round((totalIncome / maxMoney) * 100)}%; background:#1d4ed8;"></div></div>
@@ -2059,6 +1844,7 @@
         .map(o => `<div>• <strong>${o.name}</strong> (PIN: ${o.pin})</div>`).join("");
     }
 
+    document.getElementById("vVoucherNo").value = nextVoucherNumber();
     document.getElementById("vDate").value = new Date().toISOString().slice(0, 10);
     renderAll();
     onCombinedCodeChange();
