@@ -810,6 +810,8 @@
       { code: "02-09", name: "Wedding Expence", type: "expense" },
       { code: "02-10", name: "Instalment", type: "expense" },
       { code: "02-11", name: "Charity", type: "expense" },
+      { code: "02-12", name: "Loan", type: "expense" },
+      { code: "02-12-01", name: "Business", type: "expense" },
 
       // 02 Expenses SubHead Detail / Items
       { code: "02-01-01", name: "Electric", type: "expense" },
@@ -1075,7 +1077,7 @@
     ];
 
     let state = loadLocalState();
-    if (!state.coaVersion || Number(state.coaVersion) < 9) {
+    if (!state.coaVersion || Number(state.coaVersion) < 10) {
       state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
       state.coaVersion = 9;
       saveLocalState();
@@ -1138,12 +1140,10 @@
       const mainCode = getMainCodeForVoucherType(vType);
       const mainLabel = getMainHeadLabel(mainCode);
 
-      // Show COA items under this main head up to 2nd level (xx-xx or xx-xx-xx without adding a separate 3rd step)
       const coaList = (state.coa || []).filter(c => {
         const code = String(c.code || "").trim();
         if (!code.startsWith(mainCode + "-")) return false;
         const parts = code.split("-");
-        // Exclude leaf 4-part vendor/detail accounts (xx-xx-xx-xxx)
         return parts.length <= 3;
       });
 
@@ -1152,18 +1152,19 @@
         const code = String(c.code || "").trim();
         const parts = code.split("-");
         const key2 = parts.slice(0, 2).join("-");
+        const baseItem = (state.coa || []).find(x => String(x.code || "").trim() === key2);
+        const subName = (baseItem && baseItem.name) || c.name;
+
         if (!subMap.has(key2)) {
-          const baseItem = (state.coa || []).find(x => String(x.code || "").trim() === key2);
           subMap.set(key2, {
             code: key2,
-            label: `${key2} — ${mainLabel} - ${(baseItem && baseItem.name) || c.name}`
+            label: `${key2} — ${mainLabel} - ${subName}`
           });
         }
-        // If user already opened a 3-part code like 02-12-01 (Expense - Loan - Business), include it directly without adding a 3rd step
         if (parts.length === 3) {
           subMap.set(code, {
             code: code,
-            label: `${code} — ${mainLabel} - ${c.name}`
+            label: `${code} — ${mainLabel} - ${subName} - ${c.name}`
           });
         }
       });
@@ -1175,6 +1176,8 @@
       subSel.innerHTML = finalOptions.map(h => `<option value="${h.code}">${h.label}</option>`).join("");
       if (prev && finalOptions.some(h => h.code === prev)) {
         subSel.value = prev;
+      } else if (vType === "expense" && finalOptions.some(h => h.code === "02-12-01")) {
+        subSel.value = "02-12-01";
       }
       updateAutoVoucherNumber();
     }
@@ -1277,7 +1280,7 @@
       } catch (e) {}
       return {
         coa: JSON.parse(JSON.stringify(DEFAULT_COA)),
-        coaVersion: 9,
+        coaVersion: 10,
         approvedMap: {},
         pendingMap: {},
         deletedPendingIds: {},
@@ -1349,7 +1352,7 @@
         if (!remote) {
           await fbRequest("/meta", "PUT", {
             coa: state.coa,
-            coaVersion: 9,
+            coaVersion: 10,
             operators: state.operators,
             initializedAt: Date.now()
           });
@@ -1358,14 +1361,14 @@
         }
 
         if (remote.meta) {
-          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && Number(remote.meta.coaVersion || 0) >= 9) {
+          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && Number(remote.meta.coaVersion || 0) >= 10) {
             state.coa = remote.meta.coa;
             state.coaVersion = Number(remote.meta.coaVersion);
           } else {
             state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
             state.coaVersion = 9;
             fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
-            fbRequest("/meta/coaVersion", "PUT", 9).catch(() => {});
+            fbRequest("/meta/coaVersion", "PUT", 10).catch(() => {});
           }
           if (Array.isArray(remote.meta.operators) && remote.meta.operators.length) state.operators = remote.meta.operators;
         }
