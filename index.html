@@ -2,852 +2,1862 @@
 <html lang="ur" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f766e" />
-  <title>Khata Book - Muhammad Abbas</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آسان کھاتہ بک — محمد عباس طالب</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b6e4f" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --primary-light: #ccfbf1;
-      --bg: #f1f5f9;
+      --primary: #0b6e4f;
+      --primary-dark: #074b35;
+      --accent: #1d4ed8;
+      --danger: #b91c1c;
+      --bg: #eef2f6;
       --card: #ffffff;
       --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --success: #15803d;
-      --danger: #b91c1c;
-      --warning: #b45309;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --sidebar-w: 265px;
+      --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-ui: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; font-family: var(--font-ui); }
+    html { font-size: 14px; }
     body {
-      font-family: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', sans-serif;
+      margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-size: 13px;
-      line-height: 1.5;
-      padding-bottom: 70px;
+      font-size: 14px;
+      line-height: 1.6;
     }
-    .header {
+    h1, h2, h3, .folder-item .f-head, label {
+      font-family: var(--font-urdu);
+      line-height: 1.75;
+    }
+
+    header {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
-      padding: 12px 14px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      padding: 10px 16px;
       display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
     }
-    .header h1 { font-size: 15px; font-weight: 700; }
-    .header .sub { font-size: 11px; opacity: 0.9; }
-    .badge-status {
-      font-size: 10px;
-      padding: 3px 8px;
+    header h1 { margin: 0; font-size: 15px; font-weight: 700; }
+    header .sub { font-size: 14px; opacity: 0.92; margin-top: 2px; }
+    .hdr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .badge {
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.2);
-      white-space: nowrap;
-    }
-    .container { max-width: 900px; margin: 0 auto; padding: 10px; }
-    .nav-tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-    }
-    .tab-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .pill-count {
-      background: rgba(0,0,0,0.1);
-      padding: 1px 6px;
-      border-radius: 10px;
-      font-size: 10px;
-    }
-    .tab-btn.active .pill-count { background: rgba(255,255,255,0.25); }
-    .section { display: none; }
-    .section.active { display: block; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    }
-    .card-title {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
-      color: var(--primary-dark);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .folder-list { display: flex; flex-direction: column; gap: 8px; }
-    .folder-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-right: 4px solid var(--primary);
-      border-radius: 8px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-    }
-    .folder-item:hover { background: #f8fafc; }
-    .folder-meta { font-size: 11px; color: var(--muted); }
-    .folder-amount { font-weight: 700; font-size: 13px; direction: ltr; }
-    .form-group { margin-bottom: 8px; }
-    label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 7px 9px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-size: 12px;
-      font-family: inherit;
-      background: #fff;
     }
     .btn {
-      padding: 8px 12px;
-      border-radius: 7px;
       border: none;
-      font-size: 12px;
-      font-weight: 600;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-weight: 700;
       cursor: pointer;
+      font-size: 14px;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 5px;
     }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-light { background: #fff; color: var(--primary-dark); }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-secondary { background: #e2e8f0; color: var(--text); }
-    .btn-success { background: var(--success); color: #fff; }
+    .btn-blue { background: var(--accent); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 4px 8px; font-size: 11px; }
-    .btn-block { width: 100%; }
-    .line-box {
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+
+    .workspace {
+      display: flex;
+      min-height: calc(100vh - 64px);
+    }
+    .folder-rail {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: #ffffff;
+      border-left: 2px solid #94a3b8;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rail-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2px;
+    }
+    .folder-item {
+      width: 100%;
+      text-align: right;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .folder-item:hover { border-color: var(--primary); background: #f0fdf4; }
+    .folder-item.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+    .folder-item .f-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .folder-item .f-sub {
+      font-size: 14px;
+      opacity: 0.85;
+      margin-top: 2px;
+      display: block;
+    }
+    .pill-count {
+      background: #dc2626;
+      color: #fff;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+
+    .main-area {
+      flex: 1;
+      padding: 14px 16px 28px;
+      overflow-x: auto;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .sum-box {
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .sum-bal { background: #047857; }
+    .sum-inc { background: #1d4ed8; }
+    .sum-exp { background: #be123c; }
+    .sum-box span { font-size: 14px; opacity: 0.92; display: block; }
+    .sum-box strong { font-size: 15px; letter-spacing: 0.01em; }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      max-width: 920px;
+    }
+    .panel.active { display: block; }
+    .panel h2 { font-size: 15px; margin-top: 0; }
+    .panel h3 { font-size: 14px; }
+
+    /* Top-to-Bottom Vertical Entry Flow */
+    .vertical-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .voucher-header-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .neundra-event-box {
+      background: #fefce8;
+      border: 1.5px solid #eab308;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .line-entry-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .line-detail-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #ffffff;
       border: 1px dashed #94a3b8;
       border-radius: 8px;
-      padding: 9px;
-      margin-bottom: 8px;
-      background: #f8fafc;
+      padding: 10px;
     }
-    .line-header {
+    .coa-search-stack {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--primary);
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-    th, td { padding: 7px 6px; border-bottom: 1px solid var(--border); text-align: right; }
-    th { background: #f8fafc; font-weight: 700; color: var(--muted); }
-    .ltr { direction: ltr; text-align: left; }
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      flex-direction: column;
       gap: 8px;
-      margin-bottom: 10px;
+      background: #f8fafc;
+      border: 1.5px solid #93c5fd;
+      border-radius: 10px;
+      padding: 10px;
+      margin: 10px 0;
     }
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
+    .mini-search {
+      margin-top: 5px;
+      padding: 6px 10px !important;
+      font-size: 14px !important;
+      background: #f0f9ff !important;
+      border-color: #7dd3fc !important;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 2px;
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1.5px solid var(--border);
       border-radius: 8px;
-      padding: 9px;
+      font-size: 14px;
+      background: #fff;
     }
-    .stat-label { font-size: 11px; color: var(--muted); }
-    .stat-val { font-size: 14px; font-weight: 700; margin-top: 2px; direction: ltr; text-align: right; }
+    .field-invalid {
+      border-color: #dc2626 !important;
+      background: #fef2f2 !important;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: right; vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 800; font-size: 14px; }
+
+    .graph-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 220px 1fr 110px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .bar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 16px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .alert {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+    }
+    .alert-error {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 400px;
+    }
+
+    @media (max-width: 768px) {
+      .workspace { flex-direction: column; }
+      .folder-rail {
+        width: 100%;
+        min-width: 100%;
+        border-left: none;
+        border-bottom: 2px solid #94a3b8;
+      }
+      .summary-strip,
+      .bar-row {
+        grid-template-columns: 1fr;
+      }
+    }
     @media print {
-      .no-print { display: none !important; }
-      body { background: #fff; padding: 0; }
-      .card { border: none; box-shadow: none; }
+      header, .folder-rail, .no-print { display: none !important; }
+      .panel { display: block !important; border: none; box-shadow: none; max-width: 100%; }
     }
   </style>
 </head>
 <body>
-
-<div class="header no-print">
-  <div>
-    <h1>کھاتہ بک (Khata Book)</h1>
-    <div class="sub">Muhammad Abbas Talib • Personal & Project Ledger</div>
-  </div>
-  <div style="display:flex;align-items:center;gap:6px;">
-    <select id="roleSelect" onchange="switchRole()" style="padding:4px 6px;font-size:11px;border-radius:6px;width:auto;">
-      <option value="admin">Admin (مکمل اختیار)</option>
-      <option value="operator">Operator (تیسرا فریق)</option>
-    </select>
-    <span id="syncStatus" class="badge-status">● Ready</span>
-  </div>
-</div>
-
-<div class="container">
-  <div class="nav-tabs no-print">
-    <button class="tab-btn active" onclick="openTab('dashboard', this)">ڈیش بورڈ</button>
-    <button class="tab-btn" onclick="openTab('voucher', this)">نیا واؤچر</button>
-    <button class="tab-btn" onclick="openTab('ledger', this)">کھاتہ / رپورٹس <span id="ledgerBadge" class="pill-count">0</span></button>
-    <button class="tab-btn" onclick="openTab('approvals', this)">منظوری <span id="pendingBadge" class="pill-count">0</span></button>
-    <button class="tab-btn" onclick="openTab('coa', this)">چارٹ آف اکاؤنٹس</button>
-    <button class="tab-btn" onclick="openTab('settings', this)">سیٹنگز / سنک</button>
-  </div>
-
-  <!-- DASHBOARD -->
-  <div id="tab-dashboard" class="section active">
-    <div class="summary-grid" id="summaryCards"></div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>مین ہیڈ فولڈرز (Vertical Folder View)</span>
-        <span style="font-size:11px;color:var(--muted);">تفصیل دیکھنے کے لیے کلک کریں</span>
-      </div>
-      <div id="folderList" class="folder-list"></div>
+  <header>
+    <div>
+      <h1>📒 آسان کھاتہ بک — محمد عباس طالب</h1>
+      <div class="sub">اوپر سے نیچے عمودی واؤچر انٹری • ملٹی-لائن واؤچر • خودکار Firebase سنک</div>
     </div>
+    <div class="hdr-right no-print">
+      <span class="badge" id="roleBadge">👑 Admin: Muhammad Abbas (Admin)</span>
+      <span class="badge" id="fbSyncBadge">☁️ Firebase Auto-Synced</span>
+      <span class="badge" id="lastSyncBadge">⏱️ لائیو</span>
+      <button class="btn btn-light" onclick="openRoleModal()">🔄 یوزر / رول</button>
+      <button class="btn btn-light" onclick="manualSyncNow()">⚡ سنک</button>
+      <button class="btn btn-light" onclick="window.print()">🖨️ پرنٹ</button>
+    </div>
+  </header>
 
-    <div class="card">
-      <div class="card-title"><span>مالی خلاصہ گراف</span></div>
-      <div style="height:220px;"><canvas id="mainChart"></canvas></div>
+  <div class="workspace">
+    <aside class="folder-rail no-print">
+      <div class="rail-title">📁 فولڈرز (اوپر سے نیچے ایک قطار میں)</div>
+
+      <button class="folder-item active" data-tab="voucher" onclick="switchTab('voucher')">
+        <div class="f-head">
+          <span>📁 1. واؤچر انٹری (Voucher Entry)</span>
+          <span class="pill-count" style="background:#0284c7;" id="countFolder1">0</span>
+        </div>
+        <small class="f-sub">موجودہ واؤچر لائنوں کی تعداد</small>
+      </button>
+
+      <button class="folder-item" data-tab="queue" onclick="switchTab('queue')">
+        <div class="f-head">
+          <span>📁 2. منظوری قطار (Approval Queue)</span>
+          <span class="pill-count" id="pendingCountBadge">0</span>
+        </div>
+        <small class="f-sub">تھرڈ پارٹی واؤچرز کی جانچ و منظوری</small>
+      </button>
+
+      <button class="folder-item" data-tab="coa" onclick="switchTab('coa')">
+        <div class="f-head">
+          <span>📁 3. چارٹ آف اکاؤنٹس (COA)</span>
+          <span class="pill-count" style="background:#059669;" id="countFolder3">0</span>
+        </div>
+        <small class="f-sub">کل رجسٹرڈ کوڈز / اکاؤنٹس</small>
+      </button>
+
+      <button class="folder-item" data-tab="ledger" onclick="switchTab('ledger')">
+        <div class="f-head">
+          <span>📁 4. 📒 منظور شدہ کھاتہ</span>
+          <span class="pill-count" style="background:#1d4ed8;" id="countFolder4">0</span>
+        </div>
+        <small class="f-sub">کل منظور شدہ واؤچرز</small>
+      </button>
+
+      <button class="folder-item" data-tab="reports" onclick="switchTab('reports')">
+        <div class="f-head">
+          <span>📁 5. 📊 رپورٹس اور بیلنس</span>
+          <span class="pill-count" style="background:#7c3aed;" id="countFolder5">0</span>
+        </div>
+        <small class="f-sub">کل ریکارڈز و گراف تجزیہ</small>
+      </button>
+
+      <button class="folder-item" data-tab="settings" onclick="switchTab('settings')">
+        <div class="f-head">
+          <span>📁 6. ⚙️ ایڈمن، یوزرز و Firebase</span>
+          <span class="pill-count" style="background:#475569;" id="countFolder6">0</span>
+        </div>
+        <small class="f-sub">کل رجسٹرڈ آپریٹرز / یوزرز</small>
+      </button>
+    </aside>
+
+    <main class="main-area">
+      <div id="syncErrorBanner" class="alert alert-error no-print" style="display:none;"></div>
+
+      <div class="summary-strip">
+        <div class="sum-box sum-bal">
+          <span>💰 موجودہ کیش / بینک بیلنس</span>
+          <strong id="sumBalance">PKR 0</strong>
+        </div>
+        <div class="sum-box sum-inc">
+          <span>📥 کل منظور شدہ آمدنی</span>
+          <strong id="sumIncome">PKR 0</strong>
+        </div>
+        <div class="sum-box sum-exp">
+          <span>💸 کل منظور شدہ اخراجات</span>
+          <strong id="sumExpense">PKR 0</strong>
+        </div>
+      </div>
+
+      <!-- FOLDER 1: TOP-TO-BOTTOM VERTICAL MULTI-LINE VOUCHER ENTRY -->
+      <section class="panel active" id="panel-voucher">
+        <h2>🧾 واؤچر انٹری (Voucher Entry — اوپر سے نیچے)</h2>
+        <div id="operatorNotice" class="alert" style="display:none;">
+          آپ تھرڈ پارٹی آپریٹر کے طور پر لاگ اِن ہیں۔ واؤچر مکمل کر کے جمع کرائیں گے تو وہ <strong>منظوری قطار</strong> میں جائے گا اور ایڈمن کے منظور کرتے ہی خود بخود اپڈیٹ ہو جائے گا۔
+        </div>
+        <div id="voucherValidationBanner" class="alert alert-error no-print" style="display:none;"></div>
+
+        <div class="vertical-flow">
+          <div class="voucher-header-box">
+            <div class="form-group">
+              <label>1. واؤچر نمبر (Voucher No.)</label>
+              <input type="text" id="vVoucherNo" readonly />
+            </div>
+
+            <div class="form-group">
+              <label>2. واؤچر تاریخ (Voucher Date)</label>
+              <input type="date" id="vDate" />
+            </div>
+
+            <div class="form-group">
+              <label>3. وینڈر / پارٹی کوڈ و نام (Vendor Name & Code - لازمی) *</label>
+              <select id="vVendor" onchange="onVendorCodeChange()"></select>
+              <input type="text" id="vVendorSearch" class="mini-search" placeholder="🔍 نام یا کوڈ سے تلاش کریں (By Name & By Code — مثلاً 20-02-01 یا Sahjowal)..." oninput="populateVendorSelect()" />
+            </div>
+
+            <div id="neundraEventWrap" class="neundra-event-box" style="display:none;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>4. ایونٹ کا نام / تقریب (Event Name — لازمی *) *</label>
+                <input type="text" id="vNeundraEvent" list="neundraEventOptions" oninput="onNeundraEventChange()" placeholder="ایونٹ منتخب کریں یا لکھیں (لازمی — مثلاً Ayesha Birthday, Wedding Sadia Abbas)..." />
+                <datalist id="neundraEventOptions"></datalist>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>5. آمدنی / خرچہ / واؤچر قسم (Income / Expense / Voucher Type)</label>
+              <select id="vType" onchange="onVoucherTypeChange()">
+                <option value="neundra">نیوندرا جات (Neundrajaat)</option>
+                <option value="expense">خرچہ (Expense)</option>
+                <option value="income">آمدنی (Income)</option>
+                <option value="journal">جنرل / متفرق (Journal / ETC)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="line-entry-box">
+            <div style="font-weight:800; color:#065f46;">
+6. واؤچر لائن آئٹمز / کمبو (Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other — نام اور کوڈ سے سرچ کریں)
+            </div>
+
+            <div class="form-group">
+              <label>آئٹم / کوڈ منتخب کریں (Combo — By Name & By Code)</label>
+              <select id="lineCombinedCode" onchange="onCombinedCodeChange()"></select>
+              <input type="text" id="lineCoaSearch" class="mini-search" placeholder="🔍 نام یا کوڈ سے تلاش کریں (By Name & By Code — مثلاً Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other یا Code)..." oninput="populateCombinedCodeSelect()" />
+            </div>
+
+            <div class="form-group">
+              <label>رقم / اماؤنٹ (Amount PKR) *</label>
+              <input type="number" id="lineAmount" placeholder="0" step="any" min="0" />
+            </div>
+
+            <div class="form-group">
+              <label>تفصیل / آئٹم یا گفٹ کی تفصیل (Description / Item or Gift Detail)</label>
+              <input type="text" id="lineDescription" placeholder="تفصیل یا گفٹ / آئٹم کی تفصیل لکھیں" />
+            </div>
+
+            <div class="line-detail-stack">
+              <div class="form-group">
+                <label>مقدار / Qty</label>
+                <input type="number" id="lineQty" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" />
+              </div>
+              <div class="form-group">
+                <label>یونٹ / UOM</label>
+                <input type="text" id="lineUom" placeholder="مثلاً KG, Meter, Bag, Nos, Box" />
+              </div>
+              <div class="form-group">
+                <label>ریٹ / Rate</label>
+                <input type="number" id="lineRate" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" />
+              </div>
+              <div class="form-group">
+                <label>ریمارکس (Remarks)</label>
+                <input type="text" id="lineRemarks" placeholder="ریمارکس / نوٹ" />
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button type="button" class="btn btn-blue" onclick="addLineToVoucher()">➕ لائن واؤچر میں شامل کریں</button>
+              <button type="button" class="btn btn-outline" onclick="clearLineInputs()">↺ لائن خانے صاف کریں</button>
+            </div>
+          </div>
+
+          <div>
+            <h3>موجودہ واؤچر کی لائنیں (<span id="draftLineCount">0</span>) — کل رقم: <span id="draftTotalAmount">PKR 0</span></h3>
+            <div id="draftLinesWrap"></div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" class="btn btn-primary" style="padding:10px 16px;" id="submitVoucherBtn" onclick="submitCompleteVoucher()">
+              💾 مکمل واؤچر محفوظ کریں
+            </button>
+            <button type="button" class="btn btn-outline" onclick="clearDraftVoucher()">🗑️ نیا واؤچر شروع کریں</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOLDER 2: APPROVAL QUEUE -->
+      <section class="panel" id="panel-queue">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2>🛡️ منظوری قطار (Approval Queue)</h2>
+          <button class="btn btn-primary" id="btnApproveAll" onclick="approveAllPending()">✅ تمام واؤچرز منظور کریں</button>
+        </div>
+        <div id="queueList"></div>
+      </section>
+
+      <!-- FOLDER 3: COA BUILDER / LIST + PDF & EXCEL EXPORT -->
+      <section class="panel" id="panel-coa">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2>🗂️ چارٹ آف اکاؤنٹس (COA)</h2>
+          <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-danger" onclick="viewCoaPdfReport()">📄 View COA PDF Report</button>
+            <button type="button" class="btn btn-primary" onclick="exportCoaExcel()">📊 Export COA Excel</button>
+          </div>
+        </div>
+
+        <div class="coa-search-stack no-print">
+          <div class="form-group">
+            <label>🔢 سرچ بذریعہ کوڈ نمبر (By Code No.)</label>
+            <input type="text" id="coaSearchCode" placeholder="مثلاً 01, 02-01, 20-02-02-001..." oninput="renderCoaTable()" />
+          </div>
+          <div class="form-group">
+            <label>🔤 سرچ بذریعہ نام / کسی بھی حصہ سے (By Any Part of Name)</label>
+            <input type="text" id="coaSearchName" placeholder="نام، ایونٹ، ولدیت، پتہ یا فون کا کوئی بھی حصہ لکھیں..." oninput="renderCoaTable()" />
+          </div>
+          <div class="form-group">
+            <label>📂 زمرہ (Category)</label>
+            <select id="coaSearchType" onchange="renderCoaTable()">
+              <option value="all">تمام زمروں میں</option>
+              <option value="neundra">نیوندرا (Neundra)</option>
+              <option value="income">آمدنی (Income)</option>
+              <option value="expense">خرچہ (Expense)</option>
+              <option value="journal">جنرل / متفرق (Journal)</option>
+              <option value="cash">کیش / بینک (Cash/Bank)</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-outline" onclick="resetCoaSearch()">↺ ری سیٹ</button>
+        </div>
+        <div id="coaFilterSummary" style="color:var(--muted); margin-bottom:8px; font-weight:700;"></div>
+
+        <div id="coaAdminForm">
+          <div class="voucher-header-box">
+            <div class="form-group">
+              <label>مین ہیڈ - سب ہیڈ - آئٹم کوڈ</label>
+              <input type="text" id="newCoaCode" placeholder="03-01-10 یا 20-02-02-076" />
+            </div>
+            <div class="form-group">
+              <label>تفصیل / کھاتے کا نام / ایونٹ</label>
+              <input type="text" id="newCoaName" placeholder="کھاتے یا ایونٹ کی تفصیل لکھیں" />
+            </div>
+            <div class="form-group">
+              <label>واؤچر / کھاتہ زمرہ</label>
+              <select id="newCoaType">
+                <option value="neundra">نیوندرا (Neundra)</option>
+                <option value="expense">خرچہ (Expense)</option>
+                <option value="income">آمدنی (Income)</option>
+                <option value="journal">جنرل / متفرق (Journal / ETC)</option>
+                <option value="cash">کیش / بینک (Cash/Bank)</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:8px;" onclick="addCoaAccount()">➕ نیا کوڈ شامل کریں</button>
+        </div>
+        <div id="coaTableWrap"></div>
+      </section>
+
+      <!-- FOLDER 4: APPROVED LEDGER -->
+      <section class="panel" id="panel-ledger">
+        <h2>📒 منظور شدہ کھاتہ (Approved Ledger)</h2>
+        <div class="form-group no-print">
+          <input type="text" id="ledgerSearch" placeholder="🔍 واؤچر نمبر، وینڈر کوڈ، ایونٹ، کوڈ، تفصیل یا ریمارکس تلاش کریں..." oninput="renderAll()" />
+        </div>
+        <div id="ledgerTableWrap"></div>
+      </section>
+
+      <!-- FOLDER 5: REPORTS & BALANCE -->
+      <section class="panel" id="panel-reports">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2>📊 رپورٹس اور بیلنس</h2>
+          <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-danger" onclick="viewCoaPdfReport()">📄 COA PDF Report</button>
+            <button type="button" class="btn btn-primary" onclick="exportCoaExcel()">📊 COA Excel</button>
+          </div>
+        </div>
+        <div id="reportSummaryWrap"></div>
+      </section>
+
+      <!-- FOLDER 6: SETTINGS, USERS & FIREBASE -->
+      <section class="panel" id="panel-settings">
+        <h2>⚙️ ایڈمن، یوزرز و Firebase</h2>
+        <div id="settingsLockedMsg" class="alert" style="display:none;">
+          آپریٹر موڈ میں ایڈمن/Firebase سیٹنگز مقفل ہیں۔ آٹو سنک پسِ پردہ خودکار چل رہا ہے۔
+        </div>
+        <div id="settingsAdminArea">
+          <div class="voucher-header-box">
+            <div class="form-group">
+              <label>Firebase Realtime Database URL</label>
+              <input type="text" id="fbUrlInput" />
+            </div>
+            <div class="form-group">
+              <label>Workspace ID</label>
+              <input type="text" id="fbWorkspaceInput" />
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-blue" onclick="saveFirebaseConfig()">💾 محفوظ و سنک</button>
+              <button class="btn btn-outline" onclick="manualSyncNow()">🔄 سنک</button>
+            </div>
+          </div>
+
+          <hr />
+          <h3>👥 آپریٹر / تھرڈ پارٹی یوزرز</h3>
+          <div class="voucher-header-box">
+            <div class="form-group">
+              <label>آپریٹر کا نام</label>
+              <input type="text" id="newOpName" placeholder="نام لکھیں" />
+            </div>
+            <div class="form-group">
+              <label>آپریٹر PIN</label>
+              <input type="text" id="newOpPin" placeholder="PIN لکھیں" />
+            </div>
+            <button class="btn btn-primary" onclick="addOperator()">➕ یوزر شامل کریں</button>
+          </div>
+          <div id="operatorsList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="roleModal">
+    <div class="modal">
+      <h3>🔄 یوزر / رول تبدیل کریں</h3>
+      <div class="form-group">
+        <label>یوزر منتخب کریں</label>
+        <select id="roleUserSelect"></select>
+      </div>
+      <div class="form-group">
+        <label>PIN درج کریں</label>
+        <input type="password" id="rolePinInput" placeholder="PIN لکھیں" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+        <button class="btn btn-outline" onclick="closeRoleModal()">بند کریں</button>
+        <button class="btn btn-primary" onclick="confirmRoleSwitch()">لاگ اِن کریں</button>
+      </div>
     </div>
   </div>
 
-  <!-- NEW VOUCHER -->
-  <div id="tab-voucher" class="section">
-    <div class="card">
-      <div class="card-title">
-        <span>ملٹی لائن واؤچر انٹری</span>
-        <span id="voucherModeNote" style="font-size:11px;color:var(--primary);">Admin Mode: براہِ راست محفوظ ہوگا</span>
-      </div>
+  <script>
+    const DEFAULT_FB_URL = "https://khata-book-abbas-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const DEFAULT_WORKSPACE = "abbas_khata_main";
 
-      <div class="form-group">
-        <label>تاریخ (Date)</label>
-        <input type="date" id="vDate" />
-      </div>
-      <div class="form-group">
-        <label>واؤچر نمبر / حوالہ</label>
-        <input type="text" id="vRef" placeholder="مثلاً V-101 یا بل نمبر" />
-      </div>
-      <div class="form-group">
-        <label>مجموعی تفصیل (Narration)</label>
-        <input type="text" id="vNote" placeholder="واؤچر کی عمومی تفصیل لکھیں..." />
-      </div>
+    const NEUNDRA_COMBO_ITEMS = [
+      { code: "03-01-01", name: "1 - Salami", type: "neundra", defaultDesc: "Salami" },
+      { code: "03-01-02", name: "2 - Neudra", type: "neundra", defaultDesc: "Neudra" },
+      { code: "03-01-03", name: "3 - Mala", type: "neundra", defaultDesc: "Mala" },
+      { code: "03-01-04", name: "4 - Gana", type: "neundra", defaultDesc: "Gana" },
+      { code: "03-01-05", name: "5 - Sahra", type: "neundra", defaultDesc: "Sahra" },
+      { code: "03-01-06", name: "6 - Mehndi", type: "neundra", defaultDesc: "Mehndi" },
+      { code: "03-01-07", name: "7 - Cheene", type: "neundra", defaultDesc: "Cheene (Qty, UOM, Remarks)" },
+      { code: "03-01-08", name: "8 - Dresses", type: "neundra", defaultDesc: "Dresses (Qty, UOM, Remarks)" },
+      { code: "03-01-09", name: "9 - Gift", type: "neundra", defaultDesc: "Gift Detail & Remarks" },
+      { code: "03-01-10", name: "10 - Other", type: "neundra", defaultDesc: "Other Items Detail & Remarks" }
+    ];
 
-      <div id="voucherLinesContainer"></div>
+    const DEFAULT_COA = [
+      { code: "01", name: "Income", type: "income" },
+      { code: "02", name: "Expenses", type: "expense" },
+      { code: "03", name: "Neundrajaat", type: "neundra" },
+      { code: "04", name: "Construction Project", type: "journal" },
+      { code: "20", name: "Vendors", type: "journal" },
 
-      <div style="display:flex;gap:8px;margin-top:8px;">
-        <button type="button" class="btn btn-secondary" onclick="addVoucherLine()">+ مزید لائن شامل کریں</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveVoucher()">واؤچر محفوظ کریں</button>
-      </div>
-    </div>
-  </div>
+      { code: "03-01", name: "Neudra inflow", type: "neundra" },
+      { code: "03-02", name: "Neudra Out Flow", type: "neundra" },
+      ...NEUNDRA_COMBO_ITEMS.map(x => ({ code: x.code, name: x.name, type: x.type })),
+      { code: "03-01-11", name: "Wedding Sadia Abbas", type: "neundra" },
+      { code: "03-01-12", name: "Wedding Samra Abbas", type: "neundra" },
+      { code: "03-01-13", name: "Wedding Muhammad Aun Usman", type: "neundra" },
+      { code: "03-02-01", name: "Neudra Out Flow", type: "neundra" },
 
-  <!-- LEDGER & REPORTS -->
-  <div id="tab-ledger" class="section">
-    <div class="card no-print">
-      <div class="card-title"><span>فلٹر اور ایکسپورٹ</span></div>
-      <div class="form-group">
-        <label>مین ہیڈ منتخب کریں</label>
-        <select id="filterMain" onchange="renderLedger()">
-          <option value="">تمام ہیڈز (All)</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>تلاش (اکاؤنٹ یا تفصیل)</label>
-        <input type="text" id="filterSearch" oninput="renderLedger()" placeholder="تلاش کریں..." />
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-success btn-sm" onclick="exportExcel()">Excel ڈاؤن لوڈ</button>
-        <button class="btn btn-primary btn-sm" onclick="window.print()">PDF / پرنٹ</button>
-      </div>
-    </div>
+      { code: "01-01", name: "Regular monthly salary", type: "income" },
+      { code: "01-02", name: "Allowances", type: "income" },
+      { code: "01-03", name: "incentives and overtime", type: "income" },
+      { code: "01-04", name: "Business", type: "income" },
+      { code: "01-05", name: "Loan", type: "income" },
+      { code: "01-06", name: "Commission", type: "income" },
+      { code: "01-07", name: "Rental Income", type: "income" },
+      { code: "01-01-01-001", name: "Muhammad Abbas Talib", type: "income" },
+      { code: "01-01-07-001", name: "Reant Sanwal House", type: "income" },
 
-    <div class="card">
-      <div class="card-title">
-        <span>منظور شدہ اندراجات (Approved Entries)</span>
-        <span id="ledgerTotal" class="ltr">Rs. 0</span>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>تاریخ</th>
-              <th>کوڈ / اکاؤنٹ</th>
-              <th>تفصیل</th>
-              <th class="ltr">رقم</th>
-              <th class="no-print">عمل</th>
-            </tr>
-          </thead>
-          <tbody id="ledgerBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+      { code: "02-01", name: "Utility Bills", type: "expense" },
+      { code: "02-02", name: "Household & Grocery", type: "expense" },
+      { code: "02-07", name: "Constraction", type: "expense" },
+      { code: "02-08", name: "Neudrajaat", type: "expense" },
+      { code: "02-09", name: "Wedding Expence", type: "expense" },
+      { code: "02-10", name: "Instalment", type: "expense" },
+      { code: "02-01-01", name: "Electric", type: "expense" },
+      { code: "02-01-02", name: "SNGPL Bills", type: "expense" },
+      { code: "02-01-03", name: "Internet", type: "expense" },
+      { code: "02-01-04", name: "Mobile", type: "expense" },
+      { code: "02-01-05", name: "Water And Sanitaion", type: "expense" },
+      { code: "02-07-01", name: "Bait ul Mussa", type: "expense" },
+      { code: "02-07-02", name: "Sanwal House", type: "expense" },
 
-  <!-- APPROVAL QUEUE -->
-  <div id="tab-approvals" class="section">
-    <div class="card">
-      <div class="card-title">
-        <span>تیسرے فریق کی زیرِ التواء انٹریاں (Pending Approval)</span>
-      </div>
-      <div id="pendingList"></div>
-    </div>
-  </div>
+      { code: "20-01", name: "Personal", type: "journal" },
+      { code: "20-02", name: "Wedding", type: "neundra" },
+      { code: "20-03", name: "Construction", type: "expense" },
+      { code: "20-04", name: "Others", type: "journal" },
+      { code: "20-02-01", name: "Wedding Inflow", type: "income" },
+      { code: "20-02-02", name: "Wedding Outflow", type: "expense" },
+      { code: "20-02-02-001", name: "Ayesha Birthday", type: "expense" },
+      { code: "20-02-01-001", name: "Anwar Ul Haq (S/O Abdul Ghafar — Haroon Abad)", type: "income" },
+      { code: "20-02-01-003", name: "Sajid Ghafoor (S/O Abdul Ghafoor — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" }
+    ];
 
-  <!-- CHART OF ACCOUNTS -->
-  <div id="tab-coa" class="section">
-    <div class="card">
-      <div class="card-title"><span>نیا اکاؤنٹ کوڈ شامل / ترمیم کریں</span></div>
-      <input type="hidden" id="editCoaId" />
-      <div class="form-group">
-        <label>مین ہیڈ (Main Head)</label>
-        <select id="coaMain">
-          <option value="01">01 - Income (آمدن)</option>
-          <option value="02">02 - Expenses (اخراجات)</option>
-          <option value="03">03 - Neundrajaat (نیوندراجات)</option>
-          <option value="04">04 - Construction Project (تعمیراتی پروجیکٹ)</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>سب ہیڈ (Sub Head)</label>
-        <input type="text" id="coaSub" placeholder="مثلاً Utilities, Properties, Vehicles" />
-      </div>
-      <div class="form-group">
-        <label>ڈیٹیل / کیٹیگری (Detail)</label>
-        <input type="text" id="coaDetail" placeholder="مثلاً Bills, Maintenance, Rent" />
-      </div>
-      <div class="form-group">
-        <label>اکاؤنٹ کا نام (Account Name)</label>
-        <input type="text" id="coaName" placeholder="مثلاً SNGPL Bill, Sanwal House, Bait ul Mussa" />
-      </div>
-      <div class="form-group">
-        <label>اکاؤنٹ کوڈ (Code)</label>
-        <input type="text" id="coaCode" placeholder="مثلاً 02-01-01-001" />
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-primary" onclick="saveCOA()">اکاؤنٹ محفوظ کریں</button>
-        <button class="btn btn-secondary" onclick="resetCOAForm()">ری سیٹ</button>
-      </div>
-    </div>
+    const DEFAULT_OPERATORS = [
+      { id: "op_samra", name: "Samra Abbas", pin: "1111" },
+      { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
+    ];
 
-    <div class="card">
-      <div class="card-title"><span>موجودہ چارٹ آف اکاؤنٹس</span></div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>کوڈ</th>
-              <th>مین / سب ہیڈ</th>
-              <th>اکاؤنٹ</th>
-              <th>عمل</th>
-            </tr>
-          </thead>
-          <tbody id="coaBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- SETTINGS & FIREBASE SYNC -->
-  <div id="tab-settings" class="section">
-    <div class="card">
-      <div class="card-title"><span>Firebase Realtime Database سنک</span></div>
-      <div class="form-group">
-        <label>Database URL</label>
-        <input type="text" id="fbUrl" value="https://khata-book-abbas-default-rtdb.asia-southeast1.firebasedatabase.app" />
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="syncFromFirebase()">کلاؤڈ سے ڈیٹا لوڈ کریں</button>
-        <button class="btn btn-success" onclick="pushToFirebase()">کلاؤڈ پر محفوظ کریں</button>
-        <button class="btn btn-danger" onclick="clearLocalCache()">پرانا کیش صاف کریں</button>
-      </div>
-      <p id="syncLog" style="font-size:11px;color:var(--muted);margin-top:8px;"></p>
-    </div>
-  </div>
-</div>
-
-<script>
-  const DEFAULT_COA = [
-    { id: 'c1', main: '01', sub: 'Rental Income', detail: 'Properties', name: 'Sanwal House Rent', code: '01-01-01-001' },
-    { id: 'c2', main: '01', sub: 'Rental Income', detail: 'Properties', name: 'Bait ul Mussa Rent', code: '01-01-01-002' },
-    { id: 'c3', main: '01', sub: 'Personal Income', detail: 'Salary & Other', name: 'Muhammad Abbas Talib', code: '01-02-01-001' },
-    { id: 'c4', main: '02', sub: 'Utilities', detail: 'Household Bills', name: 'Electric Bill (WAPDA)', code: '02-01-01-001' },
-    { id: 'c5', main: '02', sub: 'Utilities', detail: 'Household Bills', name: 'SNGPL Gas Bill', code: '02-01-01-002' },
-    { id: 'c6', main: '02', sub: 'Utilities', detail: 'Telecom', name: 'Internet & WiFi', code: '02-01-02-001' },
-    { id: 'c7', main: '02', sub: 'Utilities', detail: 'Telecom', name: 'Mobile Jazz Package', code: '02-01-02-002' },
-    { id: 'c8', main: '02', sub: 'Utilities', detail: 'Civic', name: 'Water and Sanitation', code: '02-01-03-001' },
-    { id: 'c9', main: '02', sub: 'Transport', detail: 'Vehicle', name: 'Vehicle Fuel & Maintenance', code: '02-02-01-001' },
-    { id: 'c10', main: '02', sub: 'Obligations', detail: 'Installments', name: 'Monthly Installments', code: '02-03-01-001' },
-    { id: 'c11', main: '03', sub: 'Social Events', detail: 'Gift Exchange', name: 'Neundrajaat Given / Received', code: '03-01-01-001' },
-    { id: 'c12', main: '04', sub: 'Construction', detail: 'Site Work', name: 'Construction Project Material & Labor', code: '04-01-01-001' }
-  ];
-
-  const MAIN_LABELS = {
-    '01': '01 - Income (آمدن)',
-    '02': '02 - Expenses (اخراجات)',
-    '03': '03 - Neundrajaat (نیوندراجات)',
-    '04': '04 - Construction Project (تعمیرات)'
-  };
-
-  let state = {
-    role: 'admin',
-    coa: [],
-    entries: [],
-    fbUrl: 'https://khata-book-abbas-default-rtdb.asia-southeast1.firebasedatabase.app'
-  };
-
-  let chartInstance = null;
-
-  function loadState() {
-    try {
-      const savedCoa = JSON.parse(localStorage.getItem('kb_coa_v2'));
-      const savedEntries = JSON.parse(localStorage.getItem('kb_entries_v2'));
-      const savedUrl = localStorage.getItem('kb_fb_url');
-      state.coa = Array.isArray(savedCoa) && savedCoa.length ? savedCoa : [...DEFAULT_COA];
-      state.entries = Array.isArray(savedEntries) ? savedEntries : [];
-      if (savedUrl) state.fbUrl = savedUrl;
-      document.getElementById('fbUrl').value = state.fbUrl;
-    } catch (e) {
-      state.coa = [...DEFAULT_COA];
-      state.entries = [];
-    }
-  }
-
-  function saveLocalState() {
-    localStorage.setItem('kb_coa_v2', JSON.stringify(state.coa));
-    localStorage.setItem('kb_entries_v2', JSON.stringify(state.entries));
-    localStorage.setItem('kb_fb_url', state.fbUrl);
-  }
-
-  function openTab(tabId, btn) {
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('tab-' + tabId).classList.add('active');
-    if (btn) btn.classList.add('active');
-    renderAll();
-  }
-
-  function switchRole() {
-    state.role = document.getElementById('roleSelect').value;
-    document.getElementById('voucherModeNote').textContent =
-      state.role === 'admin'
-        ? 'Admin Mode: براہِ راست محفوظ ہوگا'
-        : 'Operator Mode: انٹری Admin کی منظوری کے لیے جائے گی';
-  }
-
-  function addVoucherLine() {
-    const container = document.getElementById('voucherLinesContainer');
-    const idx = container.children.length + 1;
-    const div = document.createElement('div');
-    div.className = 'line-box';
-    const options = state.coa.map(c => `<option value="${c.id}">${c.code} - ${c.name}</option>`).join('');
-    div.innerHTML = `
-      <div class="line-header">
-        <span>لائن نمبر #${idx}</span>
-        ${idx > 1 ? '<button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.line-box').remove()">حذف</button>' : ''}
-      </div>
-      <div class="form-group">
-        <label>اکاؤنٹ منتخب کریں</label>
-        <select class="line-coa">${options}</select>
-      </div>
-      <div class="form-group">
-        <label>لائن کی تفصیل</label>
-        <input type="text" class="line-desc" placeholder="مثلاً ماہانہ بل یا کرایہ..." />
-      </div>
-      <div class="form-group">
-        <label>رقم (Amount Rs.)</label>
-        <input type="number" class="line-amount" placeholder="0" min="0" step="any" />
-      </div>
-    `;
-    container.appendChild(div);
-  }
-
-  function resetVoucherForm() {
-    document.getElementById('vDate').value = new Date().toISOString().split('T')[0];
-    document.getElementById('vRef').value = '';
-    document.getElementById('vNote').value = '';
-    document.getElementById('voucherLinesContainer').innerHTML = '';
-    addVoucherLine();
-  }
-
-  async function saveVoucher() {
-    const date = document.getElementById('vDate').value || new Date().toISOString().split('T')[0];
-    const ref = document.getElementById('vRef').value.trim();
-    const note = document.getElementById('vNote').value.trim();
-    const lineBoxes = document.querySelectorAll('#voucherLinesContainer .line-box');
-
-    let addedCount = 0;
-    lineBoxes.forEach((box, i) => {
-      const coaId = box.querySelector('.line-coa').value;
-      const desc = box.querySelector('.line-desc').value.trim();
-      const amount = parseFloat(box.querySelector('.line-amount').value);
-      if (!amount || amount <= 0) return;
-
-      const coaObj = state.coa.find(c => c.id === coaId) || state.coa[0];
-      state.entries.unshift({
-        id: 'e_' + Date.now() + '_' + i,
-        date,
-        ref,
-        main: coaObj.main,
-        code: coaObj.code,
-        accountName: coaObj.name,
-        desc: desc || note || coaObj.name,
-        amount,
-        status: state.role === 'admin' ? 'approved' : 'pending',
-        createdBy: state.role,
-        createdAt: new Date().toISOString()
-      });
-      addedCount++;
-    });
-
-    if (!addedCount) {
-      alert('براہِ کرم کم از کم ایک لائن میں درست رقم درج کریں۔');
-      return;
-    }
-
-    saveLocalState();
-    resetVoucherForm();
-    renderAll();
-    alert(state.role === 'admin' ? 'واؤچر محفوظ ہو گیا!' : 'انٹری Admin کی منظوری کے لیے بھیج دی گئی ہے!');
-    await pushToFirebase(true);
-  }
-
-  async function approveEntry(id) {
-    const item = state.entries.find(e => e.id === id);
-    if (item) {
-      item.status = 'approved';
+    let state = loadLocalState();
+    if (!state.coaVersion || state.coaVersion < 7) {
+      state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
+      state.coaVersion = 7;
       saveLocalState();
-      renderAll();
-      await pushToFirebase(true);
     }
-  }
+    let config = loadConfig();
+    let session = loadSession();
+    let draftLines = [];
+    let isPulling = false;
+    let busyIds = new Set();
 
-  async function deleteEntry(id) {
-    if (!confirm('کیا آپ واقعی یہ اندراج حذف کرنا چاہتے ہیں؟')) return;
-    state.entries = state.entries.filter(e => e.id !== id);
-    saveLocalState();
-    renderAll();
-    await pushToFirebase(true);
-  }
-
-  function saveCOA() {
-    const editId = document.getElementById('editCoaId').value;
-    const main = document.getElementById('coaMain').value;
-    const sub = document.getElementById('coaSub').value.trim() || 'General';
-    const detail = document.getElementById('coaDetail').value.trim() || 'General';
-    const name = document.getElementById('coaName').value.trim();
-    const code = document.getElementById('coaCode').value.trim();
-
-    if (!name || !code) {
-      alert('اکاؤنٹ کا نام اور کوڈ لازمی ہیں۔');
-      return;
+    function nextVoucherNumber() {
+      return "VCH-" + String(Date.now()).slice(-6);
     }
 
-    if (editId) {
-      const idx = state.coa.findIndex(c => c.id === editId);
-      if (idx > -1) state.coa[idx] = { id: editId, main, sub, detail, name, code };
-    } else {
-      state.coa.push({ id: 'c_' + Date.now(), main, sub, detail, name, code });
+    function cleanFbUrl(url) {
+      if (!url) return "";
+      return url.trim().replace(/\/:null$/i, "").replace(/:null$/i, "").replace(/\/+$/, "");
     }
 
-    saveLocalState();
-    resetCOAForm();
-    resetVoucherForm();
-    renderAll();
-    pushToFirebase(true);
-  }
-
-  function editCOA(id) {
-    const c = state.coa.find(x => x.id === id);
-    if (!c) return;
-    document.getElementById('editCoaId').value = c.id;
-    document.getElementById('coaMain').value = c.main;
-    document.getElementById('coaSub').value = c.sub;
-    document.getElementById('coaDetail').value = c.detail;
-    document.getElementById('coaName').value = c.name;
-    document.getElementById('coaCode').value = c.code;
-  }
-
-  function deleteCOA(id) {
-    if (!confirm('یہ اکاؤنٹ کوڈ حذف کریں؟')) return;
-    state.coa = state.coa.filter(c => c.id !== id);
-    saveLocalState();
-    renderAll();
-    pushToFirebase(true);
-  }
-
-  function resetCOAForm() {
-    document.getElementById('editCoaId').value = '';
-    document.getElementById('coaSub').value = '';
-    document.getElementById('coaDetail').value = '';
-    document.getElementById('coaName').value = '';
-    document.getElementById('coaCode').value = '';
-  }
-
-  function renderDashboard() {
-    const approved = state.entries.filter(e => e.status === 'approved');
-    const totals = { '01': 0, '02': 0, '03': 0, '04': 0 };
-    const counts = { '01': 0, '02': 0, '03': 0, '04': 0 };
-
-    approved.forEach(e => {
-      if (totals[e.main] !== undefined) {
-        totals[e.main] += Number(e.amount) || 0;
-        counts[e.main] += 1;
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("khata_fb_cfg_v4") || "{}");
+        return {
+          fbUrl: cleanFbUrl(saved.fbUrl) || DEFAULT_FB_URL,
+          workspace: (saved.workspace || DEFAULT_WORKSPACE).trim()
+        };
+      } catch (e) {
+        return { fbUrl: DEFAULT_FB_URL, workspace: DEFAULT_WORKSPACE };
       }
-    });
+    }
 
-    const net = totals['01'] - totals['02'];
-    document.getElementById('summaryCards').innerHTML = `
-      <div class="stat-card">
-        <div class="stat-label">کل آمدن (01 Income)</div>
-        <div class="stat-val" style="color:var(--success);">Rs. ${totals['01'].toLocaleString()}</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">کل اخراجات (02 Expenses)</div>
-        <div class="stat-val" style="color:var(--danger);">Rs. ${totals['02'].toLocaleString()}</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">نیوندراجات (03 Neundrajaat)</div>
-        <div class="stat-val">Rs. ${totals['03'].toLocaleString()}</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">تعمیرات (04 Construction)</div>
-        <div class="stat-val" style="color:var(--warning);">Rs. ${totals['04'].toLocaleString()}</div>
-      </div>
-    `;
+    function saveConfigToStorage() {
+      localStorage.setItem("khata_fb_cfg_v4", JSON.stringify(config));
+    }
 
-    const folderList = document.getElementById('folderList');
-    folderList.innerHTML = Object.keys(MAIN_LABELS).map(code => `
-      <div class="folder-item" onclick="filterByFolder('${code}')">
-        <div>
-          <div style="font-weight:700;">📁 ${MAIN_LABELS[code]}</div>
-          <div class="folder-meta">کل ریکارڈز: ${counts[code]}</div>
-        </div>
-        <div class="folder-amount">Rs. ${totals[code].toLocaleString()}</div>
-      </div>
-    `).join('');
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem("khata_state_v4");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            coa: Array.isArray(parsed.coa) && parsed.coa.length ? parsed.coa : DEFAULT_COA,
+            coaVersion: parsed.coaVersion || 0,
+            approvedMap: parsed.approvedMap || {},
+            pendingMap: parsed.pendingMap || {},
+            deletedPendingIds: parsed.deletedPendingIds || {},
+            operators: Array.isArray(parsed.operators) && parsed.operators.length ? parsed.operators : DEFAULT_OPERATORS
+          };
+        }
+      } catch (e) {}
+      return {
+        coa: JSON.parse(JSON.stringify(DEFAULT_COA)),
+        coaVersion: 7,
+        approvedMap: {},
+        pendingMap: {},
+        deletedPendingIds: {},
+        operators: JSON.parse(JSON.stringify(DEFAULT_OPERATORS))
+      };
+    }
 
-    renderChart(totals);
-  }
+    function saveLocalState() {
+      localStorage.setItem("khata_state_v4", JSON.stringify(state));
+    }
 
-  function filterByFolder(mainCode) {
-    document.getElementById('filterMain').value = mainCode;
-    const ledgerBtn = document.querySelectorAll('.tab-btn')[2];
-    openTab('ledger', ledgerBtn);
-  }
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem("khata_session_v4");
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { role: "admin", id: "admin", name: "Muhammad Abbas (Admin)" };
+    }
 
-  function renderChart(totals) {
-    const ctx = document.getElementById('mainChart');
-    if (!ctx || typeof Chart === 'undefined') return;
-    if (chartInstance) chartInstance.destroy();
-    chartInstance = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: ['01 Income', '02 Expenses', '03 Neundrajaat', '04 Construction'],
-        datasets: [{
-          label: 'Amount (PKR)',
-          data: [totals['01'], totals['02'], totals['03'], totals['04']],
-          backgroundColor: ['#15803d', '#b91c1c', '#0f766e', '#b45309'],
-          borderRadius: 6
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } }
+    function saveSession() {
+      localStorage.setItem("khata_session_v4", JSON.stringify(session));
+    }
+
+    function baseWsUrl() {
+      const base = cleanFbUrl(config.fbUrl);
+      const ws = (config.workspace || DEFAULT_WORKSPACE).replace(/[^a-zA-Z0-9_-]/g, "_");
+      return `${base}/workspaces_v4/${ws}`;
+    }
+
+    function setSyncStatus(text, ok = true, errMsg = "") {
+      const badge = document.getElementById("fbSyncBadge");
+      badge.textContent = text;
+      badge.style.background = ok ? "rgba(34,197,94,0.28)" : "rgba(239,68,68,0.45)";
+      const banner = document.getElementById("syncErrorBanner");
+      if (errMsg) {
+        banner.style.display = "block";
+        banner.textContent = errMsg;
+      } else {
+        banner.style.display = "none";
       }
-    });
-  }
-
-  function renderLedger() {
-    const filterSelect = document.getElementById('filterMain');
-    const currentVal = filterSelect.value;
-    filterSelect.innerHTML = '<option value="">تمام ہیڈز (All)</option>' +
-      Object.keys(MAIN_LABELS).map(k => `<option value="${k}">${MAIN_LABELS[k]}</option>`).join('');
-    filterSelect.value = currentVal;
-
-    const q = (document.getElementById('filterSearch').value || '').toLowerCase();
-    const list = state.entries.filter(e => {
-      if (e.status !== 'approved') return false;
-      if (currentVal && e.main !== currentVal) return false;
-      if (q && !(e.accountName + ' ' + e.desc + ' ' + e.code).toLowerCase().includes(q)) return false;
-      return true;
-    });
-
-    const total = list.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-    document.getElementById('ledgerTotal').textContent = 'Rs. ' + total.toLocaleString();
-    document.getElementById('ledgerBadge').textContent = state.entries.filter(e => e.status === 'approved').length;
-
-    document.getElementById('ledgerBody').innerHTML = list.length
-      ? list.map(e => `
-        <tr>
-          <td>${e.date}</td>
-          <td><strong>${e.accountName}</strong><br><span style="font-size:10px;color:var(--muted);">${e.code}</span></td>
-          <td>${e.desc}</td>
-          <td class="ltr" style="font-weight:700;">${Number(e.amount).toLocaleString()}</td>
-          <td class="no-print">
-            ${state.role === 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteEntry('${e.id}')">×</button>` : '-'}
-          </td>
-        </tr>
-      `).join('')
-      : '<tr><td colspan="5" style="text-align:center;color:var(--muted);">کوئی ریکارڈ موجود نہیں</td></tr>';
-  }
-
-  function renderApprovals() {
-    const pending = state.entries.filter(e => e.status === 'pending');
-    document.getElementById('pendingBadge').textContent = pending.length;
-    const box = document.getElementById('pendingList');
-
-    if (!pending.length) {
-      box.innerHTML = '<p style="color:var(--muted);text-align:center;">کوئی زیرِ التواء انٹری نہیں ہے۔</p>';
-      return;
     }
 
-    box.innerHTML = pending.map(e => `
-      <div class="line-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div>
-          <strong>${e.accountName}</strong> (${e.code})<br>
-          <span style="font-size:11px;color:var(--muted);">${e.date} • ${e.desc}</span><br>
-          <strong style="color:var(--primary);">Rs. ${Number(e.amount).toLocaleString()}</strong>
-        </div>
-        <div style="display:flex;gap:6px;">
-          ${state.role === 'admin' ? `
-            <button class="btn btn-success btn-sm" onclick="approveEntry('${e.id}')">منظور</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteEntry('${e.id}')">رد</button>
-          ` : '<span style="font-size:11px;color:var(--warning);">زیرِ جائزہ</span>'}
-        </div>
-      </div>
-    `).join('');
-  }
-
-  function renderCOA() {
-    document.getElementById('coaBody').innerHTML = state.coa.map(c => `
-      <tr>
-        <td style="font-weight:700;">${c.code}</td>
-        <td>${MAIN_LABELS[c.main] || c.main}<br><span style="font-size:10px;color:var(--muted);">${c.sub} / ${c.detail}</span></td>
-        <td>${c.name}</td>
-        <td>
-          <button class="btn btn-secondary btn-sm" onclick="editCOA('${c.id}')">ترمیم</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteCOA('${c.id}')">×</button>
-        </td>
-      </tr>
-    `).join('');
-  }
-
-  function exportExcel() {
-    if (typeof XLSX === 'undefined') {
-      alert('Excel لائبریری لوڈ نہیں ہو سکی۔ انٹرنیٹ چیک کریں۔');
-      return;
+    async function fbRequest(path, method = "GET", body = null) {
+      const url = `${baseWsUrl()}${path}.json${method === "GET" ? "?t=" + Date.now() : ""}`;
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        if (res.status === 401 || res.status === 403) {
+          throw new Error("Firebase Rules نے لکھنے/پڑھنے سے روک دیا (Permission Denied)۔");
+        }
+        throw new Error(`Firebase Error (${res.status}): ${errText}`);
+      }
+      return res.json();
     }
-    const rows = state.entries.filter(e => e.status === 'approved').map(e => ({
-      Date: e.date,
-      MainHead: MAIN_LABELS[e.main] || e.main,
-      Code: e.code,
-      Account: e.accountName,
-      Description: e.desc,
-      Amount: Number(e.amount)
-    }));
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'KhataBook');
-    XLSX.writeFile(wb, 'KhataBook_Report.xlsx');
-  }
 
-  async function syncFromFirebase(silent = false) {
-    const url = (document.getElementById('fbUrl').value || state.fbUrl).replace(/\/$/, '');
-    state.fbUrl = url;
-    const statusEl = document.getElementById('syncStatus');
-    statusEl.textContent = '● Syncing...';
-    try {
-      const res = await fetch(url + '/khataData.json');
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      if (data) {
-        if (Array.isArray(data.coa) && data.coa.length) state.coa = data.coa;
-        if (Array.isArray(data.entries)) state.entries = data.entries;
+    function cleanRecord(rec) {
+      const copy = Object.assign({}, rec);
+      delete copy._localOnly;
+      return copy;
+    }
+
+    async function pullFromCloud() {
+      if (!config.fbUrl || isPulling) return;
+      isPulling = true;
+      try {
+        const remote = await fbRequest("", "GET");
+        if (!remote) {
+          await fbRequest("/meta", "PUT", {
+            coa: state.coa,
+            coaVersion: 7,
+            operators: state.operators,
+            initializedAt: Date.now()
+          });
+          setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+          return;
+        }
+
+        if (remote.meta) {
+          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && remote.meta.coaVersion >= 7) {
+            state.coa = remote.meta.coa;
+            state.coaVersion = remote.meta.coaVersion;
+          } else {
+            state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
+            state.coaVersion = 7;
+            fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
+            fbRequest("/meta/coaVersion", "PUT", 7).catch(() => {});
+          }
+          if (Array.isArray(remote.meta.operators) && remote.meta.operators.length) state.operators = remote.meta.operators;
+        }
+
+        const remoteApproved = (remote.approved && typeof remote.approved === "object") ? remote.approved : {};
+        const remotePending = (remote.pending && typeof remote.pending === "object") ? remote.pending : {};
+
+        const nextApproved = Object.assign({}, remoteApproved);
+        for (const [id, item] of Object.entries(state.approvedMap || {})) {
+          if (item && item._localOnly && !nextApproved[id]) {
+            nextApproved[id] = item;
+            fbRequest(`/approved/${id}`, "PUT", cleanRecord(item)).then(() => {
+              if (state.approvedMap[id]) delete state.approvedMap[id]._localOnly;
+              saveLocalState();
+            }).catch(() => {});
+          }
+        }
+        state.approvedMap = nextApproved;
+
+        const nextPending = {};
+        for (const [id, item] of Object.entries(remotePending)) {
+          if (!item) continue;
+          if (state.approvedMap[id] || state.deletedPendingIds[id] || busyIds.has(id)) {
+            fbRequest(`/pending/${id}`, "DELETE").catch(() => {});
+            continue;
+          }
+          nextPending[id] = item;
+        }
+
+        for (const [id, item] of Object.entries(state.pendingMap || {})) {
+          if (item && item._localOnly && !state.approvedMap[id] && !state.deletedPendingIds[id]) {
+            nextPending[id] = item;
+            fbRequest(`/pending/${id}`, "PUT", cleanRecord(item)).then(() => {
+              if (state.pendingMap[id]) delete state.pendingMap[id]._localOnly;
+              saveLocalState();
+            }).catch(() => {});
+          }
+        }
+        state.pendingMap = nextPending;
+
         saveLocalState();
         renderAll();
+        setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+        document.getElementById("lastSyncBadge").textContent = "⏱️ لائیو: " + new Date().toLocaleTimeString();
+      } catch (err) {
+        setSyncStatus("⚠️ سنک خرابی", false, err.message);
+      } finally {
+        isPulling = false;
       }
-      statusEl.textContent = '● Connected';
-      document.getElementById('syncLog').textContent = 'آخری سنک مکمل: ' + new Date().toLocaleTimeString();
-      if (!silent) alert('Firebase سے ڈیٹا کامیابی سے لوڈ ہو گیا!');
-    } catch (err) {
-      statusEl.textContent = '● Offline';
-      document.getElementById('syncLog').textContent = 'سنک ایرر (آف لائن موڈ فعال): ' + err.message;
-      if (!silent) alert('Firebase کنکشن نہیں ہو سکا، لوکل ڈیٹا فعال ہے۔');
     }
-  }
 
-  async function pushToFirebase(silent = false) {
-    const url = (document.getElementById('fbUrl').value || state.fbUrl).replace(/\/$/, '');
-    state.fbUrl = url;
-    try {
-      const res = await fetch(url + '/khataData.json', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ coa: state.coa, entries: state.entries, updatedAt: new Date().toISOString() })
+    async function manualSyncNow() {
+      await pullFromCloud();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".folder-item").forEach(el => {
+        el.classList.toggle("active", el.dataset.tab === tab);
       });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      document.getElementById('syncStatus').textContent = '● Synced';
-      document.getElementById('syncLog').textContent = 'کلاؤڈ پر محفوظ ہو گیا: ' + new Date().toLocaleTimeString();
-      if (!silent) alert('ڈیٹا Firebase پر محفوظ ہو گیا!');
-    } catch (err) {
-      document.getElementById('syncStatus').textContent = '● Local Only';
-      if (!silent) alert('کلاؤڈ اپلوڈ ناکام رہا، ڈیٹا فون/براؤزر میں محفوظ ہے۔');
+      document.querySelectorAll(".panel").forEach(el => {
+        el.classList.toggle("active", el.id === "panel-" + tab);
+      });
+      renderAll();
     }
-  }
 
-  async function clearLocalCache() {
-    if ('serviceWorker' in navigator) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      for (let r of regs) await r.unregister();
+    function populateNeundraEventOptions() {
+      const dl = document.getElementById("neundraEventOptions");
+      if (!dl) return;
+      const fromCoa = (state.coa || [])
+        .filter(c =>
+          c.type === "neundra" ||
+          (c.code && (c.code.startsWith("03-") || c.code.startsWith("20-02-02-")))
+        )
+        .map(c => (c.name || "").trim())
+        .filter(n => n && !/^neudra\s*(inflow|out\s*flow)$/i.test(n) && !/^[0-9]+\s*-\s*/i.test(n) && !/^other$/i.test(n));
+
+      const unique = Array.from(new Set(fromCoa));
+      dl.innerHTML = unique.map(ev => `<option value="${ev.replace(/"/g, "&quot;")}"></option>`).join("");
     }
-    if ('caches' in window) {
-      const keys = await caches.keys();
-      for (let k of keys) await caches.delete(k);
+
+    function toggleNeundraEventField() {
+      const vType = document.getElementById("vType")?.value;
+      const wrap = document.getElementById("neundraEventWrap");
+      if (wrap) {
+        wrap.style.display = vType === "neundra" ? "block" : "none";
+      }
+      populateNeundraEventOptions();
     }
-    alert('پرانا Service Worker اور کیش صاف کر دیا گیا ہے۔ اب پیج ریفریش ہو گا۔');
-    location.reload(true);
-  }
 
-  function renderAll() {
-    renderDashboard();
-    renderLedger();
-    renderApprovals();
-    renderCOA();
-  }
+    function getFilteredCoa() {
+      const codeQ = (document.getElementById("coaSearchCode")?.value || "").trim().toLowerCase();
+      const nameQ = (document.getElementById("coaSearchName")?.value || "").trim().toLowerCase();
+      const typeQ = document.getElementById("coaSearchType")?.value || "all";
 
-  window.addEventListener('DOMContentLoaded', () => {
-    loadState();
-    resetVoucherForm();
+      return (state.coa || []).filter(c => {
+        const matchCode = !codeQ || String(c.code || "").toLowerCase().includes(codeQ);
+        const matchName = !nameQ || String(c.name || "").toLowerCase().includes(nameQ);
+        const matchType = typeQ === "all" || c.type === typeQ;
+        return matchCode && matchName && matchType;
+      });
+    }
+
+    function resetCoaSearch() {
+      if (document.getElementById("coaSearchCode")) document.getElementById("coaSearchCode").value = "";
+      if (document.getElementById("coaSearchName")) document.getElementById("coaSearchName").value = "";
+      if (document.getElementById("coaSearchType")) document.getElementById("coaSearchType").value = "all";
+      renderCoaTable();
+    }
+
+    function populateVendorSelect() {
+      const sel = document.getElementById("vVendor");
+      if (!sel) return;
+      const prevVal = sel.value;
+      const q = (document.getElementById("vVendorSearch")?.value || "").trim().toLowerCase();
+
+      const vendors = (state.coa || []).filter(c => {
+        if (!c.code || !c.code.startsWith("20-")) return false;
+        if (!q) return true;
+        return c.code.toLowerCase().includes(q) || String(c.name || "").toLowerCase().includes(q);
+      });
+
+      sel.innerHTML = `<option value="">-- وینڈر / پارٹی کوڈ و نام منتخب کریں (لازمی) --</option>` +
+        vendors.map(v => {
+          const label = `${v.code} — ${v.name}`;
+          return `<option value="${label.replace(/"/g, "&quot;")}">${label}</option>`;
+        }).join("");
+
+      if (prevVal && vendors.some(v => `${v.code} — ${v.name}` === prevVal)) {
+        sel.value = prevVal;
+      } else if (q && vendors.length > 0) {
+        sel.selectedIndex = 1;
+        onVendorCodeChange();
+      }
+    }
+
+    function onVendorCodeChange() {
+      const sel = document.getElementById("vVendor");
+      const banner = document.getElementById("voucherValidationBanner");
+      if (sel && sel.value) {
+        sel.classList.remove("field-invalid");
+        if (banner) banner.style.display = "none";
+      }
+    }
+
+    function onNeundraEventChange() {
+      const evInput = document.getElementById("vNeundraEvent");
+      const banner = document.getElementById("voucherValidationBanner");
+      if (evInput && evInput.value.trim()) {
+        evInput.classList.remove("field-invalid");
+        if (banner) banner.style.display = "none";
+      }
+    }
+
+    function showVoucherValidationError(msg) {
+      const banner = document.getElementById("voucherValidationBanner");
+      if (banner) {
+        banner.textContent = msg;
+        banner.style.display = "block";
+      }
+    }
+
+    function onVoucherTypeChange() {
+      toggleNeundraEventField();
+      populateCombinedCodeSelect();
+      onCombinedCodeChange();
+    }
+
+    function populateCombinedCodeSelect() {
+      const vType = document.getElementById("vType").value;
+      const sel = document.getElementById("lineCombinedCode");
+      const prevVal = sel.value;
+      const q = (document.getElementById("lineCoaSearch")?.value || "").trim().toLowerCase();
+
+      let baseList = (state.coa || []).filter(c => c.code && !c.code.startsWith("20"));
+      if (vType === "neundra") {
+        const comboCodes = new Set(NEUNDRA_COMBO_ITEMS.map(x => x.code));
+        const comboFirst = NEUNDRA_COMBO_ITEMS.slice();
+        const restNeundra = baseList.filter(c => !comboCodes.has(c.code) && c.type === "neundra");
+        const others = baseList.filter(c => !comboCodes.has(c.code) && c.type !== "neundra");
+        baseList = [...comboFirst, ...restNeundra, ...others];
+      } else {
+        const matching = baseList.filter(c => c.type === vType);
+        const others = baseList.filter(c => c.type !== vType);
+        baseList = [...matching, ...others];
+      }
+
+      if (q) {
+        baseList = baseList.filter(c =>
+          String(c.code || "").toLowerCase().includes(q) || String(c.name || "").toLowerCase().includes(q)
+        );
+      }
+
+      if (baseList.length === 0) {
+        sel.innerHTML = `<option value="">-- کوئی کوڈ یا نام نہیں ملا --</option>`;
+        return;
+      }
+
+      sel.innerHTML = baseList.map(c =>
+        `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}">${c.code} — ${c.name}</option>`
+      ).join("");
+
+      if (prevVal && baseList.some(c => c.code === prevVal)) {
+        sel.value = prevVal;
+      } else if (q) {
+        sel.selectedIndex = 0;
+        document.getElementById("lineDescription").value = baseList[0].name || "";
+      }
+    }
+
+    function onCombinedCodeChange() {
+      const sel = document.getElementById("lineCombinedCode");
+      const opt = sel.options[sel.selectedIndex];
+      const descInput = document.getElementById("lineDescription");
+      if (opt && opt.value) {
+        const comboMatch = NEUNDRA_COMBO_ITEMS.find(x => x.code === opt.value);
+        descInput.value = comboMatch ? comboMatch.defaultDesc : (opt.dataset.name || "");
+      }
+    }
+
+    function recalcFromQtyRate() {
+      const qty = parseFloat(document.getElementById("lineQty").value);
+      const rate = parseFloat(document.getElementById("lineRate").value);
+      if (!isNaN(qty) && !isNaN(rate) && qty > 0 && rate > 0) {
+        document.getElementById("lineAmount").value = (qty * rate).toFixed(2).replace(/\.00$/, "");
+      }
+    }
+
+    function clearLineInputs() {
+      document.getElementById("lineAmount").value = "";
+      document.getElementById("lineRemarks").value = "";
+      document.getElementById("lineUom").value = "";
+      document.getElementById("lineQty").value = "";
+      document.getElementById("lineRate").value = "";
+      document.getElementById("lineDescription").value = "";
+      onCombinedCodeChange();
+    }
+
+    function addLineToVoucher() {
+      const sel = document.getElementById("lineCombinedCode");
+      const combinedCode = sel.value;
+      const opt = sel.options[sel.selectedIndex];
+      const coaName = (opt && opt.dataset.name) || combinedCode;
+      const description = document.getElementById("lineDescription").value.trim() || coaName;
+      const uom = document.getElementById("lineUom").value.trim();
+      const qty = parseFloat(document.getElementById("lineQty").value) || 0;
+      const rate = parseFloat(document.getElementById("lineRate").value) || 0;
+      let amount = parseFloat(document.getElementById("lineAmount").value) || 0;
+      if (!amount && qty > 0 && rate > 0) amount = qty * rate;
+      const remarks = document.getElementById("lineRemarks").value.trim();
+
+      if (!combinedCode) {
+        alert("براہ کرم کوڈ منتخب کریں۔");
+        return;
+      }
+      if (!amount || amount <= 0) {
+        alert("براہ کرم درست رقم درج کریں (یا Qty اور Rate لکھیں)۔");
+        return;
+      }
+
+      draftLines.push({
+        lineNo: draftLines.length + 1,
+        combinedCode,
+        description,
+        uom,
+        qty,
+        rate,
+        amount,
+        remarks
+      });
+
+      clearLineInputs();
+      renderDraftLines();
+    }
+
+    function removeDraftLine(idx) {
+      draftLines.splice(idx, 1);
+      draftLines.forEach((l, i) => l.lineNo = i + 1);
+      renderDraftLines();
+    }
+
+    function clearDraftVoucher() {
+      draftLines = [];
+      const vNoEl = document.getElementById("vVoucherNo");
+      if (vNoEl) vNoEl.value = nextVoucherNumber();
+      const vendorSel = document.getElementById("vVendor");
+      if (vendorSel) {
+        vendorSel.value = "";
+        vendorSel.classList.remove("field-invalid");
+      }
+      if (document.getElementById("vVendorSearch")) document.getElementById("vVendorSearch").value = "";
+      if (document.getElementById("lineCoaSearch")) document.getElementById("lineCoaSearch").value = "";
+      if (document.getElementById("vNeundraEvent")) { const evEl = document.getElementById("vNeundraEvent"); evEl.value = ""; evEl.classList.remove("field-invalid"); }
+      const banner = document.getElementById("voucherValidationBanner");
+      if (banner) banner.style.display = "none";
+      clearLineInputs();
+      renderDraftLines();
+    }
+
+    function renderDraftLines() {
+      const total = draftLines.reduce((sum, l) => sum + Number(l.amount || 0), 0);
+      document.getElementById("draftLineCount").textContent = draftLines.length;
+      document.getElementById("draftTotalAmount").textContent = formatPKR(total);
+
+      const wrap = document.getElementById("draftLinesWrap");
+      if (draftLines.length === 0) {
+        wrap.innerHTML = "<p style='color:var(--muted);'>ابھی اس واؤچر میں کوئی لائن شامل نہیں ہوئی۔ اوپر فارم بھر کر <strong>لائن واؤچر میں شامل کریں</strong> دبائیں۔</p>";
+        return;
+      }
+
+      wrap.innerHTML = `<table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>کوڈ</th>
+            <th>تفصیل</th>
+            <th>Qty</th>
+            <th>UOM</th>
+            <th>Rate</th>
+            <th>رقم</th>
+            <th>ریمارکس</th>
+            <th class="no-print">حذف</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${draftLines.map((l, idx) => `
+            <tr>
+              <td>${l.lineNo}</td>
+              <td><strong>${l.combinedCode}</strong></td>
+              <td>${l.description}</td>
+              <td>${l.qty || "-"}</td>
+              <td>${l.uom || "-"}</td>
+              <td>${l.rate ? formatPKR(l.rate) : "-"}</td>
+              <td><strong>${formatPKR(l.amount)}</strong></td>
+              <td>${l.remarks || "-"}</td>
+              <td class="no-print"><button class="btn btn-danger" onclick="removeDraftLine(${idx})">✖</button></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>`;
+    }
+
+    async function submitCompleteVoucher() {
+      const vendorSel = document.getElementById("vVendor");
+      const vendorName = (vendorSel ? vendorSel.value : "").trim();
+
+      if (draftLines.length === 0) {
+        const directAmt = parseFloat(document.getElementById("lineAmount").value) || 0;
+        const qty = parseFloat(document.getElementById("lineQty").value) || 0;
+        const rate = parseFloat(document.getElementById("lineRate").value) || 0;
+        if (directAmt > 0 || (qty > 0 && rate > 0)) {
+          addLineToVoucher();
+        }
+      }
+
+      if (!vendorName) {
+        if (vendorSel) {
+          vendorSel.classList.add("field-invalid");
+          vendorSel.focus();
+        }
+        const warnMsg = "⚠️ واؤچر محفوظ نہیں ہوا (Unsaved)! خانہ نمبر 3 سے وینڈر / پارٹی کوڈ و نام منتخب کرنا لازمی ہے۔ آپ کی تمام انٹریاں اور لائنیں محفوظ ہیں، ضائع نہیں ہوئیں۔";
+        showVoucherValidationError(warnMsg);
+        alert(warnMsg);
+        return;
+      }
+
+      if (draftLines.length === 0) {
+        const warnMsg = "⚠️ واؤچر محفوظ نہیں ہوا (Unsaved)! کم از کم ایک انٹری/لائن واؤچر میں شامل کریں۔";
+        showVoucherValidationError(warnMsg);
+        alert(warnMsg);
+        return;
+      }
+
+      const voucherNo = (document.getElementById("vVoucherNo")?.value || "").trim() || nextVoucherNumber();
+      const voucherType = document.getElementById("vType").value;
+      const voucherDate = document.getElementById("vDate").value || new Date().toISOString().slice(0, 10);
+      const neundraEventInput = document.getElementById("vNeundraEvent");
+      const neundraEvent = (neundraEventInput ? neundraEventInput.value : "").trim();
+
+      if (voucherType === "neundra" && !neundraEvent) {
+        if (neundraEventInput) {
+          neundraEventInput.classList.add("field-invalid");
+          neundraEventInput.focus();
+        }
+        const evWarn = "⚠️ واؤچر محفوظ نہیں ہوا (Unsaved)! نیوندرا جات واؤچر کے لیے خانہ نمبر 4 (ایونٹ کا نام / Event Name) بھرنا لازمی ہے۔ آپ کی تمام لائنیں اور وینڈر محفوظ ہیں، ضائع نہیں ہوئیں۔";
+        showVoucherValidationError(evWarn);
+        alert(evWarn);
+        return;
+      }
+      const totalAmount = draftLines.reduce((sum, l) => sum + Number(l.amount || 0), 0);
+      const id = "vch_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+
+      const voucherRecord = {
+        id,
+        voucherNo,
+        voucherType,
+        date: voucherDate,
+        vendorName,
+        neundraEvent,
+        lines: draftLines.map(l => Object.assign({}, l)),
+        amount: totalAmount,
+        enteredBy: session.name,
+        enteredRole: session.role,
+        createdAt: new Date().toISOString(),
+        _localOnly: true
+      };
+
+      clearDraftVoucher();
+
+      if (session.role === "admin") {
+        state.approvedMap[id] = voucherRecord;
+        saveLocalState();
+        renderAll();
+        try {
+          await fbRequest(`/approved/${id}`, "PUT", cleanRecord(voucherRecord));
+          delete state.approvedMap[id]._localOnly;
+          saveLocalState();
+          setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+        } catch (err) {
+          setSyncStatus("⚠️ سنک خرابی", false, err.message);
+        }
+        alert("✅ مکمل واؤچر منظور شدہ کھاتے میں محفوظ اور سنک ہو گیا!");
+      } else {
+        state.pendingMap[id] = voucherRecord;
+        saveLocalState();
+        renderAll();
+        try {
+          await fbRequest(`/pending/${id}`, "PUT", cleanRecord(voucherRecord));
+          delete state.pendingMap[id]._localOnly;
+          saveLocalState();
+          setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+        } catch (err) {
+          setSyncStatus("⚠️ سنک خرابی", false, err.message);
+        }
+        alert("📤 واؤچر منظوری قطار میں بھیج دیا گیا ہے!");
+      }
+    }
+
+    async function approveEntry(id) {
+      if (session.role !== "admin" || busyIds.has(id)) return;
+      const item = state.pendingMap[id];
+      if (!item) return;
+
+      busyIds.add(id);
+      renderAll();
+
+      const approvedItem = cleanRecord(item);
+      approvedItem.approvedBy = session.name;
+      approvedItem.approvedAt = new Date().toISOString();
+
+      state.deletedPendingIds[id] = true;
+      delete state.pendingMap[id];
+      state.approvedMap[id] = Object.assign({}, approvedItem, { _localOnly: true });
+      saveLocalState();
+      renderAll();
+
+      try {
+        await fbRequest(`/approved/${id}`, "PUT", approvedItem);
+        await fbRequest(`/pending/${id}`, "DELETE");
+        delete state.approvedMap[id]._localOnly;
+        saveLocalState();
+        setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+      } catch (err) {
+        setSyncStatus("⚠️ منظوری سنک خرابی", false, err.message);
+      } finally {
+        busyIds.delete(id);
+        renderAll();
+      }
+    }
+
+    async function rejectEntry(id) {
+      if (session.role !== "admin" || busyIds.has(id)) return;
+      busyIds.add(id);
+      state.deletedPendingIds[id] = true;
+      delete state.pendingMap[id];
+      saveLocalState();
+      renderAll();
+
+      try {
+        await fbRequest(`/pending/${id}`, "DELETE");
+        setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+      } catch (err) {
+        setSyncStatus("⚠️ سنک خرابی", false, err.message);
+      } finally {
+        busyIds.delete(id);
+        renderAll();
+      }
+    }
+
+    async function approveAllPending() {
+      if (session.role !== "admin") return;
+      const ids = Object.keys(state.pendingMap || {});
+      for (const id of ids) {
+        await approveEntry(id);
+      }
+    }
+
+    async function addCoaAccount() {
+      if (session.role !== "admin") return;
+      const code = document.getElementById("newCoaCode").value.trim();
+      const name = document.getElementById("newCoaName").value.trim();
+      const type = document.getElementById("newCoaType").value;
+      if (!code || !name) {
+        alert("کوڈ اور تفصیل دونوں لکھیں۔");
+        return;
+      }
+      state.coa.push({ code, name, type });
+      document.getElementById("newCoaCode").value = "";
+      document.getElementById("newCoaName").value = "";
+      saveLocalState();
+      renderAll();
+      await fbRequest("/meta/coa", "PUT", state.coa).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
+    }
+
+    async function editCoaAccount(codeValue, nameValue) {
+      if (session.role !== "admin") return;
+      const idx = (state.coa || []).findIndex(c => c.code === codeValue && c.name === nameValue);
+      if (idx === -1) return;
+      const item = state.coa[idx];
+      const code = prompt("مین / سب / آئٹم کوڈ:", item.code);
+      if (code === null || !code.trim()) return;
+      const name = prompt("تفصیل / نام:", item.name);
+      if (name === null || !name.trim()) return;
+      state.coa[idx] = Object.assign({}, item, { code: code.trim(), name: name.trim() });
+      saveLocalState();
+      renderAll();
+      await fbRequest("/meta/coa", "PUT", state.coa).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
+    }
+
+    async function deleteCoaAccount(codeValue, nameValue) {
+      if (session.role !== "admin") return;
+      const idx = (state.coa || []).findIndex(c => c.code === codeValue && c.name === nameValue);
+      if (idx === -1) return;
+      if (!confirm("کیا آپ اس کوڈ کو حذف کرنا چاہتے ہیں؟")) return;
+      state.coa.splice(idx, 1);
+      saveLocalState();
+      renderAll();
+      await fbRequest("/meta/coa", "PUT", state.coa).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
+    }
+
+    function renderCoaTable() {
+      const isAdmin = session.role === "admin";
+      document.getElementById("coaAdminForm").style.display = isAdmin ? "block" : "none";
+      const totalAll = (state.coa || []).length;
+      const list = getFilteredCoa();
+
+      const summaryEl = document.getElementById("coaFilterSummary");
+      if (summaryEl) {
+        summaryEl.textContent = `دکھائے گئے ریکارڈز: ${list.length} از کل ${totalAll} کوڈز`;
+      }
+
+      document.getElementById("coaTableWrap").innerHTML = `<table>
+        <thead><tr><th>#</th><th>کوڈ</th><th>تفصیل / نام</th><th>زمرہ</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
+        <tbody>
+          ${list.map((c, idx) => {
+            const safeCode = String(c.code || "").replace(/'/g, "\\'");
+            const safeName = String(c.name || "").replace(/'/g, "\\'");
+            return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${c.code}</strong></td>
+              <td>${c.name}</td>
+              <td>${c.type}</td>
+              ${isAdmin ? `<td>
+                <button class="btn btn-outline" onclick="editCoaAccount('${safeCode}', '${safeName}')">✏️ ترمیم</button>
+                <button class="btn btn-danger" onclick="deleteCoaAccount('${safeCode}', '${safeName}')">🗑️ حذف</button>
+              </td>` : ""}
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>`;
+    }
+
+    function viewCoaPdfReport() {
+      const list = getFilteredCoa();
+      const win = window.open("", "_blank");
+      if (!win) {
+        alert("براہ کرم پاپ اپ (Pop-up) کی اجازت دیں تاکہ PDF رپورٹ کھل سکے۔");
+        return;
+      }
+      const rowsHtml = list.map((c, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td><strong>${c.code}</strong></td>
+          <td>${c.name}</td>
+          <td style="text-transform:capitalize;">${c.type}</td>
+        </tr>
+      `).join("");
+
+      win.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chart of Accounts (COA) Report - Muhammad Abbas Talib</title>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; margin: 20px; color: #0f172a; font-size: 14px; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0b6e4f; padding-bottom: 8px; margin-bottom: 14px; }
+    h1 { margin: 0; font-size: 18px; color: #0b6e4f; }
+    .meta { font-size: 14px; color: #475569; margin-top: 3px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    th { background: #0b6e4f; color: #fff; }
+    tr:nth-child(even) { background: #f8fafc; }
+    .print-btn { background: #0b6e4f; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    @media print { .print-btn { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <div>
+      <h1>Chart of Accounts (COA) — View Report</h1>
+      <div class="meta">Account Holder: Muhammad Abbas Talib | Showing Codes: ${list.length} | Generated: ${new Date().toLocaleDateString()}</div>
+    </div>
+    <button class="print-btn" onclick="window.print()">🖨️ Save as PDF / Print</button>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:55px; text-align:center;">#</th>
+        <th style="width:160px;">Account Code</th>
+        <th>Account Description / Name</th>
+        <th style="width:120px;">Category</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+</body>
+</html>`);
+      win.document.close();
+    }
+
+    function exportCoaExcel() {
+      const list = getFilteredCoa();
+      const tableRows = list.map((c, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td style="mso-number-format:'\\@';">${c.code}</td>
+          <td>${c.name}</td>
+          <td>${c.type}</td>
+        </tr>
+      `).join("");
+
+      const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="UTF-8"></head>
+<body>
+  <table border="1">
+    <thead>
+      <tr style="background:#0b6e4f; color:#ffffff; font-weight:bold;">
+        <th>Sr#</th>
+        <th>Account Code</th>
+        <th>Account Description / Name</th>
+        <th>Category</th>
+      </tr>
+    </thead>
+    <tbody>${tableRows}</tbody>
+  </table>
+</body>
+</html>`;
+
+      const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Chart_of_Accounts_COA.xls";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function editApprovedVoucher(id) {
+      if (session.role !== "admin") return;
+      const vch = state.approvedMap[id];
+      if (!vch) return;
+      const newVendor = prompt("وینڈر / پارٹی کوڈ و نام:", vch.vendorName || "");
+      if (newVendor === null) return;
+      const newEvent = vch.voucherType === "neundra" || vch.neundraEvent
+        ? prompt("ایونٹ کا نام / تقریب:", vch.neundraEvent || "")
+        : (vch.neundraEvent || "");
+      if (newEvent === null) return;
+      const newAmtRaw = prompt("کل رقم (PKR):", vch.amount);
+      if (newAmtRaw === null) return;
+      const newAmt = parseFloat(newAmtRaw);
+      if (!newAmt || newAmt <= 0) {
+        alert("درست رقم درج کریں۔");
+        return;
+      }
+      vch.vendorName = newVendor.trim();
+      vch.neundraEvent = String(newEvent || "").trim();
+      vch.amount = newAmt;
+      state.approvedMap[id] = Object.assign({}, vch, { _localOnly: true });
+      saveLocalState();
+      renderAll();
+      try {
+        await fbRequest(`/approved/${id}`, "PUT", cleanRecord(vch));
+        delete state.approvedMap[id]._localOnly;
+        saveLocalState();
+        setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+      } catch (err) {
+        setSyncStatus("⚠️ سنک خرابی", false, err.message);
+      }
+    }
+
+    async function deleteApprovedVoucher(id) {
+      if (session.role !== "admin") return;
+      if (!confirm("کیا آپ واقعی اس واؤچر کو حذف کرنا چاہتے ہیں؟")) return;
+      delete state.approvedMap[id];
+      saveLocalState();
+      renderAll();
+      try {
+        await fbRequest(`/approved/${id}`, "DELETE");
+        setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+      } catch (err) {
+        setSyncStatus("⚠️ سنک خرابی", false, err.message);
+      }
+    }
+
+    async function saveFirebaseConfig() {
+      if (session.role !== "admin") return;
+      config.fbUrl = cleanFbUrl(document.getElementById("fbUrlInput").value);
+      config.workspace = document.getElementById("fbWorkspaceInput").value.trim() || DEFAULT_WORKSPACE;
+      saveConfigToStorage();
+      await pullFromCloud();
+      alert("✅ Firebase کنفیگ محفوظ اور سنک ہو گئی!");
+    }
+
+    async function addOperator() {
+      if (session.role !== "admin") return;
+      const name = document.getElementById("newOpName").value.trim();
+      const pin = document.getElementById("newOpPin").value.trim();
+      if (!name || !pin) {
+        alert("نام اور PIN درج کریں۔");
+        return;
+      }
+      state.operators.push({ id: "op_" + Date.now(), name, pin });
+      document.getElementById("newOpName").value = "";
+      document.getElementById("newOpPin").value = "";
+      saveLocalState();
+      renderAll();
+      await fbRequest("/meta/operators", "PUT", state.operators).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
+    }
+
+    function openRoleModal() {
+      const sel = document.getElementById("roleUserSelect");
+      const opts = [`<option value="admin">👑 Muhammad Abbas (Admin)</option>`]
+        .concat((state.operators || []).map(op => `<option value="${op.id}">👤 ${op.name} (Operator)</option>`));
+      sel.innerHTML = opts.join("");
+      document.getElementById("rolePinInput").value = "";
+      document.getElementById("roleModal").classList.add("open");
+    }
+
+    function closeRoleModal() {
+      document.getElementById("roleModal").classList.remove("open");
+    }
+
+    function confirmRoleSwitch() {
+      const val = document.getElementById("roleUserSelect").value;
+      const pin = document.getElementById("rolePinInput").value.trim();
+      if (val === "admin") {
+        if (pin !== "1234") {
+          alert("غلط ایڈمن PIN!");
+          return;
+        }
+        session = { role: "admin", id: "admin", name: "Muhammad Abbas (Admin)" };
+      } else {
+        const op = (state.operators || []).find(o => o.id === val);
+        if (!op || op.pin !== pin) {
+          alert("غلط آپریٹر PIN!");
+          return;
+        }
+        session = { role: "operator", id: op.id, name: op.name };
+      }
+      saveSession();
+      closeRoleModal();
+      renderAll();
+      pullFromCloud();
+    }
+
+    function formatPKR(num) {
+      return "PKR " + Number(num || 0).toLocaleString("en-US");
+    }
+
+    function typeLabel(t) {
+      if (t === "income") return "📥 آمدنی (Income)";
+      if (t === "neundra") return "🎁 نیوندرا جات (Neundrajaat)";
+      if (t === "journal") return "📝 جنرل / متفرق (ETC)";
+      return "💸 خرچہ (Expense)";
+    }
+
+    function getSortedApproved() {
+      return Object.values(state.approvedMap || {})
+        .filter(Boolean)
+        .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+    }
+
+    function getSortedPending() {
+      return Object.values(state.pendingMap || {})
+        .filter(item => item && !state.approvedMap[item.id] && !state.deletedPendingIds[item.id])
+        .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+    }
+
+    function renderAll() {
+      const isAdmin = session.role === "admin";
+      document.getElementById("roleBadge").textContent = isAdmin
+        ? `👑 Admin: ${session.name}`
+        : `👤 Operator: ${session.name}`;
+      document.getElementById("operatorNotice").style.display = isAdmin ? "none" : "block";
+      document.getElementById("submitVoucherBtn").textContent = isAdmin
+        ? "💾 مکمل واؤچر محفوظ کریں"
+        : "📤 واؤچر منظوری کے لیے بھیجیں";
+
+      const pendingList = getSortedPending();
+      const approvedList = getSortedApproved();
+      document.getElementById("pendingCountBadge").textContent = pendingList.length;
+
+      let totalIncome = 0;
+      let totalExpense = 0;
+      approvedList.forEach(vch => {
+        const amt = Number(vch.amount || 0);
+        if (vch.voucherType === "income" || vch.voucherType === "neundra") totalIncome += amt;
+        else if (vch.voucherType === "expense") totalExpense += amt;
+      });
+      document.getElementById("sumIncome").textContent = formatPKR(totalIncome);
+      document.getElementById("sumExpense").textContent = formatPKR(totalExpense);
+      document.getElementById("sumBalance").textContent = formatPKR(totalIncome - totalExpense);
+
+      toggleNeundraEventField();
+      populateVendorSelect();
+      populateCombinedCodeSelect();
+      renderDraftLines();
+
+      const qWrap = document.getElementById("queueList");
+      document.getElementById("btnApproveAll").style.display = (isAdmin && pendingList.length > 0) ? "inline-flex" : "none";
+      if (pendingList.length === 0) {
+        qWrap.innerHTML = "<p>کوئی زیرِ منظوری واؤچر موجود نہیں ہے۔</p>";
+      } else {
+        qWrap.innerHTML = `<table>
+          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>وینڈر کوڈ و نام</th><th>ایونٹ</th><th>لائنز / تفصیل</th><th>کل رقم</th><th>عمل</th></tr></thead>
+          <tbody>
+            ${pendingList.map(v => `
+              <tr>
+                <td>${v.voucherNo || v.id}</td>
+                <td>${typeLabel(v.voucherType)}</td>
+                <td>${v.date}</td>
+                <td>${v.vendorName || "-"}</td>
+                <td>${v.neundraEvent ? `<strong>${v.neundraEvent}</strong>` : "-"}</td>
+                <td>${(v.lines || []).map(l => `${l.combinedCode}: ${l.description} (${formatPKR(l.amount)})`).join("<br>")}</td>
+                <td><strong>${formatPKR(v.amount)}</strong></td>
+                <td>
+                  ${isAdmin
+                    ? `<button class="btn btn-primary" ${busyIds.has(v.id) ? "disabled" : ""} onclick="approveEntry('${v.id}')">✅ منظور</button>
+                       <button class="btn btn-danger" ${busyIds.has(v.id) ? "disabled" : ""} onclick="rejectEntry('${v.id}')">✖</button>`
+                    : `<span>⏳ زیرِ منظوری</span>`}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+      }
+
+      renderCoaTable();
+
+      const q = (document.getElementById("ledgerSearch").value || "").toLowerCase();
+      const filtered = approvedList.filter(v => !q || JSON.stringify(v).toLowerCase().includes(q));
+      document.getElementById("ledgerTableWrap").innerHTML = filtered.length === 0
+        ? "<p>کوئی منظور شدہ واؤچر موجود نہیں ہے۔</p>"
+        : `<table>
+          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>وینڈر کوڈ و نام</th><th>ایونٹ</th><th>تفصیلی لائنز</th><th>کل رقم</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
+          <tbody>
+            ${filtered.map(v => `
+              <tr>
+                <td><strong>${v.voucherNo || v.id}</strong></td>
+                <td>${typeLabel(v.voucherType)}</td>
+                <td>${v.date}</td>
+                <td>${v.vendorName || "-"}</td>
+                <td>${v.neundraEvent ? `<strong>${v.neundraEvent}</strong>` : "-"}</td>
+                <td>${(v.lines || []).map(l => {
+                  const det = [l.qty ? "Qty:" + l.qty : "", l.uom, l.rate ? "Rate:" + l.rate : "", l.remarks ? "Rem:" + l.remarks : ""].filter(Boolean).join(" | ");
+                  return `• <strong>${l.combinedCode}</strong> — ${l.description} (${formatPKR(l.amount)})${det ? " [" + det + "]" : ""}`;
+                }).join("<br>")}</td>
+                <td><strong>${formatPKR(v.amount)}</strong></td>
+                ${isAdmin ? `<td>
+                  <button class="btn btn-outline" onclick="editApprovedVoucher('${v.id}')">✏️ ترمیم</button>
+                  <button class="btn btn-danger" onclick="deleteApprovedVoucher('${v.id}')">🗑️ حذف</button>
+                </td>` : ""}
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+
+      const f1Count = draftLines.length;
+      const f2Count = pendingList.length;
+      const f3Count = (state.coa || []).length;
+      const f4Count = approvedList.length;
+      const f5Count = f1Count + f2Count + f3Count + f4Count;
+      const f6Count = (state.operators || []).length;
+
+      document.getElementById("countFolder1").textContent = f1Count;
+      document.getElementById("pendingCountBadge").textContent = f2Count;
+      document.getElementById("countFolder3").textContent = f3Count;
+      document.getElementById("countFolder4").textContent = f4Count;
+      document.getElementById("countFolder5").textContent = f5Count;
+      document.getElementById("countFolder6").textContent = f6Count;
+
+      const folderStats = [
+        { name: "1. واؤچر انٹری (لائنز)", count: f1Count, color: "#0284c7" },
+        { name: "2. منظوری قطار (Pending)", count: f2Count, color: "#dc2626" },
+        { name: "3. چارٹ آف اکاؤنٹس (COA)", count: f3Count, color: "#059669" },
+        { name: "4. منظور شدہ کھاتہ", count: f4Count, color: "#1d4ed8" },
+        { name: "5. رپورٹس / کل ریکارڈز", count: f5Count, color: "#7c3aed" },
+        { name: "6. ایڈمن و یوزرز", count: f6Count, color: "#475569" }
+      ];
+      const maxCount = Math.max(1, ...folderStats.map(x => x.count));
+      const maxMoney = Math.max(1, totalIncome, totalExpense, Math.abs(totalIncome - totalExpense));
+
+      document.getElementById("reportSummaryWrap").innerHTML = `
+        <p><strong>کل منظور شدہ واؤچرز:</strong> ${approvedList.length}</p>
+        <p><strong>کل آمدنی / وصولی:</strong> ${formatPKR(totalIncome)}</p>
+        <p><strong>کل اخراجات:</strong> ${formatPKR(totalExpense)}</p>
+        <p><strong>خالص بیلنس:</strong> ${formatPKR(totalIncome - totalExpense)}</p>
+
+        <div class="graph-box">
+          <h3>📈 تمام 6 فولڈرز کے ریکارڈز کی تعداد کا گراف</h3>
+          ${folderStats.map(fs => {
+            const pct = Math.round((fs.count / maxCount) * 100);
+            return `<div class="bar-row">
+              <span>${fs.name}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${fs.color};"></div></div>
+              <span style="text-align:left;">${fs.count}</span>
+            </div>`;
+          }).join("")}
+        </div>
+
+        <div class="graph-box">
+          <h3>📊 آمدنی، اخراجات اور بیلنس کا گراف</h3>
+          <div class="bar-row">
+            <span>📥 کل آمدنی</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((totalIncome / maxMoney) * 100)}%; background:#1d4ed8;"></div></div>
+            <span style="text-align:left;">${formatPKR(totalIncome)}</span>
+          </div>
+          <div class="bar-row">
+            <span>💸 کل اخراجات</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((totalExpense / maxMoney) * 100)}%; background:#be123c;"></div></div>
+            <span style="text-align:left;">${formatPKR(totalExpense)}</span>
+          </div>
+          <div class="bar-row">
+            <span>💰 موجودہ بیلنس</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((Math.max(0, totalIncome - totalExpense) / maxMoney) * 100)}%; background:#047857;"></div></div>
+            <span style="text-align:left;">${formatPKR(totalIncome - totalExpense)}</span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("settingsLockedMsg").style.display = isAdmin ? "none" : "block";
+      document.getElementById("settingsAdminArea").style.display = isAdmin ? "block" : "none";
+      document.getElementById("fbUrlInput").value = config.fbUrl;
+      document.getElementById("fbWorkspaceInput").value = config.workspace;
+      document.getElementById("operatorsList").innerHTML = (state.operators || [])
+        .map(o => `<div>• <strong>${o.name}</strong> (PIN: ${o.pin})</div>`).join("");
+    }
+
+    document.getElementById("vVoucherNo").value = nextVoucherNumber();
+    document.getElementById("vDate").value = new Date().toISOString().slice(0, 10);
     renderAll();
-    syncFromFirebase(true);
-  });
-</script>
+    onCombinedCodeChange();
+
+    pullFromCloud();
+    setInterval(() => pullFromCloud(), 4000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) pullFromCloud();
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
 </body>
 </html>
