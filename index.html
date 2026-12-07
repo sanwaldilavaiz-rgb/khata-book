@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -31,11 +31,13 @@
       background: var(--bg);
       color: var(--text);
       font-size: 14px;
-      line-height: 1.6;
+      line-height: 1.45;
+      direction: ltr;
+      text-align: left;
     }
-    h1, h2, h3, .folder-item .f-head, label {
-      font-family: var(--font-urdu);
-      line-height: 1.75;
+    h1, h2, h3, .folder-item .f-head, label, th, td, input, select, button {
+      font-size: 14px;
+      line-height: 1.45;
     }
 
     header {
@@ -82,10 +84,10 @@
       min-height: calc(100vh - 64px);
     }
     .folder-rail {
-      width: var(--sidebar-w);
-      min-width: var(--sidebar-w);
+      width: 245px;
+      min-width: 245px;
       background: #ffffff;
-      border-left: 2px solid #94a3b8;
+      border-right: 2px solid #94a3b8;
       padding: 8px;
       display: flex;
       flex-direction: column;
@@ -101,7 +103,7 @@
     }
     .folder-item {
       width: 100%;
-      text-align: right;
+      text-align: left;
       background: #f8fafc;
       border: 1.5px solid var(--border);
       border-radius: 9px;
@@ -167,7 +169,7 @@
       padding: 16px;
       border: 1px solid var(--border);
       box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-      max-width: 920px;
+      max-width: 100%;
     }
     .panel.active { display: block; }
     .panel h2 { font-size: 15px; margin-top: 0; }
@@ -254,7 +256,7 @@
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
-    th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: right; vertical-align: top; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
     th { background: #f1f5f9; font-weight: 800; font-size: 14px; }
 
     .graph-box {
@@ -417,105 +419,105 @@
 
       <!-- FOLDER 1: TOP-TO-BOTTOM VERTICAL MULTI-LINE VOUCHER ENTRY -->
       <section class="panel active" id="panel-voucher">
-        <h2>🧾 واؤچر انٹری (Voucher Entry — اوپر سے نیچے)</h2>
+        <h2>Voucher Entry (Top to Bottom)</h2>
         <div id="operatorNotice" class="alert" style="display:none;">
-          آپ تھرڈ پارٹی آپریٹر کے طور پر لاگ اِن ہیں۔ واؤچر مکمل کر کے جمع کرائیں گے تو وہ <strong>منظوری قطار</strong> میں جائے گا اور ایڈمن کے منظور کرتے ہی خود بخود اپڈیٹ ہو جائے گا۔
+          Logged in as Third-Party Operator. Submitted vouchers go to the <strong>Approval Queue</strong> and update automatically upon Admin approval.
         </div>
         <div id="voucherValidationBanner" class="alert alert-error no-print" style="display:none;"></div>
 
         <div class="vertical-flow">
           <div class="voucher-header-box">
             <div class="form-group">
-              <label>1. واؤچر نمبر (Voucher No.)</label>
-              <input type="text" id="vVoucherNo" readonly />
+              <label>1. Voucher No.</label>
+              <input type="text" id="vVoucherNo" class="field-short" readonly />
             </div>
 
             <div class="form-group">
-              <label>2. واؤچر تاریخ (Voucher Date)</label>
+              <label>2. Voucher Date</label>
               <input type="date" id="vDate" />
             </div>
 
             <div class="form-group">
-              <label>3. وینڈر / پارٹی کوڈ و نام (Vendor Name & Code - لازمی) *</label>
-              <select id="vVendor" onchange="onVendorCodeChange()"></select>
-              <input type="text" id="vVendorSearch" class="mini-search" placeholder="🔍 نام یا کوڈ سے تلاش کریں (By Name & By Code — مثلاً 20-02-01 یا Sahjowal)..." oninput="populateVendorSelect()" />
+              <label>3. Vendor Name & Code (Required) *</label>
+              <input type="text" id="vVendorSearch" class="mini-search field-med" placeholder="Search by Name or Code (e.g. 20-02-01 or Sahjowal)..." oninput="populateVendorSelect()" />
+              <select id="vVendor" class="field-med" onchange="onVendorCodeChange()"></select>
             </div>
 
             <div id="neundraEventWrap" class="neundra-event-box" style="display:none;">
               <div class="form-group" style="margin-bottom:0;">
-                <label>4. ایونٹ کا نام / تقریب (Event Name — لازمی *) *</label>
-                <input type="text" id="vNeundraEvent" list="neundraEventOptions" oninput="onNeundraEventChange()" placeholder="ایونٹ منتخب کریں یا لکھیں (لازمی — مثلاً Ayesha Birthday, Wedding Sadia Abbas)..." />
+                <label>4. Event Name (Required) *</label>
+                <input type="text" id="vNeundraEvent" class="field-med" list="neundraEventOptions" oninput="onNeundraEventChange()" placeholder="Select or type Event (e.g. Ayesha Birthday, Wedding Sadia Abbas)..." />
                 <datalist id="neundraEventOptions"></datalist>
               </div>
             </div>
 
             <div class="form-group">
-              <label>5. آمدنی / خرچہ / واؤچر قسم (Income / Expense / Voucher Type)</label>
-              <select id="vType" onchange="onVoucherTypeChange()">
-                <option value="neundra">نیوندرا جات (Neundrajaat)</option>
-                <option value="expense">خرچہ (Expense)</option>
-                <option value="income">آمدنی (Income)</option>
-                <option value="journal">جنرل / متفرق (Journal / ETC)</option>
+              <label>5. Voucher Type</label>
+              <select id="vType" class="field-short" onchange="onVoucherTypeChange()">
+                <option value="neundra">Neundrajaat</option>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+                <option value="journal">Journal / ETC</option>
               </select>
             </div>
           </div>
 
           <div class="line-entry-box">
             <div style="font-weight:800; color:#065f46;">
-6. واؤچر لائن آئٹمز / کمبو (Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other — نام اور کوڈ سے سرچ کریں)
+              6. Voucher Line Combo (Required * — Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other)
             </div>
 
             <div class="form-group">
-              <label>آئٹم / کوڈ منتخب کریں (Combo — By Name & By Code)</label>
-              <select id="lineCombinedCode" onchange="onCombinedCodeChange()"></select>
-              <input type="text" id="lineCoaSearch" class="mini-search" placeholder="🔍 نام یا کوڈ سے تلاش کریں (By Name & By Code — مثلاً Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other یا Code)..." oninput="populateCombinedCodeSelect()" />
+              <label>Combo Item (Required — Name Only) *</label>
+              <input type="text" id="lineCoaSearch" class="mini-search field-med" placeholder="Search item name (Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other)..." oninput="populateCombinedCodeSelect()" />
+              <select id="lineCombinedCode" class="field-med" onchange="onCombinedCodeChange()"></select>
             </div>
 
             <div class="form-group">
-              <label>رقم / اماؤنٹ (Amount PKR) *</label>
+              <label>Amount (PKR) *</label>
               <input type="number" id="lineAmount" placeholder="0" step="any" min="0" />
             </div>
 
             <div class="form-group">
-              <label>تفصیل / آئٹم یا گفٹ کی تفصیل (Description / Item or Gift Detail)</label>
-              <input type="text" id="lineDescription" placeholder="تفصیل یا گفٹ / آئٹم کی تفصیل لکھیں" />
+              <label>Description / Item or Gift Detail</label>
+              <input type="text" id="lineDescription" class="field-med" placeholder="Enter item or gift detail" />
             </div>
 
             <div class="line-detail-stack">
               <div class="form-group">
-                <label>مقدار / Qty</label>
+                <label>Qty</label>
                 <input type="number" id="lineQty" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" />
               </div>
               <div class="form-group">
-                <label>یونٹ / UOM</label>
-                <input type="text" id="lineUom" placeholder="مثلاً KG, Meter, Bag, Nos, Box" />
+                <label>UOM</label>
+                <input type="text" id="lineUom" class="field-short" placeholder="KG, Meter, Bag, Nos, Box" />
               </div>
               <div class="form-group">
-                <label>ریٹ / Rate</label>
+                <label>Rate</label>
                 <input type="number" id="lineRate" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" />
               </div>
               <div class="form-group">
-                <label>ریمارکس (Remarks)</label>
-                <input type="text" id="lineRemarks" placeholder="ریمارکس / نوٹ" />
+                <label>Remarks</label>
+                <input type="text" id="lineRemarks" class="field-med" placeholder="Remarks / Note" />
               </div>
             </div>
 
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <button type="button" class="btn btn-blue" onclick="addLineToVoucher()">➕ لائن واؤچر میں شامل کریں</button>
-              <button type="button" class="btn btn-outline" onclick="clearLineInputs()">↺ لائن خانے صاف کریں</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-blue" onclick="addLineToVoucher()">+ Add Line to Voucher</button>
+              <button type="button" class="btn btn-outline" onclick="clearLineInputs()">Clear Line</button>
             </div>
           </div>
 
           <div>
-            <h3>موجودہ واؤچر کی لائنیں (<span id="draftLineCount">0</span>) — کل رقم: <span id="draftTotalAmount">PKR 0</span></h3>
+            <h3>Current Voucher Lines (<span id="draftLineCount">0</span>) — Total: <span id="draftTotalAmount">PKR 0</span></h3>
             <div id="draftLinesWrap"></div>
           </div>
 
-          <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" style="padding:10px 16px;" id="submitVoucherBtn" onclick="submitCompleteVoucher()">
-              💾 مکمل واؤچر محفوظ کریں
+              Save Complete Voucher
             </button>
-            <button type="button" class="btn btn-outline" onclick="clearDraftVoucher()">🗑️ نیا واؤچر شروع کریں</button>
+            <button type="button" class="btn btn-outline" onclick="clearDraftVoucher()">New Voucher</button>
           </div>
         </div>
       </section>
@@ -675,16 +677,16 @@
     const DEFAULT_WORKSPACE = "abbas_khata_main";
 
     const NEUNDRA_COMBO_ITEMS = [
-      { code: "03-01-01", name: "1 - Salami", type: "neundra", defaultDesc: "Salami" },
-      { code: "03-01-02", name: "2 - Neudra", type: "neundra", defaultDesc: "Neudra" },
-      { code: "03-01-03", name: "3 - Mala", type: "neundra", defaultDesc: "Mala" },
-      { code: "03-01-04", name: "4 - Gana", type: "neundra", defaultDesc: "Gana" },
-      { code: "03-01-05", name: "5 - Sahra", type: "neundra", defaultDesc: "Sahra" },
-      { code: "03-01-06", name: "6 - Mehndi", type: "neundra", defaultDesc: "Mehndi" },
-      { code: "03-01-07", name: "7 - Cheene", type: "neundra", defaultDesc: "Cheene (Qty, UOM, Remarks)" },
-      { code: "03-01-08", name: "8 - Dresses", type: "neundra", defaultDesc: "Dresses (Qty, UOM, Remarks)" },
-      { code: "03-01-09", name: "9 - Gift", type: "neundra", defaultDesc: "Gift Detail & Remarks" },
-      { code: "03-01-10", name: "10 - Other", type: "neundra", defaultDesc: "Other Items Detail & Remarks" }
+      { code: "03-01-01", name: "Salami", type: "neundra", defaultDesc: "Salami" },
+      { code: "03-01-02", name: "Neudra", type: "neundra", defaultDesc: "Neudra" },
+      { code: "03-01-03", name: "Mala", type: "neundra", defaultDesc: "Mala" },
+      { code: "03-01-04", name: "Gana", type: "neundra", defaultDesc: "Gana" },
+      { code: "03-01-05", name: "Sahra", type: "neundra", defaultDesc: "Sahra" },
+      { code: "03-01-06", name: "Mehndi", type: "neundra", defaultDesc: "Mehndi" },
+      { code: "03-01-07", name: "Cheene", type: "neundra", defaultDesc: "Cheene" },
+      { code: "03-01-08", name: "Dresses", type: "neundra", defaultDesc: "Dresses" },
+      { code: "03-01-09", name: "Gift", type: "neundra", defaultDesc: "Gift" },
+      { code: "03-01-10", name: "Other", type: "neundra", defaultDesc: "Other" }
     ];
 
     const DEFAULT_COA = [
@@ -1329,54 +1331,48 @@
     }
 
     function populateCombinedCodeSelect() {
-      const vType = document.getElementById("vType").value;
       const sel = document.getElementById("lineCombinedCode");
+      if (!sel) return;
       const prevVal = sel.value;
       const q = (document.getElementById("lineCoaSearch")?.value || "").trim().toLowerCase();
 
-      let baseList = (state.coa || []).filter(c => c.code && !c.code.startsWith("20"));
-      if (vType === "neundra") {
-        const comboCodes = new Set(NEUNDRA_COMBO_ITEMS.map(x => x.code));
-        const comboFirst = NEUNDRA_COMBO_ITEMS.slice();
-        const restNeundra = baseList.filter(c => !comboCodes.has(c.code) && c.type === "neundra");
-        const others = baseList.filter(c => !comboCodes.has(c.code) && c.type !== "neundra");
-        baseList = [...comboFirst, ...restNeundra, ...others];
-      } else {
-        const matching = baseList.filter(c => c.type === vType);
-        const others = baseList.filter(c => c.type !== vType);
-        baseList = [...matching, ...others];
-      }
+      // Always keep Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other available in the combo
+      const comboCodes = new Set(NEUNDRA_COMBO_ITEMS.map(x => x.code));
+      const extraCoa = (state.coa || []).filter(c => c.code && !c.code.startsWith("20") && !comboCodes.has(c.code));
+      let fullList = [...NEUNDRA_COMBO_ITEMS, ...extraCoa];
 
       if (q) {
-        baseList = baseList.filter(c =>
-          String(c.code || "").toLowerCase().includes(q) || String(c.name || "").toLowerCase().includes(q)
+        fullList = fullList.filter(c =>
+          String(c.name || "").toLowerCase().includes(q) || String(c.code || "").toLowerCase().includes(q)
         );
       }
 
-      if (baseList.length === 0) {
-        sel.innerHTML = `<option value="">-- کوئی کوڈ یا نام نہیں ملا --</option>`;
+      if (fullList.length === 0) {
+        sel.innerHTML = `<option value="">-- Select Combo Item --</option>`;
         return;
       }
 
-      sel.innerHTML = baseList.map(c =>
-        `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}">${c.code} — ${c.name}</option>`
-      ).join("");
+      sel.innerHTML = `<option value="">-- Select Combo Item (Required) --</option>` +
+        fullList.map(c =>
+          `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}">${c.name}</option>`
+        ).join("");
 
-      if (prevVal && baseList.some(c => c.code === prevVal)) {
+      if (prevVal && fullList.some(c => c.code === prevVal)) {
         sel.value = prevVal;
-      } else if (q) {
-        sel.selectedIndex = 0;
-        document.getElementById("lineDescription").value = baseList[0].name || "";
+      } else if (q && fullList.length > 0) {
+        sel.value = fullList[0].code;
+        onCombinedCodeChange();
       }
     }
 
     function onCombinedCodeChange() {
       const sel = document.getElementById("lineCombinedCode");
+      if (!sel) return;
       const opt = sel.options[sel.selectedIndex];
       const descInput = document.getElementById("lineDescription");
-      if (opt && opt.value) {
-        const comboMatch = NEUNDRA_COMBO_ITEMS.find(x => x.code === opt.value);
-        descInput.value = comboMatch ? comboMatch.defaultDesc : (opt.dataset.name || "");
+      if (opt && opt.value && descInput) {
+        sel.classList.remove("field-invalid");
+        descInput.value = opt.dataset.name || "";
       }
     }
 
@@ -1412,17 +1408,20 @@
       const remarks = document.getElementById("lineRemarks").value.trim();
 
       if (!combinedCode) {
-        alert("براہ کرم کوڈ منتخب کریں۔");
+        sel.classList.add("field-invalid");
+        sel.focus();
+        alert("Combo item selection is required (Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other).");
         return;
       }
       if (!amount || amount <= 0) {
-        alert("براہ کرم درست رقم درج کریں (یا Qty اور Rate لکھیں)۔");
+        alert("Please enter a valid Amount (or Qty and Rate).");
         return;
       }
 
       draftLines.push({
         lineNo: draftLines.length + 1,
         combinedCode,
+        itemName: coaName,
         description,
         uom,
         qty,
@@ -1488,8 +1487,8 @@
           ${draftLines.map((l, idx) => `
             <tr>
               <td>${l.lineNo}</td>
-              <td><strong>${l.combinedCode}</strong></td>
-              <td>${l.description}</td>
+              <td><strong>${l.itemName || l.combinedCode}</strong></td>
+              <td class="wrap-col">${l.description}</td>
               <td>${l.qty || "-"}</td>
               <td>${l.uom || "-"}</td>
               <td>${l.rate ? formatPKR(l.rate) : "-"}</td>
