@@ -522,14 +522,53 @@
     const DEFAULT_WORKSPACE = "abbas_khata_main";
 
     const DEFAULT_COA = [
+      // Main Heads (01-00-00-000 to 04-00-00-000)
+      { code: "01-00-00-000", name: "Income", type: "income" },
+      { code: "02-00-00-000", name: "Expenses", type: "expense" },
+      { code: "03-00-00-000", name: "Neundrajaat", type: "neundra" },
+      { code: "04-00-00-000", name: "Construction Project", type: "journal" },
+
+      // Sub Heads
+      { code: "01-01", name: "Regular monthly salary", type: "income" },
+      { code: "01-02", name: "Allowances", type: "income" },
+      { code: "01-03", name: "incentives and overtime", type: "income" },
+      { code: "01-04", name: "Business", type: "income" },
+      { code: "01-05", name: "Loan", type: "income" },
+      { code: "01-06", name: "Commission", type: "income" },
+      { code: "01-07", name: "Rental Income", type: "income" },
+
+      // SubHead Detail
+      { code: "01-01-01", name: "Salary", type: "income" },
+      { code: "01-02-01", name: "Allownce", type: "income" },
+      { code: "01-03-01", name: "Subsidy", type: "income" },
+      { code: "01-04-01", name: "Nursery", type: "income" },
+      { code: "01-05-01", name: "Loan Teakin", type: "income" },
+      { code: "01-06-01", name: "Commission", type: "income" },
+      { code: "01-07-01", name: "Rental", type: "income" },
+
+      // Description
+      { code: "01-01-01-001", name: "Muhammad Abbas Talib", type: "income" },
+      { code: "01-01-01-002", name: "Sadia Abbas", type: "income" },
+      { code: "01-01-01-003", name: "Nazia Abbas", type: "income" },
+      { code: "01-01-01-004", name: "Samra Abbas", type: "income" },
+      { code: "01-01-01-005", name: "Muhammad Aun Usman", type: "income" },
+      { code: "01-01-02-001", name: "Anvail Bounce", type: "income" },
+      { code: "01-01-03-001", name: "Food Subsidy", type: "income" },
+      { code: "01-01-03-002", name: "Petrol Subsidy", type: "income" },
+      { code: "01-01-04-001", name: "Nursery", type: "income" },
+      { code: "01-01-05-001", name: "Muhammad Yasin", type: "income" },
+      { code: "01-01-05-002", name: "Pro. Zahid Mamood", type: "income" },
+      { code: "01-01-05-003", name: "Mirza Zain", type: "income" },
+      { code: "01-01-06-001", name: "Waqaas Mangaut", type: "income" },
+      { code: "01-01-06-002", name: "Haji Qamar Nawaz", type: "income" },
+      { code: "01-01-06-003", name: "Muhammad Riaz", type: "income" },
+      { code: "01-01-06-004", name: "Mubashir Brothers", type: "income" },
+      { code: "01-01-06-005", name: "Tasweeb Ahsan", type: "income" },
+      { code: "01-01-07-001", name: "Reant Sanwal House", type: "income" },
+
+      // Cash / Bank accounts for quick selection
       { code: "01-04-0001", name: "نقد کیش (Cash in Hand)", type: "cash" },
-      { code: "01-04-0002", name: "بینک اکاؤنٹ (Bank Account)", type: "cash" },
-      { code: "02-01-0001", name: "بجلی بل (WAPDA/LESCO)", type: "expense" },
-      { code: "02-01-0002", name: "راشن و کچن سامان", type: "expense" },
-      { code: "02-02-0001", name: "مواد / سٹور آئٹم (Material / Item)", type: "expense" },
-      { code: "03-01-0001", name: "آمدنی / وصولی (Income)", type: "income" },
-      { code: "04-01-0001", name: "نیوندرا (Neundra)", type: "neundra" },
-      { code: "05-01-0001", name: "متفرق ایڈجسٹمنٹ (General / ETC)", type: "journal" }
+      { code: "01-04-0002", name: "بینک اکاؤنٹ (Bank Account)", type: "cash" }
     ];
 
     const DEFAULT_OPERATORS = [
@@ -538,6 +577,8 @@
     ];
 
     let state = loadLocalState();
+    state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
+    saveLocalState();
     let config = loadConfig();
     let session = loadSession();
     let draftLines = [];
@@ -652,6 +693,7 @@
         if (!remote) {
           await fbRequest("/meta", "PUT", {
             coa: state.coa,
+            coaVersion: 2,
             operators: state.operators,
             initializedAt: Date.now()
           });
@@ -660,7 +702,13 @@
         }
 
         if (remote.meta) {
-          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length) state.coa = remote.meta.coa;
+          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && remote.meta.coaVersion === 2) {
+            state.coa = remote.meta.coa;
+          } else {
+            state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
+            fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
+            fbRequest("/meta/coaVersion", "PUT", 2).catch(() => {});
+          }
           if (Array.isArray(remote.meta.operators) && remote.meta.operators.length) state.operators = remote.meta.operators;
         }
 
