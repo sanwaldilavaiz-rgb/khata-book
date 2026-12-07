@@ -813,6 +813,7 @@
       { code: "02-12", name: "Loan", type: "expense" },
       { code: "02-12-01", name: "Business", type: "expense" },
       { code: "02-12-01-001", name: "Peer Asif Raza", type: "expense" },
+      { code: "20-12-01-095", name: "Peer Asif Raza", type: "neundra" },
 
       // 02 Expenses SubHead Detail / Items
       { code: "02-01-01", name: "Electric", type: "expense" },
@@ -1091,9 +1092,9 @@
     }
 
     let state = loadLocalState();
-    if (!state.coaVersion || Number(state.coaVersion) < 12) {
+    if (!state.coaVersion || Number(state.coaVersion) < 14) {
       state.coa = mergeDefaultCoa(state.coa);
-      state.coaVersion = 12;
+      state.coaVersion = 14;
       saveLocalState();
     }
     let config = loadConfig();
@@ -1348,7 +1349,7 @@
         if (!remote) {
           await fbRequest("/meta", "PUT", {
             coa: state.coa,
-            coaVersion: 12,
+            coaVersion: 14,
             operators: state.operators,
             initializedAt: Date.now()
           });
@@ -1357,14 +1358,14 @@
         }
 
         if (remote.meta && !isSavingCoa) {
-          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && Number(remote.meta.coaVersion || 0) >= 12) {
+          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && Number(remote.meta.coaVersion || 0) >= 14) {
             state.coa = remote.meta.coa;
             state.coaVersion = Number(remote.meta.coaVersion);
           } else {
             state.coa = mergeDefaultCoa(remote.meta.coa);
-            state.coaVersion = 12;
+            state.coaVersion = 14;
             fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
-            fbRequest("/meta/coaVersion", "PUT", 12).catch(() => {});
+            fbRequest("/meta/coaVersion", "PUT", 14).catch(() => {});
           }
           if (Array.isArray(remote.meta.operators) && remote.meta.operators.length) state.operators = remote.meta.operators;
         }
@@ -1485,9 +1486,11 @@
       const q = (document.getElementById("vVendorSearch")?.value || "").trim().toLowerCase();
 
       const vendors = (state.coa || []).filter(c => {
-        if (!c.code || !c.code.startsWith("20-")) return false;
+        const codeStr = String(c.code || "").trim();
+        const isVendorAccount = codeStr.startsWith("20-") || codeStr === "02-12-01-001";
+        if (!isVendorAccount) return false;
         if (!q) return true;
-        return c.code.toLowerCase().includes(q) || String(c.name || "").toLowerCase().includes(q);
+        return codeStr.toLowerCase().includes(q) || String(c.name || "").toLowerCase().includes(q);
       });
 
       sel.innerHTML = `<option value="">-- وینڈر / پارٹی کوڈ و نام منتخب کریں (لازمی) --</option>` +
@@ -2067,7 +2070,7 @@
       }
 
       state.coa.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
-      state.coaVersion = 12;
+      state.coaVersion = 14;
 
       document.getElementById("newCoaName").value = "";
       if (document.getElementById("newCoaSubHeadCustom")) document.getElementById("newCoaSubHeadCustom").value = "";
@@ -2079,7 +2082,7 @@
       isSavingCoa = true;
       try {
         await fbRequest("/meta/coa", "PUT", state.coa);
-        await fbRequest("/meta/coaVersion", "PUT", 12);
+        await fbRequest("/meta/coaVersion", "PUT", 14);
         setSyncStatus("☁️ Firebase Auto-Synced", true, "");
       } catch (err) {
         setSyncStatus("⚠️ سنک خرابی", false, err.message);
@@ -2150,7 +2153,7 @@
       state.coa.splice(idx, 1);
       saveLocalState();
       renderAll();
-      isSavingCoa = true; try { await fbRequest("/meta/coa", "PUT", state.coa); await fbRequest("/meta/coaVersion", "PUT", 12); } catch(err) { setSyncStatus("⚠️ سنک خرابی", false, err.message); } finally { isSavingCoa = false; }
+      isSavingCoa = true; try { await fbRequest("/meta/coa", "PUT", state.coa); await fbRequest("/meta/coaVersion", "PUT", 14); } catch(err) { setSyncStatus("⚠️ سنک خرابی", false, err.message); } finally { isSavingCoa = false; }
     }
 
     function renderCoaTable() {
