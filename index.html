@@ -174,7 +174,7 @@
 
     .voucher-header-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 1fr 1fr 1.6fr;
       gap: 8px;
       background: #f8fafc;
       border: 1.5px solid var(--border);
@@ -214,6 +214,10 @@
       border-radius: 7px;
       font-size: 0.8rem;
       background: #fff;
+    }
+    .field-invalid {
+      border-color: #dc2626 !important;
+      background: #fef2f2 !important;
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.76rem; margin-top: 6px; }
@@ -387,6 +391,7 @@
         <div id="operatorNotice" class="alert" style="display:none;">
           آپ تھرڈ پارٹی آپریٹر کے طور پر لاگ اِن ہیں۔ واؤچر مکمل کر کے جمع کرائیں گے تو وہ <strong>منظوری قطار</strong> میں جائے گا اور ایڈمن کے منظور کرتے ہی خود بخود اپڈیٹ ہو جائے گا۔
         </div>
+        <div id="voucherValidationBanner" class="alert alert-error no-print" style="display:none;"></div>
 
         <div class="voucher-header-grid">
           <div class="form-group">
@@ -403,8 +408,8 @@
             <input type="date" id="vDate" />
           </div>
           <div class="form-group">
-            <label>3. وینڈر / پارٹی کا نام (Vendor Name - If Required)</label>
-            <input type="text" id="vVendor" placeholder="نام لکھیں (اختیاری / ضرورت کے مطابق)" />
+            <label>3. وینڈر / پارٹی کوڈ و نام (Vendor Code - لازمی) *</label>
+            <select id="vVendor" onchange="onVendorCodeChange()"></select>
           </div>
         </div>
 
@@ -487,7 +492,7 @@
           <div class="voucher-header-grid">
             <div class="form-group">
               <label>مین ہیڈ - سب ہیڈ - آئٹم کوڈ</label>
-              <input type="text" id="newCoaCode" placeholder="02-12-01" />
+              <input type="text" id="newCoaCode" placeholder="02-12-01 یا 20-01-01-001" />
             </div>
             <div class="form-group">
               <label>تفصیل / کھاتے کا نام</label>
@@ -513,7 +518,7 @@
       <section class="panel" id="panel-ledger">
         <h2 style="margin-top:0;">📒 منظور شدہ کھاتہ (Approved Ledger)</h2>
         <div class="form-group no-print">
-          <input type="text" id="ledgerSearch" placeholder="🔍 واؤچر نمبر، وینڈر، کوڈ، تفصیل یا ریمارکس تلاش کریں..." oninput="renderAll()" />
+          <input type="text" id="ledgerSearch" placeholder="🔍 واؤچر نمبر، وینڈر کوڈ، کوڈ، تفصیل یا ریمارکس تلاش کریں..." oninput="renderAll()" />
         </div>
         <div id="ledgerTableWrap"></div>
       </section>
@@ -777,7 +782,7 @@
       { code: "20-02-02-074", name: "Wedding - Zaheer Iqbal Bhatti", type: "expense" },
       { code: "20-02-02-075", name: "Wedding - Zubair", type: "expense" },
 
-      // 20-02-01 Wedding Inflow (141 Income Accounts mapped cleanly under 20-02-01)
+      // 20-02-01 Wedding Inflow (141 Income Accounts)
       { code: "20-02-01-001", name: "Anwar Ul Haq (S/O Abdul Ghafar — Haroon Abad)", type: "income" },
       { code: "20-02-01-002", name: "Abid Ghafoor (S/O Abdul Ghafoor — Ravi Reyaan, Lahore)", type: "income" },
       { code: "20-02-01-003", name: "Sajid Ghafoor (S/O Abdul Ghafoor — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
@@ -1130,6 +1135,40 @@
       renderAll();
     }
 
+    function populateVendorSelect() {
+      const sel = document.getElementById("vVendor");
+      if (!sel) return;
+      const prevVal = sel.value;
+      const vendors = (state.coa || []).filter(c => c.code && c.code.startsWith("20-"));
+
+      sel.innerHTML = `<option value="">-- وینڈر / پارٹی کوڈ منتخب کریں (لازمی) --</option>` +
+        vendors.map(v => {
+          const label = `${v.code} — ${v.name}`;
+          return `<option value="${label.replace(/"/g, "&quot;")}">${label}</option>`;
+        }).join("");
+
+      if (prevVal && vendors.some(v => `${v.code} — ${v.name}` === prevVal)) {
+        sel.value = prevVal;
+      }
+    }
+
+    function onVendorCodeChange() {
+      const sel = document.getElementById("vVendor");
+      const banner = document.getElementById("voucherValidationBanner");
+      if (sel && sel.value) {
+        sel.classList.remove("field-invalid");
+        if (banner) banner.style.display = "none";
+      }
+    }
+
+    function showVoucherValidationError(msg) {
+      const banner = document.getElementById("voucherValidationBanner");
+      if (banner) {
+        banner.textContent = msg;
+        banner.style.display = "block";
+      }
+    }
+
     function onVoucherTypeChange() {
       populateCombinedCodeSelect();
       onCombinedCodeChange();
@@ -1140,8 +1179,9 @@
       const sel = document.getElementById("lineCombinedCode");
       const prevVal = sel.value;
 
-      const matching = state.coa.filter(c => c.type === vType);
-      const others = state.coa.filter(c => c.type !== vType);
+      const accountHeads = (state.coa || []).filter(c => c.code && !c.code.startsWith("20"));
+      const matching = accountHeads.filter(c => c.type === vType);
+      const others = accountHeads.filter(c => c.type !== vType);
       const ordered = [...matching, ...others];
 
       sel.innerHTML = ordered.map(c =>
@@ -1225,7 +1265,13 @@
 
     function clearDraftVoucher() {
       draftLines = [];
-      document.getElementById("vVendor").value = "";
+      const vendorSel = document.getElementById("vVendor");
+      if (vendorSel) {
+        vendorSel.value = "";
+        vendorSel.classList.remove("field-invalid");
+      }
+      const banner = document.getElementById("voucherValidationBanner");
+      if (banner) banner.style.display = "none";
       clearLineInputs();
       renderDraftLines();
     }
@@ -1274,20 +1320,40 @@
     }
 
     async function submitCompleteVoucher() {
+      const vendorSel = document.getElementById("vVendor");
+      const vendorName = (vendorSel ? vendorSel.value : "").trim();
+
+      // اگر یوزر نے براہِ راست رقم لکھی ہے اور ابھی 'لائن شامل کریں' نہیں دبایا، تو پہلے لائن محفوظ کر لیں تاکہ انٹری ضائع نہ ہو
       if (draftLines.length === 0) {
         const directAmt = parseFloat(document.getElementById("lineAmount").value) || 0;
-        if (directAmt > 0) {
+        const qty = parseFloat(document.getElementById("lineQty").value) || 0;
+        const rate = parseFloat(document.getElementById("lineRate").value) || 0;
+        if (directAmt > 0 || (qty > 0 && rate > 0)) {
           addLineToVoucher();
         }
       }
+
+      // خانہ نمبر 3 (Vendor Code) لازمی چیک — اس کے بغیر انٹری Save نہیں ہوگی مگر ضائع بھی نہیں ہوگی
+      if (!vendorName) {
+        if (vendorSel) {
+          vendorSel.classList.add("field-invalid");
+          vendorSel.focus();
+        }
+        const warnMsg = "⚠️ واؤچر محفوظ نہیں ہوا (Unsaved)! خانہ نمبر 3 سے وینڈر / پارٹی کوڈ منتخب کرنا لازمی ہے۔ آپ کی تمام انٹریاں اور لائنیں محفوظ ہیں، ضائع نہیں ہوئیں — کوڈ منتخب کر کے دوبارہ محفوظ کریں۔";
+        showVoucherValidationError(warnMsg);
+        alert(warnMsg);
+        return;
+      }
+
       if (draftLines.length === 0) {
-        alert("کم از کم ایک انٹری/لائن واؤچر میں شامل کریں۔");
+        const warnMsg = "⚠️ واؤچر محفوظ نہیں ہوا (Unsaved)! کم از کم ایک انٹری/لائن واؤچر میں شامل کریں۔";
+        showVoucherValidationError(warnMsg);
+        alert(warnMsg);
         return;
       }
 
       const voucherType = document.getElementById("vType").value;
       const voucherDate = document.getElementById("vDate").value || new Date().toISOString().slice(0, 10);
-      const vendorName = document.getElementById("vVendor").value.trim();
       const totalAmount = draftLines.reduce((sum, l) => sum + Number(l.amount || 0), 0);
       const id = "vch_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
 
@@ -1536,7 +1602,7 @@
       if (session.role !== "admin") return;
       const vch = state.approvedMap[id];
       if (!vch) return;
-      const newVendor = prompt("وینڈر / پارٹی کا نام:", vch.vendorName || "");
+      const newVendor = prompt("وینڈر / پارٹی کوڈ و نام:", vch.vendorName || "");
       if (newVendor === null) return;
       const newAmtRaw = prompt("کل رقم (PKR):", vch.amount);
       if (newAmtRaw === null) return;
@@ -1683,6 +1749,7 @@
       document.getElementById("sumExpense").textContent = formatPKR(totalExpense);
       document.getElementById("sumBalance").textContent = formatPKR(totalIncome - totalExpense);
 
+      populateVendorSelect();
       populateCombinedCodeSelect();
       renderDraftLines();
 
@@ -1692,7 +1759,7 @@
         qWrap.innerHTML = "<p>کوئی زیرِ منظوری واؤچر موجود نہیں ہے۔</p>";
       } else {
         qWrap.innerHTML = `<table>
-          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>وینڈر</th><th>لائنز / تفصیل</th><th>کل رقم</th><th>عمل</th></tr></thead>
+          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>وینڈر کوڈ و نام</th><th>لائنز / تفصیل</th><th>کل رقم</th><th>عمل</th></tr></thead>
           <tbody>
             ${pendingList.map(v => `
               <tr>
@@ -1737,7 +1804,7 @@
       document.getElementById("ledgerTableWrap").innerHTML = filtered.length === 0
         ? "<p>کوئی منظور شدہ واؤچر موجود نہیں ہے۔</p>"
         : `<table>
-          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>وینڈر</th><th>تفصیلی لائنز (کوڈ، تفصیل، UOM/Qty/Rate، ریمارکس)</th><th>کل رقم</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
+          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>وینڈر کوڈ و نام</th><th>تفصیلی لائنز (کوڈ، تفصیل، UOM/Qty/Rate، ریمارکس)</th><th>کل رقم</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
           <tbody>
             ${filtered.map(v => `
               <tr>
