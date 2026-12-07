@@ -24,7 +24,7 @@
       --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Plus Jakarta Sans', system-ui, sans-serif;
       --font-ui: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
     }
-    * { box-sizing: border-box; font-family: var(--font-ui); }
+    *, *::before, *::after { box-sizing: border-box; font-family: var(--font-ui); }
     html { font-size: 14px; }
     body {
       margin: 0;
@@ -452,54 +452,51 @@
             <div class="form-group">
               <label>5. آمدنی / خرچہ / واؤچر قسم (Income / Expense / Voucher Type)</label>
               <select id="vType" onchange="onVoucherTypeChange()">
-                <option value="neundra_in">🎁 نیوندرا جات — آمدنی / وصولی (Neundrajaat Inflow)</option>
-                <option value="neundra_out">🎁 نیوندرا جات — خرچہ / ادائیگی (Neundrajaat Outflow)</option>
-                <option value="expense">💸 خرچہ (Expense)</option>
-                <option value="income">📥 آمدنی (Income)</option>
-                <option value="journal">📝 جنرل / متفرق (Journal / ETC)</option>
+                <option value="neundra">نیوندرا جات (Neundrajaat)</option>
+                <option value="expense">خرچہ (Expense)</option>
+                <option value="income">آمدنی (Income)</option>
+                <option value="journal">جنرل / متفرق (Journal / ETC)</option>
               </select>
             </div>
           </div>
 
           <div class="line-entry-box">
             <div style="font-weight:800; color:#065f46;">
-              6. واؤچر لائن آئٹمز / کمبو (1-Salami تا 10-Other — نام اور کوڈ سے سرچ کریں)
+6. واؤچر لائن آئٹمز / کمبو (Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other — نام اور کوڈ سے سرچ کریں)
             </div>
 
             <div class="form-group">
               <label>آئٹم / کوڈ منتخب کریں (Combo — By Name & By Code)</label>
               <select id="lineCombinedCode" onchange="onCombinedCodeChange()"></select>
-              <input type="text" id="lineCoaSearch" class="mini-search" placeholder="🔍 نام یا کوڈ سے تلاش کریں (By Name & By Code — 1-Salami, 2-Neudra, 3-Mala, 4-Gana, 5-Sehra, 6-Mehndi, 7-Cheene, 8-Dresses, 9-Gift, 10-Other یا Code)..." oninput="populateCombinedCodeSelect()" />
+              <input type="text" id="lineCoaSearch" class="mini-search" placeholder="🔍 نام یا کوڈ سے تلاش کریں (By Name & By Code — مثلاً Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other یا Code)..." oninput="populateCombinedCodeSelect()" />
             </div>
 
-            <div id="comboModeHint" style="font-size:13px; color:#065f46; background:#dcfce7; padding:6px 10px; border-radius:6px; font-weight:700;"></div>
-
-            <div class="form-group" id="wrapLineAmount">
-              <label id="lblLineAmount">رقم / اماؤنٹ (Amount PKR) *</label>
+            <div class="form-group">
+              <label>رقم / اماؤنٹ (Amount PKR) *</label>
               <input type="number" id="lineAmount" placeholder="0" step="any" min="0" />
             </div>
 
-            <div class="form-group" id="wrapLineDescription">
-              <label id="lblLineDescription">تفصیل / آئٹم یا گفٹ کی تفصیل (Description)</label>
-              <input type="text" id="lineDescription" placeholder="تفصیل لکھیں" />
+            <div class="form-group">
+              <label>تفصیل / آئٹم یا گفٹ کی تفصیل (Description / Item or Gift Detail)</label>
+              <input type="text" id="lineDescription" placeholder="تفصیل یا گفٹ / آئٹم کی تفصیل لکھیں" />
             </div>
 
-            <div class="line-detail-stack" id="wrapLineExtraStack">
-              <div class="form-group" id="wrapLineQty">
-                <label>مقدار / Qty *</label>
+            <div class="line-detail-stack">
+              <div class="form-group">
+                <label>مقدار / Qty</label>
                 <input type="number" id="lineQty" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" />
               </div>
-              <div class="form-group" id="wrapLineUom">
-                <label>یونٹ / UOM *</label>
-                <input type="text" id="lineUom" placeholder="مثلاً KG, Bora, Suit, Nos, Box" />
+              <div class="form-group">
+                <label>یونٹ / UOM</label>
+                <input type="text" id="lineUom" placeholder="مثلاً KG, Meter, Bag, Nos, Box" />
               </div>
-              <div class="form-group" id="wrapLineRate">
-                <label>ریٹ / Rate (اختیاری)</label>
+              <div class="form-group">
+                <label>ریٹ / Rate</label>
                 <input type="number" id="lineRate" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" />
               </div>
-              <div class="form-group" id="wrapLineRemarks">
+              <div class="form-group">
                 <label>ریمارکس (Remarks)</label>
-                <input type="text" id="lineRemarks" placeholder="ریمارکس / نوٹ لکھیں" />
+                <input type="text" id="lineRemarks" placeholder="ریمارکس / نوٹ" />
               </div>
             </div>
 
@@ -677,33 +674,36 @@
     const DEFAULT_WORKSPACE = "abbas_khata_main";
 
     const NEUNDRA_COMBO_ITEMS = [
-      { code: "03-01-01", outCode: "03-02-01", name: "1-Salami", mode: "amount", type: "neundra", defaultDesc: "Salami" },
-      { code: "03-01-02", outCode: "03-02-02", name: "2-Neudra", mode: "amount", type: "neundra", defaultDesc: "Neudra" },
-      { code: "03-01-03", outCode: "03-02-03", name: "3-Mala", mode: "amount", type: "neundra", defaultDesc: "Mala" },
-      { code: "03-01-04", outCode: "03-02-04", name: "4-Gana", mode: "amount", type: "neundra", defaultDesc: "Gana" },
-      { code: "03-01-05", outCode: "03-02-05", name: "5-Sehra", mode: "amount", type: "neundra", defaultDesc: "Sehra" },
-      { code: "03-01-06", outCode: "03-02-06", name: "6-Mehndi", mode: "amount", type: "neundra", defaultDesc: "Mehndi" },
-      { code: "03-01-07", outCode: "03-02-07", name: "7-Cheene", mode: "qty_uom", type: "neundra", defaultDesc: "Cheene" },
-      { code: "03-01-08", outCode: "03-02-08", name: "8-Dresses", mode: "qty_uom", type: "neundra", defaultDesc: "Dresses" },
-      { code: "03-01-09", outCode: "03-02-09", name: "9-Gift", mode: "detail_remarks", detailLabel: "گفٹ کی تفصیل (Gift Detail) *", detailPlaceholder: "گفٹ کی مکمل تفصیل لکھیں...", type: "neundra", defaultDesc: "" },
-      { code: "03-01-10", outCode: "03-02-10", name: "10-Other", mode: "detail_remarks", detailLabel: "آئٹمز کی تفصیل (Items Detail) *", detailPlaceholder: "آئٹمز کی مکمل تفصیل لکھیں...", type: "neundra", defaultDesc: "" }
+      { code: "03-01-01", name: "1 - Salami", type: "neundra", defaultDesc: "Salami" },
+      { code: "03-01-02", name: "2 - Neudra", type: "neundra", defaultDesc: "Neudra" },
+      { code: "03-01-03", name: "3 - Mala", type: "neundra", defaultDesc: "Mala" },
+      { code: "03-01-04", name: "4 - Gana", type: "neundra", defaultDesc: "Gana" },
+      { code: "03-01-05", name: "5 - Sahra", type: "neundra", defaultDesc: "Sahra" },
+      { code: "03-01-06", name: "6 - Mehndi", type: "neundra", defaultDesc: "Mehndi" },
+      { code: "03-01-07", name: "7 - Cheene", type: "neundra", defaultDesc: "Cheene (Qty, UOM, Remarks)" },
+      { code: "03-01-08", name: "8 - Dresses", type: "neundra", defaultDesc: "Dresses (Qty, UOM, Remarks)" },
+      { code: "03-01-09", name: "9 - Gift", type: "neundra", defaultDesc: "Gift Detail & Remarks" },
+      { code: "03-01-10", name: "10 - Other", type: "neundra", defaultDesc: "Other Items Detail & Remarks" }
     ];
 
     const DEFAULT_COA = [
+      // Main Heads
       { code: "01", name: "Income", type: "income" },
       { code: "02", name: "Expenses", type: "expense" },
       { code: "03", name: "Neundrajaat", type: "neundra" },
       { code: "04", name: "Construction Project", type: "journal" },
       { code: "20", name: "Vendors", type: "journal" },
 
+      // 03 Neundrajaat Sub Heads & Detail Accounts
       { code: "03-01", name: "Neudra inflow", type: "neundra" },
       { code: "03-02", name: "Neudra Out Flow", type: "neundra" },
-      ...NEUNDRA_COMBO_ITEMS.map(x => ({ code: x.code, name: x.name, type: x.type })),
-      { code: "03-01-11", name: "Wedding Sadia Abbas", type: "neundra" },
-      { code: "03-01-12", name: "Wedding Samra Abbas", type: "neundra" },
-      { code: "03-01-13", name: "Wedding Muhammad Aun Usman", type: "neundra" },
+      { code: "03-01-01", name: "Wedding Sadia Abbas", type: "neundra" },
+      { code: "03-01-02", name: "Wedding Sadia Abbas", type: "neundra" },
+      { code: "03-01-03", name: "Wedding Samra Abbas", type: "neundra" },
+      { code: "03-01-04", name: "Wedding Muhammad Aun Usman", type: "neundra" },
       { code: "03-02-01", name: "Neudra Out Flow", type: "neundra" },
 
+      // 01 Income Sub Heads
       { code: "01-01", name: "Regular monthly salary", type: "income" },
       { code: "01-02", name: "Allowances", type: "income" },
       { code: "01-03", name: "incentives and overtime", type: "income" },
@@ -711,32 +711,305 @@
       { code: "01-05", name: "Loan", type: "income" },
       { code: "01-06", name: "Commission", type: "income" },
       { code: "01-07", name: "Rental Income", type: "income" },
+
+      // 01 Income SubHead Detail
+      { code: "01-01-01", name: "Salary", type: "income" },
+      { code: "01-02-01", name: "Allownce", type: "income" },
+      { code: "01-03-01", name: "Subsidy", type: "income" },
+      { code: "01-04-01", name: "Nursery", type: "income" },
+      { code: "01-05-01", name: "Loan Teakin", type: "income" },
+      { code: "01-06-01", name: "Commission", type: "income" },
+      { code: "01-07-01", name: "Rental", type: "income" },
+
+      // 01 Income Description
       { code: "01-01-01-001", name: "Muhammad Abbas Talib", type: "income" },
+      { code: "01-01-01-002", name: "Sadia Abbas", type: "income" },
+      { code: "01-01-01-003", name: "Nazia Abbas", type: "income" },
+      { code: "01-01-01-004", name: "Samra Abbas", type: "income" },
+      { code: "01-01-01-005", name: "Muhammad Aun Usman", type: "income" },
+      { code: "01-01-02-001", name: "Anvail Bounce", type: "income" },
+      { code: "01-01-03-001", name: "Food Subsidy", type: "income" },
+      { code: "01-01-03-002", name: "Petrol Subsidy", type: "income" },
+      { code: "01-01-04-001", name: "Nursery", type: "income" },
+      { code: "01-01-05-001", name: "Muhammad Yasin", type: "income" },
+      { code: "01-01-05-002", name: "Pro. Zahid Mamood", type: "income" },
+      { code: "01-01-05-003", name: "Mirza Zain", type: "income" },
+      { code: "01-01-06-001", name: "Waqaas Mangaut", type: "income" },
+      { code: "01-01-06-002", name: "Haji Qamar Nawaz", type: "income" },
+      { code: "01-01-06-003", name: "Muhammad Riaz", type: "income" },
+      { code: "01-01-06-004", name: "Mubashir Brothers", type: "income" },
+      { code: "01-01-06-005", name: "Tasweeb Ahsan", type: "income" },
       { code: "01-01-07-001", name: "Reant Sanwal House", type: "income" },
 
+      // 02 Expenses Sub Heads
       { code: "02-01", name: "Utility Bills", type: "expense" },
       { code: "02-02", name: "Household & Grocery", type: "expense" },
+      { code: "02-03", name: "Education & Academy", type: "expense" },
+      { code: "02-04", name: "Medical & Health", type: "expense" },
+      { code: "02-05", name: "Transpotation", type: "expense" },
+      { code: "02-06", name: "Vehecials Expence", type: "expense" },
       { code: "02-07", name: "Constraction", type: "expense" },
       { code: "02-08", name: "Neudrajaat", type: "expense" },
       { code: "02-09", name: "Wedding Expence", type: "expense" },
       { code: "02-10", name: "Instalment", type: "expense" },
+      { code: "02-11", name: "Charity", type: "expense" },
+
+      // 02 Expenses SubHead Detail / Items
       { code: "02-01-01", name: "Electric", type: "expense" },
       { code: "02-01-02", name: "SNGPL Bills", type: "expense" },
       { code: "02-01-03", name: "Internet", type: "expense" },
       { code: "02-01-04", name: "Mobile", type: "expense" },
       { code: "02-01-05", name: "Water And Sanitaion", type: "expense" },
+      { code: "02-02-01", name: "Grocery", type: "expense" },
+      { code: "02-02-02", name: "Milak", type: "expense" },
+      { code: "02-02-03", name: "Clothing", type: "expense" },
+      { code: "02-02-04", name: "Entertainment", type: "expense" },
+      { code: "02-03-01", name: "Education", type: "expense" },
+      { code: "02-04-01", name: "Medecine", type: "expense" },
+      { code: "02-05-01", name: "Transpotation Expence", type: "expense" },
+      { code: "02-06-01", name: "Mantinance", type: "expense" },
+      { code: "02-06-02", name: "Petrol/Fule", type: "expense" },
+      { code: "02-06-03", name: "Challans", type: "expense" },
+      { code: "02-06-04", name: "Tokans", type: "expense" },
       { code: "02-07-01", name: "Bait ul Mussa", type: "expense" },
       { code: "02-07-02", name: "Sanwal House", type: "expense" },
+      { code: "02-08-01", name: "Neudrajaat", type: "expense" },
+      { code: "02-09-01", name: "Sadia Abbas", type: "expense" },
+      { code: "02-09-02", name: "NAzia Abbas", type: "expense" },
+      { code: "02-09-03", name: "Samra Abbas", type: "expense" },
+      { code: "02-09-004", name: "Muhammad Aun Usman", type: "expense" },
+      { code: "02-10-01", name: "Instalment", type: "expense" },
+      { code: "02-11-01", name: "Chaerity", type: "expense" },
 
+      // 20 Vendors Sub Heads & Detail Heads
       { code: "20-01", name: "Personal", type: "journal" },
       { code: "20-02", name: "Wedding", type: "neundra" },
       { code: "20-03", name: "Construction", type: "expense" },
       { code: "20-04", name: "Others", type: "journal" },
+      { code: "20-01-01", name: "Personal", type: "journal" },
+      { code: "20-01-02", name: "Market", type: "journal" },
       { code: "20-02-01", name: "Wedding Inflow", type: "income" },
       { code: "20-02-02", name: "Wedding Outflow", type: "expense" },
+
+      // 20-02-02 Wedding Outflow (75 Expense Accounts)
       { code: "20-02-02-001", name: "Ayesha Birthday", type: "expense" },
+      { code: "20-02-02-002", name: "Birth of Zohaib", type: "expense" },
+      { code: "20-02-02-003", name: "Circumcision - Moeen Irfan", type: "expense" },
+      { code: "20-02-02-004", name: "Circumcision - Naeem Irfan", type: "expense" },
+      { code: "20-02-02-005", name: "Daughter Marriage", type: "expense" },
+      { code: "20-02-02-006", name: "Engagement - Irfan", type: "expense" },
+      { code: "20-02-02-007", name: "Mazhar Iqbal", type: "expense" },
+      { code: "20-02-02-008", name: "Mazhar Iqbal", type: "expense" },
+      { code: "20-02-02-009", name: "Mehwish Ghafoor", type: "expense" },
+      { code: "20-02-02-010", name: "Other", type: "expense" },
+      { code: "20-02-02-011", name: "Umrah - Shamah", type: "expense" },
+      { code: "20-02-02-012", name: "Wedding - Aasif Ghafoor", type: "expense" },
+      { code: "20-02-02-013", name: "Wedding - Abbas Sisters", type: "expense" },
+      { code: "20-02-02-014", name: "Wedding - Akmal", type: "expense" },
+      { code: "20-02-02-015", name: "Wedding - Ali and Hasnain", type: "expense" },
+      { code: "20-02-02-016", name: "Wedding - Aliza Nazeer", type: "expense" },
+      { code: "20-02-02-017", name: "Wedding - Amin Barkat", type: "expense" },
+      { code: "20-02-02-018", name: "Wedding - Amjad Farooq", type: "expense" },
+      { code: "20-02-02-019", name: "Wedding - Ansar Ali", type: "expense" },
+      { code: "20-02-02-020", name: "Wedding - Asif", type: "expense" },
+      { code: "20-02-02-021", name: "Wedding - Asif Naila Shamaila Muqadas", type: "expense" },
+      { code: "20-02-02-022", name: "Wedding - Azhar", type: "expense" },
+      { code: "20-02-02-023", name: "Wedding - Babar Manzoor", type: "expense" },
+      { code: "20-02-02-024", name: "Wedding - Bushra", type: "expense" },
+      { code: "20-02-02-025", name: "Wedding - Ehsan", type: "expense" },
+      { code: "20-02-02-026", name: "Wedding - Faisal Qazi", type: "expense" },
+      { code: "20-02-02-027", name: "Wedding - Fakhar Abbas", type: "expense" },
+      { code: "20-02-02-028", name: "Wedding - Hafiz Tasawar", type: "expense" },
+      { code: "20-02-02-029", name: "Wedding - Hira Ashraf", type: "expense" },
+      { code: "20-02-02-030", name: "Wedding - Ikram", type: "expense" },
+      { code: "20-02-02-031", name: "Wedding - Imran Hanif", type: "expense" },
+      { code: "20-02-02-032", name: "Wedding - Irfan", type: "expense" },
+      { code: "20-02-02-033", name: "Wedding - Javaid Nazeer", type: "expense" },
+      { code: "20-02-02-034", name: "Wedding - Kalsoom", type: "expense" },
+      { code: "20-02-02-035", name: "Wedding - Majid Bhutto", type: "expense" },
+      { code: "20-02-02-036", name: "Wedding - Mehwish Maqbool", type: "expense" },
+      { code: "20-02-02-037", name: "Wedding - Muazam Ali", type: "expense" },
+      { code: "20-02-02-038", name: "Wedding - Muhammad Ameen", type: "expense" },
+      { code: "20-02-02-039", name: "Wedding - Muhammad Yasin", type: "expense" },
+      { code: "20-02-02-040", name: "Wedding - Muhammad Zubair", type: "expense" },
+      { code: "20-02-02-041", name: "Wedding - Nargus Manzoor", type: "expense" },
+      { code: "20-02-02-042", name: "Wedding - Naveed", type: "expense" },
+      { code: "20-02-02-043", name: "Wedding - Nosheen Sanam", type: "expense" },
+      { code: "20-02-02-044", name: "Wedding - Nusrat", type: "expense" },
+      { code: "20-02-02-045", name: "Wedding - Qadeer", type: "expense" },
+      { code: "20-02-02-046", name: "Wedding - Qurban Ali", type: "expense" },
+      { code: "20-02-02-047", name: "Wedding - Rafaqat", type: "expense" },
+      { code: "20-02-02-048", name: "Wedding - Rafaqat Ali", type: "expense" },
+      { code: "20-02-02-049", name: "Wedding - Rashida Manzoor", type: "expense" },
+      { code: "20-02-02-050", name: "Wedding - Rizwan Manzoor", type: "expense" },
+      { code: "20-02-02-051", name: "Wedding - Rubeena", type: "expense" },
+      { code: "20-02-02-052", name: "Wedding - Saba Shaishta", type: "expense" },
+      { code: "20-02-02-053", name: "Wedding - Sadia Shaheen", type: "expense" },
+      { code: "20-02-02-054", name: "Wedding - Sadia Shaheen", type: "expense" },
+      { code: "20-02-02-055", name: "Wedding - Sadir Sidra", type: "expense" },
+      { code: "20-02-02-056", name: "Wedding - Sahibzadgan", type: "expense" },
+      { code: "20-02-02-057", name: "Wedding - Sajid Ghafoor", type: "expense" },
+      { code: "20-02-02-058", name: "Wedding - Samra Ghafoor", type: "expense" },
+      { code: "20-02-02-059", name: "Wedding - Sana Noor", type: "expense" },
+      { code: "20-02-02-060", name: "Wedding - Shabeer Bhatti", type: "expense" },
+      { code: "20-02-02-061", name: "Wedding - Shafiq", type: "expense" },
+      { code: "20-02-02-062", name: "Wedding - Shahid Sarwar", type: "expense" },
+      { code: "20-02-02-063", name: "Wedding - Shahida", type: "expense" },
+      { code: "20-02-02-064", name: "Wedding - Shamem", type: "expense" },
+      { code: "20-02-02-065", name: "Wedding - Shela", type: "expense" },
+      { code: "20-02-02-066", name: "Wedding - Soni", type: "expense" },
+      { code: "20-02-02-067", name: "Wedding - Sughran Manzoor", type: "expense" },
+      { code: "20-02-02-068", name: "Wedding - Tahir Abbas", type: "expense" },
+      { code: "20-02-02-069", name: "Wedding - Tanveer", type: "expense" },
+      { code: "20-02-02-070", name: "Wedding - Tariq Aslam", type: "expense" },
+      { code: "20-02-02-071", name: "Wedding - Waseem Zafar", type: "expense" },
+      { code: "20-02-02-072", name: "Wedding - Yasmin", type: "expense" },
+      { code: "20-02-02-073", name: "Wedding - Zafar", type: "expense" },
+      { code: "20-02-02-074", name: "Wedding - Zaheer Iqbal Bhatti", type: "expense" },
+      { code: "20-02-02-075", name: "Wedding - Zubair", type: "expense" },
+
+      // 20-02-01 Wedding Inflow (141 Income Accounts)
       { code: "20-02-01-001", name: "Anwar Ul Haq (S/O Abdul Ghafar — Haroon Abad)", type: "income" },
-      { code: "20-02-01-003", name: "Sajid Ghafoor (S/O Abdul Ghafoor — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" }
+      { code: "20-02-01-002", name: "Abid Ghafoor (S/O Abdul Ghafoor — Ravi Reyaan, Lahore)", type: "income" },
+      { code: "20-02-01-003", name: "Sajid Ghafoor (S/O Abdul Ghafoor — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-004", name: "Nazeer Ahmad (S/O Abdul Hakeem — Jhugiyan Rahmoowall, Okara | 03014253857)", type: "income" },
+      { code: "20-02-01-005", name: "Rashid Ali (S/O Abdul Majeed — Faisal Town Haibabad, Kasur | 03006594835)", type: "income" },
+      { code: "20-02-01-006", name: "Ashfaq Ahmad Dheeng (S/O Akbar Ali Dheeng — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03008130727)", type: "income" },
+      { code: "20-02-01-007", name: "Nasir Ali (S/O Asghar Ali — Lahore)", type: "income" },
+      { code: "20-02-01-008", name: "Zakir Hussain (S/O Ashaq Ali — Begum Kot, Lahore | 03075416813)", type: "income" },
+      { code: "20-02-01-009", name: "Mahmood Ahmad Sheikh (S/O Ashaq Hussain — Pak Block Allama iqbal Town Lahore | 03008450920)", type: "income" },
+      { code: "20-02-01-010", name: "Shehroz Khan (S/O Azam Khan)", type: "income" },
+      { code: "20-02-01-011", name: "Ansar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "20-02-01-012", name: "Azhar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "20-02-01-013", name: "Allah Ditta Doader (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03064363154)", type: "income" },
+      { code: "20-02-01-014", name: "Maqsood Ahmad Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-015", name: "Muhammad Amin Barkat Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014290200)", type: "income" },
+      { code: "20-02-01-016", name: "Zafar Iqbal Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-017", name: "Zulfiqar Ali Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 3334854624)", type: "income" },
+      { code: "20-02-01-018", name: "Rafaqat Hussain (S/O Basheer Ahmad — Nai Abadi Rajowal)", type: "income" },
+      { code: "20-02-01-019", name: "Pro.Naseem Basshir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03215852827)", type: "income" },
+      { code: "20-02-01-020", name: "Tariq Bashir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004268165)", type: "income" },
+      { code: "20-02-01-021", name: "Shahzeb Chaudhary (S/O Chaudhary Shoukat Ali Ghurkee — Umar Abad HAbibabad, Kasur | 03446747920)", type: "income" },
+      { code: "20-02-01-022", name: "Ashraf Faryad (S/O Faryad Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014433063)", type: "income" },
+      { code: "20-02-01-023", name: "Abdul Qadeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-024", name: "Faqeer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-025", name: "Faqeer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-026", name: "Muhammad shabeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-027", name: "Tanveer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-028", name: "zafar Husain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-029", name: "Nazeer Ahmad (S/O Fateh Din — Mohalah Zahid Pura Hujrah Shahmuqeem, OKara | 03076556424)", type: "income" },
+      { code: "20-02-01-030", name: "Jaffar Hussain doger (S/O Ghulam Muhammad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-031", name: "Haji Sana ullah (S/O Haji Gohar — Ghulam Muhammad abad, Faisalabad)", type: "income" },
+      { code: "20-02-01-032", name: "Mehar LIaquat Ali (S/O Haji Muhammad Yousaf — Gohar Chack No 8, Kasur | 03004207156)", type: "income" },
+      { code: "20-02-01-033", name: "Muhammad Yousaf (S/O Hakam Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "20-02-01-034", name: "Noor Ahmad (S/O Hakim Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "20-02-01-035", name: "Niaz Hussain Langah (S/O Hassan Din — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-036", name: "Muhammad Ilayaas (S/O Imam Din — Pull Dhool, Okara)", type: "income" },
+      { code: "20-02-01-037", name: "Baqir Ali (S/O Jaffar Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "20-02-01-038", name: "Asif Ali Doger (S/O Jaffar Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-039", name: "Safdar jameel Ansari (S/O Jameel Ahmad Ansari — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-040", name: "Ali Raza (S/O Khalidd Parviz — Kharipar Shareef, Kasur | 03034474788)", type: "income" },
+      { code: "20-02-01-041", name: "Rashid Ali (S/O Khushi Muhammad — Central Park, Lahore | 03037118300)", type: "income" },
+      { code: "20-02-01-042", name: "Muhammad Rafiq (S/O Lal Din — Landiyan Wla, Okara)", type: "income" },
+      { code: "20-02-01-043", name: "Muhammad Shareef (S/O Lal Din — Landiyan Wla, Okara)", type: "income" },
+      { code: "20-02-01-044", name: "Laraasab Ali Randhawa (S/O Liaquat Ali Randhawa — Ittifaq Colony Chunian Road HAbibabad, Kasur | 03006971051)", type: "income" },
+      { code: "20-02-01-045", name: "Dr.Tariq Zafar Kashi (S/O Liaquat Ali Zafar — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-046", name: "Malak Javaid (S/O Malak Riyasat Ali — Koray Siyal, Kasur)", type: "income" },
+      { code: "20-02-01-047", name: "Dr.Mahmmod Nasir Malik (S/O Malak Wazir Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-048", name: "Zoya Qazi (S/O Manwar Ali Qazi — Shahdra Lahore)", type: "income" },
+      { code: "20-02-01-049", name: "Irfan Manzoor (S/O Manzoor Ahmad Sajid — Habibabad, Kasur | 03001583315)", type: "income" },
+      { code: "20-02-01-050", name: "Rizwan Manzoor (S/O Manzoor Ahmad Sajid — Lala Zaar colony Habibabad, Kasur | 03035492718)", type: "income" },
+      { code: "20-02-01-051", name: "Tasweeb Ahsan (S/O Mian Ahsan — Barndrath Road, Lahore)", type: "income" },
+      { code: "20-02-01-052", name: "Muhammad Iqbal Bhatti (S/O Molvi Rahmat Ullah — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-053", name: "Muhammad Arshad Javaid (S/O Muhabbat Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03009498067)", type: "income" },
+      { code: "20-02-01-054", name: "Ahmad Ali (S/O Muhammad Amin — Jhugiyan Rahmoowall, Okara | 03098527120)", type: "income" },
+      { code: "20-02-01-055", name: "Majid Ali Arif Doger (S/O Muhammad Arif Bhutto — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03218520653)", type: "income" },
+      { code: "20-02-01-056", name: "Malak Muaazam Ali (Maujoo) (S/O Muhammad Ashaq — Pull Dhool, Okara | 03069185904)", type: "income" },
+      { code: "20-02-01-057", name: "Qubaan Ali Fuji (S/O Muhammad Ashaq — Pull Dhool, Okara | 03016312994)", type: "income" },
+      { code: "20-02-01-058", name: "Shahid Sarwar Murtzai (S/O Muhammad Aslam — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-059", name: "Muhammad Tariq Aslam Doger (S/O Muhammad Aslam Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004308126)", type: "income" },
+      { code: "20-02-01-060", name: "Istkhar Ahmad (S/O Muhammad Bashir — Bonga Sohdi wall, Okara)", type: "income" },
+      { code: "20-02-01-061", name: "Saim Ejaz (S/O Muhammad Ejaz — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "20-02-01-062", name: "Abdul Rasheed (S/O Muhammad Essa — 28/1-A-L, Okara)", type: "income" },
+      { code: "20-02-01-063", name: "Haji Muhammad Hanif (S/O Muhammad Essa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-064", name: "Muhammad Rafiq (S/O Muhammad Essa — 28/1-A-L, Okara)", type: "income" },
+      { code: "20-02-01-065", name: "Muhammad Shareef (S/O Muhammad Essa — 19/1-A-L, Okara)", type: "income" },
+      { code: "20-02-01-066", name: "Ghafoor Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowall, Okara | 03344779316)", type: "income" },
+      { code: "20-02-01-067", name: "Maqbool Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowal, Okara | 03236830655)", type: "income" },
+      { code: "20-02-01-068", name: "Muhammad Manzoor (S/O Muhammad Haleem — Jhugiyan Rahmooowall, Okara | 03017398208)", type: "income" },
+      { code: "20-02-01-069", name: "Abdul Rasheed (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", type: "income" },
+      { code: "20-02-01-070", name: "Nazeer Ahmad (Jauj) (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", type: "income" },
+      { code: "20-02-01-071", name: "Rehmat Ali (S/O Muhammad Husain — Gillan wala Chunian, Kasur)", type: "income" },
+      { code: "20-02-01-072", name: "Zaheer Abbas (S/O Muhammad Hussain — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03219696889)", type: "income" },
+      { code: "20-02-01-073", name: "Amanat Ali (S/O Muhammad Ilyaas — Pull Dhool, Okara)", type: "income" },
+      { code: "20-02-01-074", name: "Asghar Ali (Kala) (S/O Muhammad Ilyaas — Chunian)", type: "income" },
+      { code: "20-02-01-075", name: "Muhammad Amin (S/O Muhammad Ilyaas — Hujra ShahMuqeem, Okara)", type: "income" },
+      { code: "20-02-01-076", name: "Muhammad Ikraam (S/O Muhammad Ilyaas — Pull Dhool, Okara)", type: "income" },
+      { code: "20-02-01-077", name: "Muhammad Yasin (S/O Muhammad Ilyaas — Pull Dhool, Okara | 03026542126)", type: "income" },
+      { code: "20-02-01-078", name: "Dr.Abbas ALi (S/O Muhammad Mushtaq — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03024004521)", type: "income" },
+      { code: "20-02-01-079", name: "Abdul Ghafoor (S/O Muhammad Mussa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004774506)", type: "income" },
+      { code: "20-02-01-080", name: "Qurban Ali (S/O Muhammad Nazeer — Sher Nagar, Okara)", type: "income" },
+      { code: "20-02-01-081", name: "Chaudhary Abdul Qayyum (S/O Muhammad Parviz — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 00354700166)", type: "income" },
+      { code: "20-02-01-082", name: "Haji Safdar (S/O Muhammad Sadiq — Kot Makhan Landiyan wala, Okara)", type: "income" },
+      { code: "20-02-01-083", name: "Rizwan Jamal Doger (S/O Muhammad Sadiq Jamal — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03016956532)", type: "income" },
+      { code: "20-02-01-084", name: "Chaudhary Fayyaz Ahmad (S/O Muhammad Sarwar — Sher Nagar, Okara | 03217770057)", type: "income" },
+      { code: "20-02-01-085", name: "Muhammad Qurban (S/O Muhammad Shareef — 19/1-A-L, Okara)", type: "income" },
+      { code: "20-02-01-086", name: "Muhammad Ashaq (S/O Muhammad Sultan — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "20-02-01-087", name: "Imran Yasin (S/O Muhammad Yasin — Sherin Maafi Depalpur Road, Okara | 03124771664)", type: "income" },
+      { code: "20-02-01-088", name: "Sakhi Muhammad (S/O Muhammad Yasin — Hussain khan wala Chack No 8, Kasur)", type: "income" },
+      { code: "20-02-01-089", name: "Muhammad Altaf (S/O Muhammad Yousaf — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "20-02-01-090", name: "Chaudhary Muhammad Mansha (S/O Nazeer Ahmad — Sher Nagar, Okara | 03006952148)", type: "income" },
+      { code: "20-02-01-091", name: "Muhammad Parvaiz Nazeer (S/O Nazeer Ahmad — Hujra ShahMuqeem, Okara)", type: "income" },
+      { code: "20-02-01-092", name: "Amjad Farooq (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03424156326)", type: "income" },
+      { code: "20-02-01-093", name: "Tahir Abbas (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03076913513)", type: "income" },
+      { code: "20-02-01-094", name: "Talib Faroooq (S/O Noor Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03229410012)", type: "income" },
+      { code: "20-02-01-095", name: "Peer Aasif Raza (S/O Peer faqeer Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03334897894)", type: "income" },
+      { code: "20-02-01-096", name: "Rana Nisar Ahmad Khan (S/O Rana Abdul Lateef — Haveeli Lakha | 03009494722)", type: "income" },
+      { code: "20-02-01-097", name: "Muhammad Shareef (S/O Rehmat Ali — Chack No 5 /L Habibabad, Okara)", type: "income" },
+      { code: "20-02-01-098", name: "Fahad Riaz (S/O Riaz Ahmad — Mehmood Paper Cone Shahkot)", type: "income" },
+      { code: "20-02-01-099", name: "Khalid Hussain (S/O Said Muhammad — Bhutta Mohabat, Okara | 03074265892)", type: "income" },
+      { code: "20-02-01-100", name: "Peer Mushtaq Ahmad (S/O Sain Muhmmad Ashraf(Lala Pak) — Astana Aaliya Khrepar Shareef)", type: "income" },
+      { code: "20-02-01-101", name: "Peer Salman Ahmad Qadri (S/O Sain Sardar Ahmad Aalam — Astana Aaliya Khrepar Shareef)", type: "income" },
+      { code: "20-02-01-102", name: "Muhammad Ashraf (S/O Sakhi Muhammad — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "20-02-01-103", name: "Abbas Barkat (S/O Shahab Din — Pull Dhool, Okara)", type: "income" },
+      { code: "20-02-01-104", name: "Sheikh Anjam Parvaiz (S/O Sheikha Parvaiz Ahmad — Pakistan Tiles Phool Nagar)", type: "income" },
+      { code: "20-02-01-105", name: "Haji Rafaqat Ali Doger (S/O Shoukat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-106", name: "Chaudhary Sarfraz Ali (S/O Subay Khan — Kandowal Saray, Okara)", type: "income" },
+      { code: "20-02-01-107", name: "Muhammad waqar (S/O Zulfiqar — Gid pur, Kasur)", type: "income" },
+      { code: "20-02-01-108", name: "Abdul Razaaq Bajwa T.D (Shadab Textile Mills Habibabad)", type: "income" },
+      { code: "20-02-01-109", name: "Abid Mahmood (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
+      { code: "20-02-01-110", name: "Adeel Anwar Khan CFO (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
+      { code: "20-02-01-111", name: "Areeba Zaib (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-112", name: "Asim Ejaaz T.D (Shadab Textile Mills Limited Shahkot)", type: "income" },
+      { code: "20-02-01-113", name: "Aziz ur Rehman Shakir (Rangeel Pur Sundar)", type: "income" },
+      { code: "20-02-01-114", name: "Chaudhary Khizar Hayyat (Kandowal Saray, Okara)", type: "income" },
+      { code: "20-02-01-115", name: "Hafiz Muhammad Shahbaz (Sialkot)", type: "income" },
+      { code: "20-02-01-116", name: "Hafiz Tasawar Hussain (Sheikham, Kasur | 03016859352)", type: "income" },
+      { code: "20-02-01-117", name: "Haji Qamar Nawaz (Rose Traders Faisalabad)", type: "income" },
+      { code: "20-02-01-118", name: "Hakeem Tasadaq Rasool (Dholan Chack No 7, Kasur | 03018160923)", type: "income" },
+      { code: "20-02-01-119", name: "Iqbal Khan Kashi (Rao Khan Wala)", type: "income" },
+      { code: "20-02-01-120", name: "Khalid Javaid Shah (Shahraiz Traders Bhakar)", type: "income" },
+      { code: "20-02-01-121", name: "Khurram Shahzad (Shadab Textile Mills Habibabad)", type: "income" },
+      { code: "20-02-01-122", name: "Majid Husain (Welder) (Johadh singh Wala, Kasur | 03044456187)", type: "income" },
+      { code: "20-02-01-123", name: "Malak Ahmad Sher Awan (Shadab Textile Mills Habibabad, Kasur | 03084849343)", type: "income" },
+      { code: "20-02-01-124", name: "Malak Atta Ullah (Bhakar)", type: "income" },
+      { code: "20-02-01-125", name: "Malak Jamsheed Awan (Rudki Awan Sialkot)", type: "income" },
+      { code: "20-02-01-126", name: "Mej.Mujeeb Ur Rehman (Askri 10, Lahore)", type: "income" },
+      { code: "20-02-01-127", name: "Mian Aamir Naseem (CEO) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
+      { code: "20-02-01-128", name: "Mirza Muhammad Irfan (Faisal Town Lahore)", type: "income" },
+      { code: "20-02-01-129", name: "Muhammad Aashaq Doger Nehar waly (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-130", name: "Muhammad Farooq Aalam (Accountant) (Shadab Textile Mills Habibabad | 03004706905)", type: "income" },
+      { code: "20-02-01-131", name: "Muhammad Riaz (M.Riaz Traders) (Nishatabad Faisalabad)", type: "income" },
+      { code: "20-02-01-132", name: "Muhammad Waqaas Mangat (Frman Sons ) (Barndrath Road, Lahore)", type: "income" },
+      { code: "20-02-01-133", name: "Muhammad Yousaf (Punjabi) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
+      { code: "20-02-01-134", name: "Naeem Raza (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
+      { code: "20-02-01-135", name: "Noor Mustafa Gilani (DHA, Lahore)", type: "income" },
+      { code: "20-02-01-136", name: "Peer Ashfaq Ahmad (Nain wall)", type: "income" },
+      { code: "20-02-01-137", name: "Rana Faisal Mursleen Store Incharhe (Shadab Textile Mills Habibabad, Okara | 03212763100)", type: "income" },
+      { code: "20-02-01-138", name: "Shahzad Ahmad (Shahzad Sweet Waly) (Habibabad, Kasur | 03004109405)", type: "income" },
+      { code: "20-02-01-139", name: "Sheikh Zia (Dar Chemicals ) (Lahore)", type: "income" },
+      { code: "20-02-01-140", name: "Staff Bismillah Acedmy (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "20-02-01-141", name: "Zainab Friend of Nazia (Gehlan Chak No.9)", type: "income" }
     ];
 
     const DEFAULT_OPERATORS = [
@@ -747,7 +1020,7 @@
     let state = loadLocalState();
     if (!state.coaVersion || state.coaVersion < 8) {
       state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
-      state.coaVersion = 8;
+      state.coaVersion = 7;
       saveLocalState();
     }
     let config = loadConfig();
@@ -884,7 +1157,7 @@
             state.coaVersion = remote.meta.coaVersion;
           } else {
             state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
-            state.coaVersion = 8;
+            state.coaVersion = 7;
             fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
             fbRequest("/meta/coaVersion", "PUT", 8).catch(() => {});
           }
@@ -967,15 +1240,11 @@
       dl.innerHTML = unique.map(ev => `<option value="${ev.replace(/"/g, "&quot;")}"></option>`).join("");
     }
 
-    function isNeundraType(t) {
-      return t === "neundra" || t === "neundra_in" || t === "neundra_out";
-    }
-
     function toggleNeundraEventField() {
       const vType = document.getElementById("vType")?.value;
       const wrap = document.getElementById("neundraEventWrap");
       if (wrap) {
-        wrap.style.display = isNeundraType(vType) ? "block" : "none";
+        wrap.style.display = vType === "neundra" ? "block" : "none";
       }
       populateNeundraEventOptions();
     }
@@ -1058,23 +1327,6 @@
       onCombinedCodeChange();
     }
 
-    function getActiveNeundraComboItems(vType) {
-      const isOut = vType === "neundra_out";
-      return NEUNDRA_COMBO_ITEMS.map(x => ({
-        code: isOut ? x.outCode : x.code,
-        name: x.name,
-        mode: x.mode,
-        type: "neundra",
-        defaultDesc: x.defaultDesc,
-        detailLabel: x.detailLabel || "",
-        detailPlaceholder: x.detailPlaceholder || ""
-      }));
-    }
-
-    function findComboItemByCode(codeVal) {
-      return NEUNDRA_COMBO_ITEMS.find(x => x.code === codeVal || x.outCode === codeVal) || null;
-    }
-
     function populateCombinedCodeSelect() {
       const vType = document.getElementById("vType").value;
       const sel = document.getElementById("lineCombinedCode");
@@ -1082,12 +1334,12 @@
       const q = (document.getElementById("lineCoaSearch")?.value || "").trim().toLowerCase();
 
       let baseList = (state.coa || []).filter(c => c.code && !c.code.startsWith("20"));
-      if (isNeundraType(vType)) {
-        const activeCombos = getActiveNeundraComboItems(vType);
-        const comboCodes = new Set(NEUNDRA_COMBO_ITEMS.flatMap(x => [x.code, x.outCode]));
+      if (vType === "neundra") {
+        const comboCodes = new Set(NEUNDRA_COMBO_ITEMS.map(x => x.code));
+        const comboFirst = NEUNDRA_COMBO_ITEMS.slice();
         const restNeundra = baseList.filter(c => !comboCodes.has(c.code) && c.type === "neundra");
         const others = baseList.filter(c => !comboCodes.has(c.code) && c.type !== "neundra");
-        baseList = [...activeCombos, ...restNeundra, ...others];
+        baseList = [...comboFirst, ...restNeundra, ...others];
       } else {
         const matching = baseList.filter(c => c.type === vType);
         const others = baseList.filter(c => c.type !== vType);
@@ -1113,7 +1365,7 @@
         sel.value = prevVal;
       } else if (q) {
         sel.selectedIndex = 0;
-        onCombinedCodeChange();
+        document.getElementById("lineDescription").value = baseList[0].name || "";
       }
     }
 
@@ -1121,64 +1373,9 @@
       const sel = document.getElementById("lineCombinedCode");
       const opt = sel.options[sel.selectedIndex];
       const descInput = document.getElementById("lineDescription");
-      const hintEl = document.getElementById("comboModeHint");
-      const wrapAmt = document.getElementById("wrapLineAmount");
-      const wrapDesc = document.getElementById("wrapLineDescription");
-      const lblDesc = document.getElementById("lblLineDescription");
-      const wrapQty = document.getElementById("wrapLineQty");
-      const wrapUom = document.getElementById("wrapLineUom");
-      const wrapRate = document.getElementById("wrapLineRate");
-      const wrapRemarks = document.getElementById("wrapLineRemarks");
-
-      if (!opt || !opt.value) return;
-
-      const comboMatch = findComboItemByCode(opt.value);
-      if (comboMatch) {
-        if (comboMatch.mode === "amount") {
-          // 1-Salami .. 6-Sehra: Amount + Remarks
-          wrapAmt.style.display = "flex";
-          wrapDesc.style.display = "none";
-          wrapQty.style.display = "none";
-          wrapUom.style.display = "none";
-          wrapRate.style.display = "none";
-          wrapRemarks.style.display = "flex";
-          descInput.value = comboMatch.defaultDesc;
-          if (hintEl) hintEl.textContent = `📌 ${comboMatch.name}: صرف رقم (Amount PKR) اور ریمارکس درج کریں۔`;
-        } else if (comboMatch.mode === "qty_uom") {
-          // 7-Cheene, 8-Dresses: Qty, UOM, Remarks (+ optional Amount/Rate)
-          wrapAmt.style.display = "flex";
-          wrapDesc.style.display = "none";
-          wrapQty.style.display = "flex";
-          wrapUom.style.display = "flex";
-          wrapRate.style.display = "flex";
-          wrapRemarks.style.display = "flex";
-          descInput.value = comboMatch.defaultDesc;
-          if (hintEl) hintEl.textContent = `📌 ${comboMatch.name}: مقدار (Qty)، یونٹ (UOM) اور ریمارکس درج کریں (رقم اگر ہو تو لکھیں ورنہ 0 رہے گی)۔`;
-        } else if (comboMatch.mode === "detail_remarks") {
-          // 9-Gift, 10-Other: Gift/Items Detail + Remarks (+ optional Amount)
-          wrapAmt.style.display = "flex";
-          wrapDesc.style.display = "flex";
-          wrapQty.style.display = "none";
-          wrapUom.style.display = "none";
-          wrapRate.style.display = "none";
-          wrapRemarks.style.display = "flex";
-          lblDesc.textContent = comboMatch.detailLabel || "تفصیل *";
-          descInput.placeholder = comboMatch.detailPlaceholder || "تفصیل لکھیں...";
-          descInput.value = "";
-          if (hintEl) hintEl.textContent = `📌 ${comboMatch.name}: ${comboMatch.detailLabel.replace("*", "").trim()} اور ریمارکس درج کریں (رقم اگر ہو تو لکھیں ورنہ 0 رہے گی)۔`;
-        }
-      } else {
-        // Standard COA account
-        wrapAmt.style.display = "flex";
-        wrapDesc.style.display = "flex";
-        wrapQty.style.display = "flex";
-        wrapUom.style.display = "flex";
-        wrapRate.style.display = "flex";
-        wrapRemarks.style.display = "flex";
-        lblDesc.textContent = "تفصیل / آئٹم کی تفصیل (Description)";
-        descInput.placeholder = "تفصیل لکھیں";
-        descInput.value = opt.dataset.name || "";
-        if (hintEl) hintEl.textContent = "📌 عام کھاتہ انٹری: رقم، تفصیل اور ضرورت کے مطابق مقدار/ریمارکس درج کریں۔";
+      if (opt && opt.value) {
+        const comboMatch = NEUNDRA_COMBO_ITEMS.find(x => x.code === opt.value);
+        descInput.value = comboMatch ? comboMatch.defaultDesc : (opt.dataset.name || "");
       }
     }
 
@@ -1205,8 +1402,7 @@
       const combinedCode = sel.value;
       const opt = sel.options[sel.selectedIndex];
       const coaName = (opt && opt.dataset.name) || combinedCode;
-      const rawDesc = document.getElementById("lineDescription").value.trim();
-      const description = rawDesc || coaName;
+      const description = document.getElementById("lineDescription").value.trim() || coaName;
       const uom = document.getElementById("lineUom").value.trim();
       const qty = parseFloat(document.getElementById("lineQty").value) || 0;
       const rate = parseFloat(document.getElementById("lineRate").value) || 0;
@@ -1218,30 +1414,15 @@
         alert("براہ کرم کوڈ منتخب کریں۔");
         return;
       }
-
-      const comboMatch = findComboItemByCode(combinedCode);
-      if (comboMatch && comboMatch.mode === "qty_uom") {
-        if (qty <= 0 || !uom) {
-          alert(`براہ کرم ${comboMatch.name} کے لیے مقدار (Qty) اور یونٹ (UOM) لازمی درج کریں۔`);
-          return;
-        }
-      } else if (comboMatch && comboMatch.mode === "detail_remarks") {
-        if (!rawDesc) {
-          alert(`براہ کرم ${comboMatch.name} کے لیے ${comboMatch.detailLabel.replace("*", "").trim()} لازمی درج کریں۔`);
-          return;
-        }
-      } else {
-        if (!amount || amount <= 0) {
-          alert("براہ کرم درست رقم درج کریں (یا Qty اور Rate لکھیں)۔");
-          return;
-        }
+      if (!amount || amount <= 0) {
+        alert("براہ کرم درست رقم درج کریں (یا Qty اور Rate لکھیں)۔");
+        return;
       }
 
       draftLines.push({
         lineNo: draftLines.length + 1,
         combinedCode,
-        itemTitle: coaName,
-        description: comboMatch && comboMatch.mode === "detail_remarks" ? `${comboMatch.name}: ${rawDesc}` : description,
+        description,
         uom,
         qty,
         rate,
@@ -1328,15 +1509,7 @@
         const directAmt = parseFloat(document.getElementById("lineAmount").value) || 0;
         const qty = parseFloat(document.getElementById("lineQty").value) || 0;
         const rate = parseFloat(document.getElementById("lineRate").value) || 0;
-        const uomVal = (document.getElementById("lineUom")?.value || "").trim();
-        const descVal = (document.getElementById("lineDescription")?.value || "").trim();
-        const activeCombo = findComboItemByCode(document.getElementById("lineCombinedCode")?.value || "");
-        if (
-          directAmt > 0 ||
-          (qty > 0 && rate > 0) ||
-          (activeCombo && activeCombo.mode === "qty_uom" && qty > 0 && uomVal) ||
-          (activeCombo && activeCombo.mode === "detail_remarks" && descVal)
-        ) {
+        if (directAmt > 0 || (qty > 0 && rate > 0)) {
           addLineToVoucher();
         }
       }
@@ -1365,7 +1538,7 @@
       const neundraEventInput = document.getElementById("vNeundraEvent");
       const neundraEvent = (neundraEventInput ? neundraEventInput.value : "").trim();
 
-      if (isNeundraType(voucherType) && !neundraEvent) {
+      if (voucherType === "neundra" && !neundraEvent) {
         if (neundraEventInput) {
           neundraEventInput.classList.add("field-invalid");
           neundraEventInput.focus();
@@ -1770,8 +1943,7 @@
 
     function typeLabel(t) {
       if (t === "income") return "📥 آمدنی (Income)";
-      if (t === "neundra_in" || t === "neundra") return "🎁 نیوندرا آمدنی (Neundra Inflow)";
-      if (t === "neundra_out") return "🎁 نیوندرا خرچہ (Neundra Outflow)";
+      if (t === "neundra") return "🎁 نیوندرا جات (Neundrajaat)";
       if (t === "journal") return "📝 جنرل / متفرق (ETC)";
       return "💸 خرچہ (Expense)";
     }
@@ -1806,8 +1978,8 @@
       let totalExpense = 0;
       approvedList.forEach(vch => {
         const amt = Number(vch.amount || 0);
-        if (vch.voucherType === "income" || vch.voucherType === "neundra" || vch.voucherType === "neundra_in") totalIncome += amt;
-        else if (vch.voucherType === "expense" || vch.voucherType === "neundra_out") totalExpense += amt;
+        if (vch.voucherType === "income" || vch.voucherType === "neundra") totalIncome += amt;
+        else if (vch.voucherType === "expense") totalExpense += amt;
       });
       document.getElementById("sumIncome").textContent = formatPKR(totalIncome);
       document.getElementById("sumExpense").textContent = formatPKR(totalExpense);
