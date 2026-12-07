@@ -1076,16 +1076,30 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
+    function mergeDefaultCoa(existingCoa) {
+      const list = Array.isArray(existingCoa) ? existingCoa.slice() : [];
+      const seen = new Set(list.map(x => String(x.code || "").trim()));
+      DEFAULT_COA.forEach(def => {
+        if (!seen.has(def.code)) {
+          list.push(Object.assign({}, def));
+          seen.add(def.code);
+        }
+      });
+      list.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
+      return list;
+    }
+
     let state = loadLocalState();
-    if (!state.coaVersion || Number(state.coaVersion) < 10) {
-      state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
-      state.coaVersion = 9;
+    if (!state.coaVersion || Number(state.coaVersion) < 11) {
+      state.coa = mergeDefaultCoa(state.coa);
+      state.coaVersion = 11;
       saveLocalState();
     }
     let config = loadConfig();
     let session = loadSession();
     let draftLines = [];
     let isPulling = false;
+    let isSavingCoa = false;
     let busyIds = new Set();
 
     const VOUCHER_TITLE_HINTS = {
@@ -1352,7 +1366,7 @@
         if (!remote) {
           await fbRequest("/meta", "PUT", {
             coa: state.coa,
-            coaVersion: 10,
+            coaVersion: 11,
             operators: state.operators,
             initializedAt: Date.now()
           });
@@ -1360,15 +1374,15 @@
           return;
         }
 
-        if (remote.meta) {
-          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && Number(remote.meta.coaVersion || 0) >= 10) {
+        if (remote.meta && !isSavingCoa) {
+          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && Number(remote.meta.coaVersion || 0) >= 11) {
             state.coa = remote.meta.coa;
             state.coaVersion = Number(remote.meta.coaVersion);
           } else {
-            state.coa = JSON.parse(JSON.stringify(DEFAULT_COA));
-            state.coaVersion = 9;
+            state.coa = mergeDefaultCoa(remote.meta.coa);
+            state.coaVersion = 11;
             fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
-            fbRequest("/meta/coaVersion", "PUT", 10).catch(() => {});
+            fbRequest("/meta/coaVersion", "PUT", 11).catch(() => {});
           }
           if (Array.isArray(remote.meta.operators) && remote.meta.operators.length) state.operators = remote.meta.operators;
         }
@@ -2035,6 +2049,23 @@
       const editOrigKey = (document.getElementById("editingCoaOriginalKey")?.value || "").trim();
       const fullName = `${description} (${subLabel} / ${detLabel})`;
 
+      // Ensure parent 2-part Sub Head & 3-part Detail also exist in COA if user created custom ones
+      const codeParts = code.split("-");
+      if (codeParts.length >= 2) {
+        const p2 = `${codeParts[0]}-${codeParts[1]}`;
+        if (!state.coa.some(c => String(c.code || "").trim() === p2)) {
+          const cleanSub = subLabel.replace(/^\d{2}-\d{2}\s*[-—]?\s*/, "").trim() || subLabel;
+          state.coa.push({ code: p2, name: cleanSub, type });
+        }
+      }
+      if (codeParts.length >= 3) {
+        const p3 = `${codeParts[0]}-${codeParts[1]}-${codeParts[2]}`;
+        if (!state.coa.some(c => String(c.code || "").trim() === p3)) {
+          const cleanDet = detLabel.replace(/^\d{2}-\d{2}-\d{2,3}\s*[-—]?\s*/, "").trim() || detLabel;
+          state.coa.push({ code: p3, name: cleanDet, type });
+        }
+      }
+
       if (editOrigKey) {
         const [origCode, ...origNameParts] = editOrigKey.split("|||");
         const origName = origNameParts.join("|||");
@@ -2049,14 +2080,27 @@
         state.coa.push({ code, name: fullName, type });
       }
 
+      state.coa.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
+      state.coaVersion = 11;
+
       document.getElementById("newCoaName").value = "";
       if (document.getElementById("newCoaSubHeadCustom")) document.getElementById("newCoaSubHeadCustom").value = "";
       if (document.getElementById("newCoaDetailCustom")) document.getElementById("newCoaDetailCustom").value = "";
       updateGeneratedCoaCode();
       saveLocalState();
       renderAll();
-      await fbRequest("/meta/coa", "PUT", state.coa).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
-      alert(`Chart of Accounts updated: ${code}`);
+
+      isSavingCoa = true;
+      try {
+        await fbRequest("/meta/coa", "PUT", state.coa);
+        await fbRequest("/meta/coaVersion", "PUT", 11);
+        setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+      } catch (err) {
+        setSyncStatus("⚠️ سنک خرابی", false, err.message);
+      } finally {
+        isSavingCoa = false;
+      }
+      alert(`Chart of Accounts updated immediately: ${code}`);
     }
 
     function editCoaAccount(codeValue, nameValue) {
@@ -2120,7 +2164,7 @@
       state.coa.splice(idx, 1);
       saveLocalState();
       renderAll();
-      await fbRequest("/meta/coa", "PUT", state.coa).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
+      isSavingCoa = true; try { await fbRequest("/meta/coa", "PUT", state.coa); await fbRequest("/meta/coaVersion", "PUT", 11); } catch(err) { setSyncStatus("⚠️ سنک خرابی", false, err.message); } finally { isSavingCoa = false; }
     }
 
     function renderCoaTable() {
