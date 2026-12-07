@@ -566,29 +566,68 @@
         </div>
         <div id="coaFilterSummary" style="color:var(--muted); margin-bottom:8px; font-weight:700;"></div>
 
-        <div id="coaAdminForm" style="background:#f0fdf4; border:1.5px solid #16a34a; border-radius:10px; padding:12px; margin-bottom:12px;">
-          <h3 style="margin-top:0; margin-bottom:8px; color:#14532d;">➕ نیا اکاؤنٹ کوڈ کھولیں (Open New Account Code)</h3>
+        <div style="margin-bottom:10px;" class="no-print">
+          <button type="button" class="btn btn-primary" id="openNewAccountTabBtn" onclick="toggleNewAccountWizard()">
+            + Open New Account
+          </button>
+        </div>
+
+        <div id="coaAdminForm" style="display:none; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:10px; padding:12px; margin-bottom:12px;">
+          <h3 style="margin-top:0; margin-bottom:8px; color:#14532d;">New Account Step-by-Step Setup</h3>
           <div class="voucher-header-box" style="background:#ffffff;">
             <div class="form-group">
-              <label>نیا اکاؤنٹ کوڈ (Account Code — مین / سب / آئٹم کوڈ)</label>
-              <input type="text" id="newCoaCode" placeholder="مثلاً 02-01-06 یا 20-02-02-076" />
+              <label>Step 1: Main Head *</label>
+              <select id="newCoaMainHead" class="field-med" onchange="onNewCoaMainHeadChange()">
+                <option value="">-- Select Main Head --</option>
+                <option value="01">01 — Income</option>
+                <option value="02">02 — Expenses</option>
+                <option value="03">03 — Neundrajaat</option>
+                <option value="04">04 — Construction Project</option>
+                <option value="20">20 — Vendors</option>
+              </select>
             </div>
+
             <div class="form-group">
-              <label>کھاتے کا نام / تفصیل / ایونٹ (Account Name / Description)</label>
-              <input type="text" id="newCoaName" placeholder="نئے اکاؤنٹ کا نام یا تفصیل لکھیں" />
+              <label>Step 2: Sub Head *</label>
+              <select id="newCoaSubHead" class="field-med" onchange="onNewCoaSubHeadChange()">
+                <option value="">-- Select Sub Head --</option>
+              </select>
+              <input type="text" id="newCoaSubHeadCustom" class="mini-search field-med" style="display:none;" placeholder="Or enter custom Sub Head code/name (e.g. 02-12 Custom Head)" oninput="updateGeneratedCoaCode()" />
             </div>
+
             <div class="form-group">
-              <label>زمرہ / قسم (Account Type)</label>
-              <select id="newCoaType">
-                <option value="expense">خرچہ (Expense)</option>
-                <option value="income">آمدنی (Income)</option>
-                <option value="neundra">نیوندرا (Neundra)</option>
-                <option value="journal">جنرل / متفرق (Journal / ETC)</option>
-                <option value="cash">کیش / بینک (Cash/Bank)</option>
+              <label>Step 3: Detail *</label>
+              <select id="newCoaDetail" class="field-med" onchange="onNewCoaDetailChange()">
+                <option value="">-- Select Detail --</option>
+              </select>
+              <input type="text" id="newCoaDetailCustom" class="mini-search field-med" style="display:none;" placeholder="Or enter custom Detail (e.g. Monthly Bill)" oninput="updateGeneratedCoaCode()" />
+            </div>
+
+            <div class="form-group">
+              <label>Step 4: Description / Account Name *</label>
+              <input type="text" id="newCoaName" class="field-med" placeholder="Enter account description / name" />
+            </div>
+
+            <div class="form-group">
+              <label>Generated Account Code (Auto)</label>
+              <input type="text" id="newCoaCode" class="field-short" readonly />
+            </div>
+
+            <div class="form-group">
+              <label>Category / Type</label>
+              <select id="newCoaType" class="field-short">
+                <option value="expense">expense</option>
+                <option value="income">income</option>
+                <option value="neundra">neundra</option>
+                <option value="journal">journal</option>
+                <option value="cash">cash</option>
               </select>
             </div>
           </div>
-          <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="addCoaAccount()">➕ نیا اکاؤنٹ کوڈ کھولیں (Save Code)</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <button type="button" class="btn btn-primary" onclick="addCoaAccount()">Save to Chart of Accounts</button>
+            <button type="button" class="btn btn-outline" onclick="toggleNewAccountWizard(false)">Close</button>
+          </div>
         </div>
         <div id="coaTableWrap"></div>
       </section>
@@ -1649,21 +1688,179 @@
       }
     }
 
-    async function addCoaAccount() {
+    let newAccountFormOpen = false;
+
+    function toggleNewAccountWizard(forceState) {
       if (session.role !== "admin") return;
-      const code = document.getElementById("newCoaCode").value.trim();
-      const name = document.getElementById("newCoaName").value.trim();
-      const type = document.getElementById("newCoaType").value;
-      if (!code || !name) {
-        alert("کوڈ اور تفصیل دونوں لکھیں۔");
+      newAccountFormOpen = typeof forceState === "boolean" ? forceState : !newAccountFormOpen;
+      const box = document.getElementById("coaAdminForm");
+      if (box) box.style.display = newAccountFormOpen ? "block" : "none";
+      if (newAccountFormOpen) {
+        onNewCoaMainHeadChange();
+      }
+    }
+
+    function onNewCoaMainHeadChange() {
+      const mainCode = (document.getElementById("newCoaMainHead")?.value || "").trim();
+      const typeSel = document.getElementById("newCoaType");
+      if (typeSel && mainCode) {
+        if (mainCode === "01") typeSel.value = "income";
+        else if (mainCode === "02") typeSel.value = "expense";
+        else if (mainCode === "03") typeSel.value = "neundra";
+        else if (mainCode === "04" || mainCode === "20") typeSel.value = "journal";
+      }
+
+      const subSel = document.getElementById("newCoaSubHead");
+      const subCustom = document.getElementById("newCoaSubHeadCustom");
+      if (subCustom) {
+        subCustom.style.display = "none";
+        subCustom.value = "";
+      }
+      if (!subSel) return;
+
+      const subs = (state.coa || []).filter(c => {
+        const code = String(c.code || "");
+        return mainCode && code.startsWith(mainCode + "-") && code.split("-").length === 2;
+      });
+
+      subSel.innerHTML = `<option value="">-- Select Sub Head --</option>` +
+        subs.map(s => `<option value="${s.code}" data-name="${String(s.name || "").replace(/"/g, "&quot;")}">${s.code} — ${s.name}</option>`).join("") +
+        `<option value="__CUSTOM__">+ Custom Sub Head</option>`;
+
+      onNewCoaSubHeadChange();
+    }
+
+    function onNewCoaSubHeadChange() {
+      const subSel = document.getElementById("newCoaSubHead");
+      const subCustom = document.getElementById("newCoaSubHeadCustom");
+      const detSel = document.getElementById("newCoaDetail");
+      const detCustom = document.getElementById("newCoaDetailCustom");
+
+      const subVal = subSel ? subSel.value : "";
+      if (subCustom) subCustom.style.display = subVal === "__CUSTOM__" ? "block" : "none";
+      if (detCustom) {
+        detCustom.style.display = "none";
+        detCustom.value = "";
+      }
+
+      const prefix = subVal && subVal !== "__CUSTOM__" ? subVal + "-" : "";
+      const details = prefix
+        ? (state.coa || []).filter(c => String(c.code || "").startsWith(prefix) && String(c.code || "").split("-").length === 3)
+        : [];
+
+      if (detSel) {
+        detSel.innerHTML = `<option value="">-- Select Detail --</option>` +
+          details.map(d => `<option value="${d.code}" data-name="${String(d.name || "").replace(/"/g, "&quot;")}">${d.code} — ${d.name}</option>`).join("") +
+          `<option value="__CUSTOM__">+ Custom Detail</option>`;
+      }
+
+      updateGeneratedCoaCode();
+    }
+
+    function onNewCoaDetailChange() {
+      const detSel = document.getElementById("newCoaDetail");
+      const detCustom = document.getElementById("newCoaDetailCustom");
+      const descInput = document.getElementById("newCoaName");
+      const val = detSel ? detSel.value : "";
+      if (detCustom) detCustom.style.display = val === "__CUSTOM__" ? "block" : "none";
+      if (detSel && val && val !== "__CUSTOM__" && descInput && !descInput.value.trim()) {
+        const opt = detSel.options[detSel.selectedIndex];
+        if (opt && opt.dataset.name) descInput.value = opt.dataset.name;
+      }
+      updateGeneratedCoaCode();
+    }
+
+    function updateGeneratedCoaCode() {
+      const mainCode = (document.getElementById("newCoaMainHead")?.value || "").trim();
+      const subSel = document.getElementById("newCoaSubHead");
+      const subVal = subSel ? subSel.value : "";
+      const subCustomVal = (document.getElementById("newCoaSubHeadCustom")?.value || "").trim();
+      const detSel = document.getElementById("newCoaDetail");
+      const detVal = detSel ? detSel.value : "";
+      const detCustomVal = (document.getElementById("newCoaDetailCustom")?.value || "").trim();
+      const codeInput = document.getElementById("newCoaCode");
+
+      if (!mainCode) {
+        if (codeInput) codeInput.value = "";
         return;
       }
-      state.coa.push({ code, name, type });
-      document.getElementById("newCoaCode").value = "";
+
+      let subPart = "";
+      if (subVal && subVal !== "__CUSTOM__") {
+        subPart = subVal;
+      } else if (subVal === "__CUSTOM__" && subCustomVal) {
+        subPart = subCustomVal.includes("-") ? subCustomVal : `${mainCode}-${subCustomVal}`;
+      }
+
+      let finalCode = subPart || mainCode;
+      if (subPart) {
+        const existingWithSub = (state.coa || []).filter(c => String(c.code || "").startsWith(subPart + "-"));
+        const nextSeq = String(existingWithSub.length + 1).padStart(3, "0");
+        if (detVal && detVal !== "__CUSTOM__") {
+          const existingUnderDet = (state.coa || []).filter(c => String(c.code || "").startsWith(detVal + "-"));
+          const seq4 = String(existingUnderDet.length + 1).padStart(3, "0");
+          finalCode = `${detVal}-${seq4}`;
+        } else if (detVal === "__CUSTOM__" && detCustomVal) {
+          finalCode = `${subPart}-${nextSeq}`;
+        } else {
+          finalCode = `${subPart}-${nextSeq}`;
+        }
+      }
+
+      if (codeInput) codeInput.value = finalCode;
+    }
+
+    async function addCoaAccount() {
+      if (session.role !== "admin") return;
+      const mainHead = (document.getElementById("newCoaMainHead")?.value || "").trim();
+      const subHeadSel = document.getElementById("newCoaSubHead")?.value || "";
+      const subHeadCustom = (document.getElementById("newCoaSubHeadCustom")?.value || "").trim();
+      const detailSel = document.getElementById("newCoaDetail")?.value || "";
+      const detailCustom = (document.getElementById("newCoaDetailCustom")?.value || "").trim();
+      const description = (document.getElementById("newCoaName")?.value || "").trim();
+      const type = document.getElementById("newCoaType")?.value || "expense";
+
+      if (!mainHead) {
+        alert("Please select Main Head.");
+        return;
+      }
+      if (!subHeadSel || (subHeadSel === "__CUSTOM__" && !subHeadCustom)) {
+        alert("Please select or enter Sub Head.");
+        return;
+      }
+      if (!detailSel || (detailSel === "__CUSTOM__" && !detailCustom)) {
+        alert("Please select or enter Detail.");
+        return;
+      }
+      if (!description) {
+        alert("Please enter Description.");
+        return;
+      }
+
+      updateGeneratedCoaCode();
+      const code = (document.getElementById("newCoaCode")?.value || "").trim();
+      if (!code) {
+        alert("Unable to generate Account Code.");
+        return;
+      }
+
+      const subLabel = subHeadSel === "__CUSTOM__"
+        ? subHeadCustom
+        : (document.getElementById("newCoaSubHead")?.selectedOptions[0]?.dataset.name || subHeadSel);
+      const detLabel = detailSel === "__CUSTOM__"
+        ? detailCustom
+        : (document.getElementById("newCoaDetail")?.selectedOptions[0]?.dataset.name || detailSel);
+
+      const fullName = `${description} (${subLabel} / ${detLabel})`;
+      state.coa.push({ code, name: fullName, type });
       document.getElementById("newCoaName").value = "";
+      if (document.getElementById("newCoaSubHeadCustom")) document.getElementById("newCoaSubHeadCustom").value = "";
+      if (document.getElementById("newCoaDetailCustom")) document.getElementById("newCoaDetailCustom").value = "";
+      updateGeneratedCoaCode();
       saveLocalState();
       renderAll();
       await fbRequest("/meta/coa", "PUT", state.coa).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
+      alert(`Account saved to Chart of Accounts: ${code} — ${fullName}`);
     }
 
     async function editCoaAccount(codeValue, nameValue) {
@@ -1694,7 +1891,8 @@
 
     function renderCoaTable() {
       const isAdmin = session.role === "admin";
-      document.getElementById("coaAdminForm").style.display = isAdmin ? "block" : "none";
+      document.getElementById("openNewAccountTabBtn").style.display = isAdmin ? "inline-flex" : "none";
+      document.getElementById("coaAdminForm").style.display = (isAdmin && newAccountFormOpen) ? "block" : "none";
       const totalAll = (state.coa || []).length;
       const list = getFilteredCoa();
 
