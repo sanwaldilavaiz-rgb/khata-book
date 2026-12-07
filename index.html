@@ -182,6 +182,14 @@
       padding: 10px;
       margin-bottom: 12px;
     }
+    .neundra-event-box {
+      grid-column: 1 / -1;
+      background: #fefce8;
+      border: 1.5px solid #eab308;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 2px;
+    }
     .line-entry-box {
       background: #f0fdf4;
       border: 1.5px solid #86efac;
@@ -431,6 +439,14 @@
             <select id="vVendor" onchange="onVendorCodeChange()"></select>
             <input type="text" id="vVendorSearch" class="mini-search" placeholder="🔍 وینڈر تلاش کریں: Code یا Name کا کوئی بھی حصہ (مثلاً 20-02-01 یا Sahjowal)..." oninput="populateVendorSelect()" />
           </div>
+
+          <div id="neundraEventWrap" class="neundra-event-box" style="display:none;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>🎉 نیوندرا ایونٹ / تقریب (Neundra Event — یہ واؤچر کس ایونٹ کا ہے؟)</label>
+              <input type="text" id="vNeundraEvent" list="neundraEventOptions" placeholder="ایونٹ منتخب کریں یا لکھیں (مثلاً Ayesha Birthday, Wedding Sadia Abbas)..." />
+              <datalist id="neundraEventOptions"></datalist>
+            </div>
+          </div>
         </div>
 
         <div class="line-entry-box">
@@ -513,11 +529,11 @@
         <div class="coa-search-grid no-print">
           <div class="form-group" style="margin-bottom:0;">
             <label>🔢 سرچ بذریعہ کوڈ نمبر (By Code No.)</label>
-            <input type="text" id="coaSearchCode" placeholder="مثلاً 01, 02-01, 20-02-01-015..." oninput="renderCoaTable()" />
+            <input type="text" id="coaSearchCode" placeholder="مثلاً 01, 02-01, 20-02-02-001..." oninput="renderCoaTable()" />
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label>🔤 سرچ بذریعہ نام / کسی بھی حصہ سے (By Any Part of Name)</label>
-            <input type="text" id="coaSearchName" placeholder="نام، ولدیت، پتہ یا فون کا کوئی بھی حصہ لکھیں..." oninput="renderCoaTable()" />
+            <input type="text" id="coaSearchName" placeholder="نام، ایونٹ، ولدیت، پتہ یا فون کا کوئی بھی حصہ لکھیں..." oninput="renderCoaTable()" />
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label>📂 زمرہ (Category)</label>
@@ -538,11 +554,11 @@
           <div class="voucher-header-grid">
             <div class="form-group">
               <label>مین ہیڈ - سب ہیڈ - آئٹم کوڈ</label>
-              <input type="text" id="newCoaCode" placeholder="02-12-01 یا 20-01-01-001" />
+              <input type="text" id="newCoaCode" placeholder="02-12-01 یا 20-02-02-076" />
             </div>
             <div class="form-group">
-              <label>تفصیل / کھاتے کا نام</label>
-              <input type="text" id="newCoaName" placeholder="کھاتے کی تفصیل لکھیں" />
+              <label>تفصیل / کھاتے کا نام / ایونٹ</label>
+              <input type="text" id="newCoaName" placeholder="کھاتے یا ایونٹ کی تفصیل لکھیں" />
             </div>
             <div class="form-group">
               <label>واؤچر / کھاتہ زمرہ</label>
@@ -564,7 +580,7 @@
       <section class="panel" id="panel-ledger">
         <h2 style="margin-top:0;">📒 منظور شدہ کھاتہ (Approved Ledger)</h2>
         <div class="form-group no-print">
-          <input type="text" id="ledgerSearch" placeholder="🔍 واؤچر نمبر، وینڈر کوڈ، کوڈ، تفصیل یا ریمارکس تلاش کریں..." oninput="renderAll()" />
+          <input type="text" id="ledgerSearch" placeholder="🔍 واؤچر نمبر، وینڈر کوڈ، ایونٹ، کوڈ، تفصیل یا ریمارکس تلاش کریں..." oninput="renderAll()" />
         </div>
         <div id="ledgerTableWrap"></div>
       </section>
@@ -1181,10 +1197,28 @@
       renderAll();
     }
 
-    function matchesAnyPart(text, query) {
-      const q = (query || "").trim().toLowerCase();
-      if (!q) return true;
-      return String(text || "").toLowerCase().includes(q);
+    function populateNeundraEventOptions() {
+      const dl = document.getElementById("neundraEventOptions");
+      if (!dl) return;
+      const fromCoa = (state.coa || [])
+        .filter(c =>
+          c.type === "neundra" ||
+          (c.code && (c.code.startsWith("03-") || c.code.startsWith("20-02-02-")))
+        )
+        .map(c => (c.name || "").trim())
+        .filter(n => n && !/^neudra\s*(inflow|out\s*flow)$/i.test(n) && !/^other$/i.test(n));
+
+      const unique = Array.from(new Set(fromCoa));
+      dl.innerHTML = unique.map(ev => `<option value="${ev.replace(/"/g, "&quot;")}"></option>`).join("");
+    }
+
+    function toggleNeundraEventField() {
+      const vType = document.getElementById("vType")?.value;
+      const wrap = document.getElementById("neundraEventWrap");
+      if (wrap) {
+        wrap.style.display = vType === "neundra" ? "block" : "none";
+      }
+      populateNeundraEventOptions();
     }
 
     function getFilteredCoa() {
@@ -1251,6 +1285,7 @@
     }
 
     function onVoucherTypeChange() {
+      toggleNeundraEventField();
       populateCombinedCodeSelect();
       onCombinedCodeChange();
     }
@@ -1368,6 +1403,7 @@
       }
       if (document.getElementById("vVendorSearch")) document.getElementById("vVendorSearch").value = "";
       if (document.getElementById("lineCoaSearch")) document.getElementById("lineCoaSearch").value = "";
+      if (document.getElementById("vNeundraEvent")) document.getElementById("vNeundraEvent").value = "";
       const banner = document.getElementById("voucherValidationBanner");
       if (banner) banner.style.display = "none";
       clearLineInputs();
@@ -1450,6 +1486,7 @@
 
       const voucherType = document.getElementById("vType").value;
       const voucherDate = document.getElementById("vDate").value || new Date().toISOString().slice(0, 10);
+      const neundraEvent = (document.getElementById("vNeundraEvent")?.value || "").trim();
       const totalAmount = draftLines.reduce((sum, l) => sum + Number(l.amount || 0), 0);
       const id = "vch_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
 
@@ -1459,6 +1496,7 @@
         voucherType,
         date: voucherDate,
         vendorName,
+        neundraEvent,
         lines: draftLines.map(l => Object.assign({}, l)),
         amount: totalAmount,
         enteredBy: session.name,
@@ -1736,6 +1774,10 @@
       if (!vch) return;
       const newVendor = prompt("وینڈر / پارٹی کوڈ و نام:", vch.vendorName || "");
       if (newVendor === null) return;
+      const newEvent = vch.voucherType === "neundra" || vch.neundraEvent
+        ? prompt("نیوندرا ایونٹ / تقریب:", vch.neundraEvent || "")
+        : (vch.neundraEvent || "");
+      if (newEvent === null) return;
       const newAmtRaw = prompt("کل رقم (PKR):", vch.amount);
       if (newAmtRaw === null) return;
       const newAmt = parseFloat(newAmtRaw);
@@ -1744,6 +1786,7 @@
         return;
       }
       vch.vendorName = newVendor.trim();
+      vch.neundraEvent = String(newEvent || "").trim();
       vch.amount = newAmt;
       state.approvedMap[id] = Object.assign({}, vch, { _localOnly: true });
       saveLocalState();
@@ -1881,6 +1924,7 @@
       document.getElementById("sumExpense").textContent = formatPKR(totalExpense);
       document.getElementById("sumBalance").textContent = formatPKR(totalIncome - totalExpense);
 
+      toggleNeundraEventField();
       populateVendorSelect();
       populateCombinedCodeSelect();
       renderDraftLines();
@@ -1891,7 +1935,7 @@
         qWrap.innerHTML = "<p>کوئی زیرِ منظوری واؤچر موجود نہیں ہے۔</p>";
       } else {
         qWrap.innerHTML = `<table>
-          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>وینڈر کوڈ و نام</th><th>لائنز / تفصیل</th><th>کل رقم</th><th>عمل</th></tr></thead>
+          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>وینڈر کوڈ و نام</th><th>ایونٹ</th><th>لائنز / تفصیل</th><th>کل رقم</th><th>عمل</th></tr></thead>
           <tbody>
             ${pendingList.map(v => `
               <tr>
@@ -1899,6 +1943,7 @@
                 <td>${typeLabel(v.voucherType)}</td>
                 <td>${v.date}</td>
                 <td>${v.vendorName || "-"}</td>
+                <td>${v.neundraEvent ? `<strong>${v.neundraEvent}</strong>` : "-"}</td>
                 <td>${(v.lines || []).map(l => `${l.combinedCode}: ${l.description} (${formatPKR(l.amount)})`).join("<br>")}</td>
                 <td><strong>${formatPKR(v.amount)}</strong></td>
                 <td>
@@ -1920,7 +1965,7 @@
       document.getElementById("ledgerTableWrap").innerHTML = filtered.length === 0
         ? "<p>کوئی منظور شدہ واؤچر موجود نہیں ہے۔</p>"
         : `<table>
-          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>وینڈر کوڈ و نام</th><th>تفصیلی لائنز (کوڈ، تفصیل، UOM/Qty/Rate، ریمارکس)</th><th>کل رقم</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
+          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>وینڈر کوڈ و نام</th><th>ایونٹ</th><th>تفصیلی لائنز (کوڈ، تفصیل، UOM/Qty/Rate، ریمارکس)</th><th>کل رقم</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
           <tbody>
             ${filtered.map(v => `
               <tr>
@@ -1928,6 +1973,7 @@
                 <td>${typeLabel(v.voucherType)}</td>
                 <td>${v.date}</td>
                 <td>${v.vendorName || "-"}</td>
+                <td>${v.neundraEvent ? `<strong>${v.neundraEvent}</strong>` : "-"}</td>
                 <td>${(v.lines || []).map(l => {
                   const det = [l.uom, l.qty ? "Qty:" + l.qty : "", l.rate ? "Rate:" + l.rate : "", l.remarks ? "Rem:" + l.remarks : ""].filter(Boolean).join(" | ");
                   return `• <strong>${l.combinedCode}</strong> — ${l.description} (${formatPKR(l.amount)})${det ? " [" + det + "]" : ""}`;
