@@ -428,7 +428,7 @@
         <div class="vertical-flow">
           <div class="voucher-header-box">
             <div class="form-group">
-              <label>1. Voucher No.</label>
+              <label>1. Voucher No. (Auto Title Hint + Separate Serial)</label>
               <input type="text" id="vVoucherNo" class="field-short" readonly />
             </div>
 
@@ -459,6 +459,11 @@
                 <option value="income">Income</option>
                 <option value="journal">Journal / ETC</option>
               </select>
+            </div>
+
+            <div class="form-group">
+              <label>5B. Voucher Title / Hint (Ref Prefix)</label>
+              <select id="vSubHint" class="field-med" onchange="updateAutoVoucherNumber()"></select>
             </div>
           </div>
 
@@ -573,7 +578,8 @@
         </div>
 
         <div id="coaAdminForm" style="display:none; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:10px; padding:12px; margin-bottom:12px;">
-          <h3 style="margin-top:0; margin-bottom:8px; color:#14532d;">New Account Step-by-Step Setup</h3>
+          <h3 id="coaWizardHeading" style="margin-top:0; margin-bottom:8px; color:#14532d;">New Account Step-by-Step Setup (xx-xx-xx-xxx)</h3>
+          <input type="hidden" id="editingCoaOriginalKey" value="" />
           <div class="voucher-header-box" style="background:#ffffff;">
             <div class="form-group">
               <label>Step 1: Main Head *</label>
@@ -609,8 +615,8 @@
             </div>
 
             <div class="form-group">
-              <label>Generated Account Code (Auto)</label>
-              <input type="text" id="newCoaCode" class="field-short" readonly />
+              <label>Generated Account Code (xx-xx-xx-xxx)</label>
+              <input type="text" id="newCoaCode" class="field-short" placeholder="xx-xx-xx-xxx" />
             </div>
 
             <div class="form-group">
@@ -625,7 +631,7 @@
             </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-            <button type="button" class="btn btn-primary" onclick="addCoaAccount()">Save to Chart of Accounts</button>
+            <button type="button" class="btn btn-primary" id="saveCoaWizardBtn" onclick="addCoaAccount()">Save to Chart of Accounts</button>
             <button type="button" class="btn btn-outline" onclick="toggleNewAccountWizard(false)">Close</button>
           </div>
         </div>
@@ -1080,8 +1086,75 @@
     let isPulling = false;
     let busyIds = new Set();
 
-    function nextVoucherNumber() {
-      return "VCH-" + String(Date.now()).slice(-6);
+    const VOUCHER_TITLE_HINTS = {
+      income: [
+        { code: "ICB", label: "ICB — Income from Business" },
+        { code: "ICS", label: "ICS — Income from Salary" },
+        { code: "ICR", label: "ICR — Rental Income" },
+        { code: "ICC", label: "ICC — Commission Income" },
+        { code: "ICL", label: "ICL — Loan Received" },
+        { code: "ICO", label: "ICO — Other Income" }
+      ],
+      expense: [
+        { code: "EXC", label: "EXC — Expense for Construction" },
+        { code: "EXU", label: "EXU — Utility Bills Expense" },
+        { code: "EXG", label: "EXG — Household & Grocery Expense" },
+        { code: "EXV", label: "EXV — Vehicle & Fuel Expense" },
+        { code: "EXW", label: "EXW — Wedding Expense" },
+        { code: "EXM", label: "EXM — Medical & Education Expense" },
+        { code: "EXO", label: "EXO — Other General Expense" }
+      ],
+      neundra: [
+        { code: "NDI", label: "NDI — Neundra Inflow (وصولی)" },
+        { code: "NDO", label: "NDO — Neundra Outflow (ادائیگی)" }
+      ],
+      journal: [
+        { code: "JRN", label: "JRN — General Journal / ETC" },
+        { code: "PRJ", label: "PRJ — Construction Project Transfer" }
+      ]
+    };
+
+    function populateVoucherSubHints() {
+      const vType = document.getElementById("vType")?.value || "neundra";
+      const subSel = document.getElementById("vSubHint");
+      if (!subSel) return;
+      const prev = subSel.value;
+      const list = VOUCHER_TITLE_HINTS[vType] || VOUCHER_TITLE_HINTS.journal;
+      subSel.innerHTML = list.map(h => `<option value="${h.code}">${h.label}</option>`).join("");
+      if (prev && list.some(h => h.code === prev)) {
+        subSel.value = prev;
+      }
+      updateAutoVoucherNumber();
+    }
+
+    function nextVoucherNumber(prefixOverride) {
+      const prefix = (prefixOverride || document.getElementById("vSubHint")?.value || "NDI").toUpperCase();
+      const allVouchers = [
+        ...Object.values(state?.approvedMap || {}),
+        ...Object.values(state?.pendingMap || {})
+      ].filter(Boolean);
+
+      let maxSerial = 0;
+      const rx = new RegExp("^" + prefix + "-(\\d+)$", "i");
+      allVouchers.forEach(v => {
+        const vNo = String(v.voucherNo || "").trim();
+        const m = vNo.match(rx);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (!isNaN(n) && n > maxSerial) maxSerial = n;
+        }
+      });
+
+      const nextNum = String(maxSerial + 1).padStart(4, "0");
+      return `${prefix}-${nextNum}`;
+    }
+
+    function updateAutoVoucherNumber() {
+      const vNoEl = document.getElementById("vVoucherNo");
+      const subSel = document.getElementById("vSubHint");
+      if (!vNoEl) return;
+      const prefix = (subSel?.value || "NDI").toUpperCase();
+      vNoEl.value = nextVoucherNumber(prefix);
     }
 
     function cleanFbUrl(url) {
@@ -1373,6 +1446,7 @@
     }
 
     function onVoucherTypeChange() {
+      populateVoucherSubHints();
       toggleNeundraEventField();
       populateCombinedCodeSelect();
       onCombinedCodeChange();
@@ -1690,13 +1764,25 @@
 
     let newAccountFormOpen = false;
 
+    function resetCoaWizardMode() {
+      const editKeyEl = document.getElementById("editingCoaOriginalKey");
+      if (editKeyEl) editKeyEl.value = "";
+      const heading = document.getElementById("coaWizardHeading");
+      if (heading) heading.textContent = "New Account Step-by-Step Setup (xx-xx-xx-xxx)";
+      const saveBtn = document.getElementById("saveCoaWizardBtn");
+      if (saveBtn) saveBtn.textContent = "Save to Chart of Accounts";
+    }
+
     function toggleNewAccountWizard(forceState) {
       if (session.role !== "admin") return;
       newAccountFormOpen = typeof forceState === "boolean" ? forceState : !newAccountFormOpen;
       const box = document.getElementById("coaAdminForm");
       if (box) box.style.display = newAccountFormOpen ? "block" : "none";
       if (newAccountFormOpen) {
+        resetCoaWizardMode();
         onNewCoaMainHeadChange();
+      } else {
+        resetCoaWizardMode();
       }
     }
 
@@ -1785,27 +1871,35 @@
         return;
       }
 
-      let subPart = "";
+      let subCode = `${mainCode}-01`;
       if (subVal && subVal !== "__CUSTOM__") {
-        subPart = subVal;
+        subCode = subVal;
       } else if (subVal === "__CUSTOM__" && subCustomVal) {
-        subPart = subCustomVal.includes("-") ? subCustomVal : `${mainCode}-${subCustomVal}`;
-      }
-
-      let finalCode = subPart || mainCode;
-      if (subPart) {
-        const existingWithSub = (state.coa || []).filter(c => String(c.code || "").startsWith(subPart + "-"));
-        const nextSeq = String(existingWithSub.length + 1).padStart(3, "0");
-        if (detVal && detVal !== "__CUSTOM__") {
-          const existingUnderDet = (state.coa || []).filter(c => String(c.code || "").startsWith(detVal + "-"));
-          const seq4 = String(existingUnderDet.length + 1).padStart(3, "0");
-          finalCode = `${detVal}-${seq4}`;
-        } else if (detVal === "__CUSTOM__" && detCustomVal) {
-          finalCode = `${subPart}-${nextSeq}`;
+        const m = subCustomVal.match(/^(\d{2}-\d{2})/);
+        if (m) {
+          subCode = m[1];
         } else {
-          finalCode = `${subPart}-${nextSeq}`;
+          const existingSubs = (state.coa || []).filter(c => String(c.code || "").startsWith(mainCode + "-") && String(c.code || "").split("-").length === 2);
+          subCode = `${mainCode}-${String(existingSubs.length + 1).padStart(2, "0")}`;
         }
       }
+
+      let detCode = `${subCode}-01`;
+      if (detVal && detVal !== "__CUSTOM__") {
+        detCode = detVal;
+      } else if (detVal === "__CUSTOM__" && detCustomVal) {
+        const m = detCustomVal.match(/^(\d{2}-\d{2}-\d{2,3})/);
+        if (m) {
+          detCode = m[1];
+        } else {
+          const existingDets = (state.coa || []).filter(c => String(c.code || "").startsWith(subCode + "-") && String(c.code || "").split("-").length === 3);
+          detCode = `${subCode}-${String(existingDets.length + 1).padStart(2, "0")}`;
+        }
+      }
+
+      const existingLeafs = (state.coa || []).filter(c => String(c.code || "").startsWith(detCode + "-"));
+      const nextLeaf = String(existingLeafs.length + 1).padStart(3, "0");
+      const finalCode = `${detCode}-${nextLeaf}`;
 
       if (codeInput) codeInput.value = finalCode;
     }
@@ -1851,8 +1945,23 @@
         ? detailCustom
         : (document.getElementById("newCoaDetail")?.selectedOptions[0]?.dataset.name || detailSel);
 
+      const editOrigKey = (document.getElementById("editingCoaOriginalKey")?.value || "").trim();
       const fullName = `${description} (${subLabel} / ${detLabel})`;
-      state.coa.push({ code, name: fullName, type });
+
+      if (editOrigKey) {
+        const [origCode, ...origNameParts] = editOrigKey.split("|||");
+        const origName = origNameParts.join("|||");
+        const idx = (state.coa || []).findIndex(c => c.code === origCode && c.name === origName);
+        if (idx !== -1) {
+          state.coa[idx] = { code, name: description, type };
+        } else {
+          state.coa.push({ code, name: description, type });
+        }
+        resetCoaWizardMode();
+      } else {
+        state.coa.push({ code, name: fullName, type });
+      }
+
       document.getElementById("newCoaName").value = "";
       if (document.getElementById("newCoaSubHeadCustom")) document.getElementById("newCoaSubHeadCustom").value = "";
       if (document.getElementById("newCoaDetailCustom")) document.getElementById("newCoaDetailCustom").value = "";
@@ -1860,22 +1969,60 @@
       saveLocalState();
       renderAll();
       await fbRequest("/meta/coa", "PUT", state.coa).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
-      alert(`Account saved to Chart of Accounts: ${code} — ${fullName}`);
+      alert(`Chart of Accounts updated: ${code}`);
     }
 
-    async function editCoaAccount(codeValue, nameValue) {
+    function editCoaAccount(codeValue, nameValue) {
       if (session.role !== "admin") return;
       const idx = (state.coa || []).findIndex(c => c.code === codeValue && c.name === nameValue);
       if (idx === -1) return;
       const item = state.coa[idx];
-      const code = prompt("مین / سب / آئٹم کوڈ:", item.code);
-      if (code === null || !code.trim()) return;
-      const name = prompt("تفصیل / نام:", item.name);
-      if (name === null || !name.trim()) return;
-      state.coa[idx] = Object.assign({}, item, { code: code.trim(), name: name.trim() });
-      saveLocalState();
-      renderAll();
-      await fbRequest("/meta/coa", "PUT", state.coa).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
+
+      newAccountFormOpen = true;
+      const box = document.getElementById("coaAdminForm");
+      if (box) box.style.display = "block";
+
+      document.getElementById("editingCoaOriginalKey").value = `${item.code}|||${item.name}`;
+      document.getElementById("coaWizardHeading").textContent = `Edit Account Step-by-Step: ${item.code} (xx-xx-xx-xxx)`;
+      document.getElementById("saveCoaWizardBtn").textContent = "Update Chart of Accounts";
+
+      const parts = String(item.code || "").split("-");
+      const mainPart = parts[0] || "02";
+      const subPart = parts.length >= 2 ? `${parts[0]}-${parts[1]}` : "";
+      const detPart = parts.length >= 3 ? `${parts[0]}-${parts[1]}-${parts[2]}` : "";
+
+      const mainSel = document.getElementById("newCoaMainHead");
+      if (mainSel) {
+        mainSel.value = mainPart;
+        onNewCoaMainHeadChange();
+      }
+      const subSel = document.getElementById("newCoaSubHead");
+      if (subSel && subPart) {
+        if (Array.from(subSel.options).some(o => o.value === subPart)) {
+          subSel.value = subPart;
+        } else {
+          subSel.value = "__CUSTOM__";
+          document.getElementById("newCoaSubHeadCustom").style.display = "block";
+          document.getElementById("newCoaSubHeadCustom").value = subPart;
+        }
+        onNewCoaSubHeadChange();
+      }
+      const detSel = document.getElementById("newCoaDetail");
+      if (detSel && detPart) {
+        if (Array.from(detSel.options).some(o => o.value === detPart)) {
+          detSel.value = detPart;
+        } else {
+          detSel.value = "__CUSTOM__";
+          document.getElementById("newCoaDetailCustom").style.display = "block";
+          document.getElementById("newCoaDetailCustom").value = detPart;
+        }
+        onNewCoaDetailChange();
+      }
+
+      document.getElementById("newCoaName").value = item.name || "";
+      document.getElementById("newCoaCode").value = item.code || "";
+      document.getElementById("newCoaType").value = item.type || "expense";
+      box?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
     async function deleteCoaAccount(codeValue, nameValue) {
@@ -2773,7 +2920,7 @@
       }
     });
 
-    document.getElementById("vVoucherNo").value = nextVoucherNumber();
+    populateVoucherSubHints();
     document.getElementById("vDate").value = new Date().toISOString().slice(0, 10);
     renderAll();
     onCombinedCodeChange();
