@@ -1809,12 +1809,12 @@
   document.querySelectorAll(".panel").forEach(el => {
     el.classList.toggle("active", el.id === "panel-" + tab);
   });
-  if (typeof renderAll === "function") {
-    try {
-      renderAll();
-    } catch (err) {
-      console.error("renderAll error:", err);
-    }
+  if (tab === "coa" && typeof renderCoaTable === "function") {
+    renderCoaTable();
+  } else if (tab === "reports" && typeof renderReportsPanel === "function") {
+    renderReportsPanel();
+  } else if (tab === "voucher" && typeof renderDraftLines === "function") {
+    renderDraftLines();
   }
 }
 
