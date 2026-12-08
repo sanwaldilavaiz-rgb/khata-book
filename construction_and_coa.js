@@ -105,133 +105,62 @@
   ];
 
   const CONSTRUCTION_04_50_HINTS = [
-    { prefix: "04-50", label: "CON — Construction Vendors (04-50)" },
-    { prefix: "04-50-01", label: "BUM — Bait ul Mussa (04-50-01)" },
-    { prefix: "04-50-02", label: "SHA — Sanwal House (04-50-02)" }
+    { code: "CON", prefix: "04-50", label: "CON — Construction Vendors (04-50)" },
+    { code: "BUM", prefix: "04-50-01", label: "BUM — Bait ul Mussa (04-50-01)" },
+    { code: "SHA", prefix: "04-50-02", label: "SHA — Sanwal House (04-50-02)" }
   ];
 
   let isUpdating = false;
   let syncTimer = null;
 
-  function removeFloatingTopPanel() {
-    const oldPanel = document.getElementById("cVoucherPanel");
-    if (oldPanel && oldPanel.parentNode) oldPanel.parentNode.removeChild(oldPanel);
-  }
-
-  function ensureCoaArrayOnState() {
-    if (typeof state !== "object" || state === null) return null;
-    if (!Array.isArray(state.coa)) state.coa = [];
-    return state.coa;
-  }
-
   function mergeIntoStateCoa() {
-    const coaArr = ensureCoaArrayOnState();
-    if (!coaArr) return false;
-
+    if (typeof state !== "object" || state === null) return false;
+    if (!Array.isArray(state.coa)) state.coa = [];
     let added = false;
-    const existingCodes = new Set(coaArr.map(item => String(item?.code || "").trim()));
-
-    if (typeof DEFAULT_COA !== "undefined" && Array.isArray(DEFAULT_COA)) {
-      DEFAULT_COA.forEach(defItem => {
-        const code = String(defItem?.code || "").trim();
-        if (code && !existingCodes.has(code)) {
-          coaArr.push({ code, name: defItem.name, type: defItem.type || "expense" });
-          existingCodes.add(code);
-          added = true;
-        }
-      });
-    }
+    const existingCodes = new Set(state.coa.map(item => String(item?.code || "").trim()));
 
     CUSTOM_COA_ACCOUNTS.forEach(item => {
       const code = String(item.code || "").trim();
       if (code && !existingCodes.has(code)) {
-        coaArr.push({ code, name: item.name, type: item.type || "expense" });
+        state.coa.push({ code, name: item.name, type: item.type || "expense" });
         existingCodes.add(code);
         added = true;
       }
     });
 
+    if (added) {
+      state.coa.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
+    }
     return added;
   }
 
-  function getLiveCOA() {
-    const coaArr = (typeof state === "object" && state !== null && Array.isArray(state.coa))
-      ? state.coa
-      : CUSTOM_COA_ACCOUNTS;
-    return coaArr
-      .filter(a => a && a.code)
-      .map(a => ({
-        code: String(a.code).trim(),
-        name: String(a.name || "").trim(),
-        type: String(a.type || "expense").trim()
-      }));
+  function getActiveHintPrefix() {
+    const subSel = document.getElementById("vSubHint");
+    if (!subSel) return "";
+    const val = (subSel.value || "").trim().toUpperCase();
+    if (val === "CON" || val === "04-50") return "04-50";
+    if (val === "BUM" || val === "04-50-01") return "04-50-01";
+    if (val === "SHA" || val === "04-50-02") return "04-50-02";
+    const opt = subSel.options[subSel.selectedIndex];
+    const m = (opt?.textContent || "").match(/\((\d{2}-\d{2}(?:-\d{2})?)\)/);
+    return m ? m[1] : "";
   }
 
-  function findFormSelects() {
-    const allSelects = Array.from(document.querySelectorAll("select"));
-    let hintSelect = null;
-    let partySelect = null;
-    const lineSelects = [];
-
-    allSelects.forEach(sel => {
-      const id = (sel.id || "").toLowerCase();
-      const opts = Array.from(sel.options);
-      const hasParenCode = opts.some(o => /\(\d{2}-\d{2}(?:-\d{2,3})?\)/.test(o.textContent || ""));
-      const has9Digit = opts.some(o =>
-        /^\d{2}-\d{2}-\d{2}-\d{3}/.test((o.value || "").trim()) ||
-        /\d{2}-\d{2}-\d{2}-\d{3}/.test((o.textContent || "").trim())
-      );
-      const isCashOnly =
-        opts.some(o => (o.value || "").startsWith("05-01")) &&
-        !opts.some(o => (o.value || "").startsWith("02-") || (o.value || "").startsWith("04-"));
-
-      if (id.includes("hint") || id.includes("sub") || hasParenCode) {
-        hintSelect = sel;
-      } else if (id.includes("party") || id.includes("head") || (sel.closest("td, div")?.textContent || "").includes("Party / Account")) {
-        if (!partySelect && !isCashOnly) partySelect = sel;
-      } else if (!isCashOnly && (has9Digit || sel.closest("table"))) {
-        lineSelects.push(sel);
-      }
-    });
-
-    return { hintSelect, partySelect, lineSelects };
-  }
-
-  function extractHintPrefix(hintSelect) {
-    if (!hintSelect) return "";
-    const opt = hintSelect.options[hintSelect.selectedIndex];
-    const txt = `${hintSelect.value || ""} ${opt?.textContent || ""}`;
-    const m0450 = txt.match(/\b(04-50(?:-\d{2})?)\b/);
-    if (m0450) return m0450[1];
-    const m3 = txt.match(/(\d{2}-\d{2}-\d{2})(?!-\d)/);
-    if (m3) return m3[1];
-    const m2 = txt.match(/(\d{2}-\d{2})(?!-\d)/);
-    if (m2) return m2[1];
-    return "";
-  }
-
-  function patchHintDropdown(sel) {
+  function patchHintDropdown() {
+    const sel = document.getElementById("vSubHint");
     if (!sel) return;
-    let prevVal = sel.value;
-    let prevText = sel.options[sel.selectedIndex]?.textContent || "";
+    const prevVal = sel.value;
 
     Array.from(sel.options).forEach(opt => {
       const combo = `${opt.value || ""} ${opt.textContent || ""}`;
-      const is0207 = /\(\s*02-07(?:-\d{2,3})?\s*\)/.test(combo) || /\b02-07(?:-\d{2,3})?\b/.test(opt.value || "");
-      if (is0207) {
-        if (opt.selected) {
-          prevVal = "";
-          prevText = "";
-        }
-        opt.remove();
-      }
+      if (/\b02-07(?:-\d{2,3})?\b/.test(combo)) opt.remove();
     });
 
     CONSTRUCTION_04_50_HINTS.forEach(h => {
-      const exists = Array.from(sel.options).some(o => (o.textContent || "").includes(`(${h.prefix})`));
+      const exists = Array.from(sel.options).some(o => o.value === h.code || (o.textContent || "").includes(`(${h.prefix})`));
       if (!exists) {
         const opt = document.createElement("option");
-        opt.value = h.prefix;
+        opt.value = h.code;
         opt.textContent = h.label;
         sel.appendChild(opt);
       }
@@ -239,52 +168,73 @@
 
     if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
       sel.value = prevVal;
-    } else if (prevText) {
-      const byTxt = Array.from(sel.options).find(o => o.textContent === prevText);
-      if (byTxt) sel.value = byTxt.value;
     }
   }
 
-  function populate9DigitSelect(sel, prefixFilter, searchTerm) {
+  function syncPartyDropdownCleanly() {
+    const sel = document.getElementById("vVendor");
     if (!sel) return;
-    const savedVal = sel.value;
-    const liveAccounts = getLiveCOA();
 
-    let pool = liveAccounts.filter(
-      a => /^\d{2}-\d{2}-\d{2}-\d{3}$/.test(a.code) && !a.code.endsWith("-000")
-    );
+    const prevVal = sel.value;
+    const prevCode = prevVal ? prevVal.split(" — ")[0].trim() : "";
+    const q = (document.getElementById("vVendorSearch")?.value || "").trim().toLowerCase();
+    const vType = document.getElementById("vType")?.value || "expense";
+    const prefix = getActiveHintPrefix();
+    const liveCoa = Array.isArray(state?.coa) ? state.coa : CUSTOM_COA_ACCOUNTS;
 
-    const q = (searchTerm || "").trim().toLowerCase();
+    let pool = liveCoa.filter(c => {
+      const code = String(c.code || "").trim();
+      const name = String(c.name || "").trim();
+      if (!code || code.startsWith("05-") || code.endsWith("-000")) return false;
 
-    if (q) {
-      const allMatched = liveAccounts.filter(
-        a => a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q)
-      );
-      if (allMatched.length > 0) pool = allMatched;
-    } else if (prefixFilter) {
-      const prefixed = pool.filter(a => a.code.startsWith(prefixFilter));
-      if (prefixed.length > 0) pool = prefixed;
+      const isLeaf =
+        /^\d{2}-\d{2}-\d{2}-\d{3}$/.test(code) ||
+        code.startsWith("04-50-") ||
+        code.split("-").length >= 3;
+      if (!isLeaf) return false;
+
+      if (prefix.startsWith("04")) {
+        if (!code.startsWith(prefix)) return false;
+      } else if (vType === "expense" && !q) {
+        if (!code.startsWith("04-") && !code.startsWith("02-")) return false;
+      }
+
+      if (!q) return true;
+      return code.toLowerCase().includes(q) || name.toLowerCase().includes(q);
+    });
+
+    // Fallback: if prefix filtered out a searched item (e.g. searching 04-50-02 while BUM 04-50-01 is selected), search all 04- first, then all COA
+    if (q && pool.length === 0) {
+      pool = liveCoa.filter(c => {
+        const code = String(c.code || "").trim();
+        const name = String(c.name || "").trim();
+        return code.startsWith("04-") && !code.endsWith("-000") && (code.toLowerCase().includes(q) || name.toLowerCase().includes(q));
+      });
+    }
+    if (q && pool.length === 0) {
+      pool = liveCoa.filter(c => {
+        const code = String(c.code || "").trim();
+        const name = String(c.name || "").trim();
+        return code && !code.startsWith("05-") && !code.endsWith("-000") && (code.toLowerCase().includes(q) || name.toLowerCase().includes(q));
+      });
     }
 
-    const firstOpt = sel.options[0] && !/^\d{2}-\d{2}/.test(sel.options[0].value)
-      ? `<option value="${sel.options[0].value}">${sel.options[0].textContent}</option>`
-      : `<option value="">-- Select Party / Account --</option>`;
+    pool.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
 
-    if (savedVal && !pool.some(a => a.code === savedVal)) {
-      const found = liveAccounts.find(a => a.code === savedVal);
-      if (found) pool.unshift(found);
-    }
+    sel.innerHTML =
+      `<option value="">-- Select Party / Vendor / Project Head --</option>` +
+      pool.map(a => {
+        const fullLabel = `${a.code} — ${a.name}`;
+        return `<option value="${fullLabel.replace(/"/g, "&quot;")}">${fullLabel}</option>`;
+      }).join("");
 
-    const nextHtml =
-      firstOpt +
-      pool.map(a => `<option value="${a.code}">${a.code} — ${a.name}</option>`).join("");
-
-    if (sel.innerHTML !== nextHtml) {
-      sel.innerHTML = nextHtml;
-    }
-
-    if (savedVal && Array.from(sel.options).some(o => o.value === savedVal)) {
-      sel.value = savedVal;
+    if (q && pool.length > 0) {
+      const matched = pool.find(a => `${a.code} — ${a.name}`.toLowerCase().includes(q)) || pool[0];
+      sel.value = `${matched.code} — ${matched.name}`;
+      if (typeof onVendorCodeChange === "function") onVendorCodeChange();
+    } else if (prevCode) {
+      const matchOpt = Array.from(sel.options).find(o => o.value.startsWith(prevCode + " — "));
+      if (matchOpt) sel.value = matchOpt.value;
     }
   }
 
@@ -292,18 +242,9 @@
     if (isUpdating) return;
     isUpdating = true;
     try {
-      removeFloatingTopPanel();
-      const { hintSelect, partySelect, lineSelects } = findFormSelects();
-
-      if (hintSelect) patchHintDropdown(hintSelect);
-
-      const prefix = extractHintPrefix(hintSelect);
-      const partySearchInput = Array.from(document.querySelectorAll("input[type='text'], input:not([type])"))
-        .find(inp => (inp.placeholder || "").toLowerCase().includes("search party"));
-      const searchQ = (partySearchInput?.value || "").trim();
-
-      if (partySelect) populate9DigitSelect(partySelect, prefix, searchQ);
-      lineSelects.forEach(ls => populate9DigitSelect(ls, prefix, ""));
+      mergeIntoStateCoa();
+      patchHintDropdown();
+      syncPartyDropdownCleanly();
     } finally {
       isUpdating = false;
     }
@@ -311,48 +252,44 @@
 
   function scheduleSync() {
     if (syncTimer) clearTimeout(syncTimer);
-    syncTimer = setTimeout(window.syncCascadingVoucherFields, 40);
+    syncTimer = setTimeout(window.syncCascadingVoucherFields, 25);
   }
 
-  window.applyCoaToStateAndTable = function () {
-    removeFloatingTopPanel();
-    const added = mergeIntoStateCoa();
-    if (added && typeof renderCoaTable === "function") {
-      try { renderCoaTable(); } catch (e) {}
-    }
-    scheduleSync();
-  };
+  if (typeof window.populateVendorSelect === "function") {
+    const origPopulateVendor = window.populateVendorSelect;
+    window.populateVendorSelect = function (...args) {
+      origPopulateVendor.apply(this, args);
+      window.syncCascadingVoucherFields();
+    };
+  }
 
   if (typeof window.renderCoaTable === "function") {
-    const origRenderCoaTable = window.renderCoaTable;
+    const origRenderCoa = window.renderCoaTable;
     window.renderCoaTable = function (...args) {
       mergeIntoStateCoa();
-      const res = origRenderCoaTable.apply(this, args);
-      scheduleSync();
-      return res;
+      return origRenderCoa.apply(this, args);
     };
   }
 
   document.addEventListener("change", function (e) {
-    const target = e.target;
-    if (!target || target.tagName !== "SELECT") return;
-    scheduleSync();
+    if (e.target && ["vType", "vSubHint"].includes(e.target.id)) {
+      scheduleSync();
+    }
   }, true);
 
   document.addEventListener("input", function (e) {
-    const target = e.target;
-    if (target && target.tagName === "INPUT" && (target.placeholder || "").toLowerCase().includes("search party")) {
+    if (e.target && e.target.id === "vVendorSearch") {
       scheduleSync();
     }
   }, true);
 
   if (document.readyState === "loading") {
     window.addEventListener("DOMContentLoaded", function () {
-      window.applyCoaToStateAndTable();
-      setTimeout(window.applyCoaToStateAndTable, 300);
+      mergeIntoStateCoa();
+      window.syncCascadingVoucherFields();
     });
   } else {
-    window.applyCoaToStateAndTable();
-    setTimeout(window.applyCoaToStateAndTable, 300);
+    mergeIntoStateCoa();
+    window.syncCascadingVoucherFields();
   }
 })();
