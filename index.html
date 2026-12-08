@@ -4166,7 +4166,7 @@
     onCombinedCodeChange();
 
     pullFromCloud();
-    setInterval(() => pullFromCloud(), 4000);
+    setInterval(() => pullFromCloud(), 30000);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) pullFromCloud();
     });
