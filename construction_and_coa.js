@@ -1,10 +1,13 @@
 // =========================================================================
 // construction_and_coa.js
-// Clean, Stable COA Merge + Instant Voucher Dropdown Sync + Construction (04)
+// 1) Merges COA into state.coa & calls renderCoaTable() cleanly
+// 2) Keeps Any Newly Created / Edited COA Code Immediately Available in All Voucher Dropdowns
+// 3) Construction (04) Voucher Header, Material Feeding (UOM, Qty, Rate, Amount),
+//    Full / Partial / Unpaid Payment & Separate Vendor Balance Settlement
 // =========================================================================
 
 (function () {
-  // 1. User's COA List (cleanly formatted without mutating or losing existing items)
+  // 1. User's Chart of Accounts List
   const CUSTOM_COA_ACCOUNTS = [
     // --- Construction Vendors (04-50) ---
     { code: "04-50-00-000", name: "Construction Vendors", type: "expense" },
@@ -125,97 +128,80 @@
     "cRowPayStatus"
   ]);
 
-  let isSyncing = false;
+  let isUpdatingCoa = false;
 
-  // Merge missing items into an array without touching existing items' order or fields
-  function appendMissingCOA(arr) {
-    if (!Array.isArray(arr)) return false;
-    let added = false;
-    const existingCodes = new Set(arr.map(x => String(x?.code || "").trim()));
-    CUSTOM_COA_ACCOUNTS.forEach(item => {
-      if (!existingCodes.has(item.code)) {
-        arr.push({ code: item.code, name: item.name, type: item.type });
-        existingCodes.add(item.code);
-        added = true;
-      }
-    });
-    return added;
+  function ensureCoaArrayOnState() {
+    if (typeof state !== "object" || state === null) return null;
+    if (!Array.isArray(state.coa)) {
+      state.coa = [];
+    }
+    return state.coa;
   }
 
-  // Build unified list starting from DEFAULT_COA (and any user-added/state accounts)
-  function getUnifiedCOA() {
-    const map = new Map();
+  function mergeIntoStateCoa() {
+    const coaArr = ensureCoaArrayOnState();
+    if (!coaArr) return false;
 
-    // 1. Base DEFAULT_COA first
+    let added = false;
+    const existingCodes = new Set(coaArr.map(item => String(item?.code || "").trim()));
+
     if (typeof DEFAULT_COA !== "undefined" && Array.isArray(DEFAULT_COA)) {
-      DEFAULT_COA.forEach(a => {
-        if (a && a.code) map.set(String(a.code).trim(), { ...a, code: String(a.code).trim() });
+      DEFAULT_COA.forEach(defItem => {
+        const code = String(defItem?.code || "").trim();
+        if (code && !existingCodes.has(code)) {
+          coaArr.push({ code, name: defItem.name, type: defItem.type || "expense" });
+          existingCodes.add(code);
+          added = true;
+        }
       });
     }
 
-    // 2. Custom COA accounts
-    CUSTOM_COA_ACCOUNTS.forEach(a => {
-      const code = String(a.code).trim();
-      if (!map.has(code)) {
-        map.set(code, { code, name: a.name, type: a.type });
+    CUSTOM_COA_ACCOUNTS.forEach(item => {
+      const code = String(item.code || "").trim();
+      if (code && !existingCodes.has(code)) {
+        coaArr.push({ code, name: item.name, type: item.type || "expense" });
+        existingCodes.add(code);
+        added = true;
       }
     });
 
-    // 3. Any user-opened or edited accounts in state
-    if (typeof state === "object" && state !== null) {
-      const stateArr = Array.isArray(state.coa)
-        ? state.coa
-        : (Array.isArray(state.COA) ? state.COA : (Array.isArray(state.accounts) ? state.accounts : null));
-      if (Array.isArray(stateArr)) {
-        stateArr.forEach(a => {
-          if (a && a.code) {
-            const code = String(a.code).trim();
-            map.set(code, { ...(map.get(code) || {}), ...a, code });
-          }
-        });
-      }
-    }
-
-    return Array.from(map.values());
+    return added;
   }
 
-  // Keep state/DEFAULT_COA in sync cleanly
-  window.applyCleanCOA = function () {
-    if (isSyncing) return;
-    isSyncing = true;
-    try {
-      if (typeof DEFAULT_COA !== "undefined" && Array.isArray(DEFAULT_COA)) {
-        appendMissingCOA(DEFAULT_COA);
-      }
-      if (typeof state === "object" && state !== null) {
-        const stateArr = Array.isArray(state.coa)
-          ? state.coa
-          : (Array.isArray(state.COA) ? state.COA : (Array.isArray(state.accounts) ? state.accounts : null));
-        if (Array.isArray(stateArr)) {
-          appendMissingCOA(stateArr);
-        }
-      }
-      syncDropdownsOnly();
-    } finally {
-      isSyncing = false;
+  function callRenderCoaTableSafely() {
+    if (typeof renderCoaTable === "function") {
+      try { renderCoaTable(); } catch (e) {}
+    } else if (typeof window.renderCoaTable === "function") {
+      try { window.renderCoaTable(); } catch (e) {}
     }
-  };
+  }
 
-  // Update dropdowns with all live COA accounts (including newly created/edited ones)
-  function syncDropdownsOnly() {
-    const unified = getUnifiedCOA();
-    if (!unified.length) return;
+  // Syncs ALL live COA accounts (including newly created or edited ones) into ALL voucher dropdowns
+  window.syncAllVoucherDropdownsWithLiveCOA = function () {
+    const coaArr = (typeof state === "object" && state !== null && Array.isArray(state.coa))
+      ? state.coa
+      : CUSTOM_COA_ACCOUNTS;
+
+    if (!Array.isArray(coaArr) || !coaArr.length) return;
+
+    const cleanAccounts = coaArr
+      .filter(a => a && a.code)
+      .map(a => ({
+        code: String(a.code).trim(),
+        name: String(a.name || "").trim(),
+        type: String(a.type || "expense").trim()
+      }));
 
     const vendorSel = document.getElementById("cHdrVendor");
     const matSel = document.getElementById("cRowMaterial");
     const cbSel = document.getElementById("cHdrCashBank");
 
-    const vendors = unified.filter(a => {
+    const vendors = cleanAccounts.filter(a => {
       const c = a.code;
       return c.startsWith("04-50-01") || c.startsWith("04-50-02") || c.startsWith("20-");
     });
-    const materials = unified.filter(a => a.code.startsWith("04-"));
-    const cashBanks = unified.filter(a => a.code.startsWith("05-01-"));
+    const materials = cleanAccounts.filter(a => a.code.startsWith("04-"));
+    const cashBanks = cleanAccounts.filter(a => a.code.startsWith("05-01-"));
 
     if (vendorSel) {
       const prev = vendorSel.value;
@@ -241,7 +227,6 @@
       else if (!cbSel.value) cbSel.value = "05-01-01-001";
     }
 
-    // Ensure every existing app account <select> also has any new/edited COA account immediately
     document.querySelectorAll("select").forEach(sel => {
       if (CUSTOM_UI_SELECT_IDS.has(sel.id)) return;
       const opts = Array.from(sel.options);
@@ -253,7 +238,7 @@
       const prefixes = new Set(nonEmpty.map(v => v.slice(0, 2)));
       const cashOnly = prefixes.size === 1 && prefixes.has("05");
 
-      unified.forEach(acc => {
+      cleanAccounts.forEach(acc => {
         if (cashOnly && !acc.code.startsWith("05-")) return;
         const label = `${acc.code} — ${acc.name}`;
         const ex = existingMap.get(acc.code);
@@ -268,7 +253,46 @@
         }
       });
     });
+  };
+
+  window.applyCoaToStateAndTable = function () {
+    if (isUpdatingCoa) return;
+    isUpdatingCoa = true;
+    try {
+      const added = mergeIntoStateCoa();
+      if (added) {
+        callRenderCoaTableSafely();
+      }
+      window.syncAllVoucherDropdownsWithLiveCOA();
+    } finally {
+      isUpdatingCoa = false;
+    }
+  };
+
+  // Hook renderCoaTable & edit/delete/save so any new or edited account is immediately reflected everywhere
+  if (typeof window.renderCoaTable === "function") {
+    const origRenderCoaTable = window.renderCoaTable;
+    window.renderCoaTable = function (...args) {
+      mergeIntoStateCoa();
+      const res = origRenderCoaTable.apply(this, args);
+      try { window.syncAllVoucherDropdownsWithLiveCOA(); } catch (e) {}
+      return res;
+    };
   }
+
+  ["editCoaAccount", "deleteCoaAccount", "saveState"].forEach(fnName => {
+    if (typeof window[fnName] === "function") {
+      const origFn = window[fnName];
+      window[fnName] = function (...args) {
+        const res = origFn.apply(this, args);
+        setTimeout(() => {
+          mergeIntoStateCoa();
+          window.syncAllVoucherDropdownsWithLiveCOA();
+        }, 50);
+        return res;
+      };
+    }
+  });
 
   // Construction (04) Voucher Panel & Logic
   function getDraftLinesRef() {
@@ -285,7 +309,7 @@
 
   function ensureConstructionUI() {
     if (document.getElementById("cVoucherPanel")) {
-      syncDropdownsOnly();
+      window.syncAllVoucherDropdownsWithLiveCOA();
       return;
     }
 
@@ -396,7 +420,7 @@
     const cDateEl = document.getElementById("cHdrDate");
     if (cDateEl && !cDateEl.value && vDateEl?.value) cDateEl.value = vDateEl.value;
 
-    syncDropdownsOnly();
+    window.syncAllVoucherDropdownsWithLiveCOA();
     window.syncConstructionPayment();
   }
 
@@ -547,16 +571,16 @@
 
   document.addEventListener("focusin", function (e) {
     if (e.target && e.target.tagName === "SELECT") {
-      syncDropdownsOnly();
+      window.syncAllVoucherDropdownsWithLiveCOA();
     }
   }, true);
 
   window.addEventListener("DOMContentLoaded", function () {
-    window.applyCleanCOA();
+    window.applyCoaToStateAndTable();
     ensureConstructionUI();
     setTimeout(function () {
-      window.applyCleanCOA();
+      window.applyCoaToStateAndTable();
       ensureConstructionUI();
-    }, 800);
+    }, 700);
   });
 })();
