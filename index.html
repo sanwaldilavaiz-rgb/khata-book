@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>آسان کھاتہ بک — محمد عباس طالب</title>
+  <title>آسان کھاتہ بک — محمد عباس طالب (پروفیشنل اکاؤنٹنگ)</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b6e4f" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,7 +20,6 @@
       --text: #0f172a;
       --muted: #475569;
       --border: #cbd5e1;
-      --sidebar-w: 265px;
       --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Plus Jakarta Sans', system-ui, sans-serif;
       --font-ui: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
     }
@@ -78,6 +77,7 @@
     .btn-blue { background: var(--accent); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-tab-active { background: #0f172a !important; color: #ffffff !important; border-color: #0f172a !important; }
 
     .workspace {
       display: flex;
@@ -146,7 +146,7 @@
 
     .summary-strip {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -157,6 +157,7 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
     .sum-bal { background: #047857; }
+    .sum-bank { background: #0369a1; }
     .sum-inc { background: #1d4ed8; }
     .sum-exp { background: #be123c; }
     .sum-box span { font-size: 14px; opacity: 0.92; display: block; }
@@ -281,7 +282,7 @@
       background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 440px;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 900px) {
       .workspace { flex-direction: column; }
       .folder-rail {
         width: 100%;
@@ -460,7 +461,21 @@
       padding: 5px 10px;
       font-size: 13px;
       font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
+    .dr-cr-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .tag-dr { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .tag-cr { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
     .zee-footer-bar {
       display: grid;
       grid-template-columns: 1.6fr 1.1fr;
@@ -516,19 +531,39 @@
       border-radius: 3px;
       font-weight: 800;
     }
+    .report-subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
     @media (max-width: 980px) {
       .zee-header-grid { grid-template-columns: 1fr; }
       .zee-hdr-row { grid-template-columns: 1fr; }
       .zee-footer-bar { grid-template-columns: 1fr; }
       .zee-totals-box { align-items: stretch; }
+      .filter-bar { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>📒 آسان کھاتہ بک — محمد عباس طالب</h1>
-      <div class="sub">اوپر سے نیچے عمودی واؤچر انٹری • ملٹی-لائن واؤچر • خودکار Firebase سنک</div>
+      <h1>📒 آسان کھاتہ بک — محمد عباس طالب (پروفیشنل اکاؤنٹنگ)</h1>
+      <div class="sub">خودکار ڈبل-انٹری (Auto Dr/Cr) • ٹرائل بیلنس، لیجر، نفع و نقصان اور بیلنس شیٹ • Firebase سنک</div>
     </div>
     <div class="hdr-right no-print">
       <span class="badge" id="roleBadge">👑 Admin: Muhammad Abbas (Admin)</span>
@@ -549,7 +584,7 @@
           <span>📁 1. واؤچر انٹری (Voucher Entry)</span>
           <span class="pill-count" style="background:#0284c7;" id="countFolder1">0</span>
         </div>
-        <small class="f-sub">موجودہ واؤچر لائنوں کی تعداد</small>
+        <small class="f-sub">خودکار Dr/Cr انٹری و نیوندرا کومبو</small>
       </button>
 
       <button class="folder-item" data-tab="queue" onclick="switchTab('queue')">
@@ -565,7 +600,7 @@
           <span>📁 3. چارٹ آف اکاؤنٹس (COA)</span>
           <span class="pill-count" style="background:#059669;" id="countFolder3">0</span>
         </div>
-        <small class="f-sub">کل رجسٹرڈ کوڈز / اکاؤنٹس</small>
+        <small class="f-sub">کل رجسٹرڈ کوڈز / کیش و بینک</small>
       </button>
 
       <button class="folder-item" data-tab="ledger" onclick="switchTab('ledger')">
@@ -573,15 +608,15 @@
           <span>📁 4. 📒 منظور شدہ کھاتہ</span>
           <span class="pill-count" style="background:#1d4ed8;" id="countFolder4">0</span>
         </div>
-        <small class="f-sub">کل منظور شدہ واؤچرز</small>
+        <small class="f-sub">کل منظور شدہ واؤچرز (Dr/Cr سمیت)</small>
       </button>
 
       <button class="folder-item" data-tab="reports" onclick="switchTab('reports')">
         <div class="f-head">
-          <span>📁 5. 📊 رپورٹس اور بیلنس</span>
+          <span>📁 5. 📊 اکاؤنٹنگ رپورٹس و لیجر</span>
           <span class="pill-count" style="background:#7c3aed;" id="countFolder5">0</span>
         </div>
-        <small class="f-sub">کل ریکارڈز و گراف تجزیہ</small>
+        <small class="f-sub">لیجر، ٹرائل بیلنس، نفع و نقصان، پروجیکٹ</small>
       </button>
 
       <button class="folder-item" data-tab="settings" onclick="switchTab('settings')">
@@ -598,23 +633,27 @@
 
       <div class="summary-strip">
         <div class="sum-box sum-bal">
-          <span>💰 موجودہ کیش / بینک بیلنس</span>
-          <strong id="sumBalance">PKR 0</strong>
+          <span>💵 کیش اِن ہینڈ (Cash in Hand)</span>
+          <strong id="sumCashBalance">PKR 0</strong>
+        </div>
+        <div class="sum-box sum-bank">
+          <span>🏦 بینک / والٹ بیلنس (Bank Balance)</span>
+          <strong id="sumBankBalance">PKR 0</strong>
         </div>
         <div class="sum-box sum-inc">
-          <span>📥 کل منظور شدہ آمدنی</span>
+          <span>📥 کل آمدنی / وصولی (Income)</span>
           <strong id="sumIncome">PKR 0</strong>
         </div>
         <div class="sum-box sum-exp">
-          <span>💸 کل منظور شدہ اخراجات</span>
+          <span>💸 کل اخراجات (Expenses)</span>
           <strong id="sumExpense">PKR 0</strong>
         </div>
       </div>
 
-      <!-- FOLDER 1: TOP-TO-BOTTOM VERTICAL MULTI-LINE VOUCHER ENTRY -->
+      <!-- FOLDER 1: VOUCHER ENTRY WITH AUTO DOUBLE-ENTRY -->
       <section class="panel active" id="panel-voucher">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <h2 style="margin:0;">Voucher Entry Form</h2>
+          <h2 style="margin:0;">Voucher Entry Form (Auto Double-Entry System)</h2>
           <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" id="submitVoucherBtn" onclick="submitCompleteVoucher()">💾 Save Complete Voucher</button>
             <button type="button" class="btn btn-danger" onclick="viewVoucherPdfReport()">Voucher PDF Report</button>
@@ -660,11 +699,15 @@
 
             <div class="zee-hdr-col">
               <div class="zee-hdr-row">
-                <label>Vendor / Party *</label>
+                <label>Party / Account *</label>
                 <div class="zee-vendor-stack">
-                  <input type="text" id="vVendorSearch" class="mini-search" style="margin-top:0;" placeholder="Search by Name or Code (e.g. 03-01-00-003 or Sahjowal)..." oninput="populateVendorSelect()" />
+                  <input type="text" id="vVendorSearch" class="mini-search" style="margin-top:0;" placeholder="Search Party, Project, or Account Code/Name..." oninput="populateVendorSelect()" />
                   <select id="vVendor" onchange="onVendorCodeChange()"></select>
                 </div>
+              </div>
+              <div class="zee-hdr-row" style="background:#eff6ff; border-color:#3b82f6;">
+                <label style="background:#1d4ed8;">Cash / Bank Mode</label>
+                <select id="vCashBankAccount" onchange="onCashBankAccountChange()"></select>
               </div>
               <div id="neundraEventWrap" class="zee-hdr-row" style="background:#fefce8; border-color:#eab308;">
                 <label style="background:#854d0e;">Event Name *</label>
@@ -690,14 +733,15 @@
           </div>
 
           <div id="comboPatternIndicator" class="pattern-hint-bar no-print">
-            Combo Pattern: Select a Combo item to activate its specific fields.
+            <span id="patternRuleText">Combo Pattern: Select an item or COA account.</span>
+            <span id="autoAccountingPreview">Auto Accounting: System will balance Debit &amp; Credit automatically.</span>
           </div>
 
           <div class="zee-grid-wrap" id="draftLinesWrap"></div>
 
           <div class="zee-footer-bar">
             <div class="zee-audit-box">
-              <div class="zee-audit-pill">Vendor / Party: <span id="footerPartyName">-</span></div>
+              <div class="zee-audit-pill">Party / Head: <span id="footerPartyName">-</span> | Cash/Bank: <span id="footerCashBankName">05-01-01-001 — Cash in Hand</span></div>
               <div class="zee-audit-pill">Event: <span id="footerEventName">-</span> | Entered By: <span id="footerEnteredBy">Muhammad Abbas (Admin)</span></div>
             </div>
             <div class="zee-totals-box">
@@ -706,12 +750,12 @@
                 <span class="zee-tot-val" id="draftLineCount">0</span>
               </div>
               <div class="zee-tot-row">
-                <span>Total Amount :</span>
+                <span>Total Amount (Dr = Cr) :</span>
                 <span class="zee-tot-val" id="draftTotalAmount">PKR 0</span>
               </div>
               <div class="zee-tot-row">
-                <span>Status :</span>
-                <span class="zee-tot-nil" id="draftBalanceStatus">Ready</span>
+                <span>Double-Entry Status :</span>
+                <span class="zee-tot-nil" id="draftBalanceStatus">Auto-Balanced</span>
               </div>
             </div>
           </div>
@@ -740,21 +784,21 @@
         <div class="coa-search-stack no-print">
           <div class="form-group">
             <label>🔢 سرچ بذریعہ کوڈ نمبر (By Code No.)</label>
-            <input type="text" id="coaSearchCode" placeholder="مثلاً 01, 02-01, 20-02-02-001..." oninput="renderCoaTable()" />
+            <input type="text" id="coaSearchCode" placeholder="مثلاً 01, 02-01, 04-01, 05-01, 20-01..." oninput="renderCoaTable()" />
           </div>
           <div class="form-group">
             <label>🔤 سرچ بذریعہ نام / کسی بھی حصہ سے (By Any Part of Name)</label>
-            <input type="text" id="coaSearchName" placeholder="نام، ایونٹ، ولدیت، پتہ یا فون کا کوئی بھی حصہ لکھیں..." oninput="renderCoaTable()" />
+            <input type="text" id="coaSearchName" placeholder="نام، ایونٹ، بینک، پروجیکٹ یا فون کا کوئی بھی حصہ لکھیں..." oninput="renderCoaTable()" />
           </div>
           <div class="form-group">
             <label>📂 زمرہ (Category)</label>
             <select id="coaSearchType" onchange="renderCoaTable()">
               <option value="all">تمام زمروں میں</option>
-              <option value="neundra">نیوندرا (Neundra)</option>
-              <option value="income">آمدنی (Income)</option>
-              <option value="expense">خرچہ (Expense)</option>
-              <option value="journal">جنرل / متفرق (Journal)</option>
-              <option value="cash">کیش / بینک (Cash/Bank)</option>
+              <option value="cash">کیش / بینک (Cash/Bank - 05)</option>
+              <option value="neundra">نیوندرا (Neundra - 03)</option>
+              <option value="income">آمدنی (Income - 01)</option>
+              <option value="expense">خرچہ (Expense - 02/04)</option>
+              <option value="journal">جنرل / وینڈرز (Journal - 20)</option>
             </select>
           </div>
           <button type="button" class="btn btn-outline" onclick="resetCoaSearch()">↺ ری سیٹ</button>
@@ -779,6 +823,7 @@
                 <option value="02">02 — Expenses</option>
                 <option value="03">03 — Neundrajaat</option>
                 <option value="04">04 — Construction Project</option>
+                <option value="05">05 — Cash &amp; Bank Accounts</option>
                 <option value="20">20 — Vendors</option>
               </select>
             </div>
@@ -788,7 +833,7 @@
               <select id="newCoaSubHead" class="field-med" onchange="onNewCoaSubHeadChange()">
                 <option value="">-- Select Sub Head --</option>
               </select>
-              <input type="text" id="newCoaSubHeadCustom" class="mini-search field-med" style="display:none;" placeholder="Or enter custom Sub Head code/name (e.g. 02-12 Custom Head)" oninput="updateGeneratedCoaCode()" />
+              <input type="text" id="newCoaSubHeadCustom" class="mini-search field-med" style="display:none;" placeholder="Or enter custom Sub Head code/name (e.g. 05-02 Bank Accounts)" oninput="updateGeneratedCoaCode()" />
             </div>
 
             <div class="form-group">
@@ -796,7 +841,7 @@
               <select id="newCoaDetail" class="field-med" onchange="onNewCoaDetailChange()">
                 <option value="">-- Select Detail --</option>
               </select>
-              <input type="text" id="newCoaDetailCustom" class="mini-search field-med" style="display:none;" placeholder="Or enter custom Detail (e.g. Monthly Bill)" oninput="updateGeneratedCoaCode()" />
+              <input type="text" id="newCoaDetailCustom" class="mini-search field-med" style="display:none;" placeholder="Or enter custom Detail (e.g. Meezan Bank)" oninput="updateGeneratedCoaCode()" />
             </div>
 
             <div class="form-group">
@@ -815,8 +860,8 @@
                 <option value="expense">expense</option>
                 <option value="income">income</option>
                 <option value="neundra">neundra</option>
-                <option value="journal">journal</option>
                 <option value="cash">cash</option>
+                <option value="journal">journal</option>
               </select>
             </div>
           </div>
@@ -831,7 +876,7 @@
       <!-- FOLDER 4: APPROVED LEDGER -->
       <section class="panel" id="panel-ledger">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h2>Approved Ledger & Detail Reports</h2>
+          <h2>Approved Ledger (Auto Dr/Cr Journal Entries)</h2>
           <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-danger" onclick="viewVoucherPdfReport()">Voucher Detail PDF</button>
             <button type="button" class="btn btn-primary" onclick="exportVoucherExcel()">Voucher Detail Excel</button>
@@ -843,17 +888,25 @@
         <div id="ledgerTableWrap"></div>
       </section>
 
-      <!-- FOLDER 5: REPORTS & BALANCE -->
+      <!-- FOLDER 5: PROFESSIONAL ACCOUNTING REPORTS & STATEMENTS -->
       <section class="panel" id="panel-reports">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h2>📊 رپورٹس اور بیلنس</h2>
+          <h2>📊 پروفیشنل اکاؤنٹنگ رپورٹس (Statements &amp; Ledgers)</h2>
           <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-danger" onclick="viewVendorComparisonPdfReport()">Comparison & Balance PDF</button>
-            <button type="button" class="btn btn-blue" onclick="exportVendorComparisonExcel()">Comparison & Balance Excel</button>
-            <button type="button" class="btn btn-danger" onclick="viewCoaPdfReport()">COA PDF</button>
-            <button type="button" class="btn btn-primary" onclick="exportCoaExcel()">COA Excel</button>
+            <button type="button" class="btn btn-danger" onclick="viewActiveAccountingPdf()">📄 Current Report PDF</button>
+            <button type="button" class="btn btn-primary" onclick="exportActiveAccountingExcel()">📊 Current Report Excel</button>
           </div>
         </div>
+
+        <div class="report-subnav no-print">
+          <button type="button" class="btn btn-outline btn-tab-active" id="repTab-account_ledger" onclick="switchReportTab('account_ledger')">1. Account Ledger (کھاتہ لیجر)</button>
+          <button type="button" class="btn btn-outline" id="repTab-trial_balance" onclick="switchReportTab('trial_balance')">2. Trial Balance (ٹرائل بیلنس)</button>
+          <button type="button" class="btn btn-outline" id="repTab-income_statement" onclick="switchReportTab('income_statement')">3. Income Statement (نفع و نقصان)</button>
+          <button type="button" class="btn btn-outline" id="repTab-balance_sheet" onclick="switchReportTab('balance_sheet')">4. Balance Sheet (بیلنس شیٹ)</button>
+          <button type="button" class="btn btn-outline" id="repTab-project_cost" onclick="switchReportTab('project_cost')">5. Construction Project Cost</button>
+          <button type="button" class="btn btn-outline" id="repTab-vendor_neundra" onclick="switchReportTab('vendor_neundra')">6. Neundrajaat &amp; Graphs</button>
+        </div>
+
         <div id="reportSummaryWrap"></div>
       </section>
 
@@ -901,7 +954,7 @@
   <!-- Add New Combo Item Modal with Pattern Selection -->
   <div class="modal-backdrop" id="addComboItemModal">
     <div class="modal">
-      <h3>➕ Add New Combo Item & Field Pattern</h3>
+      <h3>➕ Add New Combo Item &amp; Field Pattern</h3>
       <div class="form-group">
         <label>Combo Item Name *</label>
         <input type="text" id="newComboItemName" placeholder="e.g. Mithai, Fruit, Suit, Cash Envelope..." />
@@ -945,11 +998,6 @@
     const DEFAULT_FB_URL = "https://khata-book-abbas-default-rtdb.asia-southeast1.firebasedatabase.app";
     const DEFAULT_WORKSPACE = "abbas_khata_main";
 
-    // Exact 10 Combo Items with their respective Field Patterns:
-    // amount_only: 1-Salami, 2-Neudra, 3-Mala, 4-Gana, 5-Sahra, 6-Mehndi
-    // qty_uom_remarks: 7-Cheene, 8-Dresses
-    // detail_remarks: 9-Gift
-    // desc_uom_qty: 10-Other
     const NEUNDRA_COMBO_ITEMS = [
       { code: "03-01-01", name: "1-Salami", type: "neundra", pattern: "amount_only", defaultDesc: "Salami" },
       { code: "03-01-02", name: "2-Neudra", type: "neundra", pattern: "amount_only", defaultDesc: "Neudra" },
@@ -967,7 +1015,14 @@
       { code: "01", name: "Income", type: "income" },
       { code: "02", name: "Expenses", type: "expense" },
       { code: "03", name: "Neundrajaat", type: "neundra" },
-      { code: "04", name: "Construction Project", type: "journal" },
+      { code: "04", name: "Construction Project", type: "expense" },
+      { code: "05", name: "Cash & Bank Accounts", type: "cash" },
+      { code: "05-01", name: "Cash & Bank", type: "cash" },
+      { code: "05-01-01", name: "Cash Accounts", type: "cash" },
+      { code: "05-01-01-001", name: "Cash in Hand", type: "cash" },
+      { code: "05-01-02", name: "Bank & Mobile Wallets", type: "cash" },
+      { code: "05-01-02-001", name: "Bank Account (Primary)", type: "cash" },
+      { code: "05-01-02-002", name: "JazzCash / EasyPaisa", type: "cash" },
       { code: "20", name: "Vendors", type: "journal" },
       { code: "03-01", name: "Wedding Inflow", type: "income" },
       { code: "03-02", name: "Wedding Outflow", type: "expense" },
@@ -1357,15 +1412,16 @@
     }
 
     let state = loadLocalState();
-    if (!state.coaVersion || Number(state.coaVersion) < 15) {
+    if (!state.coaVersion || Number(state.coaVersion) < 16) {
       state.coa = mergeDefaultCoa(state.coa);
-      state.coaVersion = 15;
+      state.coaVersion = 16;
       saveLocalState();
     }
     let config = loadConfig();
     let session = loadSession();
     let draftLines = [];
     let selectedDraftIdx = 0;
+    let activeReportTab = "account_ledger";
     let isPulling = false;
     let isSavingCoa = false;
     let busyIds = new Set();
@@ -1471,6 +1527,13 @@
       return s;
     }
 
+    function parseDateComparable(dStr) {
+      const norm = formatDateDDMMYYYY(dStr);
+      const m = norm.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+      if (!m) return 0;
+      return Number(`${m[3]}${m[2]}${m[1]}`);
+    }
+
     function normalizeVoucherDateInput() {
       const el = document.getElementById("vDate");
       if (!el) return;
@@ -1547,7 +1610,7 @@
       } catch (e) {}
       return {
         coa: JSON.parse(JSON.stringify(DEFAULT_COA)),
-        coaVersion: 15,
+        coaVersion: 16,
         customComboItems: [],
         approvedMap: {},
         pendingMap: {},
@@ -1620,7 +1683,7 @@
         if (!remote) {
           await fbRequest("/meta", "PUT", {
             coa: state.coa,
-            coaVersion: 15,
+            coaVersion: 16,
             customComboItems: state.customComboItems || [],
             operators: state.operators,
             initializedAt: Date.now()
@@ -1630,14 +1693,14 @@
         }
 
         if (remote.meta && !isSavingCoa) {
-          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && Number(remote.meta.coaVersion || 0) >= 15) {
+          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && Number(remote.meta.coaVersion || 0) >= 16) {
             state.coa = remote.meta.coa;
             state.coaVersion = Number(remote.meta.coaVersion);
           } else {
             state.coa = mergeDefaultCoa(remote.meta.coa);
-            state.coaVersion = 15;
+            state.coaVersion = 16;
             fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
-            fbRequest("/meta/coaVersion", "PUT", 15).catch(() => {});
+            fbRequest("/meta/coaVersion", "PUT", 16).catch(() => {});
           }
           if (Array.isArray(remote.meta.customComboItems)) {
             state.customComboItems = remote.meta.customComboItems;
@@ -1730,6 +1793,38 @@
       populateNeundraEventOptions();
     }
 
+    function populateCashBankSelect() {
+      const sel = document.getElementById("vCashBankAccount");
+      if (!sel) return;
+      const prev = sel.value;
+      const cashAccounts = (state.coa || []).filter(c => {
+        const code = String(c.code || "").trim();
+        return code.startsWith("05-") && code.split("-").length >= 3;
+      });
+      const fallback = [
+        { code: "05-01-01-001", name: "Cash in Hand" },
+        { code: "05-01-02-001", name: "Bank Account (Primary)" },
+        { code: "05-01-02-002", name: "JazzCash / EasyPaisa" }
+      ];
+      const list = cashAccounts.length ? cashAccounts : fallback;
+      sel.innerHTML = list.map(c => {
+        const lbl = `${c.code} — ${c.name}`;
+        return `<option value="${lbl.replace(/"/g, "&quot;")}">${lbl}</option>`;
+      }).join("") + `<option value="NONE">Direct Adjustment / No Cash-Bank Impact</option>`;
+
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+      onCashBankAccountChange();
+    }
+
+    function onCashBankAccountChange() {
+      const sel = document.getElementById("vCashBankAccount");
+      const el = document.getElementById("footerCashBankName");
+      if (el && sel) el.textContent = sel.value || "-";
+      updateAutoAccountingPreview();
+    }
+
     function getFilteredCoa() {
       const codeQ = (document.getElementById("coaSearchCode")?.value || "").trim().toLowerCase();
       const nameQ = (document.getElementById("coaSearchName")?.value || "").trim().toLowerCase();
@@ -1760,27 +1855,30 @@
       const prevVal = sel.value;
       const q = (document.getElementById("vVendorSearch")?.value || "").trim().toLowerCase();
 
-      const vendors = (state.coa || []).filter(c => {
+      // Show Vendors, Neundra parties, Projects, and leaf COA heads without restriction
+      const parties = (state.coa || []).filter(c => {
         const codeStr = String(c.code || "").trim();
-        const isVendorAccount =
+        if (!codeStr || codeStr.startsWith("05-")) return false;
+        const isPartyOrLeaf =
           codeStr.startsWith("20-") ||
-          codeStr === "02-12-01-001" ||
           codeStr.startsWith("03-01-00-") ||
-          codeStr.startsWith("03-02-01-");
-        if (!isVendorAccount) return false;
+          codeStr.startsWith("03-02-01-") ||
+          codeStr.startsWith("04-") ||
+          codeStr.split("-").length >= 3;
+        if (!isPartyOrLeaf) return false;
         if (!q) return true;
         return codeStr.toLowerCase().includes(q) || String(c.name || "").toLowerCase().includes(q);
       });
 
-      sel.innerHTML = `<option value="">-- وینڈر / پارٹی کوڈ و نام منتخب کریں (لازمی) --</option>` +
-        vendors.map(v => {
+      sel.innerHTML = `<option value="">-- Select Party / Vendor / Project Head (Optional or Search) --</option>` +
+        parties.map(v => {
           const label = `${v.code} — ${v.name}`;
           return `<option value="${label.replace(/"/g, "&quot;")}">${label}</option>`;
         }).join("");
 
-      if (prevVal && vendors.some(v => `${v.code} — ${v.name}` === prevVal)) {
+      if (prevVal && parties.some(v => `${v.code} — ${v.name}` === prevVal)) {
         sel.value = prevVal;
-      } else if (q && vendors.length > 0) {
+      } else if (q && parties.length > 0) {
         sel.selectedIndex = 1;
         onVendorCodeChange();
       }
@@ -1795,6 +1893,7 @@
         sel.classList.remove("field-invalid");
         if (banner) banner.style.display = "none";
       }
+      updateAutoAccountingPreview();
     }
 
     function onNeundraEventChange() {
@@ -1814,6 +1913,77 @@
         banner.textContent = msg;
         banner.style.display = "block";
       }
+    }
+
+    // Automatic Double-Entry Rule Resolver reading COA codes
+    function resolveDoubleEntryAccounts(voucherType, subHint, lineCode, lineName, headerParty, cashBankStr) {
+      const hint = String(subHint || "").trim().toUpperCase();
+      const cbParts = String(cashBankStr || "").split(" — ");
+      const cbCode = cbParts[0] && cbParts[0] !== "NONE" ? cbParts[0].trim() : "05-01-01-001";
+      const cbName = cbParts[1] ? cbParts[1].trim() : "Cash in Hand";
+
+      const partyParts = String(headerParty || "").split(" — ");
+      const partyCode = partyParts[0] ? partyParts[0].trim() : "";
+      const partyName = partyParts[1] ? partyParts[1].trim() : partyCode;
+
+      const targetCode = lineCode || partyCode || "02-01-01";
+      const targetName = lineName || partyName || "General Account";
+
+      // Determine inflow (Debit Cash/Bank, Credit Account) vs outflow (Debit Account, Credit Cash/Bank)
+      let isInflow = false;
+      if (voucherType === "income") {
+        isInflow = true;
+      } else if (voucherType === "neundra") {
+        isInflow = (hint !== "NDO");
+      } else if (voucherType === "expense") {
+        isInflow = false;
+      } else {
+        // Journal / ETC: inspect COA main head
+        if (targetCode.startsWith("01-") || targetCode.startsWith("03-01")) {
+          isInflow = true;
+        } else {
+          isInflow = false;
+        }
+      }
+
+      if (cashBankStr === "NONE" && partyCode && lineCode && partyCode !== lineCode) {
+        // Direct account-to-account journal entry
+        return isInflow
+          ? { drCode: partyCode, drName: partyName, crCode: lineCode, crName: lineName }
+          : { drCode: lineCode, drName: lineName, crCode: partyCode, crName: partyName };
+      }
+
+      if (isInflow) {
+        return {
+          drCode: cbCode,
+          drName: cbName,
+          crCode: targetCode,
+          crName: targetName
+        };
+      } else {
+        return {
+          drCode: targetCode,
+          drName: targetName,
+          crCode: cbCode,
+          crName: cbName
+        };
+      }
+    }
+
+    function updateAutoAccountingPreview() {
+      const el = document.getElementById("autoAccountingPreview");
+      if (!el) return;
+      const vType = document.getElementById("vType")?.value || "neundra";
+      const subHint = document.getElementById("vSubHint")?.value || "";
+      const comboSel = document.getElementById("lineCombinedCode");
+      const lineCode = comboSel?.value || "";
+      const opt = comboSel?.options[comboSel.selectedIndex];
+      const lineName = opt && opt.value ? (opt.dataset.name || opt.textContent) : "";
+      const party = document.getElementById("vVendor")?.value || "";
+      const cb = document.getElementById("vCashBankAccount")?.value || "05-01-01-001 — Cash in Hand";
+
+      const pair = resolveDoubleEntryAccounts(vType, subHint, lineCode, lineName, party, cb);
+      el.innerHTML = `<span class="dr-cr-tag tag-dr">Dr: ${pair.drCode} (${pair.drName})</span> &nbsp; <span class="dr-cr-tag tag-cr">Cr: ${pair.crCode} (${pair.crName})</span>`;
     }
 
     function isNeundraNdiVoucher() {
@@ -1869,23 +2039,23 @@
       const rateInp = document.getElementById("lineRate");
       const amtInp = document.getElementById("lineAmount");
       const remInp = document.getElementById("lineRemarks");
-      const hintBar = document.getElementById("comboPatternIndicator");
+      const ruleText = document.getElementById("patternRuleText");
+
+      setFieldMutedState(comboSel, false);
 
       if (!isNdi) {
-        setFieldMutedState(comboSel, true);
         setFieldMutedState(descInp, false);
         setFieldMutedState(qtyInp, false);
         setFieldMutedState(uomInp, false);
         setFieldMutedState(rateInp, false);
         setFieldMutedState(amtInp, false);
         setFieldMutedState(remInp, false);
-        if (hintBar) hintBar.textContent = "Standard Voucher Entry: Description, Qty, UOM, Rate, Amount & Remarks active.";
+        if (ruleText) ruleText.textContent = "COA Account / Item Mode: Select any COA Head, enter Amount & Remarks.";
+        updateAutoAccountingPreview();
         return;
       }
 
-      setFieldMutedState(comboSel, false);
       const pattern = detectComboPattern();
-
       if (pattern === "none") {
         setFieldMutedState(descInp, true);
         setFieldMutedState(qtyInp, true);
@@ -1893,7 +2063,7 @@
         setFieldMutedState(rateInp, true);
         setFieldMutedState(amtInp, false);
         setFieldMutedState(remInp, true);
-        if (hintBar) hintBar.textContent = "NDI Combo: Select a Combo item (1–10 or custom) to activate its pattern fields.";
+        if (ruleText) ruleText.textContent = "NDI Combo: Select item (1–10 or custom) to activate its fields.";
       } else if (pattern === "amount_only") {
         setFieldMutedState(descInp, true);
         setFieldMutedState(qtyInp, true);
@@ -1901,7 +2071,7 @@
         setFieldMutedState(rateInp, true);
         setFieldMutedState(amtInp, false);
         setFieldMutedState(remInp, true);
-        if (hintBar) hintBar.textContent = "Pattern (Salami / Neudra / Mala / Gana / Sehra / Mehndi): Active = Amount | Muted = Description, Qty, UOM, Rate, Remarks.";
+        if (ruleText) ruleText.textContent = "Active: Amount | Muted: Description, Qty, UOM, Rate, Remarks.";
       } else if (pattern === "qty_uom_remarks") {
         setFieldMutedState(descInp, true);
         setFieldMutedState(qtyInp, false);
@@ -1909,7 +2079,7 @@
         setFieldMutedState(rateInp, true);
         setFieldMutedState(amtInp, false);
         setFieldMutedState(remInp, false);
-        if (hintBar) hintBar.textContent = "Pattern (Cheene / Dresses): Active = Qty, UOM, Remarks, Amount | Muted = Description, Rate.";
+        if (ruleText) ruleText.textContent = "Active: Qty, UOM, Remarks, Amount | Muted: Description, Rate.";
       } else if (pattern === "detail_remarks") {
         setFieldMutedState(descInp, false);
         if (descInp) descInp.placeholder = "Gift Detail";
@@ -1918,7 +2088,7 @@
         setFieldMutedState(rateInp, true);
         setFieldMutedState(amtInp, false);
         setFieldMutedState(remInp, false);
-        if (hintBar) hintBar.textContent = "Pattern (Gift): Active = Gift Detail, Remarks, Amount | Muted = Qty, UOM, Rate.";
+        if (ruleText) ruleText.textContent = "Active: Gift Detail, Remarks, Amount | Muted: Qty, UOM, Rate.";
       } else {
         setFieldMutedState(descInp, false);
         if (descInp) descInp.placeholder = "Items Detail / Description";
@@ -1927,8 +2097,9 @@
         setFieldMutedState(rateInp, true);
         setFieldMutedState(amtInp, false);
         setFieldMutedState(remInp, false);
-        if (hintBar) hintBar.textContent = "Pattern (Other / Custom): Active = Description, Qty, UOM, Remarks, Amount | Muted = Rate.";
+        if (ruleText) ruleText.textContent = "Active: Description, Qty, UOM, Remarks, Amount | Muted: Rate.";
       }
+      updateAutoAccountingPreview();
     }
 
     function onSubHintChange() {
@@ -1948,14 +2119,25 @@
       const sel = document.getElementById("lineCombinedCode");
       if (!sel) return;
       const prevVal = sel.value;
-      const allCombo = getAllComboItems();
+      const isNdi = isNeundraNdiVoucher();
 
-      sel.innerHTML = `<option value="">-- Select Combo Item --</option>` +
-        allCombo.map(c =>
+      let list = [];
+      if (isNdi) {
+        list = getAllComboItems();
+      } else {
+        // Show all non-cash COA accounts + Combo items so user can pick any account head easily
+        const coaItems = (state.coa || [])
+          .filter(c => c.code && !c.code.startsWith("05-") && c.code.split("-").length >= 2)
+          .map(c => ({ code: c.code, name: `${c.code} — ${c.name}`, pattern: "desc_uom_qty" }));
+        list = [...coaItems, ...getAllComboItems()];
+      }
+
+      sel.innerHTML = `<option value="">-- ${isNdi ? "Select Combo Item" : "Select COA Account / Item"} --</option>` +
+        list.map(c =>
           `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}" data-pattern="${c.pattern || "desc_uom_qty"}">${c.name}</option>`
         ).join("");
 
-      if (prevVal && allCombo.some(c => c.code === prevVal)) {
+      if (prevVal && list.some(c => c.code === prevVal)) {
         sel.value = prevVal;
       }
     }
@@ -1968,8 +2150,9 @@
       const pat = (opt && opt.dataset.pattern) ? opt.dataset.pattern : "";
       if (opt && opt.value) {
         sel.classList.remove("field-invalid");
-        if (descInput && (pat === "detail_remarks" || pat === "desc_uom_qty")) {
-          if (!descInput.value.trim()) descInput.value = opt.dataset.name || "";
+        if (descInput && (!isNeundraNdiVoucher() || pat === "detail_remarks" || pat === "desc_uom_qty")) {
+          const cleanLabel = String(opt.dataset.name || "").replace(/^\d{2}(?:-\d{2,3})+\s*—\s*/, "");
+          if (!descInput.value.trim()) descInput.value = cleanLabel;
         }
       }
       updateComboSectionState();
@@ -2039,10 +2222,16 @@
 
     function addLineToVoucher() {
       const isNdi = isNeundraNdiVoucher();
+      const vType = document.getElementById("vType")?.value || "neundra";
+      const subHint = document.getElementById("vSubHint")?.value || "";
+      const headerParty = document.getElementById("vVendor")?.value || "";
+      const cashBankStr = document.getElementById("vCashBankAccount")?.value || "05-01-01-001 — Cash in Hand";
+
       const sel = document.getElementById("lineCombinedCode");
-      const combinedCode = isNdi && sel ? sel.value : "";
-      const opt = isNdi && sel ? sel.options[sel.selectedIndex] : null;
-      const itemName = isNdi ? ((opt && opt.dataset.name) || combinedCode) : (document.getElementById("vSubHint")?.value || "Line");
+      const combinedCode = sel ? sel.value : "";
+      const opt = sel ? sel.options[sel.selectedIndex] : null;
+      const rawName = (opt && opt.value) ? ((opt.dataset.name) || combinedCode) : (headerParty ? headerParty.split(" — ").slice(1).join(" — ") : (subHint || "General"));
+      const itemName = String(rawName).replace(/^\d{2}(?:-\d{2,3})+\s*—\s*/, "");
       const description = (document.getElementById("lineDescription")?.value || "").trim() || itemName;
       const uom = (document.getElementById("lineUom")?.value || "").trim();
       const qty = parseFloat(document.getElementById("lineQty")?.value) || 0;
@@ -2065,16 +2254,22 @@
         return;
       }
 
+      const accountingPair = resolveDoubleEntryAccounts(vType, subHint, combinedCode, itemName, headerParty, cashBankStr);
+
       draftLines.push({
         lineNo: draftLines.length + 1,
-        combinedCode,
+        combinedCode: combinedCode || accountingPair.drCode,
         itemName,
         description,
         uom,
         qty,
         rate,
         amount,
-        remarks
+        remarks,
+        drCode: accountingPair.drCode,
+        drName: accountingPair.drName,
+        crCode: accountingPair.crCode,
+        crName: accountingPair.crName
       });
 
       clearLineInputs();
@@ -2130,9 +2325,7 @@
     }
 
     function focusNewLineRow() {
-      const target = isNeundraNdiVoucher()
-        ? document.getElementById("lineCombinedCode")
-        : document.getElementById("lineAmount");
+      const target = document.getElementById("lineCombinedCode") || document.getElementById("lineAmount");
       if (target && !target.disabled) {
         target.focus();
         if (typeof target.select === "function") target.select();
@@ -2154,7 +2347,7 @@
 
       if (cntEl) cntEl.textContent = draftLines.length;
       if (totEl) totEl.textContent = formatPKR(total);
-      if (balEl) balEl.textContent = draftLines.length > 0 ? `${draftLines.length} Line(s) Ready` : "Ready";
+      if (balEl) balEl.textContent = draftLines.length > 0 ? `Dr ${formatPKR(total)} = Cr ${formatPKR(total)}` : "Auto-Balanced";
       if (partyEl) partyEl.textContent = (document.getElementById("vVendor")?.value || "-");
       if (evEl) evEl.textContent = (document.getElementById("vNeundraEvent")?.value.trim() || "-");
       if (entEl) entEl.textContent = `${session.name}`;
@@ -2173,29 +2366,40 @@
         remarks: document.getElementById("lineRemarks")?.value || ""
       };
 
-      const allCombo = getAllComboItems();
-      const comboOptsHtml = `<option value="">-- Select Combo Item --</option>` +
-        allCombo.map(c => `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}" data-pattern="${c.pattern || "desc_uom_qty"}">${c.name}</option>`).join("");
+      const isNdi = isNeundraNdiVoucher();
+      let list = [];
+      if (isNdi) {
+        list = getAllComboItems();
+      } else {
+        const coaItems = (state.coa || [])
+          .filter(c => c.code && !c.code.startsWith("05-") && c.code.split("-").length >= 2)
+          .map(c => ({ code: c.code, name: `${c.code} — ${c.name}`, pattern: "desc_uom_qty" }));
+        list = [...coaItems, ...getAllComboItems()];
+      }
 
-      const emptyRowsCount = Math.max(0, 5 - draftLines.length);
+      const comboOptsHtml = `<option value="">-- ${isNdi ? "Select Combo Item" : "Select Account / Item"} --</option>` +
+        list.map(c => `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}" data-pattern="${c.pattern || "desc_uom_qty"}">${c.name}</option>`).join("");
+
+      const emptyRowsCount = Math.max(0, 4 - draftLines.length);
       const emptyRowsHtml = Array.from({ length: emptyRowsCount }).map(() => `
         <tr class="empty-grid-row">
-          <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="no-print"></td>
+          <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="no-print"></td>
         </tr>
       `).join("");
 
       wrap.innerHTML = `<table class="zee-grid-table">
         <thead>
           <tr>
-            <th style="width:46px;">Sno</th>
-            <th style="min-width:175px;">Combo Item *</th>
-            <th style="min-width:175px;">Description / Detail</th>
-            <th style="width:72px;">Qty</th>
-            <th style="width:75px;">UOM</th>
-            <th style="width:88px;">Rate</th>
-            <th style="width:115px;">Amount (PKR) *</th>
-            <th style="min-width:135px;">Remarks</th>
-            <th class="no-print" style="width:82px; text-align:center;">Action</th>
+            <th style="width:42px;">Sno</th>
+            <th style="min-width:175px;">Account / Combo Item</th>
+            <th style="min-width:165px;">Description / Detail</th>
+            <th style="width:66px;">Qty</th>
+            <th style="width:70px;">UOM</th>
+            <th style="width:80px;">Rate</th>
+            <th style="width:110px;">Amount (PKR) *</th>
+            <th style="min-width:165px;">Auto Dr / Cr Posting</th>
+            <th style="min-width:125px;">Remarks</th>
+            <th class="no-print" style="width:78px; text-align:center;">Action</th>
           </tr>
         </thead>
         <tbody>
@@ -2209,6 +2413,10 @@
               <td>${l.uom || "-"}</td>
               <td style="text-align:right;">${l.rate ? Number(l.rate).toLocaleString("en-US") : "-"}</td>
               <td style="text-align:right;"><strong>${Number(l.amount || 0).toLocaleString("en-US")}</strong></td>
+              <td style="font-size:12px;">
+                <span class="dr-cr-tag tag-dr">Dr ${l.drCode || "-"}</span>
+                <span class="dr-cr-tag tag-cr">Cr ${l.crCode || "-"}</span>
+              </td>
               <td>${l.remarks || "-"}</td>
               <td class="no-print" style="text-align:center;" onclick="event.stopPropagation();">
                 <button type="button" class="btn btn-danger" style="padding:3px 7px;" onclick="removeDraftLine(${idx})">✖</button>
@@ -2229,6 +2437,7 @@
             <td><input type="text" id="lineUom" placeholder="UOM" /></td>
             <td><input type="number" id="lineRate" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" /></td>
             <td><input type="number" id="lineAmount" placeholder="0" step="any" min="0" /></td>
+            <td style="font-size:12px; color:#1e3a8a; font-weight:700;">Auto Dr/Cr</td>
             <td><input type="text" id="lineRemarks" placeholder="Remarks" /></td>
             <td style="text-align:center;">
               <button type="button" class="btn btn-blue" style="padding:4px 8px; white-space:nowrap;" onclick="addLineToVoucher()">+ Add</button>
@@ -2259,6 +2468,7 @@
     async function submitCompleteVoucher() {
       const vendorSel = document.getElementById("vVendor");
       const vendorName = (vendorSel ? vendorSel.value : "").trim();
+      const cashBankAccount = (document.getElementById("vCashBankAccount")?.value || "05-01-01-001 — Cash in Hand").trim();
 
       if (draftLines.length === 0) {
         const directAmt = parseFloat(document.getElementById("lineAmount")?.value) || 0;
@@ -2267,17 +2477,6 @@
         if (directAmt > 0 || (qty > 0 && rate > 0)) {
           addLineToVoucher();
         }
-      }
-
-      if (!vendorName) {
-        if (vendorSel) {
-          vendorSel.classList.add("field-invalid");
-          vendorSel.focus();
-        }
-        const warnMsg = "⚠️ واؤچر محفوظ نہیں ہوا (Unsaved)! وینڈر / پارٹی کوڈ و نام منتخب کرنا لازمی ہے۔ آپ کی تمام انٹریاں اور لائنیں محفوظ ہیں۔";
-        showVoucherValidationError(warnMsg);
-        alert(warnMsg);
-        return;
       }
 
       if (draftLines.length === 0) {
@@ -2289,6 +2488,7 @@
 
       const voucherNo = (document.getElementById("vVoucherNo")?.value || "").trim() || nextVoucherNumber();
       const voucherType = document.getElementById("vType").value;
+      const subHint = document.getElementById("vSubHint")?.value || "";
       const voucherDate = formatDateDDMMYYYY(document.getElementById("vDate").value) || formatDateDDMMYYYY();
       const neundraEventInput = document.getElementById("vNeundraEvent");
       const neundraEvent = (neundraEventInput ? neundraEventInput.value : "").trim();
@@ -2303,6 +2503,7 @@
         alert(evWarn);
         return;
       }
+
       const totalAmount = draftLines.reduce((sum, l) => sum + Number(l.amount || 0), 0);
       const id = "vch_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
 
@@ -2310,8 +2511,10 @@
         id,
         voucherNo,
         voucherType,
+        subHint,
         date: voucherDate,
         vendorName,
+        cashBankAccount,
         neundraEvent,
         lines: draftLines.map(l => Object.assign({}, l)),
         amount: totalAmount,
@@ -2335,7 +2538,7 @@
         } catch (err) {
           setSyncStatus("⚠️ سنک خرابی", false, err.message);
         }
-        alert("✅ مکمل واؤچر منظور شدہ کھاتے میں محفوظ اور سنک ہو گیا!");
+        alert("✅ مکمل واؤچر خودکار ڈبل-انٹری (Dr/Cr) کے ساتھ محفوظ اور سنک ہو گیا!");
       } else {
         state.pendingMap[id] = voucherRecord;
         saveLocalState();
@@ -2411,6 +2614,93 @@
       }
     }
 
+    // Build flat Double-Entry Journal Postings from all approved vouchers (supports legacy & new vouchers seamlessly)
+    function buildDoubleEntryJournal(approvedList) {
+      const postings = [];
+      const sorted = (approvedList || []).slice().sort((a, b) => {
+        const da = parseDateComparable(a.date);
+        const db = parseDateComparable(b.date);
+        if (da !== db) return da - db;
+        return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+      });
+
+      sorted.forEach(v => {
+        const vDate = formatDateDDMMYYYY(v.date);
+        const vNo = v.voucherNo || v.id;
+        const cbStr = v.cashBankAccount || "05-01-01-001 — Cash in Hand";
+        const lines = Array.isArray(v.lines) && v.lines.length ? v.lines : [{
+          lineNo: 1,
+          combinedCode: v.combinedCode || "",
+          itemName: v.itemName || v.description || "Entry",
+          description: v.description || "",
+          amount: Number(v.amount || 0),
+          remarks: v.remarks || ""
+        }];
+
+        lines.forEach(l => {
+          const amt = Number(l.amount || 0);
+          if (!amt) return;
+          let drCode = l.drCode;
+          let drName = l.drName;
+          let crCode = l.crCode;
+          let crName = l.crName;
+
+          if (!drCode || !crCode) {
+            const resolved = resolveDoubleEntryAccounts(
+              v.voucherType || "expense",
+              v.subHint || "",
+              l.combinedCode || "",
+              l.itemName || l.description || "",
+              v.vendorName || "",
+              cbStr
+            );
+            drCode = resolved.drCode;
+            drName = resolved.drName;
+            crCode = resolved.crCode;
+            crName = resolved.crName;
+          }
+
+          const partyTag = v.vendorName ? ` [${v.vendorName}]` : "";
+          const eventTag = v.neundraEvent ? ` (${v.neundraEvent})` : "";
+          const narration = `${l.description || l.itemName || ""}${partyTag}${eventTag}${l.remarks ? " — " + l.remarks : ""}`.trim();
+
+          postings.push({
+            date: vDate,
+            dateNum: parseDateComparable(vDate),
+            voucherNo: vNo,
+            voucherType: v.voucherType || "",
+            vendorName: v.vendorName || "",
+            neundraEvent: v.neundraEvent || "",
+            accountCode: drCode,
+            accountName: drName,
+            contraCode: crCode,
+            contraName: crName,
+            narration,
+            debit: amt,
+            credit: 0
+          });
+
+          postings.push({
+            date: vDate,
+            dateNum: parseDateComparable(vDate),
+            voucherNo: vNo,
+            voucherType: v.voucherType || "",
+            vendorName: v.vendorName || "",
+            neundraEvent: v.neundraEvent || "",
+            accountCode: crCode,
+            accountName: crName,
+            contraCode: drCode,
+            contraName: drName,
+            narration,
+            debit: 0,
+            credit: amt
+          });
+        });
+      });
+
+      return postings;
+    }
+
     let newAccountFormOpen = false;
 
     function resetCoaWizardMode() {
@@ -2440,9 +2730,10 @@
       const typeSel = document.getElementById("newCoaType");
       if (typeSel && mainCode) {
         if (mainCode === "01") typeSel.value = "income";
-        else if (mainCode === "02") typeSel.value = "expense";
+        else if (mainCode === "02" || mainCode === "04") typeSel.value = "expense";
         else if (mainCode === "03") typeSel.value = "neundra";
-        else if (mainCode === "04" || mainCode === "20") typeSel.value = "journal";
+        else if (mainCode === "05") typeSel.value = "cash";
+        else if (mainCode === "20") typeSel.value = "journal";
       }
 
       const subSel = document.getElementById("newCoaSubHead");
@@ -2628,7 +2919,7 @@
       }
 
       state.coa.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
-      state.coaVersion = 15;
+      state.coaVersion = 16;
 
       document.getElementById("newCoaName").value = "";
       if (document.getElementById("newCoaSubHeadCustom")) document.getElementById("newCoaSubHeadCustom").value = "";
@@ -2640,7 +2931,7 @@
       isSavingCoa = true;
       try {
         await fbRequest("/meta/coa", "PUT", state.coa);
-        await fbRequest("/meta/coaVersion", "PUT", 15);
+        await fbRequest("/meta/coaVersion", "PUT", 16);
         setSyncStatus("☁️ Firebase Auto-Synced", true, "");
       } catch (err) {
         setSyncStatus("⚠️ سنک خرابی", false, err.message);
@@ -2714,7 +3005,7 @@
       isSavingCoa = true;
       try {
         await fbRequest("/meta/coa", "PUT", state.coa);
-        await fbRequest("/meta/coaVersion", "PUT", 15);
+        await fbRequest("/meta/coaVersion", "PUT", 16);
       } catch (err) {
         setSyncStatus("⚠️ سنک خرابی", false, err.message);
       } finally {
@@ -2784,6 +3075,8 @@
             uom: l.uom || "",
             rate: Number(l.rate || 0),
             amount: Number(l.amount || 0),
+            drCode: l.drCode || "",
+            crCode: l.crCode || "",
             remarks: l.remarks || ""
           });
         });
@@ -2812,8 +3105,8 @@
           <td>${r.description}</td>
           <td style="text-align:right;">${r.qty || "-"}</td>
           <td>${r.uom || "-"}</td>
-          <td style="text-align:right;">${r.rate ? r.rate.toLocaleString("en-US") : "-"}</td>
           <td style="text-align:right;"><strong>${r.amount.toLocaleString("en-US")}</strong></td>
+          <td>Dr: ${r.drCode} / Cr: ${r.crCode}</td>
           <td>${r.remarks || "-"}</td>
         </tr>
       `).join("");
@@ -2837,7 +3130,7 @@
 <body>
   <div class="hdr">
     <div>
-      <h1>Voucher & Line-Item Detail Report</h1>
+      <h1>Voucher &amp; Line-Item Detail Report</h1>
       <div>Total Lines: ${rows.length} | Total Amount: PKR ${totalAmt.toLocaleString("en-US")} | Generated: ${new Date().toLocaleDateString()}</div>
     </div>
     <button class="print-btn" onclick="window.print()">Save as PDF / Print</button>
@@ -2845,8 +3138,8 @@
   <table>
     <thead>
       <tr>
-        <th>#</th><th>Voucher No</th><th>Date</th><th>Type</th><th>Vendor</th><th>Event</th>
-        <th>Item</th><th>Description</th><th>Qty</th><th>UOM</th><th>Rate</th><th>Amount</th><th>Remarks</th>
+        <th>#</th><th>Voucher No</th><th>Date</th><th>Type</th><th>Party/Vendor</th><th>Event</th>
+        <th>Item</th><th>Description</th><th>Qty</th><th>UOM</th><th>Amount</th><th>Dr / Cr</th><th>Remarks</th>
       </tr>
     </thead>
     <tbody>${rowsHtml}</tbody>
@@ -2871,8 +3164,9 @@
           <td>${r.description}</td>
           <td>${r.qty || 0}</td>
           <td>${r.uom || "-"}</td>
-          <td>${r.rate || 0}</td>
           <td>${r.amount || 0}</td>
+          <td>${r.drCode}</td>
+          <td>${r.crCode}</td>
           <td>${r.remarks || "-"}</td>
         </tr>
       `).join("");
@@ -2883,8 +3177,8 @@
   <table border="1">
     <thead>
       <tr style="background:#0b6e4f; color:#ffffff; font-weight:bold;">
-        <th>Sr#</th><th>Voucher No</th><th>Date</th><th>Voucher Type</th><th>Vendor</th><th>Event</th>
-        <th>Item</th><th>Description</th><th>Qty</th><th>UOM</th><th>Rate</th><th>Amount (PKR)</th><th>Remarks</th>
+        <th>Sr#</th><th>Voucher No</th><th>Date</th><th>Voucher Type</th><th>Party/Vendor</th><th>Event</th>
+        <th>Item</th><th>Description</th><th>Qty</th><th>UOM</th><th>Amount (PKR)</th><th>Debit A/C</th><th>Credit A/C</th><th>Remarks</th>
       </tr>
     </thead>
     <tbody>${tableRows}</tbody>
@@ -2897,207 +3191,6 @@
       const a = document.createElement("a");
       a.href = url;
       a.download = "Voucher_Detail_Report.xls";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    function viewVendorComparisonPdfReport() {
-      const approvedList = getSortedApproved();
-      const vendorMap = {};
-      const itemMap = {};
-
-      approvedList.forEach(v => {
-        const vKey = (v.vendorName || "Unspecified Vendor").trim();
-        if (!vendorMap[vKey]) {
-          vendorMap[vKey] = { vendor: vKey, entries: 0, neundraPlus: 0, incomePlus: 0, expenseMinus: 0, netBalance: 0 };
-        }
-        const amt = Number(v.amount || 0);
-        vendorMap[vKey].entries += 1;
-        if (v.voucherType === "neundra") {
-          vendorMap[vKey].neundraPlus += amt;
-        } else if (v.voucherType === "income") {
-          vendorMap[vKey].incomePlus += amt;
-        } else if (v.voucherType === "expense") {
-          vendorMap[vKey].expenseMinus += amt;
-        }
-        vendorMap[vKey].netBalance = (vendorMap[vKey].neundraPlus + vendorMap[vKey].incomePlus) - vendorMap[vKey].expenseMinus;
-
-        const lines = Array.isArray(v.lines) && v.lines.length ? v.lines : [{
-          itemName: v.itemName || v.description || "Other",
-          qty: v.qty || 0,
-          amount: amt
-        }];
-        lines.forEach(l => {
-          const iKey = (l.itemName || l.description || "Other").trim();
-          if (!itemMap[iKey]) {
-            itemMap[iKey] = { item: iKey, receivedAmt: 0, receivedQty: 0, givenAmt: 0, givenQty: 0 };
-          }
-          const lAmt = Number(l.amount || 0);
-          const lQty = Number(l.qty || 0);
-          if (v.voucherType === "income" || v.voucherType === "neundra") {
-            itemMap[iKey].receivedAmt += lAmt;
-            itemMap[iKey].receivedQty += lQty;
-          } else if (v.voucherType === "expense") {
-            itemMap[iKey].givenAmt += lAmt;
-            itemMap[iKey].givenQty += lQty;
-          }
-        });
-      });
-
-      const vRows = Object.values(vendorMap).map((x, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td><strong>${x.vendor}</strong></td>
-          <td>${x.entries}</td>
-          <td>${x.neundraPlus.toLocaleString("en-US")}</td>
-          <td>${x.incomePlus.toLocaleString("en-US")}</td>
-          <td>${x.expenseMinus.toLocaleString("en-US")}</td>
-          <td><strong>${x.netBalance.toLocaleString("en-US")}</strong></td>
-        </tr>
-      `).join("");
-
-      const iRows = Object.values(itemMap).map((x, idx) => {
-        const diffAmt = x.receivedAmt - x.givenAmt;
-        const diffQty = x.receivedQty - x.givenQty;
-        return `
-        <tr>
-          <td>${idx + 1}</td>
-          <td><strong>${x.item}</strong></td>
-          <td>${x.receivedAmt.toLocaleString("en-US")} (Qty: ${x.receivedQty})</td>
-          <td>${x.givenAmt.toLocaleString("en-US")} (Qty: ${x.givenQty})</td>
-          <td><strong>${diffAmt.toLocaleString("en-US")} (Qty: ${diffQty})</strong></td>
-        </tr>`;
-      }).join("");
-
-      const win = window.open("", "_blank");
-      if (!win) {
-        alert("Please allow pop-ups to open the Comparison & Balance PDF report.");
-        return;
-      }
-      win.document.write(`<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Vendor Neundrajaat, Income/Expense & Item Comparison Report</title>
-  <style>
-    body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; margin: 18px; color: #0f172a; font-size: 14px; }
-    h1, h2 { color: #0b6e4f; margin: 10px 0 6px; font-size: 17px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 16px; }
-    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
-    th { background: #0b6e4f; color: #fff; }
-    .print-btn { background: #0b6e4f; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
-    @media print { .print-btn { display: none; } }
-  </style>
-</head>
-<body>
-  <div style="display:flex; justify-content:space-between; align-items:center;">
-    <h1>Vendor Neundrajaat + Income/Expense Balance & Item Comparison</h1>
-    <button class="print-btn" onclick="window.print()">Save as PDF / Print</button>
-  </div>
-  <h2>1. Vendor Neundrajaat & Income minus Expense Balance</h2>
-  <table>
-    <thead>
-      <tr><th>#</th><th>Vendor</th><th>Entries</th><th>Neundrajaat (+)</th><th>Income (+)</th><th>Expense (-)</th><th>Net Balance</th></tr>
-    </thead>
-    <tbody>${vRows || '<tr><td colspan="7">No records</td></tr>'}</tbody>
-  </table>
-  <h2>2. Items Given vs Received Comparison</h2>
-  <table>
-    <thead>
-      <tr><th>#</th><th>Item</th><th>Received (Inflow)</th><th>Given (Outflow)</th><th>Comparison (Net)</th></tr>
-    </thead>
-    <tbody>${iRows || '<tr><td colspan="5">No records</td></tr>'}</tbody>
-  </table>
-</body>
-</html>`);
-      win.document.close();
-    }
-
-    function exportVendorComparisonExcel() {
-      const approvedList = getSortedApproved();
-      const vendorMap = {};
-      const itemMap = {};
-
-      approvedList.forEach(v => {
-        const vKey = (v.vendorName || "Unspecified Vendor").trim();
-        if (!vendorMap[vKey]) {
-          vendorMap[vKey] = { vendor: vKey, entries: 0, neundraPlus: 0, incomePlus: 0, expenseMinus: 0, netBalance: 0 };
-        }
-        const amt = Number(v.amount || 0);
-        vendorMap[vKey].entries += 1;
-        if (v.voucherType === "neundra") vendorMap[vKey].neundraPlus += amt;
-        else if (v.voucherType === "income") vendorMap[vKey].incomePlus += amt;
-        else if (v.voucherType === "expense") vendorMap[vKey].expenseMinus += amt;
-        vendorMap[vKey].netBalance = (vendorMap[vKey].neundraPlus + vendorMap[vKey].incomePlus) - vendorMap[vKey].expenseMinus;
-
-        const lines = Array.isArray(v.lines) && v.lines.length ? v.lines : [{
-          itemName: v.itemName || v.description || "Other",
-          qty: v.qty || 0,
-          amount: amt
-        }];
-        lines.forEach(l => {
-          const iKey = (l.itemName || l.description || "Other").trim();
-          if (!itemMap[iKey]) {
-            itemMap[iKey] = { item: iKey, receivedAmt: 0, receivedQty: 0, givenAmt: 0, givenQty: 0 };
-          }
-          const lAmt = Number(l.amount || 0);
-          const lQty = Number(l.qty || 0);
-          if (v.voucherType === "income" || v.voucherType === "neundra") {
-            itemMap[iKey].receivedAmt += lAmt;
-            itemMap[iKey].receivedQty += lQty;
-          } else if (v.voucherType === "expense") {
-            itemMap[iKey].givenAmt += lAmt;
-            itemMap[iKey].givenQty += lQty;
-          }
-        });
-      });
-
-      const vRows = Object.values(vendorMap).map((x, idx) => `
-        <tr>
-          <td>${idx + 1}</td><td>${x.vendor}</td><td>${x.entries}</td>
-          <td>${x.neundraPlus}</td><td>${x.incomePlus}</td><td>${x.expenseMinus}</td><td>${x.netBalance}</td>
-        </tr>
-      `).join("");
-
-      const iRows = Object.values(itemMap).map((x, idx) => `
-        <tr>
-          <td>${idx + 1}</td><td>${x.item}</td>
-          <td>${x.receivedAmt}</td><td>${x.receivedQty}</td>
-          <td>${x.givenAmt}</td><td>${x.givenQty}</td>
-          <td>${x.receivedAmt - x.givenAmt}</td><td>${x.receivedQty - x.givenQty}</td>
-        </tr>
-      `).join("");
-
-      const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-<head><meta charset="UTF-8"></head>
-<body>
-  <table border="1">
-    <thead>
-      <tr style="background:#0b6e4f; color:#ffffff; font-weight:bold;">
-        <th>Sr#</th><th>Vendor</th><th>Entries</th><th>Neundrajaat (+)</th><th>Income (+)</th><th>Expense (-)</th><th>Net Balance</th>
-      </tr>
-    </thead>
-    <tbody>${vRows}</tbody>
-  </table>
-  <br/>
-  <table border="1">
-    <thead>
-      <tr style="background:#1d4ed8; color:#ffffff; font-weight:bold;">
-        <th>Sr#</th><th>Item</th><th>Received Amt</th><th>Received Qty</th><th>Given Amt</th><th>Given Qty</th><th>Net Amt</th><th>Net Qty</th>
-      </tr>
-    </thead>
-    <tbody>${iRows}</tbody>
-  </table>
-</body>
-</html>`;
-
-      const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "Vendor_Balance_And_Items_Comparison.xls";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -3201,6 +3294,516 @@
       URL.revokeObjectURL(url);
     }
 
+    function switchReportTab(tabName) {
+      activeReportTab = tabName;
+      document.querySelectorAll("[id^='repTab-']").forEach(btn => {
+        btn.classList.toggle("btn-tab-active", btn.id === "repTab-" + tabName);
+      });
+      renderReportsPanel();
+    }
+
+    function viewActiveAccountingPdf() {
+      const wrap = document.getElementById("reportSummaryWrap");
+      if (!wrap) return;
+      const win = window.open("", "_blank");
+      if (!win) {
+        alert("Please allow pop-ups to open the PDF report.");
+        return;
+      }
+      win.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Accounting Report - Muhammad Abbas Talib</title>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; margin: 18px; color: #0f172a; font-size: 14px; }
+    h1, h2, h3 { color: #0b6e4f; margin: 8px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 14px; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    th { background: #0b6e4f; color: #fff; }
+    .no-print, .filter-bar, .graph-box { display: none !important; }
+    .print-btn { background: #0b6e4f; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    @media print { .print-btn { display: none; } }
+  </style>
+</head>
+<body>
+  <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0b6e4f; padding-bottom:8px; margin-bottom:12px;">
+    <div>
+      <h1>Muhammad Abbas Talib — Accounting Statement</h1>
+      <div>Report: ${activeReportTab.replace("_", " ").toUpperCase()} | Date: ${new Date().toLocaleDateString()}</div>
+    </div>
+    <button class="print-btn" onclick="window.print()">Save as PDF / Print</button>
+  </div>
+  ${wrap.innerHTML}
+</body>
+</html>`);
+      win.document.close();
+    }
+
+    function exportActiveAccountingExcel() {
+      const wrap = document.getElementById("reportSummaryWrap");
+      if (!wrap) return;
+      const tables = Array.from(wrap.querySelectorAll("table")).map(t => t.outerHTML).join("<br/>");
+      if (!tables) {
+        alert("No table data available in the current report tab.");
+        return;
+      }
+      const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="UTF-8"></head>
+<body>${tables}</body>
+</html>`;
+      const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Accounting_${activeReportTab}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function renderReportsPanel() {
+      const wrap = document.getElementById("reportSummaryWrap");
+      if (!wrap) return;
+      const approvedList = getSortedApproved();
+      const journal = buildDoubleEntryJournal(approvedList);
+
+      // Aggregate by Account Code
+      const acctTotals = {};
+      journal.forEach(p => {
+        const key = `${p.accountCode}|||${p.accountName}`;
+        if (!acctTotals[key]) {
+          acctTotals[key] = {
+            code: p.accountCode,
+            name: p.accountName,
+            debit: 0,
+            credit: 0
+          };
+        }
+        acctTotals[key].debit += Number(p.debit || 0);
+        acctTotals[key].credit += Number(p.credit || 0);
+      });
+      const acctRows = Object.values(acctTotals).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
+
+      if (activeReportTab === "account_ledger") {
+        // Save current filter selections before re-rendering
+        const prevAcct = document.getElementById("ledgerFilterAcct")?.value || "";
+        const prevFrom = document.getElementById("ledgerFilterFrom")?.value || "";
+        const prevTo = document.getElementById("ledgerFilterTo")?.value || "";
+
+        const allOptionsMap = new Map();
+        (state.coa || []).forEach(c => {
+          if (c.code && c.code.split("-").length >= 2) {
+            allOptionsMap.set(c.code, `${c.code} — ${c.name}`);
+          }
+        });
+        acctRows.forEach(a => {
+          if (!allOptionsMap.has(a.code)) allOptionsMap.set(a.code, `${a.code} — ${a.name}`);
+        });
+        const sortedOpts = Array.from(allOptionsMap.entries()).sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
+
+        const selectedCode = prevAcct || (sortedOpts[0] ? sortedOpts[0][0] : "05-01-01-001");
+        const fromNum = prevFrom ? parseDateComparable(prevFrom) : 0;
+        const toNum = prevTo ? parseDateComparable(prevTo) : 99999999;
+
+        const matchingPostings = journal.filter(p =>
+          p.accountCode === selectedCode ||
+          p.accountCode.startsWith(selectedCode + "-") ||
+          (p.vendorName && p.vendorName.startsWith(selectedCode + " "))
+        );
+
+        let openingDr = 0;
+        let openingCr = 0;
+        const periodRows = [];
+
+        matchingPostings.forEach(p => {
+          if (fromNum && p.dateNum < fromNum) {
+            openingDr += p.debit;
+            openingCr += p.credit;
+          } else if (p.dateNum <= toNum) {
+            periodRows.push(p);
+          }
+        });
+
+        let runningBal = openingDr - openingCr;
+        let periodDr = 0;
+        let periodCr = 0;
+
+        const ledgerHtmlRows = periodRows.map((r, i) => {
+          periodDr += r.debit;
+          periodCr += r.credit;
+          runningBal += (r.debit - r.credit);
+          const balSide = runningBal >= 0 ? "Dr" : "Cr";
+          return `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${r.date}</td>
+              <td><strong>${r.voucherNo}</strong></td>
+              <td>${r.contraCode} — ${r.contraName}</td>
+              <td>${r.narration || "-"}</td>
+              <td style="text-align:right;">${r.debit ? r.debit.toLocaleString("en-US") : "-"}</td>
+              <td style="text-align:right;">${r.credit ? r.credit.toLocaleString("en-US") : "-"}</td>
+              <td style="text-align:right;"><strong>${Math.abs(runningBal).toLocaleString("en-US")} ${balSide}</strong></td>
+            </tr>
+          `;
+        }).join("");
+
+        const openSide = (openingDr - openingCr) >= 0 ? "Dr" : "Cr";
+        const closeSide = runningBal >= 0 ? "Dr" : "Cr";
+
+        wrap.innerHTML = `
+          <h3>1. Account Ledger (کھاتہ لیجر — Opening, Dr, Cr &amp; Running Balance)</h3>
+          <div class="filter-bar no-print">
+            <div class="form-group">
+              <label>Select Account / Party / Cash-Bank *</label>
+              <select id="ledgerFilterAcct" onchange="renderReportsPanel()">
+                ${sortedOpts.map(([c, lbl]) => `<option value="${c}" ${c === selectedCode ? "selected" : ""}>${lbl}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>From Date (DD-MM-YYYY)</label>
+              <input type="text" id="ledgerFilterFrom" value="${prevFrom}" placeholder="01-01-2026" onblur="this.value=formatDateDDMMYYYY(this.value); renderReportsPanel();" />
+            </div>
+            <div class="form-group">
+              <label>To Date (DD-MM-YYYY)</label>
+              <input type="text" id="ledgerFilterTo" value="${prevTo}" placeholder="31-12-2026" onblur="this.value=formatDateDDMMYYYY(this.value); renderReportsPanel();" />
+            </div>
+            <button type="button" class="btn btn-blue" onclick="renderReportsPanel()">🔍 Refresh</button>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Date</th><th>Voucher #</th><th>Contra Account</th><th>Narration / Detail</th>
+                <th style="text-align:right;">Debit (Dr)</th><th style="text-align:right;">Credit (Cr)</th><th style="text-align:right;">Running Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="background:#f8fafc; font-weight:700;">
+                <td colspan="5">Opening Balance (Before Selected Period)</td>
+                <td style="text-align:right;">${openingDr ? openingDr.toLocaleString("en-US") : "-"}</td>
+                <td style="text-align:right;">${openingCr ? openingCr.toLocaleString("en-US") : "-"}</td>
+                <td style="text-align:right;">${Math.abs(openingDr - openingCr).toLocaleString("en-US")} ${openSide}</td>
+              </tr>
+              ${ledgerHtmlRows || `<tr><td colspan="8">No transactions found in this period for selected account.</td></tr>`}
+              <tr style="background:#f1f5f9; font-weight:800;">
+                <td colspan="5">Closing Total &amp; Net Balance</td>
+                <td style="text-align:right;">${periodDr.toLocaleString("en-US")}</td>
+                <td style="text-align:right;">${periodCr.toLocaleString("en-US")}</td>
+                <td style="text-align:right;">${Math.abs(runningBal).toLocaleString("en-US")} ${closeSide}</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+        return;
+      }
+
+      if (activeReportTab === "trial_balance") {
+        let sumDr = 0;
+        let sumCr = 0;
+        let sumNetDr = 0;
+        let sumNetCr = 0;
+
+        const tbRows = acctRows.map((a, idx) => {
+          sumDr += a.debit;
+          sumCr += a.credit;
+          const net = a.debit - a.credit;
+          const netDr = net > 0 ? net : 0;
+          const netCr = net < 0 ? Math.abs(net) : 0;
+          sumNetDr += netDr;
+          sumNetCr += netCr;
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><strong>${a.code}</strong></td>
+              <td>${a.name}</td>
+              <td style="text-align:right;">${a.debit.toLocaleString("en-US")}</td>
+              <td style="text-align:right;">${a.credit.toLocaleString("en-US")}</td>
+              <td style="text-align:right;"><strong>${netDr ? netDr.toLocaleString("en-US") : "-"}</strong></td>
+              <td style="text-align:right;"><strong>${netCr ? netCr.toLocaleString("en-US") : "-"}</strong></td>
+            </tr>
+          `;
+        }).join("");
+
+        wrap.innerHTML = `
+          <h3>2. Trial Balance (ٹرائل بیلنس — Auto-Balanced Dr = Cr)</h3>
+          <p><strong>Status:</strong> ${sumDr === sumCr ? "✅ Balanced (Total Debit equals Total Credit)" : "⚠️ Check Entries"}</p>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Account Code</th><th>Account Title</th>
+                <th style="text-align:right;">Total Debit</th><th style="text-align:right;">Total Credit</th>
+                <th style="text-align:right;">Closing Dr</th><th style="text-align:right;">Closing Cr</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tbRows || `<tr><td colspan="7">No approved accounting entries yet.</td></tr>`}
+              <tr style="background:#0f172a; color:#ffffff; font-weight:800;">
+                <td colspan="3">GRAND TOTAL</td>
+                <td style="text-align:right;">${sumDr.toLocaleString("en-US")}</td>
+                <td style="text-align:right;">${sumCr.toLocaleString("en-US")}</td>
+                <td style="text-align:right;">${sumNetDr.toLocaleString("en-US")}</td>
+                <td style="text-align:right;">${sumNetCr.toLocaleString("en-US")}</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+        return;
+      }
+
+      if (activeReportTab === "income_statement") {
+        const incomeAccts = acctRows.filter(a => a.code.startsWith("01-") || a.code.startsWith("03-01"));
+        const expenseAccts = acctRows.filter(a => a.code.startsWith("02-") || a.code.startsWith("03-02"));
+
+        let totalInc = 0;
+        const incRows = incomeAccts.map((a, idx) => {
+          const val = a.credit - a.debit;
+          totalInc += val;
+          return `<tr><td>${idx + 1}</td><td>${a.code}</td><td>${a.name}</td><td style="text-align:right;"><strong>${val.toLocaleString("en-US")}</strong></td></tr>`;
+        }).join("");
+
+        let totalExp = 0;
+        const expRows = expenseAccts.map((a, idx) => {
+          const val = a.debit - a.credit;
+          totalExp += val;
+          return `<tr><td>${idx + 1}</td><td>${a.code}</td><td>${a.name}</td><td style="text-align:right;"><strong>${val.toLocaleString("en-US")}</strong></td></tr>`;
+        }).join("");
+
+        const netProfit = totalInc - totalExp;
+        wrap.innerHTML = `
+          <h3>3. Income Statement / Profit &amp; Loss (نفع و نقصان کی رپورٹ)</h3>
+          <table>
+            <thead><tr><th>#</th><th>Code</th><th>Income / Revenue Head</th><th style="text-align:right;">Amount (PKR)</th></tr></thead>
+            <tbody>
+              ${incRows || `<tr><td colspan="4">No income entries yet.</td></tr>`}
+              <tr style="background:#dbeafe; font-weight:800;"><td colspan="3">TOTAL INCOME / INFLOW</td><td style="text-align:right;">${formatPKR(totalInc)}</td></tr>
+            </tbody>
+          </table>
+
+          <table>
+            <thead><tr><th>#</th><th>Code</th><th>Expense Head</th><th style="text-align:right;">Amount (PKR)</th></tr></thead>
+            <tbody>
+              ${expRows || `<tr><td colspan="4">No expense entries yet.</td></tr>`}
+              <tr style="background:#fee2e2; font-weight:800;"><td colspan="3">TOTAL EXPENSES</td><td style="text-align:right;">${formatPKR(totalExp)}</td></tr>
+            </tbody>
+          </table>
+
+          <div class="graph-box" style="background:${netProfit >= 0 ? '#ecfdf5' : '#fef2f2'}; border-color:${netProfit >= 0 ? '#16a34a' : '#dc2626'};">
+            <h3 style="margin:0;">Net Surplus / Profit (Income minus Expense): ${formatPKR(netProfit)}</h3>
+          </div>
+        `;
+        return;
+      }
+
+      if (activeReportTab === "balance_sheet") {
+        // Assets: Cash & Bank (05), Construction WIP (04), Receivable Party Balances (net Dr > 0 on 20/03-01-00)
+        // Liabilities & Capital: Net Payable Party Balances (net Cr > 0) + Net Retained Surplus
+        let cashBankAssets = 0;
+        let constructionAssets = 0;
+        let receivables = 0;
+        let payables = 0;
+
+        const assetRows = [];
+        const liabRows = [];
+
+        acctRows.forEach(a => {
+          const net = a.debit - a.credit;
+          if (a.code.startsWith("05-")) {
+            cashBankAssets += net;
+            assetRows.push({ code: a.code, name: a.name, amount: net });
+          } else if (a.code.startsWith("04-")) {
+            constructionAssets += net;
+            assetRows.push({ code: a.code, name: `Project Asset: ${a.name}`, amount: net });
+          } else if (a.code.startsWith("20-") || a.code.startsWith("03-01-00-")) {
+            if (net > 0) {
+              receivables += net;
+              assetRows.push({ code: a.code, name: `Receivable: ${a.name}`, amount: net });
+            } else if (net < 0) {
+              payables += Math.abs(net);
+              liabRows.push({ code: a.code, name: `Payable / Neundra Received: ${a.name}`, amount: Math.abs(net) });
+            }
+          }
+        });
+
+        const totalInc = acctRows.filter(a => a.code.startsWith("01-") || a.code.startsWith("03-01")).reduce((s, a) => s + (a.credit - a.debit), 0);
+        const totalExp = acctRows.filter(a => a.code.startsWith("02-") || a.code.startsWith("03-02")).reduce((s, a) => s + (a.debit - a.credit), 0);
+        const retainedSurplus = totalInc - totalExp;
+        liabRows.push({ code: "EQUITY", name: "Net Accumulated Surplus (Income - Expense)", amount: retainedSurplus });
+
+        const totalAssets = cashBankAssets + constructionAssets + receivables;
+        const totalLiabEq = payables + retainedSurplus;
+
+        wrap.innerHTML = `
+          <h3>4. Balance Sheet (بیلنس شیٹ — Assets vs Liabilities &amp; Capital)</h3>
+          <table>
+            <thead><tr><th>#</th><th>Code</th><th>Assets (اثاثہ جات)</th><th style="text-align:right;">Amount (PKR)</th></tr></thead>
+            <tbody>
+              ${assetRows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.code}</td><td>${r.name}</td><td style="text-align:right;">${r.amount.toLocaleString("en-US")}</td></tr>`).join("") || `<tr><td colspan="4">No asset balances yet.</td></tr>`}
+              <tr style="background:#047857; color:#fff; font-weight:800;"><td colspan="3">TOTAL ASSETS</td><td style="text-align:right;">${formatPKR(totalAssets)}</td></tr>
+            </tbody>
+          </table>
+
+          <table>
+            <thead><tr><th>#</th><th>Code</th><th>Liabilities &amp; Capital (ذمہ داریاں اور سرمایہ)</th><th style="text-align:right;">Amount (PKR)</th></tr></thead>
+            <tbody>
+              ${liabRows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.code}</td><td>${r.name}</td><td style="text-align:right;">${r.amount.toLocaleString("en-US")}</td></tr>`).join("")}
+              <tr style="background:#1d4ed8; color:#fff; font-weight:800;"><td colspan="3">TOTAL LIABILITIES &amp; CAPITAL</td><td style="text-align:right;">${formatPKR(totalLiabEq)}</td></tr>
+            </tbody>
+          </table>
+        `;
+        return;
+      }
+
+      if (activeReportTab === "project_cost") {
+        const projAccts = acctRows.filter(a => a.code.startsWith("04-") || a.code.startsWith("02-07-"));
+        let baitTotal = 0;
+        let sanwalTotal = 0;
+        let otherProjTotal = 0;
+
+        projAccts.forEach(a => {
+          const val = a.debit - a.credit;
+          if (a.code.startsWith("04-01") || a.code === "02-07-01") baitTotal += val;
+          else if (a.code.startsWith("04-02") || a.code === "02-07-02") sanwalTotal += val;
+          else otherProjTotal += val;
+        });
+
+        wrap.innerHTML = `
+          <h3>5. Construction Project Cost Sheet (تعمیرِ پروجیکٹ اخراجات)</h3>
+          <div class="summary-strip" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="sum-box sum-bal"><span>🏗️ 04-01 Bait ul Mussa</span><strong>${formatPKR(baitTotal)}</strong></div>
+            <div class="sum-box sum-bank"><span>🏠 04-02 Sanwal House</span><strong>${formatPKR(sanwalTotal)}</strong></div>
+            <div class="sum-box sum-inc"><span>📊 Total Construction Cost</span><strong>${formatPKR(baitTotal + sanwalTotal + otherProjTotal)}</strong></div>
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>Project / Material Code</th><th>Description</th><th style="text-align:right;">Debit (Cost)</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Net Cost</th></tr></thead>
+            <tbody>
+              ${projAccts.map((a, idx) => `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td><strong>${a.code}</strong></td>
+                  <td>${a.name}</td>
+                  <td style="text-align:right;">${a.debit.toLocaleString("en-US")}</td>
+                  <td style="text-align:right;">${a.credit.toLocaleString("en-US")}</td>
+                  <td style="text-align:right;"><strong>${(a.debit - a.credit).toLocaleString("en-US")}</strong></td>
+                </tr>
+              `).join("") || `<tr><td colspan="6">No construction project entries yet (use 04-01 / 04-02 codes).</td></tr>`}
+            </tbody>
+          </table>
+        `;
+        return;
+      }
+
+      // Tab 6: Vendor Neundrajaat Balance, Item Comparison & Graphs
+      const vendorStats = {};
+      const itemStats = {};
+      approvedList.forEach(v => {
+        const vk = (v.vendorName || "Unspecified Party").trim();
+        if (!vendorStats[vk]) {
+          vendorStats[vk] = { vendor: vk, entries: 0, neundra: 0, income: 0, expense: 0, net: 0 };
+        }
+        const vAmt = Number(v.amount || 0);
+        vendorStats[vk].entries += 1;
+        if (v.voucherType === "neundra") vendorStats[vk].neundra += vAmt;
+        else if (v.voucherType === "income") vendorStats[vk].income += vAmt;
+        else if (v.voucherType === "expense") vendorStats[vk].expense += vAmt;
+        vendorStats[vk].net = (vendorStats[vk].neundra + vendorStats[vk].income) - vendorStats[vk].expense;
+
+        const vLines = Array.isArray(v.lines) && v.lines.length ? v.lines : [{
+          itemName: v.itemName || v.description || "Other",
+          qty: v.qty || 0,
+          amount: vAmt
+        }];
+        vLines.forEach(l => {
+          const ik = (l.itemName || l.description || "Other").trim();
+          if (!itemStats[ik]) {
+            itemStats[ik] = { item: ik, recAmt: 0, recQty: 0, givAmt: 0, givQty: 0 };
+          }
+          const lAmt = Number(l.amount || 0);
+          const lQty = Number(l.qty || 0);
+          if (v.voucherType === "income" || v.voucherType === "neundra") {
+            itemStats[ik].recAmt += lAmt;
+            itemStats[ik].recQty += lQty;
+          } else if (v.voucherType === "expense") {
+            itemStats[ik].givAmt += lAmt;
+            itemStats[ik].givQty += lQty;
+          }
+        });
+      });
+
+      const pendingList = getSortedPending();
+      const f1Count = draftLines.length;
+      const f2Count = pendingList.length;
+      const f3Count = (state.coa || []).length;
+      const f4Count = approvedList.length;
+      const f5Count = f1Count + f2Count + f3Count + f4Count;
+      const f6Count = (state.operators || []).length;
+      const folderStats = [
+        { name: "1. واؤچر انٹری (لائنز)", count: f1Count, color: "#0284c7" },
+        { name: "2. منظوری قطار (Pending)", count: f2Count, color: "#dc2626" },
+        { name: "3. چارٹ آف اکاؤنٹس (COA)", count: f3Count, color: "#059669" },
+        { name: "4. منظور شدہ کھاتہ", count: f4Count, color: "#1d4ed8" },
+        { name: "5. رپورٹس / کل ریکارڈز", count: f5Count, color: "#7c3aed" },
+        { name: "6. ایڈمن و یوزرز", count: f6Count, color: "#475569" }
+      ];
+      const maxCount = Math.max(1, ...folderStats.map(x => x.count));
+
+      wrap.innerHTML = `
+        <h3>6. Vendor Neundrajaat Entries &amp; Item Comparison</h3>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Party / Vendor</th><th>Entries</th><th>Neundrajaat (+)</th><th>Income (+)</th><th>Expense (-)</th><th>Net Balance</th></tr>
+          </thead>
+          <tbody>
+            ${Object.values(vendorStats).map((vs, idx) => `
+              <tr>
+                <td>${idx + 1}</td>
+                <td><strong>${vs.vendor}</strong></td>
+                <td>${vs.entries}</td>
+                <td>${formatPKR(vs.neundra)}</td>
+                <td>${formatPKR(vs.income)}</td>
+                <td>${formatPKR(vs.expense)}</td>
+                <td><strong>${formatPKR(vs.net)}</strong></td>
+              </tr>
+            `).join("") || `<tr><td colspan="7">No approved entries yet.</td></tr>`}
+          </tbody>
+        </table>
+
+        <h3>Items Given vs Received Comparison</h3>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Item</th><th>Received (Inflow)</th><th>Given (Outflow)</th><th>Comparison (Net)</th></tr>
+          </thead>
+          <tbody>
+            ${Object.values(itemStats).map((is, idx) => {
+              const dAmt = is.recAmt - is.givAmt;
+              const dQty = is.recQty - is.givQty;
+              return `
+              <tr>
+                <td>${idx + 1}</td>
+                <td><strong>${is.item}</strong></td>
+                <td>${formatPKR(is.recAmt)} (Qty: ${is.recQty})</td>
+                <td>${formatPKR(is.givAmt)} (Qty: ${is.givQty})</td>
+                <td><strong>${formatPKR(dAmt)} (Qty: ${dQty})</strong></td>
+              </tr>`;
+            }).join("") || `<tr><td colspan="5">No item entries yet.</td></tr>`}
+          </tbody>
+        </table>
+
+        <div class="graph-box">
+          <h3>📈 تمام 6 فولڈرز کے ریکارڈز کی تعداد کا گراف</h3>
+          ${folderStats.map(fs => {
+            const pct = Math.round((fs.count / maxCount) * 100);
+            return `<div class="bar-row">
+              <span>${fs.name}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${fs.color};"></div></div>
+              <span style="text-align:left;">${fs.count}</span>
+            </div>`;
+          }).join("")}
+        </div>
+      `;
+    }
+
     async function editApprovedVoucher(id) {
       if (session.role !== "admin") return;
       const vch = state.approvedMap[id];
@@ -3221,6 +3824,9 @@
       vch.vendorName = newVendor.trim();
       vch.neundraEvent = String(newEvent || "").trim();
       vch.amount = newAmt;
+      if (Array.isArray(vch.lines) && vch.lines.length === 1) {
+        vch.lines[0].amount = newAmt;
+      }
       state.approvedMap[id] = Object.assign({}, vch, { _localOnly: true });
       saveLocalState();
       renderAll();
@@ -3346,20 +3952,30 @@
       const approvedList = getSortedApproved();
       document.getElementById("pendingCountBadge").textContent = pendingList.length;
 
+      // Compute Cash in Hand, Bank Balance, Income & Expense from Double-Entry Journal
+      const journal = buildDoubleEntryJournal(approvedList);
+      let cashBal = 0;
+      let bankBal = 0;
       let totalIncome = 0;
       let totalExpense = 0;
-      approvedList.forEach(vch => {
-        const amt = Number(vch.amount || 0);
-        if (vch.voucherType === "income" || vch.voucherType === "neundra") totalIncome += amt;
-        else if (vch.voucherType === "expense") totalExpense += amt;
+
+      journal.forEach(p => {
+        const net = p.debit - p.credit;
+        if (p.accountCode.startsWith("05-01-01")) cashBal += net;
+        else if (p.accountCode.startsWith("05-01-02")) bankBal += net;
+        else if (p.accountCode.startsWith("01-") || p.accountCode.startsWith("03-01")) totalIncome += (p.credit - p.debit);
+        else if (p.accountCode.startsWith("02-") || p.accountCode.startsWith("03-02") || p.accountCode.startsWith("04-")) totalExpense += net;
       });
+
+      document.getElementById("sumCashBalance").textContent = formatPKR(cashBal);
+      document.getElementById("sumBankBalance").textContent = formatPKR(bankBal);
       document.getElementById("sumIncome").textContent = formatPKR(totalIncome);
       document.getElementById("sumExpense").textContent = formatPKR(totalExpense);
-      document.getElementById("sumBalance").textContent = formatPKR(totalIncome - totalExpense);
 
       populateVoucherSubHints();
       toggleNeundraEventField();
       populateVendorSelect();
+      populateCashBankSelect();
       populateCombinedCodeSelect();
       updateComboSectionState();
       renderDraftLines();
@@ -3370,7 +3986,7 @@
         qWrap.innerHTML = "<p>کوئی زیرِ منظوری واؤچر موجود نہیں ہے۔</p>";
       } else {
         qWrap.innerHTML = `<table>
-          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>وینڈر کوڈ و نام</th><th>ایونٹ</th><th>لائنز / تفصیل</th><th>کل رقم</th><th>عمل</th></tr></thead>
+          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>پارٹی / وینڈر</th><th>کیش / بینک</th><th>لائنز (Dr / Cr)</th><th>کل رقم</th><th>عمل</th></tr></thead>
           <tbody>
             ${pendingList.map(v => `
               <tr>
@@ -3378,8 +3994,8 @@
                 <td>${typeLabel(v.voucherType)}</td>
                 <td>${formatDateDDMMYYYY(v.date)}</td>
                 <td>${v.vendorName || "-"}</td>
-                <td>${v.neundraEvent ? `<strong>${v.neundraEvent}</strong>` : "-"}</td>
-                <td>${(v.lines || []).map(l => `${l.itemName || l.combinedCode}: ${l.description} (${formatPKR(l.amount)})`).join("<br>")}</td>
+                <td>${v.cashBankAccount || "-"}</td>
+                <td>${(v.lines || []).map(l => `${l.itemName || l.combinedCode}: ${formatPKR(l.amount)} [Dr ${l.drCode || "-"} / Cr ${l.crCode || "-"}]`).join("<br>")}</td>
                 <td><strong>${formatPKR(v.amount)}</strong></td>
                 <td>
                   ${isAdmin
@@ -3400,7 +4016,7 @@
       document.getElementById("ledgerTableWrap").innerHTML = filtered.length === 0
         ? "<p>کوئی منظور شدہ واؤچر موجود نہیں ہے۔</p>"
         : `<table>
-          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>وینڈر کوڈ و نام</th><th>ایونٹ</th><th>تفصیلی لائنز</th><th>کل رقم</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
+          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>پارٹی / وینڈر</th><th>ایونٹ</th><th>تفصیلی لائنز (Auto Dr / Cr)</th><th>کل رقم</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
           <tbody>
             ${filtered.map(v => `
               <tr>
@@ -3410,8 +4026,9 @@
                 <td>${v.vendorName || "-"}</td>
                 <td>${v.neundraEvent ? `<strong>${v.neundraEvent}</strong>` : "-"}</td>
                 <td>${(v.lines || []).map(l => {
-                  const det = [l.qty ? "Qty:" + l.qty : "", l.uom, l.rate ? "Rate:" + l.rate : "", l.remarks ? "Rem:" + l.remarks : ""].filter(Boolean).join(" | ");
-                  return `• <strong>${l.itemName || l.combinedCode}</strong> — ${l.description} (${formatPKR(l.amount)})${det ? " [" + det + "]" : ""}`;
+                  const det = [l.qty ? "Qty:" + l.qty : "", l.uom, l.remarks ? "Rem:" + l.remarks : ""].filter(Boolean).join(" | ");
+                  const drCrInfo = (l.drCode && l.crCode) ? ` <span class="dr-cr-tag tag-dr">Dr ${l.drCode}</span> <span class="dr-cr-tag tag-cr">Cr ${l.crCode}</span>` : "";
+                  return `• <strong>${l.itemName || l.combinedCode}</strong> — ${l.description} (${formatPKR(l.amount)})${det ? " [" + det + "]" : ""}${drCrInfo}`;
                 }).join("<br>")}</td>
                 <td><strong>${formatPKR(v.amount)}</strong></td>
                 ${isAdmin ? `<td>
@@ -3437,134 +4054,7 @@
       document.getElementById("countFolder5").textContent = f5Count;
       document.getElementById("countFolder6").textContent = f6Count;
 
-      const folderStats = [
-        { name: "1. واؤچر انٹری (لائنز)", count: f1Count, color: "#0284c7" },
-        { name: "2. منظوری قطار (Pending)", count: f2Count, color: "#dc2626" },
-        { name: "3. چارٹ آف اکاؤنٹس (COA)", count: f3Count, color: "#059669" },
-        { name: "4. منظور شدہ کھاتہ", count: f4Count, color: "#1d4ed8" },
-        { name: "5. رپورٹس / کل ریکارڈز", count: f5Count, color: "#7c3aed" },
-        { name: "6. ایڈمن و یوزرز", count: f6Count, color: "#475569" }
-      ];
-      const maxCount = Math.max(1, ...folderStats.map(x => x.count));
-      const maxMoney = Math.max(1, totalIncome, totalExpense, Math.abs(totalIncome - totalExpense));
-
-      const vendorStats = {};
-      const itemStats = {};
-      approvedList.forEach(v => {
-        const vk = (v.vendorName || "Unspecified Vendor").trim();
-        if (!vendorStats[vk]) {
-          vendorStats[vk] = { vendor: vk, entries: 0, neundra: 0, income: 0, expense: 0, net: 0 };
-        }
-        const vAmt = Number(v.amount || 0);
-        vendorStats[vk].entries += 1;
-        if (v.voucherType === "neundra") vendorStats[vk].neundra += vAmt;
-        else if (v.voucherType === "income") vendorStats[vk].income += vAmt;
-        else if (v.voucherType === "expense") vendorStats[vk].expense += vAmt;
-        vendorStats[vk].net = (vendorStats[vk].neundra + vendorStats[vk].income) - vendorStats[vk].expense;
-
-        const vLines = Array.isArray(v.lines) && v.lines.length ? v.lines : [{
-          itemName: v.itemName || v.description || "Other",
-          qty: v.qty || 0,
-          amount: vAmt
-        }];
-        vLines.forEach(l => {
-          const ik = (l.itemName || l.description || "Other").trim();
-          if (!itemStats[ik]) {
-            itemStats[ik] = { item: ik, recAmt: 0, recQty: 0, givAmt: 0, givQty: 0 };
-          }
-          const lAmt = Number(l.amount || 0);
-          const lQty = Number(l.qty || 0);
-          if (v.voucherType === "income" || v.voucherType === "neundra") {
-            itemStats[ik].recAmt += lAmt;
-            itemStats[ik].recQty += lQty;
-          } else if (v.voucherType === "expense") {
-            itemStats[ik].givAmt += lAmt;
-            itemStats[ik].givQty += lQty;
-          }
-        });
-      });
-
-      const vendorSummaryHtml = `
-        <h3>Vendor Neundrajaat Entries & Income minus Expense Balance</h3>
-        <table>
-          <thead>
-            <tr><th>#</th><th>Vendor</th><th>Entries</th><th>Neundrajaat (+)</th><th>Income (+)</th><th>Expense (-)</th><th>Net Balance</th></tr>
-          </thead>
-          <tbody>
-            ${Object.values(vendorStats).map((vs, idx) => `
-              <tr>
-                <td>${idx + 1}</td>
-                <td><strong>${vs.vendor}</strong></td>
-                <td>${vs.entries}</td>
-                <td>${formatPKR(vs.neundra)}</td>
-                <td>${formatPKR(vs.income)}</td>
-                <td>${formatPKR(vs.expense)}</td>
-                <td><strong>${formatPKR(vs.net)}</strong></td>
-              </tr>
-            `).join("") || `<tr><td colspan="7">No approved vendor entries yet.</td></tr>`}
-          </tbody>
-        </table>
-
-        <h3>Items Given vs Received Comparison</h3>
-        <table>
-          <thead>
-            <tr><th>#</th><th>Item</th><th>Received (Inflow)</th><th>Given (Outflow)</th><th>Comparison (Net)</th></tr>
-          </thead>
-          <tbody>
-            ${Object.values(itemStats).map((is, idx) => {
-              const dAmt = is.recAmt - is.givAmt;
-              const dQty = is.recQty - is.givQty;
-              return `
-              <tr>
-                <td>${idx + 1}</td>
-                <td><strong>${is.item}</strong></td>
-                <td>${formatPKR(is.recAmt)} (Qty: ${is.recQty})</td>
-                <td>${formatPKR(is.givAmt)} (Qty: ${is.givQty})</td>
-                <td><strong>${formatPKR(dAmt)} (Qty: ${dQty})</strong></td>
-              </tr>`;
-            }).join("") || `<tr><td colspan="5">No item entries yet.</td></tr>`}
-          </tbody>
-        </table>
-      `;
-
-      document.getElementById("reportSummaryWrap").innerHTML = `
-        <p><strong>کل منظور شدہ واؤچرز:</strong> ${approvedList.length}</p>
-        <p><strong>کل آمدنی / وصولی:</strong> ${formatPKR(totalIncome)}</p>
-        <p><strong>کل اخراجات:</strong> ${formatPKR(totalExpense)}</p>
-        <p><strong>خالص بیلنس:</strong> ${formatPKR(totalIncome - totalExpense)}</p>
-        ${vendorSummaryHtml}
-
-        <div class="graph-box">
-          <h3>📈 تمام 6 فولڈرز کے ریکارڈز کی تعداد کا گراف</h3>
-          ${folderStats.map(fs => {
-            const pct = Math.round((fs.count / maxCount) * 100);
-            return `<div class="bar-row">
-              <span>${fs.name}</span>
-              <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${fs.color};"></div></div>
-              <span style="text-align:left;">${fs.count}</span>
-            </div>`;
-          }).join("")}
-        </div>
-
-        <div class="graph-box">
-          <h3>📊 آمدنی، اخراجات اور بیلنس کا گراف</h3>
-          <div class="bar-row">
-            <span>📥 کل آمدنی</span>
-            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((totalIncome / maxMoney) * 100)}%; background:#1d4ed8;"></div></div>
-            <span style="text-align:left;">${formatPKR(totalIncome)}</span>
-          </div>
-          <div class="bar-row">
-            <span>💸 کل اخراجات</span>
-            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((totalExpense / maxMoney) * 100)}%; background:#be123c;"></div></div>
-            <span style="text-align:left;">${formatPKR(totalExpense)}</span>
-          </div>
-          <div class="bar-row">
-            <span>💰 موجودہ بیلنس</span>
-            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((Math.max(0, totalIncome - totalExpense) / maxMoney) * 100)}%; background:#047857;"></div></div>
-            <span style="text-align:left;">${formatPKR(totalIncome - totalExpense)}</span>
-          </div>
-        </div>
-      `;
+      renderReportsPanel();
 
       document.getElementById("settingsLockedMsg").style.display = isAdmin ? "none" : "block";
       document.getElementById("settingsAdminArea").style.display = isAdmin ? "block" : "none";
