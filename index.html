@@ -175,12 +175,6 @@
     .panel h2 { font-size: 15px; margin-top: 0; }
     .panel h3 { font-size: 14px; }
 
-    /* Top-to-Bottom Vertical Entry Flow */
-    .vertical-flow {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
     .voucher-header-box {
       display: flex;
       flex-direction: column;
@@ -189,30 +183,6 @@
       border: 1.5px solid var(--border);
       border-radius: 10px;
       padding: 12px;
-    }
-    .neundra-event-box {
-      background: #fefce8;
-      border: 1.5px solid #eab308;
-      border-radius: 8px;
-      padding: 10px;
-    }
-    .line-entry-box {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background: #f0fdf4;
-      border: 1.5px solid #86efac;
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .line-detail-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: #ffffff;
-      border: 1px dashed #94a3b8;
-      border-radius: 8px;
-      padding: 10px;
     }
     .coa-search-stack {
       display: flex;
@@ -308,7 +278,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 400px;
+      background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 440px;
     }
 
     @media (max-width: 768px) {
@@ -328,8 +298,7 @@
       header, .folder-rail, .no-print { display: none !important; }
       .panel { display: block !important; border: none; box-shadow: none; max-width: 100%; }
     }
-  
-    /* Voucher Entry Form - ZeeOne Accounting Style with User's Own Fields & Inline Grid Entry Pattern */
+
     .zee-voucher-wrap {
       background: #dce3ec;
       border: 2px solid #64748b;
@@ -368,7 +337,6 @@
       margin: 0;
       font-size: 13px;
       font-weight: 800;
-      color: #0f172a;
       background: #0f172a;
       color: #ffffff;
       padding: 4px 6px;
@@ -473,6 +441,26 @@
       height: 26px;
       background: #ffffff;
     }
+    .combo-cell-flex {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .combo-add-btn {
+      padding: 4px 7px !important;
+      font-weight: 800;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+    .pattern-hint-bar {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
     .zee-footer-bar {
       display: grid;
       grid-template-columns: 1.6fr 1.1fr;
@@ -534,7 +522,7 @@
       .zee-footer-bar { grid-template-columns: 1fr; }
       .zee-totals-box { align-items: stretch; }
     }
-</style>
+  </style>
 </head>
 <body>
   <header>
@@ -641,9 +629,7 @@
         <div id="voucherValidationBanner" class="alert alert-error no-print" style="display:none;"></div>
 
         <div class="zee-voucher-wrap">
-          <!-- Top Header Block: ONLY User's Own Voucher Header Fields -->
           <div class="zee-header-grid">
-            <!-- Left Header Column: Title/Organization, Voucher Type, Title/Hint, Voucher No, Date -->
             <div class="zee-hdr-col">
               <div class="zee-hdr-row" style="background:#f0fdf4; border-color:#16a34a;">
                 <label style="background:#0b6e4f;">Account Title</label>
@@ -672,7 +658,6 @@
               </div>
             </div>
 
-            <!-- Middle Header Column: Vendor Name & Code + Event Name -->
             <div class="zee-hdr-col">
               <div class="zee-hdr-row">
                 <label>Vendor / Party *</label>
@@ -690,7 +675,6 @@
               </div>
             </div>
 
-            <!-- Right Record/Row Navigation Box (Sample Style) -->
             <div class="zee-nav-panel no-print">
               <div class="zee-nav-title">Line Navigation</div>
               <div class="zee-nav-row">
@@ -705,10 +689,12 @@
             </div>
           </div>
 
-          <!-- Center Data Grid: Existing Draft Lines + Active Inline Entry Row (*) right inside the table like the sample -->
+          <div id="comboPatternIndicator" class="pattern-hint-bar no-print">
+            Combo Pattern: Select a Combo item to activate its specific fields.
+          </div>
+
           <div class="zee-grid-wrap" id="draftLinesWrap"></div>
 
-          <!-- Bottom Audit & Totals Bar (Sample Style with User's Own Fields) -->
           <div class="zee-footer-bar">
             <div class="zee-audit-box">
               <div class="zee-audit-pill">Vendor / Party: <span id="footerPartyName">-</span></div>
@@ -912,6 +898,31 @@
     </main>
   </div>
 
+  <!-- Add New Combo Item Modal with Pattern Selection -->
+  <div class="modal-backdrop" id="addComboItemModal">
+    <div class="modal">
+      <h3>➕ Add New Combo Item & Field Pattern</h3>
+      <div class="form-group">
+        <label>Combo Item Name *</label>
+        <input type="text" id="newComboItemName" placeholder="e.g. Mithai, Fruit, Suit, Cash Envelope..." />
+      </div>
+      <div class="form-group">
+        <label>Select Active / Muted Field Pattern *</label>
+        <select id="newComboItemPattern">
+          <option value="amount_only">1. Amount Only (Qty, UOM, Description, Rate, Remarks muted — 1–6 pattern)</option>
+          <option value="qty_uom_remarks">2. Qty + UOM + Remarks + Amount (Description, Rate muted — 7–8 pattern)</option>
+          <option value="detail_remarks">3. Detail / Description + Remarks + Amount (Qty, UOM, Rate muted — 9 pattern)</option>
+          <option value="desc_uom_qty">4. Description + Qty + UOM + Remarks + Amount (Rate muted — 10 pattern)</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn btn-outline" onclick="closeAddComboItemModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="saveNewComboItem()">💾 Save Combo Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Role Modal -->
   <div class="modal-backdrop" id="roleModal">
     <div class="modal">
       <h3>🔄 یوزر / رول تبدیل کریں</h3>
@@ -934,17 +945,22 @@
     const DEFAULT_FB_URL = "https://khata-book-abbas-default-rtdb.asia-southeast1.firebasedatabase.app";
     const DEFAULT_WORKSPACE = "abbas_khata_main";
 
+    // Exact 10 Combo Items with their respective Field Patterns:
+    // amount_only: 1-Salami, 2-Neudra, 3-Mala, 4-Gana, 5-Sahra, 6-Mehndi
+    // qty_uom_remarks: 7-Cheene, 8-Dresses
+    // detail_remarks: 9-Gift
+    // desc_uom_qty: 10-Other
     const NEUNDRA_COMBO_ITEMS = [
-      { code: "03-01-01", name: "Salami", type: "neundra", defaultDesc: "Salami" },
-      { code: "03-01-02", name: "Neudra", type: "neundra", defaultDesc: "Neudra" },
-      { code: "03-01-03", name: "Mala", type: "neundra", defaultDesc: "Mala" },
-      { code: "03-01-04", name: "Gana", type: "neundra", defaultDesc: "Gana" },
-      { code: "03-01-05", name: "Sahra", type: "neundra", defaultDesc: "Sahra" },
-      { code: "03-01-06", name: "Mehndi", type: "neundra", defaultDesc: "Mehndi" },
-      { code: "03-01-07", name: "Cheene", type: "neundra", defaultDesc: "Cheene" },
-      { code: "03-01-08", name: "Dresses", type: "neundra", defaultDesc: "Dresses" },
-      { code: "03-01-09", name: "Gift", type: "neundra", defaultDesc: "Gift" },
-      { code: "03-01-10", name: "Other", type: "neundra", defaultDesc: "Other" }
+      { code: "03-01-01", name: "1-Salami", type: "neundra", pattern: "amount_only", defaultDesc: "Salami" },
+      { code: "03-01-02", name: "2-Neudra", type: "neundra", pattern: "amount_only", defaultDesc: "Neudra" },
+      { code: "03-01-03", name: "3-Mala", type: "neundra", pattern: "amount_only", defaultDesc: "Mala" },
+      { code: "03-01-04", name: "4-Gana", type: "neundra", pattern: "amount_only", defaultDesc: "Gana" },
+      { code: "03-01-05", name: "5-Sehra", type: "neundra", pattern: "amount_only", defaultDesc: "Sehra" },
+      { code: "03-01-06", name: "6-Mehndi", type: "neundra", pattern: "amount_only", defaultDesc: "Mehndi" },
+      { code: "03-01-07", name: "7-Cheene", type: "neundra", pattern: "qty_uom_remarks", defaultDesc: "Cheene" },
+      { code: "03-01-08", name: "8-Dresses", type: "neundra", pattern: "qty_uom_remarks", defaultDesc: "Dresses" },
+      { code: "03-01-09", name: "9-Gift", type: "neundra", pattern: "detail_remarks", defaultDesc: "Gift" },
+      { code: "03-01-10", name: "10-Other", type: "neundra", pattern: "desc_uom_qty", defaultDesc: "Other" }
     ];
 
     const DEFAULT_COA = [
@@ -1343,12 +1359,13 @@
     let state = loadLocalState();
     if (!state.coaVersion || Number(state.coaVersion) < 15) {
       state.coa = mergeDefaultCoa(state.coa);
-      state.coaVersion = 14;
+      state.coaVersion = 15;
       saveLocalState();
     }
     let config = loadConfig();
     let session = loadSession();
     let draftLines = [];
+    let selectedDraftIdx = 0;
     let isPulling = false;
     let isSavingCoa = false;
     let busyIds = new Set();
@@ -1381,6 +1398,11 @@
         { code: "PRJ", label: "PRJ — Construction Project Transfer" }
       ]
     };
+
+    function getAllComboItems() {
+      const custom = Array.isArray(state.customComboItems) ? state.customComboItems : [];
+      return [...NEUNDRA_COMBO_ITEMS, ...custom];
+    }
 
     function deriveShortHintCode(nameStr, fallbackCode) {
       const clean = String(nameStr || "").replace(/[^A-Za-z0-9 ]+/g, " ").trim();
@@ -1438,12 +1460,10 @@
       }
       const s = String(val).trim();
       if (!s) return "";
-      // Already DD-MM-YYYY
       const mDMY = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
       if (mDMY) {
         return `${mDMY[1].padStart(2, "0")}-${mDMY[2].padStart(2, "0")}-${mDMY[3]}`;
       }
-      // ISO YYYY-MM-DD
       const mYMD = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
       if (mYMD) {
         return `${mYMD[3].padStart(2, "0")}-${mYMD[2].padStart(2, "0")}-${mYMD[1]}`;
@@ -1517,6 +1537,7 @@
           return {
             coa: Array.isArray(parsed.coa) && parsed.coa.length ? parsed.coa : DEFAULT_COA,
             coaVersion: parsed.coaVersion || 0,
+            customComboItems: Array.isArray(parsed.customComboItems) ? parsed.customComboItems : [],
             approvedMap: parsed.approvedMap || {},
             pendingMap: parsed.pendingMap || {},
             deletedPendingIds: parsed.deletedPendingIds || {},
@@ -1526,7 +1547,8 @@
       } catch (e) {}
       return {
         coa: JSON.parse(JSON.stringify(DEFAULT_COA)),
-        coaVersion: 10,
+        coaVersion: 15,
+        customComboItems: [],
         approvedMap: {},
         pendingMap: {},
         deletedPendingIds: {},
@@ -1599,6 +1621,7 @@
           await fbRequest("/meta", "PUT", {
             coa: state.coa,
             coaVersion: 15,
+            customComboItems: state.customComboItems || [],
             operators: state.operators,
             initializedAt: Date.now()
           });
@@ -1612,9 +1635,12 @@
             state.coaVersion = Number(remote.meta.coaVersion);
           } else {
             state.coa = mergeDefaultCoa(remote.meta.coa);
-            state.coaVersion = 14;
+            state.coaVersion = 15;
             fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
             fbRequest("/meta/coaVersion", "PUT", 15).catch(() => {});
+          }
+          if (Array.isArray(remote.meta.customComboItems)) {
+            state.customComboItems = remote.meta.customComboItems;
           }
           if (Array.isArray(remote.meta.operators) && remote.meta.operators.length) state.operators = remote.meta.operators;
         }
@@ -1699,7 +1725,7 @@
       const vType = document.getElementById("vType")?.value;
       const wrap = document.getElementById("neundraEventWrap");
       if (wrap) {
-        wrap.style.display = vType === "neundra" ? "block" : "none";
+        wrap.style.display = vType === "neundra" ? "grid" : "none";
       }
       populateNeundraEventOptions();
     }
@@ -1796,19 +1822,46 @@
       return vType === "neundra" && subHint === "NDI";
     }
 
-    function isMutedQtyUomRateComboItem() {
+    function detectComboPattern() {
       const comboSel = document.getElementById("lineCombinedCode");
-      if (!comboSel) return false;
+      if (!comboSel || !comboSel.value) return "none";
       const code = String(comboSel.value || "").trim();
       const opt = comboSel.options[comboSel.selectedIndex];
+      const pat = (opt && opt.dataset.pattern) ? opt.dataset.pattern : "";
+      if (pat) return pat;
+
       const name = String((opt && (opt.dataset.name || opt.textContent)) || "").trim().toLowerCase();
-      if (["03-01-01", "03-01-02", "03-01-03", "03-01-04", "03-01-05"].includes(code)) return true;
-      if (["salami", "neudra", "neundra", "mala", "gana", "sahra"].includes(name)) return true;
-      return false;
+      if (["03-01-01", "03-01-02", "03-01-03", "03-01-04", "03-01-05", "03-01-06"].includes(code)) return "amount_only";
+      if (/^(1-salami|2-neudra|3-mala|4-gana|5-sehra|6-mehndi|salami|neudra|neundra|mala|gana|sahra|sehra|mehndi)$/i.test(name)) return "amount_only";
+      if (code === "03-01-07" || code === "03-01-08" || /cheene|dresses/i.test(name)) return "qty_uom_remarks";
+      if (code === "03-01-09" || /gift/i.test(name)) return "detail_remarks";
+      if (code === "03-01-10" || /other/i.test(name)) return "desc_uom_qty";
+      return "desc_uom_qty";
+    }
+
+    function setFieldMutedState(el, muted) {
+      if (!el) return;
+      if (muted) {
+        el.value = "";
+        el.classList.remove("field-invalid");
+        el.disabled = true;
+        el.tabIndex = -1;
+        el.style.backgroundColor = "#e2e8f0";
+        el.style.color = "#64748b";
+        el.style.opacity = "0.6";
+        el.style.pointerEvents = "none";
+      } else {
+        el.disabled = false;
+        el.tabIndex = 0;
+        el.style.backgroundColor = "#ffffff";
+        el.style.color = "#0f172a";
+        el.style.opacity = "1";
+        el.style.pointerEvents = "auto";
+      }
     }
 
     function updateComboSectionState() {
-      const active = isNeundraNdiVoucher();
+      const isNdi = isNeundraNdiVoucher();
       const comboSel = document.getElementById("lineCombinedCode");
       const descInp = document.getElementById("lineDescription");
       const qtyInp = document.getElementById("lineQty");
@@ -1816,58 +1869,66 @@
       const rateInp = document.getElementById("lineRate");
       const amtInp = document.getElementById("lineAmount");
       const remInp = document.getElementById("lineRemarks");
+      const hintBar = document.getElementById("comboPatternIndicator");
 
-      [comboSel, descInp].forEach(el => {
-        if (!el) return;
-        if (!active) {
-          el.value = "";
-          el.classList.remove("field-invalid");
-          el.disabled = true;
-          el.tabIndex = -1;
-          el.style.backgroundColor = "#e2e8f0";
-          el.style.color = "#64748b";
-          el.style.opacity = "0.65";
-          el.style.pointerEvents = "none";
-        } else {
-          el.disabled = false;
-          el.tabIndex = 0;
-          el.style.backgroundColor = "#ffffff";
-          el.style.color = "#0f172a";
-          el.style.opacity = "1";
-          el.style.pointerEvents = "auto";
-        }
-      });
+      if (!isNdi) {
+        setFieldMutedState(comboSel, true);
+        setFieldMutedState(descInp, false);
+        setFieldMutedState(qtyInp, false);
+        setFieldMutedState(uomInp, false);
+        setFieldMutedState(rateInp, false);
+        setFieldMutedState(amtInp, false);
+        setFieldMutedState(remInp, false);
+        if (hintBar) hintBar.textContent = "Standard Voucher Entry: Description, Qty, UOM, Rate, Amount & Remarks active.";
+        return;
+      }
 
-      const muteQtyUomRate = !active || isMutedQtyUomRateComboItem();
-      [qtyInp, uomInp, rateInp].forEach(el => {
-        if (!el) return;
-        if (muteQtyUomRate) {
-          el.value = "";
-          el.classList.remove("field-invalid");
-          el.disabled = true;
-          el.tabIndex = -1;
-          el.style.backgroundColor = "#e2e8f0";
-          el.style.color = "#64748b";
-          el.style.opacity = "0.65";
-          el.style.pointerEvents = "none";
-        } else {
-          el.disabled = false;
-          el.tabIndex = 0;
-          el.style.backgroundColor = "#ffffff";
-          el.style.color = "#0f172a";
-          el.style.opacity = "1";
-          el.style.pointerEvents = "auto";
-        }
-      });
+      setFieldMutedState(comboSel, false);
+      const pattern = detectComboPattern();
 
-      [amtInp, remInp].forEach(el => {
-        if (!el) return;
-        el.disabled = false;
-        el.tabIndex = 0;
-        el.style.backgroundColor = "#ffffff";
-        el.style.opacity = "1";
-        el.style.pointerEvents = "auto";
-      });
+      if (pattern === "none") {
+        setFieldMutedState(descInp, true);
+        setFieldMutedState(qtyInp, true);
+        setFieldMutedState(uomInp, true);
+        setFieldMutedState(rateInp, true);
+        setFieldMutedState(amtInp, false);
+        setFieldMutedState(remInp, true);
+        if (hintBar) hintBar.textContent = "NDI Combo: Select a Combo item (1–10 or custom) to activate its pattern fields.";
+      } else if (pattern === "amount_only") {
+        setFieldMutedState(descInp, true);
+        setFieldMutedState(qtyInp, true);
+        setFieldMutedState(uomInp, true);
+        setFieldMutedState(rateInp, true);
+        setFieldMutedState(amtInp, false);
+        setFieldMutedState(remInp, true);
+        if (hintBar) hintBar.textContent = "Pattern (Salami / Neudra / Mala / Gana / Sehra / Mehndi): Active = Amount | Muted = Description, Qty, UOM, Rate, Remarks.";
+      } else if (pattern === "qty_uom_remarks") {
+        setFieldMutedState(descInp, true);
+        setFieldMutedState(qtyInp, false);
+        setFieldMutedState(uomInp, false);
+        setFieldMutedState(rateInp, true);
+        setFieldMutedState(amtInp, false);
+        setFieldMutedState(remInp, false);
+        if (hintBar) hintBar.textContent = "Pattern (Cheene / Dresses): Active = Qty, UOM, Remarks, Amount | Muted = Description, Rate.";
+      } else if (pattern === "detail_remarks") {
+        setFieldMutedState(descInp, false);
+        if (descInp) descInp.placeholder = "Gift Detail";
+        setFieldMutedState(qtyInp, true);
+        setFieldMutedState(uomInp, true);
+        setFieldMutedState(rateInp, true);
+        setFieldMutedState(amtInp, false);
+        setFieldMutedState(remInp, false);
+        if (hintBar) hintBar.textContent = "Pattern (Gift): Active = Gift Detail, Remarks, Amount | Muted = Qty, UOM, Rate.";
+      } else {
+        setFieldMutedState(descInp, false);
+        if (descInp) descInp.placeholder = "Items Detail / Description";
+        setFieldMutedState(qtyInp, false);
+        setFieldMutedState(uomInp, false);
+        setFieldMutedState(rateInp, true);
+        setFieldMutedState(amtInp, false);
+        setFieldMutedState(remInp, false);
+        if (hintBar) hintBar.textContent = "Pattern (Other / Custom): Active = Description, Qty, UOM, Remarks, Amount | Muted = Rate.";
+      }
     }
 
     function onSubHintChange() {
@@ -1887,18 +1948,14 @@
       const sel = document.getElementById("lineCombinedCode");
       if (!sel) return;
       const prevVal = sel.value;
+      const allCombo = getAllComboItems();
 
-      // Keep combo items first (name only, no code attached) plus non-vendor COA items
-      const comboCodes = new Set(NEUNDRA_COMBO_ITEMS.map(x => x.code));
-      const extraCoa = (state.coa || []).filter(c => c.code && !c.code.startsWith("20") && !comboCodes.has(c.code));
-      const fullList = [...NEUNDRA_COMBO_ITEMS, ...extraCoa];
-
-      sel.innerHTML = `<option value="">-- Select Combo Item (Required) --</option>` +
-        fullList.map(c =>
-          `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}">${c.name}</option>`
+      sel.innerHTML = `<option value="">-- Select Combo Item --</option>` +
+        allCombo.map(c =>
+          `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}" data-pattern="${c.pattern || "desc_uom_qty"}">${c.name}</option>`
         ).join("");
 
-      if (prevVal && fullList.some(c => c.code === prevVal)) {
+      if (prevVal && allCombo.some(c => c.code === prevVal)) {
         sel.value = prevVal;
       }
     }
@@ -1908,11 +1965,59 @@
       if (!sel) return;
       const opt = sel.options[sel.selectedIndex];
       const descInput = document.getElementById("lineDescription");
-      if (opt && opt.value && descInput) {
+      const pat = (opt && opt.dataset.pattern) ? opt.dataset.pattern : "";
+      if (opt && opt.value) {
         sel.classList.remove("field-invalid");
-        descInput.value = opt.dataset.name || "";
+        if (descInput && (pat === "detail_remarks" || pat === "desc_uom_qty")) {
+          if (!descInput.value.trim()) descInput.value = opt.dataset.name || "";
+        }
       }
       updateComboSectionState();
+    }
+
+    function openAddComboItemModal() {
+      document.getElementById("newComboItemName").value = "";
+      document.getElementById("newComboItemPattern").value = "amount_only";
+      document.getElementById("addComboItemModal").classList.add("open");
+      setTimeout(() => document.getElementById("newComboItemName")?.focus(), 20);
+    }
+
+    function closeAddComboItemModal() {
+      document.getElementById("addComboItemModal").classList.remove("open");
+    }
+
+    async function saveNewComboItem() {
+      const nameInp = document.getElementById("newComboItemName");
+      const patSel = document.getElementById("newComboItemPattern");
+      const name = (nameInp?.value || "").trim();
+      const pattern = patSel?.value || "amount_only";
+      if (!name) {
+        alert("Please enter Combo Item Name.");
+        nameInp?.focus();
+        return;
+      }
+      if (!Array.isArray(state.customComboItems)) state.customComboItems = [];
+      const nextIdx = getAllComboItems().length + 1;
+      const code = `03-01-C${String(nextIdx).padStart(2, "0")}`;
+      const newItem = {
+        code,
+        name,
+        type: "neundra",
+        pattern,
+        defaultDesc: name
+      };
+      state.customComboItems.push(newItem);
+      saveLocalState();
+      populateCombinedCodeSelect();
+      const comboSel = document.getElementById("lineCombinedCode");
+      if (comboSel) {
+        comboSel.value = code;
+        onCombinedCodeChange();
+      }
+      closeAddComboItemModal();
+      try {
+        await fbRequest("/meta/customComboItems", "PUT", state.customComboItems);
+      } catch (e) {}
     }
 
     function recalcFromQtyRate() {
@@ -1924,44 +2029,46 @@
     }
 
     function clearLineInputs() {
-      document.getElementById("lineAmount").value = "";
-      document.getElementById("lineRemarks").value = "";
-      document.getElementById("lineUom").value = "";
-      document.getElementById("lineQty").value = "";
-      document.getElementById("lineRate").value = "";
-      document.getElementById("lineDescription").value = "";
+      const fields = ["lineCombinedCode", "lineDescription", "lineQty", "lineUom", "lineRate", "lineAmount", "lineRemarks"];
+      fields.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
       onCombinedCodeChange();
     }
 
     function addLineToVoucher() {
       const isNdi = isNeundraNdiVoucher();
       const sel = document.getElementById("lineCombinedCode");
-      const combinedCode = isNdi ? sel.value : "";
-      const opt = isNdi ? sel.options[sel.selectedIndex] : null;
-      const coaName = isNdi ? ((opt && opt.dataset.name) || combinedCode) : (document.getElementById("vSubHint")?.value || "Line");
-      const description = document.getElementById("lineDescription").value.trim() || coaName;
-      const uom = document.getElementById("lineUom").value.trim();
-      const qty = parseFloat(document.getElementById("lineQty").value) || 0;
-      const rate = parseFloat(document.getElementById("lineRate").value) || 0;
-      let amount = parseFloat(document.getElementById("lineAmount").value) || 0;
+      const combinedCode = isNdi && sel ? sel.value : "";
+      const opt = isNdi && sel ? sel.options[sel.selectedIndex] : null;
+      const itemName = isNdi ? ((opt && opt.dataset.name) || combinedCode) : (document.getElementById("vSubHint")?.value || "Line");
+      const description = (document.getElementById("lineDescription")?.value || "").trim() || itemName;
+      const uom = (document.getElementById("lineUom")?.value || "").trim();
+      const qty = parseFloat(document.getElementById("lineQty")?.value) || 0;
+      const rate = parseFloat(document.getElementById("lineRate")?.value) || 0;
+      let amount = parseFloat(document.getElementById("lineAmount")?.value) || 0;
       if (!amount && qty > 0 && rate > 0) amount = qty * rate;
-      const remarks = document.getElementById("lineRemarks").value.trim();
+      const remarks = (document.getElementById("lineRemarks")?.value || "").trim();
 
-      if (isNeundraNdiVoucher() && !combinedCode) {
-        sel.classList.add("field-invalid");
-        sel.focus();
-        alert("Combo item selection is required for NDI (Salami, Neudra, Mala, Gana, Sahra, Mehndi, Cheene, Dresses, Gift, Other).");
+      if (isNdi && !combinedCode) {
+        if (sel) {
+          sel.classList.add("field-invalid");
+          sel.focus();
+        }
+        alert("Combo item selection is required for NDI.");
         return;
       }
       if (!amount || amount <= 0) {
-        alert("Please enter a valid Amount (or Qty and Rate).");
+        document.getElementById("lineAmount")?.focus();
+        alert("Please enter a valid Amount.");
         return;
       }
 
       draftLines.push({
         lineNo: draftLines.length + 1,
         combinedCode,
-        itemName: coaName,
+        itemName,
         description,
         uom,
         qty,
@@ -1992,14 +2099,16 @@
         vendorSel.classList.remove("field-invalid");
       }
       if (document.getElementById("vVendorSearch")) document.getElementById("vVendorSearch").value = "";
-      if (document.getElementById("vNeundraEvent")) { const evEl = document.getElementById("vNeundraEvent"); evEl.value = ""; evEl.classList.remove("field-invalid"); }
+      if (document.getElementById("vNeundraEvent")) {
+        const evEl = document.getElementById("vNeundraEvent");
+        evEl.value = "";
+        evEl.classList.remove("field-invalid");
+      }
       const banner = document.getElementById("voucherValidationBanner");
       if (banner) banner.style.display = "none";
       clearLineInputs();
       renderDraftLines();
     }
-
-    let selectedDraftIdx = 0;
 
     function selectDraftLine(idx) {
       if (draftLines.length === 0) {
@@ -2024,7 +2133,7 @@
       const target = isNeundraNdiVoucher()
         ? document.getElementById("lineCombinedCode")
         : document.getElementById("lineAmount");
-      if (target) {
+      if (target && !target.disabled) {
         target.focus();
         if (typeof target.select === "function") target.select();
       }
@@ -2053,7 +2162,6 @@
       const wrap = document.getElementById("draftLinesWrap");
       if (!wrap) return;
 
-      // Save in-progress inline inputs and focused element before re-rendering
       const activeId = document.activeElement?.id || "";
       const savedDraftInputs = {
         combo: document.getElementById("lineCombinedCode")?.value || "",
@@ -2065,11 +2173,9 @@
         remarks: document.getElementById("lineRemarks")?.value || ""
       };
 
-      const comboCodes = new Set(NEUNDRA_COMBO_ITEMS.map(x => x.code));
-      const extraCoa = (state.coa || []).filter(c => c.code && !c.code.startsWith("20") && !comboCodes.has(c.code));
-      const fullList = [...NEUNDRA_COMBO_ITEMS, ...extraCoa];
+      const allCombo = getAllComboItems();
       const comboOptsHtml = `<option value="">-- Select Combo Item --</option>` +
-        fullList.map(c => `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}">${c.name}</option>`).join("");
+        allCombo.map(c => `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}" data-pattern="${c.pattern || "desc_uom_qty"}">${c.name}</option>`).join("");
 
       const emptyRowsCount = Math.max(0, 5 - draftLines.length);
       const emptyRowsHtml = Array.from({ length: emptyRowsCount }).map(() => `
@@ -2082,11 +2188,11 @@
         <thead>
           <tr>
             <th style="width:46px;">Sno</th>
-            <th style="min-width:155px;">Combo Item *</th>
-            <th style="min-width:185px;">Description</th>
+            <th style="min-width:175px;">Combo Item *</th>
+            <th style="min-width:175px;">Description / Detail</th>
             <th style="width:72px;">Qty</th>
             <th style="width:75px;">UOM</th>
-            <th style="width:90px;">Rate</th>
+            <th style="width:88px;">Rate</th>
             <th style="width:115px;">Amount (PKR) *</th>
             <th style="min-width:135px;">Remarks</th>
             <th class="no-print" style="width:82px; text-align:center;">Action</th>
@@ -2110,11 +2216,15 @@
             </tr>`;
           }).join("")}
 
-          <!-- Inline New Entry Row (*) just like the sample grid -->
           <tr class="new-entry-row no-print">
             <td style="text-align:center; font-weight:800; color:#15803d;">*</td>
-            <td><select id="lineCombinedCode" onchange="onCombinedCodeChange()">${comboOptsHtml}</select></td>
-            <td><input type="text" id="lineDescription" placeholder="Description" /></td>
+            <td>
+              <div class="combo-cell-flex">
+                <select id="lineCombinedCode" onchange="onCombinedCodeChange()">${comboOptsHtml}</select>
+                <button type="button" class="btn btn-primary combo-add-btn" title="Add New Combo Item with Pattern" onclick="openAddComboItemModal()">+</button>
+              </div>
+            </td>
+            <td><input type="text" id="lineDescription" placeholder="Description / Detail" /></td>
             <td><input type="number" id="lineQty" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" /></td>
             <td><input type="text" id="lineUom" placeholder="UOM" /></td>
             <td><input type="number" id="lineRate" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" /></td>
@@ -2129,7 +2239,6 @@
         </tbody>
       </table>`;
 
-      // Restore any in-progress typed values & focus
       if (savedDraftInputs.combo && document.getElementById("lineCombinedCode")) {
         document.getElementById("lineCombinedCode").value = savedDraftInputs.combo;
       }
@@ -2152,9 +2261,9 @@
       const vendorName = (vendorSel ? vendorSel.value : "").trim();
 
       if (draftLines.length === 0) {
-        const directAmt = parseFloat(document.getElementById("lineAmount").value) || 0;
-        const qty = parseFloat(document.getElementById("lineQty").value) || 0;
-        const rate = parseFloat(document.getElementById("lineRate").value) || 0;
+        const directAmt = parseFloat(document.getElementById("lineAmount")?.value) || 0;
+        const qty = parseFloat(document.getElementById("lineQty")?.value) || 0;
+        const rate = parseFloat(document.getElementById("lineRate")?.value) || 0;
         if (directAmt > 0 || (qty > 0 && rate > 0)) {
           addLineToVoucher();
         }
@@ -2165,7 +2274,7 @@
           vendorSel.classList.add("field-invalid");
           vendorSel.focus();
         }
-        const warnMsg = "⚠️ واؤچر محفوظ نہیں ہوا (Unsaved)! خانہ نمبر 3 سے وینڈر / پارٹی کوڈ و نام منتخب کرنا لازمی ہے۔ آپ کی تمام انٹریاں اور لائنیں محفوظ ہیں، ضائع نہیں ہوئیں۔";
+        const warnMsg = "⚠️ واؤچر محفوظ نہیں ہوا (Unsaved)! وینڈر / پارٹی کوڈ و نام منتخب کرنا لازمی ہے۔ آپ کی تمام انٹریاں اور لائنیں محفوظ ہیں۔";
         showVoucherValidationError(warnMsg);
         alert(warnMsg);
         return;
@@ -2189,7 +2298,7 @@
           neundraEventInput.classList.add("field-invalid");
           neundraEventInput.focus();
         }
-        const evWarn = "⚠️ واؤچر محفوظ نہیں ہوا (Unsaved)! نیوندرا جات واؤچر کے لیے خانہ نمبر 4 (ایونٹ کا نام / Event Name) بھرنا لازمی ہے۔ آپ کی تمام لائنیں اور وینڈر محفوظ ہیں، ضائع نہیں ہوئیں۔";
+        const evWarn = "⚠️ واؤچر محفوظ نہیں ہوا (Unsaved)! نیوندرا جات واؤچر کے لیے ایونٹ کا نام (Event Name) بھرنا لازمی ہے۔";
         showVoucherValidationError(evWarn);
         alert(evWarn);
         return;
@@ -2488,7 +2597,6 @@
       const editOrigKey = (document.getElementById("editingCoaOriginalKey")?.value || "").trim();
       const fullName = `${description} (${subLabel} / ${detLabel})`;
 
-      // Ensure parent 2-part Sub Head & 3-part Detail also exist in COA if user created custom ones
       const codeParts = code.split("-");
       if (codeParts.length >= 2) {
         const p2 = `${codeParts[0]}-${codeParts[1]}`;
@@ -2520,7 +2628,7 @@
       }
 
       state.coa.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
-      state.coaVersion = 14;
+      state.coaVersion = 15;
 
       document.getElementById("newCoaName").value = "";
       if (document.getElementById("newCoaSubHeadCustom")) document.getElementById("newCoaSubHeadCustom").value = "";
@@ -2603,7 +2711,15 @@
       state.coa.splice(idx, 1);
       saveLocalState();
       renderAll();
-      isSavingCoa = true; try { await fbRequest("/meta/coa", "PUT", state.coa); await fbRequest("/meta/coaVersion", "PUT", 15); } catch(err) { setSyncStatus("⚠️ سنک خرابی", false, err.message); } finally { isSavingCoa = false; }
+      isSavingCoa = true;
+      try {
+        await fbRequest("/meta/coa", "PUT", state.coa);
+        await fbRequest("/meta/coaVersion", "PUT", 15);
+      } catch (err) {
+        setSyncStatus("⚠️ سنک خرابی", false, err.message);
+      } finally {
+        isSavingCoa = false;
+      }
     }
 
     function renderCoaTable() {
@@ -2639,7 +2755,6 @@
         </tbody>
       </table>`;
     }
-
 
     function buildAllVoucherRows(approvedList) {
       const rows = [];
@@ -3264,7 +3379,7 @@
                 <td>${formatDateDDMMYYYY(v.date)}</td>
                 <td>${v.vendorName || "-"}</td>
                 <td>${v.neundraEvent ? `<strong>${v.neundraEvent}</strong>` : "-"}</td>
-                <td>${(v.lines || []).map(l => `${l.combinedCode}: ${l.description} (${formatPKR(l.amount)})`).join("<br>")}</td>
+                <td>${(v.lines || []).map(l => `${l.itemName || l.combinedCode}: ${l.description} (${formatPKR(l.amount)})`).join("<br>")}</td>
                 <td><strong>${formatPKR(v.amount)}</strong></td>
                 <td>
                   ${isAdmin
@@ -3296,7 +3411,7 @@
                 <td>${v.neundraEvent ? `<strong>${v.neundraEvent}</strong>` : "-"}</td>
                 <td>${(v.lines || []).map(l => {
                   const det = [l.qty ? "Qty:" + l.qty : "", l.uom, l.rate ? "Rate:" + l.rate : "", l.remarks ? "Rem:" + l.remarks : ""].filter(Boolean).join(" | ");
-                  return `• <strong>${l.combinedCode}</strong> — ${l.description} (${formatPKR(l.amount)})${det ? " [" + det + "]" : ""}`;
+                  return `• <strong>${l.itemName || l.combinedCode}</strong> — ${l.description} (${formatPKR(l.amount)})${det ? " [" + det + "]" : ""}`;
                 }).join("<br>")}</td>
                 <td><strong>${formatPKR(v.amount)}</strong></td>
                 ${isAdmin ? `<td>
@@ -3459,8 +3574,7 @@
         .map(o => `<div>• <strong>${o.name}</strong> (PIN: ${o.pin})</div>`).join("");
     }
 
-
-    // Enter key navigation across Voucher Entry fields (#panel-voucher)
+    // Smart Enter key navigation skipping muted/disabled fields
     document.getElementById("panel-voucher")?.addEventListener("keydown", function(e) {
       if (e.key !== "Enter") return;
       const target = e.target;
@@ -3475,16 +3589,6 @@
         return style.display !== "none" && style.visibility !== "hidden";
       });
 
-      if (!isNeundraNdiVoucher() && target.id === "lineAmount") {
-        const remEl = document.getElementById("lineRemarks");
-        if (remEl && !remEl.disabled) {
-          e.preventDefault();
-          remEl.focus();
-          if (typeof remEl.select === "function") remEl.select();
-          return;
-        }
-      }
-
       const idx = fields.indexOf(target);
       if (idx === -1) return;
 
@@ -3495,11 +3599,8 @@
           fields[idx + 1].select();
         }
       } else {
-        // Last field in voucher entry: add line and move cursor to next inline row
-        if (target.id === "lineRemarks" || target.id === "lineAmount") {
-          addLineToVoucher();
-          setTimeout(() => focusNewLineRow(), 20);
-        }
+        addLineToVoucher();
+        setTimeout(() => focusNewLineRow(), 25);
       }
     });
 
