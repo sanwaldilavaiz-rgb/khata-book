@@ -1,19 +1,9 @@
-// =========================================================================
-// construction_and_coa.js
-// 1) Clean COA Merge into state.coa + renderCoaTable() Sync
-// 2) MutationObserver Lock: Permanently Replaces 02-07 Hints with 04-50
-//    (CON / BUM / SHA) Even When index.html Re-Renders Voucher Dropdowns
-// 3) Keeps 02-09 (Wedding Expense) Intact + Instant Search ("qadri") & Cascading
-// =========================================================================
-
 (function () {
   const CUSTOM_COA_ACCOUNTS = [
-    // --- Construction Vendors (04-50) ---
     { code: "04-50-00-000", name: "Construction Vendors", type: "expense" },
     { code: "04-50-01-000", name: "Bait ul Mussa", type: "expense" },
     { code: "04-50-02-000", name: "Sanwal House", type: "expense" },
 
-    // Bait ul Mussa (04-50-01-xxx)
     { code: "04-50-01-001", name: "Butt Bricks Pattoki", type: "expense" },
     { code: "04-50-01-002", name: "Liaquat Ali Contractor", type: "expense" },
     { code: "04-50-01-003", name: "Daily wage Laboure", type: "expense" },
@@ -23,7 +13,6 @@
     { code: "04-50-01-008", name: "Rikshaw Driver", type: "expense" },
     { code: "04-50-01-009", name: "Vendor Unfinded", type: "expense" },
 
-    // Sanwal House (04-50-02-xxx)
     { code: "04-50-02-001", name: "Arif Building Material Store Habibabaad", type: "expense" },
     { code: "04-50-02-002", name: "Daily wage Laboure", type: "expense" },
     { code: "04-50-02-003", name: "Farman Sons Lahore", type: "expense" },
@@ -43,12 +32,10 @@
     { code: "04-50-02-017", name: "Anwar Electretion", type: "expense" },
     { code: "04-50-02-018", name: "Majid Welder Haibabad", type: "expense" },
 
-    // --- 01-05 Income Accounts ---
     { code: "01-05-01-001", name: "Muhammad Yasin", type: "income" },
     { code: "01-05-01-002", name: "Pro.Zahid Mahmood Vance", type: "income" },
     { code: "01-05-01-003", name: "Mirza Zain", type: "income" },
 
-    // --- 02-10, 02-11, 02-12 Accounts ---
     { code: "02-10-01-001", name: "Ch.Muhammad Younas", type: "expense" },
     { code: "02-10-01-003", name: "Cricut City Mobile", type: "expense" },
     { code: "02-10-01-004", name: "Makkah Electronic Pattoki", type: "expense" },
@@ -61,7 +48,6 @@
     { code: "02-12-01-004", name: "Naeem Raza", type: "expense" },
     { code: "02-12-01-005", name: "Azhar Ayoub Telephone Operator", type: "expense" },
 
-    // --- Wedding Jaheez (03-02-02) ---
     { code: "03-02-02-000", name: "Wedding Jaheez", type: "expense" },
     { code: "03-02-02-001", name: "Artificial Nails", type: "expense" },
     { code: "03-02-02-002", name: "Bags", type: "expense" },
@@ -89,7 +75,6 @@
     { code: "03-02-02-024", name: "Trouser", type: "expense" },
     { code: "03-02-02-025", name: "Waistcoat", type: "expense" },
 
-    // --- Wedding Management (03-02-03) ---
     { code: "03-02-03-000", name: "Wedding Management", type: "expense" },
     { code: "03-02-03-001", name: "Arshad Faqeer", type: "expense" },
     { code: "03-02-03-002", name: "Catering on Mehndi", type: "expense" },
@@ -126,6 +111,7 @@
   ];
 
   let isUpdating = false;
+  let syncTimer = null;
 
   function removeFloatingTopPanel() {
     const oldPanel = document.getElementById("cVoucherPanel");
@@ -224,7 +210,6 @@
     return "";
   }
 
-  // Patch ANY select that contains Title/Hint options: remove 02-07 & add 04-50
   function patchHintDropdown(sel) {
     if (!sel) return;
     let prevVal = sel.value;
@@ -324,13 +309,18 @@
     }
   };
 
+  function scheduleSync() {
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(window.syncCascadingVoucherFields, 40);
+  }
+
   window.applyCoaToStateAndTable = function () {
     removeFloatingTopPanel();
     const added = mergeIntoStateCoa();
     if (added && typeof renderCoaTable === "function") {
       try { renderCoaTable(); } catch (e) {}
     }
-    window.syncCascadingVoucherFields();
+    scheduleSync();
   };
 
   if (typeof window.renderCoaTable === "function") {
@@ -338,34 +328,31 @@
     window.renderCoaTable = function (...args) {
       mergeIntoStateCoa();
       const res = origRenderCoaTable.apply(this, args);
-      try { window.syncCascadingVoucherFields(); } catch (e) {}
+      scheduleSync();
       return res;
     };
   }
 
-  // MutationObserver: Whenever index.html re-populates Title/Hint or Party dropdowns,
-  // immediately re-apply 04-50 (removing 02-07) and live COA accounts!
-  const observer = new MutationObserver(function () {
-    if (isUpdating) return;
-    window.syncCascadingVoucherFields();
-  });
-
   document.addEventListener("change", function (e) {
     const target = e.target;
     if (!target || target.tagName !== "SELECT") return;
-    setTimeout(window.syncCascadingVoucherFields, 20);
+    scheduleSync();
   }, true);
 
   document.addEventListener("input", function (e) {
     const target = e.target;
     if (target && target.tagName === "INPUT" && (target.placeholder || "").toLowerCase().includes("search party")) {
-      window.syncCascadingVoucherFields();
+      scheduleSync();
     }
   }, true);
 
-  window.addEventListener("DOMContentLoaded", function () {
+  if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", function () {
+      window.applyCoaToStateAndTable();
+      setTimeout(window.applyCoaToStateAndTable, 300);
+    });
+  } else {
     window.applyCoaToStateAndTable();
-    observer.observe(document.body, { childList: true, subtree: true });
-    setTimeout(window.applyCoaToStateAndTable, 500);
-  });
+    setTimeout(window.applyCoaToStateAndTable, 300);
+  }
 })();
