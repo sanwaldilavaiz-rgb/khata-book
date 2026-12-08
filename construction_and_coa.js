@@ -1,6 +1,6 @@
 // =========================================================================
 // construction_and_coa.js
-// 1) User Chart of Accounts (COA) Master List merged into DEFAULT_COA
+// 1) User Chart of Accounts (COA) Master List merged & protected against cloud pull
 // 2) Construction (04) Voucher Line Entry (UOM, Qty, Rate, Amount, Full/Partial/Unpaid)
 // =========================================================================
 
@@ -118,38 +118,72 @@
     { code: "03-02-03-026", name: "Vegetables (Sabzi Tarkari)", type: "expense", level: "Account" }
   ];
 
+  let isMerging = false;
+
   function mergeIntoArray(arr) {
-    if (!Array.isArray(arr)) return;
+    if (!Array.isArray(arr)) return false;
+    let added = false;
     const seen = new Set(arr.map(item => `${item.code || ""}||${item.name || ""}`));
     CUSTOM_COA_ACCOUNTS.forEach(acc => {
       const key = `${acc.code}||${acc.name}`;
       if (!seen.has(key)) {
         arr.push({ ...acc });
         seen.add(key);
+        added = true;
       }
     });
+    return added;
   }
 
-  // Merge into DEFAULT_COA and any runtime state/globals
   window.mergeCustomCOA = function () {
-    if (typeof DEFAULT_COA !== "undefined") {
-      mergeIntoArray(DEFAULT_COA);
-    }
-    [window.DEFAULT_COA, window.COA_ACCOUNTS, window.accounts].forEach(mergeIntoArray);
-
-    if (typeof state === "object" && state !== null) {
-      ["coa", "COA", "accounts", "chartOfAccounts"].forEach(k => {
-        if (Array.isArray(state[k])) mergeIntoArray(state[k]);
+    if (isMerging) return;
+    isMerging = true;
+    try {
+      let changed = false;
+      if (typeof DEFAULT_COA !== "undefined") {
+        if (mergeIntoArray(DEFAULT_COA)) changed = true;
+      }
+      [window.DEFAULT_COA, window.COA_ACCOUNTS, window.accounts].forEach(arr => {
+        if (mergeIntoArray(arr)) changed = true;
       });
+
+      if (typeof state === "object" && state !== null) {
+        ["coa", "COA", "accounts", "chartOfAccounts"].forEach(k => {
+          if (Array.isArray(state[k])) {
+            if (mergeIntoArray(state[k])) changed = true;
+          }
+        });
+      }
+
+      window.CUSTOM_COA_ACCOUNTS = CUSTOM_COA_ACCOUNTS;
+
+      if (changed) {
+        if (typeof saveState === "function") {
+          try { saveState(); } catch (e) {}
+        }
+        if (typeof renderAll === "function") {
+          try { renderAll(); } catch (e) {}
+        } else if (typeof window.renderCOA === "function") {
+          try { window.renderCOA(); } catch (e) {}
+        }
+        if (typeof populateAccountDropdowns === "function") {
+          try { populateAccountDropdowns(); } catch (e) {}
+        }
+      }
+    } finally {
+      isMerging = false;
     }
-
-    window.CUSTOM_COA_ACCOUNTS = CUSTOM_COA_ACCOUNTS;
-
-    if (typeof renderAll === "function") renderAll();
-    else if (typeof window.renderCOA === "function") window.renderCOA();
-
-    if (typeof populateAccountDropdowns === "function") populateAccountDropdowns();
   };
+
+  // Wrap pullFromCloud so every cloud sync automatically re-applies custom COA
+  if (typeof window.pullFromCloud === "function") {
+    const origPull = window.pullFromCloud;
+    window.pullFromCloud = async function (...args) {
+      const res = await origPull.apply(this, args);
+      window.mergeCustomCOA();
+      return res;
+    };
+  }
 
   // 2. Construction (04) Voucher Amount & Payment Calculation
   window.calcConstructionLine = function () {
@@ -283,6 +317,7 @@
 
   window.addEventListener("DOMContentLoaded", function () {
     window.mergeCustomCOA();
-    setTimeout(window.mergeCustomCOA, 500);
+    setTimeout(window.mergeCustomCOA, 600);
+    setInterval(window.mergeCustomCOA, 7000);
   });
 })();
