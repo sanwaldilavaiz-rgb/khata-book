@@ -1064,12 +1064,22 @@
       { code: "01-01-06-005", name: "Tasweeb Ahsan", type: "income" },
       { code: "01-01-07-001", name: "Reant Sanwal House", type: "income" },
       { code: "02-01", name: "Utility Bills", type: "expense" },
+      { code: "02-01-01", name: "Electric", type: "expense" },
+      { code: "02-01-02", name: "SNGPL Bills", type: "expense" },
+      { code: "02-01-03", name: "Internet", type: "expense" },
+      { code: "02-01-04", name: "Mobile", type: "expense" },
+      { code: "02-01-05", name: "Water And Sanitaion", type: "expense" },
       { code: "02-02", name: "Household & Grocery", type: "expense" },
+      { code: "02-02-01", name: "Grocery", type: "expense" },
+      { code: "02-02-02", name: "Milak", type: "expense" },
+      { code: "02-02-03", name: "Clothing", type: "expense" },
       { code: "02-03", name: "Education & Academy", type: "expense" },
       { code: "02-04", name: "Medical & Health", type: "expense" },
       { code: "02-05", name: "Transpotation", type: "expense" },
       { code: "02-06", name: "Vehecials Expence", type: "expense" },
-      { code: "02-07", name: "Constraction", type: "expense" },
+      { code: "04-50", name: "Construction Vendors", type: "expense" },
+      { code: "04-50-01", name: "Bait ul Mussa", type: "expense" },
+      { code: "04-50-02", name: "Sanwal House", type: "expense" },
       { code: "02-08", name: "Neudrajaat", type: "expense" },
       { code: "02-09", name: "Wedding Expence", type: "expense" },
       { code: "02-10", name: "Instalment", type: "expense" },
@@ -1078,6 +1088,7 @@
       { code: "02-12-01", name: "Business", type: "expense" },
       { code: "02-12-01-001", name: "Peer Asif Raza", type: "expense" },
       { code: "20-12-01-095", name: "Peer Asif Raza", type: "neundra" },
+          
       { code: "02-01-01", name: "Electric", type: "expense" },
       { code: "02-01-02", name: "SNGPL Bills", type: "expense" },
       { code: "02-01-03", name: "Internet", type: "expense" },
@@ -1094,8 +1105,7 @@
       { code: "02-06-02", name: "Petrol/Fule", type: "expense" },
       { code: "02-06-03", name: "Challans", type: "expense" },
       { code: "02-06-04", name: "Tokans", type: "expense" },
-      { code: "02-07-01", name: "Bait ul Mussa", type: "expense" },
-      { code: "02-07-02", name: "Sanwal House", type: "expense" },
+      
       { code: "02-08-01", name: "Neudrajaat", type: "expense" },
       { code: "02-09-01", name: "Sadia Abbas", type: "expense" },
       { code: "02-09-02", name: "NAzia Abbas", type: "expense" },
@@ -3663,8 +3673,8 @@
 
         projAccts.forEach(a => {
           const val = a.debit - a.credit;
-          if (a.code.startsWith("04-01") || a.code === "02-07-01") baitTotal += val;
-          else if (a.code.startsWith("04-02") || a.code === "02-07-02") sanwalTotal += val;
+          if (a.code.startsWith("04-01") || a.code === "04-50-01") baitTotal += val;
+          else if (a.code.startsWith("04-02") || a.code === "04-50-02") sanwalTotal += val;
           else otherProjTotal += val;
         });
 
