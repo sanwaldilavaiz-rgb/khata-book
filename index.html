@@ -1802,15 +1802,21 @@
       await pullFromCloud();
     }
 
-    function switchTab(tab) {
-      document.querySelectorAll(".folder-item").forEach(el => {
-        el.classList.toggle("active", el.dataset.tab === tab);
-      });
-      document.querySelectorAll(".panel").forEach(el => {
-        el.classList.toggle("active", el.id === "panel-" + tab);
-      });
+   function switchTab(tab) {
+  document.querySelectorAll(".folder-item").forEach(el => {
+    el.classList.toggle("active", el.dataset.tab === tab);
+  });
+  document.querySelectorAll(".panel").forEach(el => {
+    el.classList.toggle("active", el.id === "panel-" + tab);
+  });
+  if (typeof renderAll === "function") {
+    try {
       renderAll();
+    } catch (err) {
+      console.error("renderAll error:", err);
     }
+  }
+}
 
     function populateNeundraEventOptions() {
       const dl = document.getElementById("neundraEventOptions");
