@@ -1,12 +1,12 @@
 // =========================================================================
 // construction_and_coa.js
 // 1) Clean COA Merge into state.coa + renderCoaTable() Sync
-// 2) Removes Obsolete 02-07 CON/BUM/SHA Hints & Replaces with 04-50 Heads:
+// 2) Keeps 02-09 (Wedding Expense) Intact; Replaces Obsolete 02-07 with 04-50:
 //    - CON — Construction Vendors (04-50)
 //    - BUM — Bait ul Mussa (04-50-01)
 //    - SHA — Sanwal House (04-50-02)
-// 3) Step-by-Step Cascading Filter into Party / Account * & Line Account / Combo
-//    with Selection Preservation + Full/Partial/Unpaid & Balance Helpers
+// 3) Step-by-Step Cascading Filter + Instant Search (e.g. "qadri") in Party / Account *
+//    & Line Account / Combo with Selection Preservation
 // =========================================================================
 
 (function () {
@@ -122,8 +122,7 @@
     { code: "03-02-03-026", name: "Vegetables (Sabzi Tarkari)", type: "expense" }
   ];
 
-  // New 04-50 Construction Hints (replaces obsolete 02-07 CON/BUM/SHA)
-  const NEW_04_50_HINTS = [
+  const CONSTRUCTION_04_50_HINTS = [
     { prefix: "04-50", label: "CON — Construction Vendors (04-50)" },
     { prefix: "04-50-01", label: "BUM — Bait ul Mussa (04-50-01)" },
     { prefix: "04-50-02", label: "SHA — Sanwal House (04-50-02)" }
@@ -194,7 +193,7 @@
     allSelects.forEach(sel => {
       const id = (sel.id || "").toLowerCase();
       const opts = Array.from(sel.options);
-      const hasParenCode = opts.some(o => /\(\d{2}-\d{2}(?:-\d{2})?\)/.test(o.textContent || ""));
+      const hasParenCode = opts.some(o => /\(\d{2}-\d{2}(?:-\d{2,3})?\)/.test(o.textContent || ""));
       const has9Digit = opts.some(o =>
         /^\d{2}-\d{2}-\d{2}-\d{3}/.test((o.value || "").trim()) ||
         /\d{2}-\d{2}-\d{2}-\d{3}/.test((o.textContent || "").trim())
@@ -219,6 +218,8 @@
     if (!hintSelect) return "";
     const opt = hintSelect.options[hintSelect.selectedIndex];
     const txt = `${hintSelect.value || ""} ${opt?.textContent || ""}`;
+    const m0450 = txt.match(/\b(04-50(?:-\d{2})?)\b/);
+    if (m0450) return m0450[1];
     const m3 = txt.match(/(\d{2}-\d{2}-\d{2})(?!-\d)/);
     if (m3) return m3[1];
     const m2 = txt.match(/(\d{2}-\d{2})(?!-\d)/);
@@ -226,22 +227,21 @@
     return "";
   }
 
-  // Remove obsolete 02-07 CON/BUM/SHA hints and insert clean 04-50 hints + any 3-step live COA heads
+  // Remove ONLY obsolete 02-07 hints; keep 02-09 (Wedding Expense) and 04-50 (Construction) intact
   function cleanAndPopulateHints(hintSelect) {
     if (!hintSelect) return;
     let prevVal = hintSelect.value;
 
     Array.from(hintSelect.options).forEach(opt => {
       const combo = `${opt.value || ""} ${opt.textContent || ""}`;
-      const isObsolete0207 = /\(\s*02-07(?:-\d{2})?\s*\)/.test(combo) || /\b02-07(?:-\d{2})?\b/.test(opt.value || "");
-      const is9Digit = /\d{2}-\d{2}-\d{2}-\d{3}/.test(combo);
-      if (isObsolete0207 || is9Digit) {
+      const isObsolete0207 = /\(\s*02-07(?:-\d{2,3})?\s*\)/.test(combo) || /\b02-07(?:-\d{2,3})?\b/.test(opt.value || "");
+      if (isObsolete0207) {
         if (opt.selected) prevVal = "";
         opt.remove();
       }
     });
 
-    NEW_04_50_HINTS.forEach(h => {
+    CONSTRUCTION_04_50_HINTS.forEach(h => {
       const exists = Array.from(hintSelect.options).some(o => (o.textContent || "").includes(`(${h.prefix})`));
       if (!exists) {
         const opt = document.createElement("option");
@@ -250,21 +250,6 @@
         hintSelect.appendChild(opt);
       }
     });
-
-    const liveAccounts = getLiveCOA();
-    liveAccounts
-      .filter(a => /^\d{2}-\d{2}-\d{2}-000$/.test(a.code) && !a.code.startsWith("04-50-"))
-      .forEach(a => {
-        const p3 = a.code.slice(0, 8);
-        const exists = Array.from(hintSelect.options).some(o => (o.textContent || "").includes(`(${p3})`));
-        if (!exists) {
-          const tag = a.name.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "COA";
-          const opt = document.createElement("option");
-          opt.value = p3;
-          opt.textContent = `${tag} — ${a.name} (${p3})`;
-          hintSelect.appendChild(opt);
-        }
-      });
 
     if (prevVal && Array.from(hintSelect.options).some(o => o.value === prevVal)) {
       hintSelect.value = prevVal;
@@ -276,39 +261,38 @@
     const savedVal = sel.value;
     const liveAccounts = getLiveCOA();
 
-    let leafAccounts = liveAccounts.filter(
+    let pool = liveAccounts.filter(
       a => /^\d{2}-\d{2}-\d{2}-\d{3}$/.test(a.code) && !a.code.endsWith("-000")
     );
 
-    if (prefixFilter) {
-      const matched = leafAccounts.filter(a => a.code.startsWith(prefixFilter));
-      if (matched.length > 0) {
-        leafAccounts = matched;
-      }
-    }
+    const q = (searchTerm || "").trim().toLowerCase();
 
-    if (searchTerm) {
-      const q = searchTerm.toLowerCase();
-      const searched = leafAccounts.filter(
+    if (q) {
+      const allMatched = liveAccounts.filter(
         a => a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q)
       );
-      if (searched.length > 0) {
-        leafAccounts = searched;
+      if (allMatched.length > 0) {
+        pool = allMatched;
+      }
+    } else if (prefixFilter) {
+      const prefixed = pool.filter(a => a.code.startsWith(prefixFilter));
+      if (prefixed.length > 0) {
+        pool = prefixed;
       }
     }
 
     const firstOpt = sel.options[0] && !/^\d{2}-\d{2}/.test(sel.options[0].value)
       ? `<option value="${sel.options[0].value}">${sel.options[0].textContent}</option>`
-      : `<option value="">-- Select 9-Digit Account --</option>`;
+      : `<option value="">-- Select Party / Account --</option>`;
 
-    if (savedVal && /^\d{2}-\d{2}-\d{2}-\d{3}$/.test(savedVal) && !leafAccounts.some(a => a.code === savedVal)) {
+    if (savedVal && !pool.some(a => a.code === savedVal)) {
       const found = liveAccounts.find(a => a.code === savedVal);
-      if (found) leafAccounts.unshift(found);
+      if (found) pool.unshift(found);
     }
 
     sel.innerHTML =
       firstOpt +
-      leafAccounts.map(a => `<option value="${a.code}">${a.code} — ${a.name}</option>`).join("");
+      pool.map(a => `<option value="${a.code}">${a.code} — ${a.name}</option>`).join("");
 
     if (savedVal && Array.from(sel.options).some(o => o.value === savedVal)) {
       sel.value = savedVal;
