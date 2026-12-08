@@ -643,8 +643,12 @@
         <div class="zee-voucher-wrap">
           <!-- Top Header Block: ONLY User's Own Voucher Header Fields -->
           <div class="zee-header-grid">
-            <!-- Left Header Column: Voucher Type, Title/Hint, Voucher No, Date -->
+            <!-- Left Header Column: Title/Organization, Voucher Type, Title/Hint, Voucher No, Date -->
             <div class="zee-hdr-col">
+              <div class="zee-hdr-row" style="background:#f0fdf4; border-color:#16a34a;">
+                <label style="background:#0b6e4f;">Account Title</label>
+                <input type="text" id="vAccountTitle" value="Muhammad Abbas Talib Accounts" readonly style="background:#ecfdf5; color:#065f46; font-weight:800;" />
+              </div>
               <div class="zee-hdr-row">
                 <label>Voucher Type</label>
                 <select id="vType" onchange="onVoucherTypeChange()">
@@ -1792,6 +1796,17 @@
       return vType === "neundra" && subHint === "NDI";
     }
 
+    function isMutedQtyUomRateComboItem() {
+      const comboSel = document.getElementById("lineCombinedCode");
+      if (!comboSel) return false;
+      const code = String(comboSel.value || "").trim();
+      const opt = comboSel.options[comboSel.selectedIndex];
+      const name = String((opt && (opt.dataset.name || opt.textContent)) || "").trim().toLowerCase();
+      if (["03-01-01", "03-01-02", "03-01-03", "03-01-04", "03-01-05"].includes(code)) return true;
+      if (["salami", "neudra", "neundra", "mala", "gana", "sahra"].includes(name)) return true;
+      return false;
+    }
+
     function updateComboSectionState() {
       const active = isNeundraNdiVoucher();
       const comboSel = document.getElementById("lineCombinedCode");
@@ -1802,10 +1817,31 @@
       const amtInp = document.getElementById("lineAmount");
       const remInp = document.getElementById("lineRemarks");
 
-      const mutedFields = [comboSel, descInp, qtyInp, uomInp, rateInp];
-      mutedFields.forEach(el => {
+      [comboSel, descInp].forEach(el => {
         if (!el) return;
         if (!active) {
+          el.value = "";
+          el.classList.remove("field-invalid");
+          el.disabled = true;
+          el.tabIndex = -1;
+          el.style.backgroundColor = "#e2e8f0";
+          el.style.color = "#64748b";
+          el.style.opacity = "0.65";
+          el.style.pointerEvents = "none";
+        } else {
+          el.disabled = false;
+          el.tabIndex = 0;
+          el.style.backgroundColor = "#ffffff";
+          el.style.color = "#0f172a";
+          el.style.opacity = "1";
+          el.style.pointerEvents = "auto";
+        }
+      });
+
+      const muteQtyUomRate = !active || isMutedQtyUomRateComboItem();
+      [qtyInp, uomInp, rateInp].forEach(el => {
+        if (!el) return;
+        if (muteQtyUomRate) {
           el.value = "";
           el.classList.remove("field-invalid");
           el.disabled = true;
@@ -1876,6 +1912,7 @@
         sel.classList.remove("field-invalid");
         descInput.value = opt.dataset.name || "";
       }
+      updateComboSectionState();
     }
 
     function recalcFromQtyRate() {
