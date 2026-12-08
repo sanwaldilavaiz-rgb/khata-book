@@ -744,23 +744,18 @@
     ];
 
     const DEFAULT_COA = [
-      // Main Heads
       { code: "01", name: "Income", type: "income" },
       { code: "02", name: "Expenses", type: "expense" },
       { code: "03", name: "Neundrajaat", type: "neundra" },
       { code: "04", name: "Construction Project", type: "journal" },
       { code: "20", name: "Vendors", type: "journal" },
-
-      // 03 Neundrajaat Sub Heads & Detail Accounts
-      { code: "03-01", name: "Neudra inflow", type: "neundra" },
-      { code: "03-02", name: "Neudra Out Flow", type: "neundra" },
-      { code: "03-01-01", name: "Wedding Sadia Abbas", type: "neundra" },
+      { code: "03-01", name: "Wedding Inflow", type: "income" },
+      { code: "03-02", name: "Wedding Outflow", type: "expense" },
+      { code: "03-01-01", name: "Wedding Inflow", type: "income" },
       { code: "03-01-02", name: "Wedding Sadia Abbas", type: "neundra" },
       { code: "03-01-03", name: "Wedding Samra Abbas", type: "neundra" },
       { code: "03-01-04", name: "Wedding Muhammad Aun Usman", type: "neundra" },
-      { code: "03-02-01", name: "Neudra Out Flow", type: "neundra" },
-
-      // 01 Income Sub Heads
+      { code: "03-02-01", name: "Neundara Return Backe", type: "expense" },
       { code: "01-01", name: "Regular monthly salary", type: "income" },
       { code: "01-02", name: "Allowances", type: "income" },
       { code: "01-03", name: "incentives and overtime", type: "income" },
@@ -768,8 +763,6 @@
       { code: "01-05", name: "Loan", type: "income" },
       { code: "01-06", name: "Commission", type: "income" },
       { code: "01-07", name: "Rental Income", type: "income" },
-
-      // 01 Income SubHead Detail
       { code: "01-01-01", name: "Salary", type: "income" },
       { code: "01-02-01", name: "Allownce", type: "income" },
       { code: "01-03-01", name: "Subsidy", type: "income" },
@@ -777,8 +770,6 @@
       { code: "01-05-01", name: "Loan Teakin", type: "income" },
       { code: "01-06-01", name: "Commission", type: "income" },
       { code: "01-07-01", name: "Rental", type: "income" },
-
-      // 01 Income Description
       { code: "01-01-01-001", name: "Muhammad Abbas Talib", type: "income" },
       { code: "01-01-01-002", name: "Sadia Abbas", type: "income" },
       { code: "01-01-01-003", name: "Nazia Abbas", type: "income" },
@@ -797,8 +788,6 @@
       { code: "01-01-06-004", name: "Mubashir Brothers", type: "income" },
       { code: "01-01-06-005", name: "Tasweeb Ahsan", type: "income" },
       { code: "01-01-07-001", name: "Reant Sanwal House", type: "income" },
-
-      // 02 Expenses Sub Heads
       { code: "02-01", name: "Utility Bills", type: "expense" },
       { code: "02-02", name: "Household & Grocery", type: "expense" },
       { code: "02-03", name: "Education & Academy", type: "expense" },
@@ -814,8 +803,6 @@
       { code: "02-12-01", name: "Business", type: "expense" },
       { code: "02-12-01-001", name: "Peer Asif Raza", type: "expense" },
       { code: "20-12-01-095", name: "Peer Asif Raza", type: "neundra" },
-
-      // 02 Expenses SubHead Detail / Items
       { code: "02-01-01", name: "Electric", type: "expense" },
       { code: "02-01-02", name: "SNGPL Bills", type: "expense" },
       { code: "02-01-03", name: "Internet", type: "expense" },
@@ -841,8 +828,6 @@
       { code: "02-09-004", name: "Muhammad Aun Usman", type: "expense" },
       { code: "02-10-01", name: "Instalment", type: "expense" },
       { code: "02-11-01", name: "Chaerity", type: "expense" },
-
-      // 20 Vendors Sub Heads & Detail Heads
       { code: "20-01", name: "Personal", type: "journal" },
       { code: "20-02", name: "Wedding", type: "neundra" },
       { code: "20-03", name: "Construction", type: "expense" },
@@ -851,226 +836,262 @@
       { code: "20-01-02", name: "Market", type: "journal" },
       { code: "20-02-01", name: "Wedding Inflow", type: "income" },
       { code: "20-02-02", name: "Wedding Outflow", type: "expense" },
-
-      // 20-02-02 Wedding Outflow (75 Expense Accounts)
-      { code: "20-02-02-001", name: "Ayesha Birthday", type: "expense" },
-      { code: "20-02-02-002", name: "Birth of Zohaib", type: "expense" },
-      { code: "20-02-02-003", name: "Circumcision - Moeen Irfan", type: "expense" },
-      { code: "20-02-02-004", name: "Circumcision - Naeem Irfan", type: "expense" },
-      { code: "20-02-02-005", name: "Daughter Marriage", type: "expense" },
-      { code: "20-02-02-006", name: "Engagement - Irfan", type: "expense" },
-      { code: "20-02-02-007", name: "Mazhar Iqbal", type: "expense" },
-      { code: "20-02-02-008", name: "Mazhar Iqbal", type: "expense" },
-      { code: "20-02-02-009", name: "Mehwish Ghafoor", type: "expense" },
-      { code: "20-02-02-010", name: "Other", type: "expense" },
-      { code: "20-02-02-011", name: "Umrah - Shamah", type: "expense" },
-      { code: "20-02-02-012", name: "Wedding - Aasif Ghafoor", type: "expense" },
-      { code: "20-02-02-013", name: "Wedding - Abbas Sisters", type: "expense" },
-      { code: "20-02-02-014", name: "Wedding - Akmal", type: "expense" },
-      { code: "20-02-02-015", name: "Wedding - Ali and Hasnain", type: "expense" },
-      { code: "20-02-02-016", name: "Wedding - Aliza Nazeer", type: "expense" },
-      { code: "20-02-02-017", name: "Wedding - Amin Barkat", type: "expense" },
-      { code: "20-02-02-018", name: "Wedding - Amjad Farooq", type: "expense" },
-      { code: "20-02-02-019", name: "Wedding - Ansar Ali", type: "expense" },
-      { code: "20-02-02-020", name: "Wedding - Asif", type: "expense" },
-      { code: "20-02-02-021", name: "Wedding - Asif Naila Shamaila Muqadas", type: "expense" },
-      { code: "20-02-02-022", name: "Wedding - Azhar", type: "expense" },
-      { code: "20-02-02-023", name: "Wedding - Babar Manzoor", type: "expense" },
-      { code: "20-02-02-024", name: "Wedding - Bushra", type: "expense" },
-      { code: "20-02-02-025", name: "Wedding - Ehsan", type: "expense" },
-      { code: "20-02-02-026", name: "Wedding - Faisal Qazi", type: "expense" },
-      { code: "20-02-02-027", name: "Wedding - Fakhar Abbas", type: "expense" },
-      { code: "20-02-02-028", name: "Wedding - Hafiz Tasawar", type: "expense" },
-      { code: "20-02-02-029", name: "Wedding - Hira Ashraf", type: "expense" },
-      { code: "20-02-02-030", name: "Wedding - Ikram", type: "expense" },
-      { code: "20-02-02-031", name: "Wedding - Imran Hanif", type: "expense" },
-      { code: "20-02-02-032", name: "Wedding - Irfan", type: "expense" },
-      { code: "20-02-02-033", name: "Wedding - Javaid Nazeer", type: "expense" },
-      { code: "20-02-02-034", name: "Wedding - Kalsoom", type: "expense" },
-      { code: "20-02-02-035", name: "Wedding - Majid Bhutto", type: "expense" },
-      { code: "20-02-02-036", name: "Wedding - Mehwish Maqbool", type: "expense" },
-      { code: "20-02-02-037", name: "Wedding - Muazam Ali", type: "expense" },
-      { code: "20-02-02-038", name: "Wedding - Muhammad Ameen", type: "expense" },
-      { code: "20-02-02-039", name: "Wedding - Muhammad Yasin", type: "expense" },
-      { code: "20-02-02-040", name: "Wedding - Muhammad Zubair", type: "expense" },
-      { code: "20-02-02-041", name: "Wedding - Nargus Manzoor", type: "expense" },
-      { code: "20-02-02-042", name: "Wedding - Naveed", type: "expense" },
-      { code: "20-02-02-043", name: "Wedding - Nosheen Sanam", type: "expense" },
-      { code: "20-02-02-044", name: "Wedding - Nusrat", type: "expense" },
-      { code: "20-02-02-045", name: "Wedding - Qadeer", type: "expense" },
-      { code: "20-02-02-046", name: "Wedding - Qurban Ali", type: "expense" },
-      { code: "20-02-02-047", name: "Wedding - Rafaqat", type: "expense" },
-      { code: "20-02-02-048", name: "Wedding - Rafaqat Ali", type: "expense" },
-      { code: "20-02-02-049", name: "Wedding - Rashida Manzoor", type: "expense" },
-      { code: "20-02-02-050", name: "Wedding - Rizwan Manzoor", type: "expense" },
-      { code: "20-02-02-051", name: "Wedding - Rubeena", type: "expense" },
-      { code: "20-02-02-052", name: "Wedding - Saba Shaishta", type: "expense" },
-      { code: "20-02-02-053", name: "Wedding - Sadia Shaheen", type: "expense" },
-      { code: "20-02-02-054", name: "Wedding - Sadia Shaheen", type: "expense" },
-      { code: "20-02-02-055", name: "Wedding - Sadir Sidra", type: "expense" },
-      { code: "20-02-02-056", name: "Wedding - Sahibzadgan", type: "expense" },
-      { code: "20-02-02-057", name: "Wedding - Sajid Ghafoor", type: "expense" },
-      { code: "20-02-02-058", name: "Wedding - Samra Ghafoor", type: "expense" },
-      { code: "20-02-02-059", name: "Wedding - Sana Noor", type: "expense" },
-      { code: "20-02-02-060", name: "Wedding - Shabeer Bhatti", type: "expense" },
-      { code: "20-02-02-061", name: "Wedding - Shafiq", type: "expense" },
-      { code: "20-02-02-062", name: "Wedding - Shahid Sarwar", type: "expense" },
-      { code: "20-02-02-063", name: "Wedding - Shahida", type: "expense" },
-      { code: "20-02-02-064", name: "Wedding - Shamem", type: "expense" },
-      { code: "20-02-02-065", name: "Wedding - Shela", type: "expense" },
-      { code: "20-02-02-066", name: "Wedding - Soni", type: "expense" },
-      { code: "20-02-02-067", name: "Wedding - Sughran Manzoor", type: "expense" },
-      { code: "20-02-02-068", name: "Wedding - Tahir Abbas", type: "expense" },
-      { code: "20-02-02-069", name: "Wedding - Tanveer", type: "expense" },
-      { code: "20-02-02-070", name: "Wedding - Tariq Aslam", type: "expense" },
-      { code: "20-02-02-071", name: "Wedding - Waseem Zafar", type: "expense" },
-      { code: "20-02-02-072", name: "Wedding - Yasmin", type: "expense" },
-      { code: "20-02-02-073", name: "Wedding - Zafar", type: "expense" },
-      { code: "20-02-02-074", name: "Wedding - Zaheer Iqbal Bhatti", type: "expense" },
-      { code: "20-02-02-075", name: "Wedding - Zubair", type: "expense" },
-
-      // 20-02-01 Wedding Inflow (141 Income Accounts)
-      { code: "20-02-01-001", name: "Anwar Ul Haq (S/O Abdul Ghafar — Haroon Abad)", type: "income" },
-      { code: "20-02-01-002", name: "Abid Ghafoor (S/O Abdul Ghafoor — Ravi Reyaan, Lahore)", type: "income" },
-      { code: "20-02-01-003", name: "Sajid Ghafoor (S/O Abdul Ghafoor — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-004", name: "Nazeer Ahmad (S/O Abdul Hakeem — Jhugiyan Rahmoowall, Okara | 03014253857)", type: "income" },
-      { code: "20-02-01-005", name: "Rashid Ali (S/O Abdul Majeed — Faisal Town Haibabad, Kasur | 03006594835)", type: "income" },
-      { code: "20-02-01-006", name: "Ashfaq Ahmad Dheeng (S/O Akbar Ali Dheeng — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03008130727)", type: "income" },
-      { code: "20-02-01-007", name: "Nasir Ali (S/O Asghar Ali — Lahore)", type: "income" },
-      { code: "20-02-01-008", name: "Zakir Hussain (S/O Ashaq Ali — Begum Kot, Lahore | 03075416813)", type: "income" },
-      { code: "20-02-01-009", name: "Mahmood Ahmad Sheikh (S/O Ashaq Hussain — Pak Block Allama iqbal Town Lahore | 03008450920)", type: "income" },
-      { code: "20-02-01-010", name: "Shehroz Khan (S/O Azam Khan)", type: "income" },
-      { code: "20-02-01-011", name: "Ansar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-012", name: "Azhar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-013", name: "Allah Ditta Doader (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03064363154)", type: "income" },
-      { code: "20-02-01-014", name: "Maqsood Ahmad Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-015", name: "Muhammad Amin Barkat Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014290200)", type: "income" },
-      { code: "20-02-01-016", name: "Zafar Iqbal Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-017", name: "Zulfiqar Ali Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 3334854624)", type: "income" },
-      { code: "20-02-01-018", name: "Rafaqat Hussain (S/O Basheer Ahmad — Nai Abadi Rajowal)", type: "income" },
-      { code: "20-02-01-019", name: "Pro.Naseem Basshir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03215852827)", type: "income" },
-      { code: "20-02-01-020", name: "Tariq Bashir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004268165)", type: "income" },
-      { code: "20-02-01-021", name: "Shahzeb Chaudhary (S/O Chaudhary Shoukat Ali Ghurkee — Umar Abad HAbibabad, Kasur | 03446747920)", type: "income" },
-      { code: "20-02-01-022", name: "Ashraf Faryad (S/O Faryad Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014433063)", type: "income" },
-      { code: "20-02-01-023", name: "Abdul Qadeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-024", name: "Faqeer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-025", name: "Faqeer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-026", name: "Muhammad shabeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-027", name: "Tanveer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-028", name: "zafar Husain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-029", name: "Nazeer Ahmad (S/O Fateh Din — Mohalah Zahid Pura Hujrah Shahmuqeem, OKara | 03076556424)", type: "income" },
-      { code: "20-02-01-030", name: "Jaffar Hussain doger (S/O Ghulam Muhammad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-031", name: "Haji Sana ullah (S/O Haji Gohar — Ghulam Muhammad abad, Faisalabad)", type: "income" },
-      { code: "20-02-01-032", name: "Mehar LIaquat Ali (S/O Haji Muhammad Yousaf — Gohar Chack No 8, Kasur | 03004207156)", type: "income" },
-      { code: "20-02-01-033", name: "Muhammad Yousaf (S/O Hakam Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-034", name: "Noor Ahmad (S/O Hakim Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-035", name: "Niaz Hussain Langah (S/O Hassan Din — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-036", name: "Muhammad Ilayaas (S/O Imam Din — Pull Dhool, Okara)", type: "income" },
-      { code: "20-02-01-037", name: "Baqir Ali (S/O Jaffar Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-038", name: "Asif Ali Doger (S/O Jaffar Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-039", name: "Safdar jameel Ansari (S/O Jameel Ahmad Ansari — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-040", name: "Ali Raza (S/O Khalidd Parviz — Kharipar Shareef, Kasur | 03034474788)", type: "income" },
-      { code: "20-02-01-041", name: "Rashid Ali (S/O Khushi Muhammad — Central Park, Lahore | 03037118300)", type: "income" },
-      { code: "20-02-01-042", name: "Muhammad Rafiq (S/O Lal Din — Landiyan Wla, Okara)", type: "income" },
-      { code: "20-02-01-043", name: "Muhammad Shareef (S/O Lal Din — Landiyan Wla, Okara)", type: "income" },
-      { code: "20-02-01-044", name: "Laraasab Ali Randhawa (S/O Liaquat Ali Randhawa — Ittifaq Colony Chunian Road HAbibabad, Kasur | 03006971051)", type: "income" },
-      { code: "20-02-01-045", name: "Dr.Tariq Zafar Kashi (S/O Liaquat Ali Zafar — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-046", name: "Malak Javaid (S/O Malak Riyasat Ali — Koray Siyal, Kasur)", type: "income" },
-      { code: "20-02-01-047", name: "Dr.Mahmmod Nasir Malik (S/O Malak Wazir Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-048", name: "Zoya Qazi (S/O Manwar Ali Qazi — Shahdra Lahore)", type: "income" },
-      { code: "20-02-01-049", name: "Irfan Manzoor (S/O Manzoor Ahmad Sajid — Habibabad, Kasur | 03001583315)", type: "income" },
-      { code: "20-02-01-050", name: "Rizwan Manzoor (S/O Manzoor Ahmad Sajid — Lala Zaar colony Habibabad, Kasur | 03035492718)", type: "income" },
-      { code: "20-02-01-051", name: "Tasweeb Ahsan (S/O Mian Ahsan — Barndrath Road, Lahore)", type: "income" },
-      { code: "20-02-01-052", name: "Muhammad Iqbal Bhatti (S/O Molvi Rahmat Ullah — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-053", name: "Muhammad Arshad Javaid (S/O Muhabbat Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03009498067)", type: "income" },
-      { code: "20-02-01-054", name: "Ahmad Ali (S/O Muhammad Amin — Jhugiyan Rahmoowall, Okara | 03098527120)", type: "income" },
-      { code: "20-02-01-055", name: "Majid Ali Arif Doger (S/O Muhammad Arif Bhutto — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03218520653)", type: "income" },
-      { code: "20-02-01-056", name: "Malak Muaazam Ali (Maujoo) (S/O Muhammad Ashaq — Pull Dhool, Okara | 03069185904)", type: "income" },
-      { code: "20-02-01-057", name: "Qubaan Ali Fuji (S/O Muhammad Ashaq — Pull Dhool, Okara | 03016312994)", type: "income" },
-      { code: "20-02-01-058", name: "Shahid Sarwar Murtzai (S/O Muhammad Aslam — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-059", name: "Muhammad Tariq Aslam Doger (S/O Muhammad Aslam Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004308126)", type: "income" },
-      { code: "20-02-01-060", name: "Istkhar Ahmad (S/O Muhammad Bashir — Bonga Sohdi wall, Okara)", type: "income" },
-      { code: "20-02-01-061", name: "Saim Ejaz (S/O Muhammad Ejaz — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-062", name: "Abdul Rasheed (S/O Muhammad Essa — 28/1-A-L, Okara)", type: "income" },
-      { code: "20-02-01-063", name: "Haji Muhammad Hanif (S/O Muhammad Essa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-064", name: "Muhammad Rafiq (S/O Muhammad Essa — 28/1-A-L, Okara)", type: "income" },
-      { code: "20-02-01-065", name: "Muhammad Shareef (S/O Muhammad Essa — 19/1-A-L, Okara)", type: "income" },
-      { code: "20-02-01-066", name: "Ghafoor Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowall, Okara | 03344779316)", type: "income" },
-      { code: "20-02-01-067", name: "Maqbool Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowal, Okara | 03236830655)", type: "income" },
-      { code: "20-02-01-068", name: "Muhammad Manzoor (S/O Muhammad Haleem — Jhugiyan Rahmooowall, Okara | 03017398208)", type: "income" },
-      { code: "20-02-01-069", name: "Abdul Rasheed (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", type: "income" },
-      { code: "20-02-01-070", name: "Nazeer Ahmad (Jauj) (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", type: "income" },
-      { code: "20-02-01-071", name: "Rehmat Ali (S/O Muhammad Husain — Gillan wala Chunian, Kasur)", type: "income" },
-      { code: "20-02-01-072", name: "Zaheer Abbas (S/O Muhammad Hussain — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03219696889)", type: "income" },
-      { code: "20-02-01-073", name: "Amanat Ali (S/O Muhammad Ilyaas — Pull Dhool, Okara)", type: "income" },
-      { code: "20-02-01-074", name: "Asghar Ali (Kala) (S/O Muhammad Ilyaas — Chunian)", type: "income" },
-      { code: "20-02-01-075", name: "Muhammad Amin (S/O Muhammad Ilyaas — Hujra ShahMuqeem, Okara)", type: "income" },
-      { code: "20-02-01-076", name: "Muhammad Ikraam (S/O Muhammad Ilyaas — Pull Dhool, Okara)", type: "income" },
-      { code: "20-02-01-077", name: "Muhammad Yasin (S/O Muhammad Ilyaas — Pull Dhool, Okara | 03026542126)", type: "income" },
-      { code: "20-02-01-078", name: "Dr.Abbas ALi (S/O Muhammad Mushtaq — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03024004521)", type: "income" },
-      { code: "20-02-01-079", name: "Abdul Ghafoor (S/O Muhammad Mussa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004774506)", type: "income" },
-      { code: "20-02-01-080", name: "Qurban Ali (S/O Muhammad Nazeer — Sher Nagar, Okara)", type: "income" },
-      { code: "20-02-01-081", name: "Chaudhary Abdul Qayyum (S/O Muhammad Parviz — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 00354700166)", type: "income" },
-      { code: "20-02-01-082", name: "Haji Safdar (S/O Muhammad Sadiq — Kot Makhan Landiyan wala, Okara)", type: "income" },
-      { code: "20-02-01-083", name: "Rizwan Jamal Doger (S/O Muhammad Sadiq Jamal — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03016956532)", type: "income" },
-      { code: "20-02-01-084", name: "Chaudhary Fayyaz Ahmad (S/O Muhammad Sarwar — Sher Nagar, Okara | 03217770057)", type: "income" },
-      { code: "20-02-01-085", name: "Muhammad Qurban (S/O Muhammad Shareef — 19/1-A-L, Okara)", type: "income" },
-      { code: "20-02-01-086", name: "Muhammad Ashaq (S/O Muhammad Sultan — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-087", name: "Imran Yasin (S/O Muhammad Yasin — Sherin Maafi Depalpur Road, Okara | 03124771664)", type: "income" },
-      { code: "20-02-01-088", name: "Sakhi Muhammad (S/O Muhammad Yasin — Hussain khan wala Chack No 8, Kasur)", type: "income" },
-      { code: "20-02-01-089", name: "Muhammad Altaf (S/O Muhammad Yousaf — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-090", name: "Chaudhary Muhammad Mansha (S/O Nazeer Ahmad — Sher Nagar, Okara | 03006952148)", type: "income" },
-      { code: "20-02-01-091", name: "Muhammad Parvaiz Nazeer (S/O Nazeer Ahmad — Hujra ShahMuqeem, Okara)", type: "income" },
-      { code: "20-02-01-092", name: "Amjad Farooq (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03424156326)", type: "income" },
-      { code: "20-02-01-093", name: "Tahir Abbas (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03076913513)", type: "income" },
-      { code: "20-02-01-094", name: "Talib Faroooq (S/O Noor Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03229410012)", type: "income" },
-      { code: "20-02-01-095", name: "Peer Aasif Raza (S/O Peer faqeer Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03334897894)", type: "income" },
-      { code: "20-02-01-096", name: "Rana Nisar Ahmad Khan (S/O Rana Abdul Lateef — Haveeli Lakha | 03009494722)", type: "income" },
-      { code: "20-02-01-097", name: "Muhammad Shareef (S/O Rehmat Ali — Chack No 5 /L Habibabad, Okara)", type: "income" },
-      { code: "20-02-01-098", name: "Fahad Riaz (S/O Riaz Ahmad — Mehmood Paper Cone Shahkot)", type: "income" },
-      { code: "20-02-01-099", name: "Khalid Hussain (S/O Said Muhammad — Bhutta Mohabat, Okara | 03074265892)", type: "income" },
-      { code: "20-02-01-100", name: "Peer Mushtaq Ahmad (S/O Sain Muhmmad Ashraf(Lala Pak) — Astana Aaliya Khrepar Shareef)", type: "income" },
-      { code: "20-02-01-101", name: "Peer Salman Ahmad Qadri (S/O Sain Sardar Ahmad Aalam — Astana Aaliya Khrepar Shareef)", type: "income" },
-      { code: "20-02-01-102", name: "Muhammad Ashraf (S/O Sakhi Muhammad — Jhugiyan Rahmoowall, Okara)", type: "income" },
-      { code: "20-02-01-103", name: "Abbas Barkat (S/O Shahab Din — Pull Dhool, Okara)", type: "income" },
-      { code: "20-02-01-104", name: "Sheikh Anjam Parvaiz (S/O Sheikha Parvaiz Ahmad — Pakistan Tiles Phool Nagar)", type: "income" },
-      { code: "20-02-01-105", name: "Haji Rafaqat Ali Doger (S/O Shoukat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-106", name: "Chaudhary Sarfraz Ali (S/O Subay Khan — Kandowal Saray, Okara)", type: "income" },
-      { code: "20-02-01-107", name: "Muhammad waqar (S/O Zulfiqar — Gid pur, Kasur)", type: "income" },
-      { code: "20-02-01-108", name: "Abdul Razaaq Bajwa T.D (Shadab Textile Mills Habibabad)", type: "income" },
-      { code: "20-02-01-109", name: "Abid Mahmood (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
-      { code: "20-02-01-110", name: "Adeel Anwar Khan CFO (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
-      { code: "20-02-01-111", name: "Areeba Zaib (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-112", name: "Asim Ejaaz T.D (Shadab Textile Mills Limited Shahkot)", type: "income" },
-      { code: "20-02-01-113", name: "Aziz ur Rehman Shakir (Rangeel Pur Sundar)", type: "income" },
-      { code: "20-02-01-114", name: "Chaudhary Khizar Hayyat (Kandowal Saray, Okara)", type: "income" },
-      { code: "20-02-01-115", name: "Hafiz Muhammad Shahbaz (Sialkot)", type: "income" },
-      { code: "20-02-01-116", name: "Hafiz Tasawar Hussain (Sheikham, Kasur | 03016859352)", type: "income" },
-      { code: "20-02-01-117", name: "Haji Qamar Nawaz (Rose Traders Faisalabad)", type: "income" },
-      { code: "20-02-01-118", name: "Hakeem Tasadaq Rasool (Dholan Chack No 7, Kasur | 03018160923)", type: "income" },
-      { code: "20-02-01-119", name: "Iqbal Khan Kashi (Rao Khan Wala)", type: "income" },
-      { code: "20-02-01-120", name: "Khalid Javaid Shah (Shahraiz Traders Bhakar)", type: "income" },
-      { code: "20-02-01-121", name: "Khurram Shahzad (Shadab Textile Mills Habibabad)", type: "income" },
-      { code: "20-02-01-122", name: "Majid Husain (Welder) (Johadh singh Wala, Kasur | 03044456187)", type: "income" },
-      { code: "20-02-01-123", name: "Malak Ahmad Sher Awan (Shadab Textile Mills Habibabad, Kasur | 03084849343)", type: "income" },
-      { code: "20-02-01-124", name: "Malak Atta Ullah (Bhakar)", type: "income" },
-      { code: "20-02-01-125", name: "Malak Jamsheed Awan (Rudki Awan Sialkot)", type: "income" },
-      { code: "20-02-01-126", name: "Mej.Mujeeb Ur Rehman (Askri 10, Lahore)", type: "income" },
-      { code: "20-02-01-127", name: "Mian Aamir Naseem (CEO) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
-      { code: "20-02-01-128", name: "Mirza Muhammad Irfan (Faisal Town Lahore)", type: "income" },
-      { code: "20-02-01-129", name: "Muhammad Aashaq Doger Nehar waly (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-130", name: "Muhammad Farooq Aalam (Accountant) (Shadab Textile Mills Habibabad | 03004706905)", type: "income" },
-      { code: "20-02-01-131", name: "Muhammad Riaz (M.Riaz Traders) (Nishatabad Faisalabad)", type: "income" },
-      { code: "20-02-01-132", name: "Muhammad Waqaas Mangat (Frman Sons ) (Barndrath Road, Lahore)", type: "income" },
-      { code: "20-02-01-133", name: "Muhammad Yousaf (Punjabi) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
-      { code: "20-02-01-134", name: "Naeem Raza (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
-      { code: "20-02-01-135", name: "Noor Mustafa Gilani (DHA, Lahore)", type: "income" },
-      { code: "20-02-01-136", name: "Peer Ashfaq Ahmad (Nain wall)", type: "income" },
-      { code: "20-02-01-137", name: "Rana Faisal Mursleen Store Incharhe (Shadab Textile Mills Habibabad, Okara | 03212763100)", type: "income" },
-      { code: "20-02-01-138", name: "Shahzad Ahmad (Shahzad Sweet Waly) (Habibabad, Kasur | 03004109405)", type: "income" },
-      { code: "20-02-01-139", name: "Sheikh Zia (Dar Chemicals ) (Lahore)", type: "income" },
-      { code: "20-02-01-140", name: "Staff Bismillah Acedmy (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
-      { code: "20-02-01-141", name: "Zainab Friend of Nazia (Gehlan Chak No.9)", type: "income" }
+      { code: "03-01-00-001", name: "Anwar Ul Haq (S/O Abdul Ghafar — Haroon Abad)", type: "income" },
+      { code: "03-01-00-002", name: "Abid Ghafoor (S/O Abdul Ghafoor — Ravi Reyaan, Lahore)", type: "income" },
+      { code: "03-01-00-003", name: "Sajid Ghafoor (S/O Abdul Ghafoor — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-004", name: "Nazeer Ahmad (S/O Abdul Hakeem — Jhugiyan Rahmoowall, Okara | 03014253857)", type: "income" },
+      { code: "03-01-00-005", name: "Rashid Ali (S/O Abdul Majeed — Faisal Town Haibabad, Kasur | 03006594835)", type: "income" },
+      { code: "03-01-00-006", name: "Ashfaq Ahmad Dheeng (S/O Akbar Ali Dheeng — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03008130727)", type: "income" },
+      { code: "03-01-00-007", name: "Nasir Ali (S/O Asghar Ali — Lahore)", type: "income" },
+      { code: "03-01-00-008", name: "Zakir Hussain (S/O Ashaq Ali — Begum Kot, Lahore | 03075416813)", type: "income" },
+      { code: "03-01-00-009", name: "Mahmood Ahmad Sheikh (S/O Ashaq Hussain — Pak Block Allama iqbal Town Lahore | 03008450920)", type: "income" },
+      { code: "03-01-00-010", name: "Shehroz Khan (S/O Azam Khan)", type: "income" },
+      { code: "03-01-00-011", name: "Ansar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-012", name: "Azhar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-013", name: "Allah Ditta Doader (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03064363154)", type: "income" },
+      { code: "03-01-00-014", name: "Maqsood Ahmad Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-015", name: "Muhammad Amin Barkat Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014290200)", type: "income" },
+      { code: "03-01-00-016", name: "Zafar Iqbal Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-017", name: "Zulfiqar Ali Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 3334854624)", type: "income" },
+      { code: "03-01-00-018", name: "Rafaqat Hussain (S/O Basheer Ahmad — Nai Abadi Rajowal)", type: "income" },
+      { code: "03-01-00-019", name: "Pro.Naseem Basshir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03215852827)", type: "income" },
+      { code: "03-01-00-020", name: "Tariq Bashir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004268165)", type: "income" },
+      { code: "03-01-00-021", name: "Shahzeb Chaudhary (S/O Chaudhary Shoukat Ali Ghurkee — Umar Abad HAbibabad, Kasur | 03446747920)", type: "income" },
+      { code: "03-01-00-022", name: "Ashraf Faryad (S/O Faryad Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014433063)", type: "income" },
+      { code: "03-01-00-023", name: "Abdul Qadeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-024", name: "Faqeer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-025", name: "Faqeer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-026", name: "Muhammad shabeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-027", name: "Tanveer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-028", name: "zafar Husain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-029", name: "Nazeer Ahmad (S/O Fateh Din — Mohalah Zahid Pura Hujrah Shahmuqeem, OKara | 03076556424)", type: "income" },
+      { code: "03-01-00-030", name: "Jaffar Hussain doger (S/O Ghulam Muhammad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-031", name: "Haji Sana ullah (S/O Haji Gohar — Ghulam Muhammad abad, Faisalabad)", type: "income" },
+      { code: "03-01-00-032", name: "Mehar LIaquat Ali (S/O Haji Muhammad Yousaf — Gohar Chack No 8, Kasur | 03004207156)", type: "income" },
+      { code: "03-01-00-033", name: "Muhammad Yousaf (S/O Hakam Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-034", name: "Noor Ahmad (S/O Hakim Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-035", name: "Niaz Hussain Langah (S/O Hassan Din — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-036", name: "Muhammad Ilayaas (S/O Imam Din — Pull Dhool, Okara)", type: "income" },
+      { code: "03-01-00-037", name: "Baqir Ali (S/O Jaffar Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-038", name: "Asif Ali Doger (S/O Jaffar Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-039", name: "Safdar jameel Ansari (S/O Jameel Ahmad Ansari — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-040", name: "Ali Raza (S/O Khalidd Parviz — Kharipar Shareef, Kasur | 03034474788)", type: "income" },
+      { code: "03-01-00-041", name: "Rashid Ali (S/O Khushi Muhammad — Central Park, Lahore | 03037118300)", type: "income" },
+      { code: "03-01-00-042", name: "Muhammad Rafiq (S/O Lal Din — Landiyan Wla, Okara)", type: "income" },
+      { code: "03-01-00-043", name: "Muhammad Shareef (S/O Lal Din — Landiyan Wla, Okara)", type: "income" },
+      { code: "03-01-00-044", name: "Laraasab Ali Randhawa (S/O Liaquat Ali Randhawa — Ittifaq Colony Chunian Road HAbibabad, Kasur | 03006971051)", type: "income" },
+      { code: "03-01-00-045", name: "Dr.Tariq Zafar Kashi (S/O Liaquat Ali Zafar — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-046", name: "Malak Javaid (S/O Malak Riyasat Ali — Koray Siyal, Kasur)", type: "income" },
+      { code: "03-01-00-047", name: "Dr.Mahmmod Nasir Malik (S/O Malak Wazir Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-048", name: "Zoya Qazi (S/O Manwar Ali Qazi — Shahdra Lahore)", type: "income" },
+      { code: "03-01-00-049", name: "Irfan Manzoor (S/O Manzoor Ahmad Sajid — Habibabad, Kasur | 03001583315)", type: "income" },
+      { code: "03-01-00-050", name: "Rizwan Manzoor (S/O Manzoor Ahmad Sajid — Lala Zaar colony Habibabad, Kasur | 03035492718)", type: "income" },
+      { code: "03-01-00-051", name: "Tasweeb Ahsan (S/O Mian Ahsan — Barndrath Road, Lahore)", type: "income" },
+      { code: "03-01-00-052", name: "Muhammad Iqbal Bhatti (S/O Molvi Rahmat Ullah — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-053", name: "Muhammad Arshad Javaid (S/O Muhabbat Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03009498067)", type: "income" },
+      { code: "03-01-00-054", name: "Ahmad Ali (S/O Muhammad Amin — Jhugiyan Rahmoowall, Okara | 03098527120)", type: "income" },
+      { code: "03-01-00-055", name: "Majid Ali Arif Doger (S/O Muhammad Arif Bhutto — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03218520653)", type: "income" },
+      { code: "03-01-00-056", name: "Malak Muaazam Ali (Maujoo) (S/O Muhammad Ashaq — Pull Dhool, Okara | 03069185904)", type: "income" },
+      { code: "03-01-00-057", name: "Qubaan Ali Fuji (S/O Muhammad Ashaq — Pull Dhool, Okara | 03016312994)", type: "income" },
+      { code: "03-01-00-058", name: "Shahid Sarwar Murtzai (S/O Muhammad Aslam — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-059", name: "Muhammad Tariq Aslam Doger (S/O Muhammad Aslam Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004308126)", type: "income" },
+      { code: "03-01-00-060", name: "Istkhar Ahmad (S/O Muhammad Bashir — Bonga Sohdi wall, Okara)", type: "income" },
+      { code: "03-01-00-061", name: "Saim Ejaz (S/O Muhammad Ejaz — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-062", name: "Abdul Rasheed (S/O Muhammad Essa — 28/1-A-L, Okara)", type: "income" },
+      { code: "03-01-00-063", name: "Haji Muhammad Hanif (S/O Muhammad Essa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-064", name: "Muhammad Rafiq (S/O Muhammad Essa — 28/1-A-L, Okara)", type: "income" },
+      { code: "03-01-00-065", name: "Muhammad Shareef (S/O Muhammad Essa — 19/1-A-L, Okara)", type: "income" },
+      { code: "03-01-00-066", name: "Ghafoor Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowall, Okara | 03344779316)", type: "income" },
+      { code: "03-01-00-067", name: "Maqbool Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowal, Okara | 03236830655)", type: "income" },
+      { code: "03-01-00-068", name: "Muhammad Manzoor (S/O Muhammad Haleem — Jhugiyan Rahmooowall, Okara | 03017398208)", type: "income" },
+      { code: "03-01-00-069", name: "Abdul Rasheed (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", type: "income" },
+      { code: "03-01-00-070", name: "Nazeer Ahmad (Jauj) (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", type: "income" },
+      { code: "03-01-00-071", name: "Rehmat Ali (S/O Muhammad Husain — Gillan wala Chunian, Kasur)", type: "income" },
+      { code: "03-01-00-072", name: "Zaheer Abbas (S/O Muhammad Hussain — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03219696889)", type: "income" },
+      { code: "03-01-00-073", name: "Amanat Ali (S/O Muhammad Ilyaas — Pull Dhool, Okara)", type: "income" },
+      { code: "03-01-00-074", name: "Asghar Ali (Kala) (S/O Muhammad Ilyaas — Chunian)", type: "income" },
+      { code: "03-01-00-075", name: "Muhammad Amin (S/O Muhammad Ilyaas — Hujra ShahMuqeem, Okara)", type: "income" },
+      { code: "03-01-00-076", name: "Muhammad Ikraam (S/O Muhammad Ilyaas — Pull Dhool, Okara)", type: "income" },
+      { code: "03-01-00-077", name: "Muhammad Yasin (S/O Muhammad Ilyaas — Pull Dhool, Okara | 03026542126)", type: "income" },
+      { code: "03-01-00-078", name: "Dr.Abbas ALi (S/O Muhammad Mushtaq — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03024004521)", type: "income" },
+      { code: "03-01-00-079", name: "Abdul Ghafoor (S/O Muhammad Mussa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004774506)", type: "income" },
+      { code: "03-01-00-080", name: "Qurban Ali (S/O Muhammad Nazeer — Sher Nagar, Okara)", type: "income" },
+      { code: "03-01-00-081", name: "Chaudhary Abdul Qayyum (S/O Muhammad Parviz — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 00354700166)", type: "income" },
+      { code: "03-01-00-082", name: "Haji Safdar (S/O Muhammad Sadiq — Kot Makhan Landiyan wala, Okara)", type: "income" },
+      { code: "03-01-00-083", name: "Rizwan Jamal Doger (S/O Muhammad Sadiq Jamal — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03016956532)", type: "income" },
+      { code: "03-01-00-084", name: "Chaudhary Fayyaz Ahmad (S/O Muhammad Sarwar — Sher Nagar, Okara | 03217770057)", type: "income" },
+      { code: "03-01-00-085", name: "Muhammad Qurban (S/O Muhammad Shareef — 19/1-A-L, Okara)", type: "income" },
+      { code: "03-01-00-086", name: "Muhammad Ashaq (S/O Muhammad Sultan — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-087", name: "Imran Yasin (S/O Muhammad Yasin — Sherin Maafi Depalpur Road, Okara | 03124771664)", type: "income" },
+      { code: "03-01-00-088", name: "Sakhi Muhammad (S/O Muhammad Yasin — Hussain khan wala Chack No 8, Kasur)", type: "income" },
+      { code: "03-01-00-089", name: "Muhammad Altaf (S/O Muhammad Yousaf — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-090", name: "Chaudhary Muhammad Mansha (S/O Nazeer Ahmad — Sher Nagar, Okara | 03006952148)", type: "income" },
+      { code: "03-01-00-091", name: "Muhammad Parvaiz Nazeer (S/O Nazeer Ahmad — Hujra ShahMuqeem, Okara)", type: "income" },
+      { code: "03-01-00-092", name: "Amjad Farooq (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03424156326)", type: "income" },
+      { code: "03-01-00-093", name: "Tahir Abbas (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03076913513)", type: "income" },
+      { code: "03-01-00-094", name: "Talib Faroooq (S/O Noor Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03229410012)", type: "income" },
+      { code: "03-01-00-095", name: "Peer Aasif Raza (S/O Peer faqeer Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03334897894)", type: "income" },
+      { code: "03-01-00-096", name: "Rana Nisar Ahmad Khan (S/O Rana Abdul Lateef — Haveeli Lakha | 03009494722)", type: "income" },
+      { code: "03-01-00-097", name: "Muhammad Shareef (S/O Rehmat Ali — Chack No 5 /L Habibabad, Okara)", type: "income" },
+      { code: "03-01-00-098", name: "Fahad Riaz (S/O Riaz Ahmad — Mehmood Paper Cone Shahkot)", type: "income" },
+      { code: "03-01-00-099", name: "Khalid Hussain (S/O Said Muhammad — Bhutta Mohabat, Okara | 03074265892)", type: "income" },
+      { code: "03-01-00-100", name: "Peer Mushtaq Ahmad (S/O Sain Muhmmad Ashraf(Lala Pak) — Astana Aaliya Khrepar Shareef)", type: "income" },
+      { code: "03-01-00-101", name: "Peer Salman Ahmad Qadri (S/O Sain Sardar Ahmad Aalam — Astana Aaliya Khrepar Shareef)", type: "income" },
+      { code: "03-01-00-102", name: "Muhammad Ashraf (S/O Sakhi Muhammad — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-103", name: "Abbas Barkat (S/O Shahab Din — Pull Dhool, Okara)", type: "income" },
+      { code: "03-01-00-104", name: "Sheikh Anjam Parvaiz (S/O Sheikha Parvaiz Ahmad — Pakistan Tiles Phool Nagar)", type: "income" },
+      { code: "03-01-00-105", name: "Haji Rafaqat Ali Doger (S/O Shoukat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-106", name: "Chaudhary Sarfraz Ali (S/O Subay Khan — Kandowal Saray, Okara)", type: "income" },
+      { code: "03-01-00-107", name: "Muhammad waqar (S/O Zulfiqar — Gid pur, Kasur)", type: "income" },
+      { code: "03-01-00-108", name: "Abdul Razaaq Bajwa T.D (Shadab Textile Mills Habibabad)", type: "income" },
+      { code: "03-01-00-109", name: "Abid Mahmood (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
+      { code: "03-01-00-110", name: "Adeel Anwar Khan CFO (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
+      { code: "03-01-00-111", name: "Areeba Zaib (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-112", name: "Asim Ejaaz T.D (Shadab Textile Mills Limited Shahkot)", type: "income" },
+      { code: "03-01-00-113", name: "Aziz ur Rehman Shakir (Rangeel Pur Sundar)", type: "income" },
+      { code: "03-01-00-114", name: "Chaudhary Khizar Hayyat (Kandowal Saray, Okara)", type: "income" },
+      { code: "03-01-00-115", name: "Hafiz Muhammad Shahbaz (Sialkot)", type: "income" },
+      { code: "03-01-00-116", name: "Hafiz Tasawar Hussain (Sheikham, Kasur | 03016859352)", type: "income" },
+      { code: "03-01-00-117", name: "Haji Qamar Nawaz (Rose Traders Faisalabad)", type: "income" },
+      { code: "03-01-00-118", name: "Hakeem Tasadaq Rasool (Dholan Chack No 7, Kasur | 03018160923)", type: "income" },
+      { code: "03-01-00-119", name: "Iqbal Khan Kashi (Rao Khan Wala)", type: "income" },
+      { code: "03-01-00-120", name: "Khalid Javaid Shah (Shahraiz Traders Bhakar)", type: "income" },
+      { code: "03-01-00-121", name: "Khurram Shahzad (Shadab Textile Mills Habibabad)", type: "income" },
+      { code: "03-01-00-122", name: "Majid Husain (Welder) (Johadh singh Wala, Kasur | 03044456187)", type: "income" },
+      { code: "03-01-00-123", name: "Malak Ahmad Sher Awan (Shadab Textile Mills Habibabad, Kasur | 03084849343)", type: "income" },
+      { code: "03-01-00-124", name: "Malak Atta Ullah (Bhakar)", type: "income" },
+      { code: "03-01-00-125", name: "Malak Jamsheed Awan (Rudki Awan Sialkot)", type: "income" },
+      { code: "03-01-00-126", name: "Mej.Mujeeb Ur Rehman (Askri 10, Lahore)", type: "income" },
+      { code: "03-01-00-127", name: "Mian Aamir Naseem (CEO) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
+      { code: "03-01-00-128", name: "Mirza Muhammad Irfan (Faisal Town Lahore)", type: "income" },
+      { code: "03-01-00-129", name: "Muhammad Aashaq Doger Nehar waly (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-130", name: "Muhammad Farooq Aalam (Accountant) (Shadab Textile Mills Habibabad | 03004706905)", type: "income" },
+      { code: "03-01-00-131", name: "Muhammad Riaz (M.Riaz Traders) (Nishatabad Faisalabad)", type: "income" },
+      { code: "03-01-00-132", name: "Muhammad Waqaas Mangat (Frman Sons ) (Barndrath Road, Lahore)", type: "income" },
+      { code: "03-01-00-133", name: "Muhammad Yousaf (Punjabi) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
+      { code: "03-01-00-134", name: "Naeem Raza (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
+      { code: "03-01-00-135", name: "Noor Mustafa Gilani (DHA, Lahore)", type: "income" },
+      { code: "03-01-00-136", name: "Peer Ashfaq Ahmad (Nain wall)", type: "income" },
+      { code: "03-01-00-137", name: "Rana Faisal Mursleen Store Incharhe (Shadab Textile Mills Habibabad, Okara | 03212763100)", type: "income" },
+      { code: "03-01-00-138", name: "Shahzad Ahmad (Shahzad Sweet Waly) (Habibabad, Kasur | 03004109405)", type: "income" },
+      { code: "03-01-00-139", name: "Sheikh Zia (Dar Chemicals ) (Lahore)", type: "income" },
+      { code: "03-01-00-140", name: "Staff Bismillah Acedmy (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-141", name: "Zainab Friend of Nazia (Gehlan Chak No.9)", type: "income" },
+      { code: "03-01-01-001", name: "Wedding Sadia Abbas", type: "income" },
+      { code: "03-01-01-002", name: "Wedding Nazia Abbas", type: "income" },
+      { code: "03-01-01-003", name: "Wedding Samra Abbas", type: "income" },
+      { code: "03-01-01-004", name: "Wedding Muhammad Aun Usman", type: "income" },
+      { code: "03-02-01-001", name: "Ayesha Birthday", type: "expense" },
+      { code: "03-02-01-002", name: "Birth of Zohaib", type: "expense" },
+      { code: "03-02-01-003", name: "Circumcision - Moeen Irfan", type: "expense" },
+      { code: "03-02-01-004", name: "Circumcision - Naeem Irfan", type: "expense" },
+      { code: "03-02-01-005", name: "Daughter Marriage", type: "expense" },
+      { code: "03-02-01-006", name: "Engagement - Irfan", type: "expense" },
+      { code: "03-02-01-007", name: "Mazhar Iqbal", type: "expense" },
+      { code: "03-02-01-008", name: "Mehwish Ghafoor", type: "expense" },
+      { code: "03-02-01-009", name: "Umrah - Shamah", type: "expense" },
+      { code: "03-02-01-010", name: "Wedding - Aasif Ghafoor", type: "expense" },
+      { code: "03-02-01-011", name: "Wedding - Abbas Sisters", type: "expense" },
+      { code: "03-02-01-012", name: "Wedding - Akmal", type: "expense" },
+      { code: "03-02-01-013", name: "Wedding - Ali and Hasnain", type: "expense" },
+      { code: "03-02-01-014", name: "Wedding - Aliza Nazeer", type: "expense" },
+      { code: "03-02-01-015", name: "Wedding - Amin Barkat", type: "expense" },
+      { code: "03-02-01-016", name: "Wedding - Amjad Farooq", type: "expense" },
+      { code: "03-02-01-017", name: "Wedding - Ansar Ali", type: "expense" },
+      { code: "03-02-01-018", name: "Wedding - Asif", type: "expense" },
+      { code: "03-02-01-019", name: "Wedding - Asif Naila Shamaila Muqadas", type: "expense" },
+      { code: "03-02-01-020", name: "Wedding - Azhar", type: "expense" },
+      { code: "03-02-01-021", name: "Wedding - Babar Manzoor", type: "expense" },
+      { code: "03-02-01-022", name: "Wedding - Bushra", type: "expense" },
+      { code: "03-02-01-023", name: "Wedding - Ehsan", type: "expense" },
+      { code: "03-02-01-024", name: "Wedding - Faisal Qazi", type: "expense" },
+      { code: "03-02-01-025", name: "Wedding - Fakhar Abbas", type: "expense" },
+      { code: "03-02-01-026", name: "Wedding - Hafiz Tasawar", type: "expense" },
+      { code: "03-02-01-027", name: "Wedding - Hira Ashraf", type: "expense" },
+      { code: "03-02-01-028", name: "Wedding - Ikram Kami", type: "expense" },
+      { code: "03-02-01-029", name: "Wedding - Imran Hanif", type: "expense" },
+      { code: "03-02-01-030", name: "Wedding - Irfan", type: "expense" },
+      { code: "03-02-01-031", name: "Wedding - Javaid Nazeer", type: "expense" },
+      { code: "03-02-01-032", name: "Wedding - Kalsoom", type: "expense" },
+      { code: "03-02-01-033", name: "Wedding - Majid Bhutto", type: "expense" },
+      { code: "03-02-01-034", name: "Wedding - Mehwish Maqbool", type: "expense" },
+      { code: "03-02-01-035", name: "Wedding - Muazam Ali", type: "expense" },
+      { code: "03-02-01-036", name: "Wedding - Muhammad Ameen", type: "expense" },
+      { code: "03-02-01-037", name: "Wedding - Muhammad Yasin", type: "expense" },
+      { code: "03-02-01-038", name: "Wedding - Muhammad Zubair", type: "expense" },
+      { code: "03-02-01-039", name: "Wedding - Nargus Manzoor", type: "expense" },
+      { code: "03-02-01-040", name: "Wedding - Naveed Dheeng", type: "expense" },
+      { code: "03-02-01-041", name: "Wedding - Nosheen Sanam", type: "expense" },
+      { code: "03-02-01-042", name: "Wedding - Nusrat Bashir", type: "expense" },
+      { code: "03-02-01-043", name: "Wedding - Abdul Qadeer", type: "expense" },
+      { code: "03-02-01-044", name: "Wedding - Qurban Ali", type: "expense" },
+      { code: "03-02-01-045", name: "Wedding - Rafaqat Bably", type: "expense" },
+      { code: "03-02-01-046", name: "Wedding - Haji Rafaqat Ali", type: "expense" },
+      { code: "03-02-01-047", name: "Wedding - Rashida Manzoor", type: "expense" },
+      { code: "03-02-01-048", name: "Wedding - Rizwan Manzoor", type: "expense" },
+      { code: "03-02-01-049", name: "Wedding - Rubeena Ghafoor", type: "expense" },
+      { code: "03-02-01-050", name: "Wedding - Saba Shaishta", type: "expense" },
+      { code: "03-02-01-051", name: "Wedding - Sadia Shaheen", type: "expense" },
+      { code: "03-02-01-052", name: "Wedding - Sadir Sidra", type: "expense" },
+      { code: "03-02-01-053", name: "Wedding - Sahibzadgan", type: "expense" },
+      { code: "03-02-01-054", name: "Wedding - Sajid Ghafoor", type: "expense" },
+      { code: "03-02-01-055", name: "Wedding - Samra Ghafoor", type: "expense" },
+      { code: "03-02-01-056", name: "Wedding - Sana Noor", type: "expense" },
+      { code: "03-02-01-057", name: "Wedding - Shabeer Bhatti", type: "expense" },
+      { code: "03-02-01-058", name: "Wedding - Shafiq Papu", type: "expense" },
+      { code: "03-02-01-059", name: "Wedding - Shahid Sarwar", type: "expense" },
+      { code: "03-02-01-060", name: "Wedding - Shahida Sharif", type: "expense" },
+      { code: "03-02-01-061", name: "Wedding - Shamem Baqir", type: "expense" },
+      { code: "03-02-01-062", name: "Wedding - Shela", type: "expense" },
+      { code: "03-02-01-063", name: "Wedding - Soni", type: "expense" },
+      { code: "03-02-01-064", name: "Wedding - Sughran Manzoor", type: "expense" },
+      { code: "03-02-01-065", name: "Wedding - Tahir Abbas", type: "expense" },
+      { code: "03-02-01-066", name: "Wedding - Tanveer", type: "expense" },
+      { code: "03-02-01-067", name: "Wedding - Tariq Aslam", type: "expense" },
+      { code: "03-02-01-068", name: "Wedding - Waseem Zafar", type: "expense" },
+      { code: "03-02-01-069", name: "Wedding - Yasmin", type: "expense" },
+      { code: "03-02-01-070", name: "Wedding - Zafar", type: "expense" },
+      { code: "03-02-01-071", name: "Wedding - Zaheer Iqbal Bhatti", type: "expense" },
+      { code: "03-02-01-072", name: "Wedding - Zubair", type: "expense" },
+      { code: "03-02-01-073", name: "Wedding Fakhar Abbas Suno", type: "expense" },
+      { code: "04-01", name: "Bait Ul Mussa", type: "expense" },
+      { code: "04-02", name: "Sanwal House", type: "expense" },
+      { code: "04-01-02", name: "Material", type: "expense" },
+      { code: "04-01-02-001", name: "Birks Awal", type: "expense" },
+      { code: "04-01-02-002", name: "Birks doom", type: "expense" },
+      { code: "04-01-02-003", name: "Birks Khanagr", type: "expense" },
+      { code: "04-01-02-004", name: "Birks Machine Make", type: "expense" },
+      { code: "04-00-02", name: "Material", type: "expense" },
+      { code: "04-02-02-001", name: "Birks Awal", type: "expense" },
+      { code: "04-02-02-002", name: "Birks doom", type: "expense" },
+      { code: "04-02-02-003", name: "Birks Khanagr", type: "expense" },
+      { code: "04-02-02-004", name: "Birks Machine Make", type: "expense" },
+      { code: "04-01-01-", name: "Labour", type: "expense" },
+      { code: "04-02-01-", name: "Labour", type: "expense" },
+      { code: "04-01-02-011", name: "Cement", type: "expense" },
+      { code: "04-01-02-012", name: "Sand", type: "expense" },
+      { code: "04-01-02-013", name: "Crush", type: "expense" },
+      { code: "04-02-02-011", name: "Cement", type: "expense" },
+      { code: "04-02-02-012", name: "Sand", type: "expense" },
+      { code: "04-02-02-013", name: "Crush", type: "expense" },
+      { code: "04-01-03", name: "Water And sanitation", type: "expense" },
+      { code: "04-01-04", name: "Electric", type: "expense" },
+      { code: "04-01-05", name: "Marbal", type: "expense" },
+      { code: "04-01-06", name: "Tiles", type: "expense" },
+      { code: "04-01-07", name: "Soul", type: "expense" },
+      { code: "04-01-08", name: "Contractor", type: "expense" },
+      { code: "04-01-09", name: "Entartainment", type: "expense" },
+      { code: "04-01-10", name: "Transpotaion", type: "expense" },
+      { code: "04-01-11", name: "Reward", type: "expense" },
+      { code: "04-02-03", name: "Water And sanitation", type: "expense" },
+      { code: "04-02-04", name: "Electric", type: "expense" },
+      { code: "04-02-05", name: "Marbal", type: "expense" },
+      { code: "04-02-06", name: "Tiles", type: "expense" },
+      { code: "04-02-07", name: "Soul", type: "expense" },
+      { code: "04-02-08", name: "Contractor", type: "expense" },
+      { code: "04-02-09", name: "Entartainment", type: "expense" },
+      { code: "04-02-10", name: "Transpotaion", type: "expense" },
+      { code: "04-02-11", name: "Reward", type: "expense" }
     ];
 
     const DEFAULT_OPERATORS = [
@@ -1078,9 +1099,33 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
+    function isObsoleteVendorCode(code) {
+      const c = String(code || "").trim();
+      if (/^20-02-01-\d{3}$/.test(c)) {
+        const n = parseInt(c.split("-").pop(), 10);
+        if (n >= 1 && n <= 141) return true;
+      }
+      if (/^20-02-02-\d{3}$/.test(c)) {
+        const n = parseInt(c.split("-").pop(), 10);
+        if (n >= 1 && n <= 75) return true;
+      }
+      return false;
+    }
+
     function mergeDefaultCoa(existingCoa) {
-      const list = Array.isArray(existingCoa) ? existingCoa.slice() : [];
-      const seen = new Set(list.map(x => String(x.code || "").trim()));
+      const defMap = new Map(DEFAULT_COA.map(d => [d.code, Object.assign({}, d)]));
+      const list = [];
+      const seen = new Set();
+      (Array.isArray(existingCoa) ? existingCoa : []).forEach(x => {
+        const code = String(x.code || "").trim();
+        if (!code || isObsoleteVendorCode(code)) return;
+        if (defMap.has(code)) {
+          list.push(defMap.get(code));
+        } else {
+          list.push(Object.assign({}, x));
+        }
+        seen.add(code);
+      });
       DEFAULT_COA.forEach(def => {
         if (!seen.has(def.code)) {
           list.push(Object.assign({}, def));
@@ -1092,7 +1137,7 @@
     }
 
     let state = loadLocalState();
-    if (!state.coaVersion || Number(state.coaVersion) < 14) {
+    if (!state.coaVersion || Number(state.coaVersion) < 15) {
       state.coa = mergeDefaultCoa(state.coa);
       state.coaVersion = 14;
       saveLocalState();
@@ -1349,7 +1394,7 @@
         if (!remote) {
           await fbRequest("/meta", "PUT", {
             coa: state.coa,
-            coaVersion: 14,
+            coaVersion: 15,
             operators: state.operators,
             initializedAt: Date.now()
           });
@@ -1358,14 +1403,14 @@
         }
 
         if (remote.meta && !isSavingCoa) {
-          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && Number(remote.meta.coaVersion || 0) >= 14) {
+          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && Number(remote.meta.coaVersion || 0) >= 15) {
             state.coa = remote.meta.coa;
             state.coaVersion = Number(remote.meta.coaVersion);
           } else {
             state.coa = mergeDefaultCoa(remote.meta.coa);
             state.coaVersion = 14;
             fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
-            fbRequest("/meta/coaVersion", "PUT", 14).catch(() => {});
+            fbRequest("/meta/coaVersion", "PUT", 15).catch(() => {});
           }
           if (Array.isArray(remote.meta.operators) && remote.meta.operators.length) state.operators = remote.meta.operators;
         }
@@ -1487,7 +1532,11 @@
 
       const vendors = (state.coa || []).filter(c => {
         const codeStr = String(c.code || "").trim();
-        const isVendorAccount = codeStr.startsWith("20-") || codeStr === "02-12-01-001";
+        const isVendorAccount =
+          codeStr.startsWith("20-") ||
+          codeStr === "02-12-01-001" ||
+          codeStr.startsWith("03-01-00-") ||
+          codeStr.startsWith("03-02-01-");
         if (!isVendorAccount) return false;
         if (!q) return true;
         return codeStr.toLowerCase().includes(q) || String(c.name || "").toLowerCase().includes(q);
@@ -2149,7 +2198,7 @@
       isSavingCoa = true;
       try {
         await fbRequest("/meta/coa", "PUT", state.coa);
-        await fbRequest("/meta/coaVersion", "PUT", 14);
+        await fbRequest("/meta/coaVersion", "PUT", 15);
         setSyncStatus("☁️ Firebase Auto-Synced", true, "");
       } catch (err) {
         setSyncStatus("⚠️ سنک خرابی", false, err.message);
@@ -2220,7 +2269,7 @@
       state.coa.splice(idx, 1);
       saveLocalState();
       renderAll();
-      isSavingCoa = true; try { await fbRequest("/meta/coa", "PUT", state.coa); await fbRequest("/meta/coaVersion", "PUT", 14); } catch(err) { setSyncStatus("⚠️ سنک خرابی", false, err.message); } finally { isSavingCoa = false; }
+      isSavingCoa = true; try { await fbRequest("/meta/coa", "PUT", state.coa); await fbRequest("/meta/coaVersion", "PUT", 15); } catch(err) { setSyncStatus("⚠️ سنک خرابی", false, err.message); } finally { isSavingCoa = false; }
     }
 
     function renderCoaTable() {
