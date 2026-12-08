@@ -784,7 +784,7 @@
         <div class="coa-search-stack no-print">
           <div class="form-group">
             <label>🔢 سرچ بذریعہ کوڈ نمبر (By Code No.)</label>
-            <input type="text" id="coaSearchCode" placeholder="مثلاً 01, 02-01, 04-01, 05-01, 20-01..." oninput="renderCoaTable()" />
+            <input type="text" id="coaSearchCode" placeholder="مثلاً 01, 02-01, 04-50, 05-01, 20-01..." oninput="renderCoaTable()" />
           </div>
           <div class="form-group">
             <label>🔤 سرچ بذریعہ نام / کسی بھی حصہ سے (By Any Part of Name)</label>
@@ -1078,8 +1078,37 @@
       { code: "02-05", name: "Transpotation", type: "expense" },
       { code: "02-06", name: "Vehecials Expence", type: "expense" },
       { code: "04-50", name: "Construction Vendors", type: "expense" },
+      { code: "04-50-00-000", name: "Construction Vendors", type: "expense" },
       { code: "04-50-01", name: "Bait ul Mussa", type: "expense" },
+      { code: "04-50-01-000", name: "Bait ul Mussa", type: "expense" },
+      { code: "04-50-01-001", name: "Butt Bricks Pattoki", type: "expense" },
+      { code: "04-50-01-002", name: "Liaquat Ali Contractor", type: "expense" },
+      { code: "04-50-01-003", name: "Daily wage Laboure", type: "expense" },
+      { code: "04-50-01-004", name: "Lateef Building Material store", type: "expense" },
+      { code: "04-50-01-006", name: "Local Markete", type: "expense" },
+      { code: "04-50-01-007", name: "Razaqiya Bricks Sher Nagar", type: "expense" },
+      { code: "04-50-01-008", name: "Rikshaw Driver", type: "expense" },
+      { code: "04-50-01-009", name: "Vendor Unfinded", type: "expense" },
       { code: "04-50-02", name: "Sanwal House", type: "expense" },
+      { code: "04-50-02-000", name: "Sanwal House", type: "expense" },
+      { code: "04-50-02-001", name: "Arif Building Material Store Habibabaad", type: "expense" },
+      { code: "04-50-02-002", name: "Daily wage Laboure", type: "expense" },
+      { code: "04-50-02-003", name: "Farman Sons Lahore", type: "expense" },
+      { code: "04-50-02-004", name: "Hafiz Plumber Habibabad", type: "expense" },
+      { code: "04-50-02-005", name: "Iqbal Contractor", type: "expense" },
+      { code: "04-50-02-006", name: "Irfan Manzoor", type: "expense" },
+      { code: "04-50-02-007", name: "Local Markete", type: "expense" },
+      { code: "04-50-02-008", name: "M.J Tiles (Set 1)", type: "expense" },
+      { code: "04-50-02-009", name: "M.J Tiles (Set 2)", type: "expense" },
+      { code: "04-50-02-010", name: "Misc Vendors", type: "expense" },
+      { code: "04-50-02-011", name: "Mustafai Building material", type: "expense" },
+      { code: "04-50-02-012", name: "Pakistan Electric Store Pattoki", type: "expense" },
+      { code: "04-50-02-013", name: "Qadri Brick Company Habibabad", type: "expense" },
+      { code: "04-50-02-014", name: "Rana Maqsood Hotel", type: "expense" },
+      { code: "04-50-02-015", name: "Shahid karyana Store Habibabad", type: "expense" },
+      { code: "04-50-02-016", name: "Usman Marble Habibabad", type: "expense" },
+      { code: "04-50-02-017", name: "Anwar Electretion", type: "expense" },
+      { code: "04-50-02-018", name: "Majid Welder Haibabad", type: "expense" },
       { code: "02-08", name: "Neudrajaat", type: "expense" },
       { code: "02-09", name: "Wedding Expence", type: "expense" },
       { code: "02-10", name: "Instalment", type: "expense" },
@@ -1088,15 +1117,6 @@
       { code: "02-12-01", name: "Business", type: "expense" },
       { code: "02-12-01-001", name: "Peer Asif Raza", type: "expense" },
       { code: "20-12-01-095", name: "Peer Asif Raza", type: "neundra" },
-          
-      { code: "02-01-01", name: "Electric", type: "expense" },
-      { code: "02-01-02", name: "SNGPL Bills", type: "expense" },
-      { code: "02-01-03", name: "Internet", type: "expense" },
-      { code: "02-01-04", name: "Mobile", type: "expense" },
-      { code: "02-01-05", name: "Water And Sanitaion", type: "expense" },
-      { code: "02-02-01", name: "Grocery", type: "expense" },
-      { code: "02-02-02", name: "Milak", type: "expense" },
-      { code: "02-02-03", name: "Clothing", type: "expense" },
       { code: "02-02-04", name: "Entertainment", type: "expense" },
       { code: "02-03-01", name: "Education", type: "expense" },
       { code: "02-04-01", name: "Medecine", type: "expense" },
@@ -1105,7 +1125,6 @@
       { code: "02-06-02", name: "Petrol/Fule", type: "expense" },
       { code: "02-06-03", name: "Challans", type: "expense" },
       { code: "02-06-04", name: "Tokans", type: "expense" },
-      
       { code: "02-08-01", name: "Neudrajaat", type: "expense" },
       { code: "02-09-01", name: "Sadia Abbas", type: "expense" },
       { code: "02-09-02", name: "NAzia Abbas", type: "expense" },
@@ -1384,8 +1403,11 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
+    const COA_SCHEMA_VERSION = 17;
+
     function isObsoleteVendorCode(code) {
       const c = String(code || "").trim();
+      if (/^02-07(?:-\d{2,3})?$/.test(c)) return true;
       if (/^20-02-01-\d{3}$/.test(c)) {
         const n = parseInt(c.split("-").pop(), 10);
         if (n >= 1 && n <= 141) return true;
@@ -1422,9 +1444,9 @@
     }
 
     let state = loadLocalState();
-    if (!state.coaVersion || Number(state.coaVersion) < 16) {
+    if (!state.coaVersion || Number(state.coaVersion) < COA_SCHEMA_VERSION) {
       state.coa = mergeDefaultCoa(state.coa);
-      state.coaVersion = 16;
+      state.coaVersion = COA_SCHEMA_VERSION;
       saveLocalState();
     }
     let config = loadConfig();
@@ -1447,7 +1469,9 @@
       ],
       expense: [
         { code: "BLE", label: "BLE — Business Loan Expense" },
-        { code: "EXC", label: "EXC — Expense for Construction" },
+        { code: "CON", label: "CON — Construction Vendors (04-50)" },
+        { code: "BUM", label: "BUM — Bait ul Mussa (04-50-01)" },
+        { code: "SHA", label: "SHA — Sanwal House (04-50-02)" },
         { code: "EXU", label: "EXU — Utility Bills Expense" },
         { code: "EXG", label: "EXG — Household & Grocery Expense" },
         { code: "EXV", label: "EXV — Vehicle & Fuel Expense" },
@@ -1461,7 +1485,9 @@
       ],
       journal: [
         { code: "JRN", label: "JRN — General Journal / ETC" },
-        { code: "PRJ", label: "PRJ — Construction Project Transfer" }
+        { code: "CON", label: "CON — Construction Vendors (04-50)" },
+        { code: "BUM", label: "BUM — Bait ul Mussa (04-50-01)" },
+        { code: "SHA", label: "SHA — Sanwal House (04-50-02)" }
       ]
     };
 
@@ -1493,10 +1519,17 @@
       const seenCodes = new Set(baseHints.map(h => h.code));
       const mergedOptions = baseHints.slice();
 
-      const mainCode = vType === "income" ? "01" : vType === "expense" ? "02" : vType === "neundra" ? "03" : "04";
+      const allowedPrefixes = vType === "income"
+        ? ["01-"]
+        : vType === "expense"
+          ? ["02-", "04-50"]
+          : vType === "neundra"
+            ? ["03-"]
+            : ["04-"];
+
       (state.coa || []).forEach(c => {
         const code = String(c.code || "").trim();
-        if (!code.startsWith(mainCode + "-") || code.split("-").length > 3) return;
+        if (!allowedPrefixes.some(p => code.startsWith(p)) || code.split("-").length > 3) return;
         const shortCode = deriveShortHintCode(c.name, vType === "expense" ? "EXO" : vType === "income" ? "ICO" : "JRN");
         if (!seenCodes.has(shortCode)) {
           seenCodes.add(shortCode);
@@ -1620,7 +1653,7 @@
       } catch (e) {}
       return {
         coa: JSON.parse(JSON.stringify(DEFAULT_COA)),
-        coaVersion: 16,
+        coaVersion: COA_SCHEMA_VERSION,
         customComboItems: [],
         approvedMap: {},
         pendingMap: {},
@@ -1693,7 +1726,7 @@
         if (!remote) {
           await fbRequest("/meta", "PUT", {
             coa: state.coa,
-            coaVersion: 16,
+            coaVersion: COA_SCHEMA_VERSION,
             customComboItems: state.customComboItems || [],
             operators: state.operators,
             initializedAt: Date.now()
@@ -1703,14 +1736,14 @@
         }
 
         if (remote.meta && !isSavingCoa) {
-          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && Number(remote.meta.coaVersion || 0) >= 16) {
+          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && Number(remote.meta.coaVersion || 0) >= COA_SCHEMA_VERSION) {
             state.coa = remote.meta.coa;
             state.coaVersion = Number(remote.meta.coaVersion);
           } else {
             state.coa = mergeDefaultCoa(remote.meta.coa);
-            state.coaVersion = 16;
+            state.coaVersion = COA_SCHEMA_VERSION;
             fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
-            fbRequest("/meta/coaVersion", "PUT", 16).catch(() => {});
+            fbRequest("/meta/coaVersion", "PUT", COA_SCHEMA_VERSION).catch(() => {});
           }
           if (Array.isArray(remote.meta.customComboItems)) {
             state.customComboItems = remote.meta.customComboItems;
@@ -1859,16 +1892,28 @@
       renderCoaTable();
     }
 
+    function getSelectedHintCodePrefix() {
+      const subSel = document.getElementById("vSubHint");
+      if (!subSel) return "";
+      const codeVal = (subSel.value || "").toUpperCase();
+      if (codeVal === "CON") return "04-50";
+      if (codeVal === "BUM") return "04-50-01";
+      if (codeVal === "SHA") return "04-50-02";
+      const opt = subSel.options[subSel.selectedIndex];
+      const m = (opt?.textContent || "").match(/\((\d{2}-\d{2}(?:-\d{2})?)\)/);
+      return m ? m[1] : "";
+    }
+
     function populateVendorSelect() {
       const sel = document.getElementById("vVendor");
       if (!sel) return;
       const prevVal = sel.value;
       const q = (document.getElementById("vVendorSearch")?.value || "").trim().toLowerCase();
+      const hintPrefix = getSelectedHintCodePrefix();
 
-      // Show Vendors, Neundra parties, Projects, and leaf COA heads without restriction
-      const parties = (state.coa || []).filter(c => {
+      let parties = (state.coa || []).filter(c => {
         const codeStr = String(c.code || "").trim();
-        if (!codeStr || codeStr.startsWith("05-")) return false;
+        if (!codeStr || codeStr.startsWith("05-") || codeStr.endsWith("-000")) return false;
         const isPartyOrLeaf =
           codeStr.startsWith("20-") ||
           codeStr.startsWith("03-01-00-") ||
@@ -1879,6 +1924,11 @@
         if (!q) return true;
         return codeStr.toLowerCase().includes(q) || String(c.name || "").toLowerCase().includes(q);
       });
+
+      if (!q && hintPrefix && hintPrefix.startsWith("04-50")) {
+        const filteredByHint = parties.filter(c => String(c.code || "").startsWith(hintPrefix));
+        if (filteredByHint.length > 0) parties = filteredByHint;
+      }
 
       sel.innerHTML = `<option value="">-- Select Party / Vendor / Project Head (Optional or Search) --</option>` +
         parties.map(v => {
@@ -1925,7 +1975,6 @@
       }
     }
 
-    // Automatic Double-Entry Rule Resolver reading COA codes
     function resolveDoubleEntryAccounts(voucherType, subHint, lineCode, lineName, headerParty, cashBankStr) {
       const hint = String(subHint || "").trim().toUpperCase();
       const cbParts = String(cashBankStr || "").split(" — ");
@@ -1939,7 +1988,6 @@
       const targetCode = lineCode || partyCode || "02-01-01";
       const targetName = lineName || partyName || "General Account";
 
-      // Determine inflow (Debit Cash/Bank, Credit Account) vs outflow (Debit Account, Credit Cash/Bank)
       let isInflow = false;
       if (voucherType === "income") {
         isInflow = true;
@@ -1948,7 +1996,6 @@
       } else if (voucherType === "expense") {
         isInflow = false;
       } else {
-        // Journal / ETC: inspect COA main head
         if (targetCode.startsWith("01-") || targetCode.startsWith("03-01")) {
           isInflow = true;
         } else {
@@ -1957,7 +2004,6 @@
       }
 
       if (cashBankStr === "NONE" && partyCode && lineCode && partyCode !== lineCode) {
-        // Direct account-to-account journal entry
         return isInflow
           ? { drCode: partyCode, drName: partyName, crCode: lineCode, crName: lineName }
           : { drCode: lineCode, drName: lineName, crCode: partyCode, crName: partyName };
@@ -2114,12 +2160,15 @@
 
     function onSubHintChange() {
       updateAutoVoucherNumber();
+      populateVendorSelect();
+      populateCombinedCodeSelect();
       updateComboSectionState();
     }
 
     function onVoucherTypeChange() {
       populateVoucherSubHints();
       toggleNeundraEventField();
+      populateVendorSelect();
       populateCombinedCodeSelect();
       onCombinedCodeChange();
       updateComboSectionState();
@@ -2130,15 +2179,19 @@
       if (!sel) return;
       const prevVal = sel.value;
       const isNdi = isNeundraNdiVoucher();
+      const hintPrefix = getSelectedHintCodePrefix();
 
       let list = [];
       if (isNdi) {
         list = getAllComboItems();
       } else {
-        // Show all non-cash COA accounts + Combo items so user can pick any account head easily
-        const coaItems = (state.coa || [])
-          .filter(c => c.code && !c.code.startsWith("05-") && c.code.split("-").length >= 2)
+        let coaItems = (state.coa || [])
+          .filter(c => c.code && !c.code.startsWith("05-") && !c.code.endsWith("-000") && c.code.split("-").length >= 2)
           .map(c => ({ code: c.code, name: `${c.code} — ${c.name}`, pattern: "desc_uom_qty" }));
+        if (hintPrefix && hintPrefix.startsWith("04-50")) {
+          const filtered = coaItems.filter(c => c.code.startsWith(hintPrefix));
+          if (filtered.length > 0) coaItems = filtered;
+        }
         list = [...coaItems, ...getAllComboItems()];
       }
 
@@ -2377,13 +2430,18 @@
       };
 
       const isNdi = isNeundraNdiVoucher();
+      const hintPrefix = getSelectedHintCodePrefix();
       let list = [];
       if (isNdi) {
         list = getAllComboItems();
       } else {
-        const coaItems = (state.coa || [])
-          .filter(c => c.code && !c.code.startsWith("05-") && c.code.split("-").length >= 2)
+        let coaItems = (state.coa || [])
+          .filter(c => c.code && !c.code.startsWith("05-") && !c.code.endsWith("-000") && c.code.split("-").length >= 2)
           .map(c => ({ code: c.code, name: `${c.code} — ${c.name}`, pattern: "desc_uom_qty" }));
+        if (hintPrefix && hintPrefix.startsWith("04-50")) {
+          const filtered = coaItems.filter(c => c.code.startsWith(hintPrefix));
+          if (filtered.length > 0) coaItems = filtered;
+        }
         list = [...coaItems, ...getAllComboItems()];
       }
 
@@ -2624,7 +2682,6 @@
       }
     }
 
-    // Build flat Double-Entry Journal Postings from all approved vouchers (supports legacy & new vouchers seamlessly)
     function buildDoubleEntryJournal(approvedList) {
       const postings = [];
       const sorted = (approvedList || []).slice().sort((a, b) => {
@@ -2929,7 +2986,7 @@
       }
 
       state.coa.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
-      state.coaVersion = 16;
+      state.coaVersion = COA_SCHEMA_VERSION;
 
       document.getElementById("newCoaName").value = "";
       if (document.getElementById("newCoaSubHeadCustom")) document.getElementById("newCoaSubHeadCustom").value = "";
@@ -2941,7 +2998,7 @@
       isSavingCoa = true;
       try {
         await fbRequest("/meta/coa", "PUT", state.coa);
-        await fbRequest("/meta/coaVersion", "PUT", 16);
+        await fbRequest("/meta/coaVersion", "PUT", COA_SCHEMA_VERSION);
         setSyncStatus("☁️ Firebase Auto-Synced", true, "");
       } catch (err) {
         setSyncStatus("⚠️ سنک خرابی", false, err.message);
@@ -3015,7 +3072,7 @@
       isSavingCoa = true;
       try {
         await fbRequest("/meta/coa", "PUT", state.coa);
-        await fbRequest("/meta/coaVersion", "PUT", 16);
+        await fbRequest("/meta/coaVersion", "PUT", COA_SCHEMA_VERSION);
       } catch (err) {
         setSyncStatus("⚠️ سنک خرابی", false, err.message);
       } finally {
@@ -3379,7 +3436,6 @@
       const approvedList = getSortedApproved();
       const journal = buildDoubleEntryJournal(approvedList);
 
-      // Aggregate by Account Code
       const acctTotals = {};
       journal.forEach(p => {
         const key = `${p.accountCode}|||${p.accountName}`;
@@ -3397,7 +3453,6 @@
       const acctRows = Object.values(acctTotals).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
 
       if (activeReportTab === "account_ledger") {
-        // Save current filter selections before re-rendering
         const prevAcct = document.getElementById("ledgerFilterAcct")?.value || "";
         const prevFrom = document.getElementById("ledgerFilterFrom")?.value || "";
         const prevTo = document.getElementById("ledgerFilterTo")?.value || "";
@@ -3607,8 +3662,6 @@
       }
 
       if (activeReportTab === "balance_sheet") {
-        // Assets: Cash & Bank (05), Construction WIP (04), Receivable Party Balances (net Dr > 0 on 20/03-01-00)
-        // Liabilities & Capital: Net Payable Party Balances (net Cr > 0) + Net Retained Surplus
         let cashBankAssets = 0;
         let constructionAssets = 0;
         let receivables = 0;
@@ -3673,16 +3726,16 @@
 
         projAccts.forEach(a => {
           const val = a.debit - a.credit;
-          if (a.code.startsWith("04-01") || a.code === "04-50-01") baitTotal += val;
-          else if (a.code.startsWith("04-02") || a.code === "04-50-02") sanwalTotal += val;
+          if (a.code.startsWith("04-01") || a.code.startsWith("04-50-01") || a.code === "02-07-01") baitTotal += val;
+          else if (a.code.startsWith("04-02") || a.code.startsWith("04-50-02") || a.code === "02-07-02") sanwalTotal += val;
           else otherProjTotal += val;
         });
 
         wrap.innerHTML = `
           <h3>5. Construction Project Cost Sheet (تعمیرِ پروجیکٹ اخراجات)</h3>
           <div class="summary-strip" style="grid-template-columns: repeat(3, 1fr);">
-            <div class="sum-box sum-bal"><span>🏗️ 04-01 Bait ul Mussa</span><strong>${formatPKR(baitTotal)}</strong></div>
-            <div class="sum-box sum-bank"><span>🏠 04-02 Sanwal House</span><strong>${formatPKR(sanwalTotal)}</strong></div>
+            <div class="sum-box sum-bal"><span>🏗️ 04-50-01 Bait ul Mussa</span><strong>${formatPKR(baitTotal)}</strong></div>
+            <div class="sum-box sum-bank"><span>🏠 04-50-02 Sanwal House</span><strong>${formatPKR(sanwalTotal)}</strong></div>
             <div class="sum-box sum-inc"><span>📊 Total Construction Cost</span><strong>${formatPKR(baitTotal + sanwalTotal + otherProjTotal)}</strong></div>
           </div>
           <table>
@@ -3697,14 +3750,13 @@
                   <td style="text-align:right;">${a.credit.toLocaleString("en-US")}</td>
                   <td style="text-align:right;"><strong>${(a.debit - a.credit).toLocaleString("en-US")}</strong></td>
                 </tr>
-              `).join("") || `<tr><td colspan="6">No construction project entries yet (use 04-01 / 04-02 codes).</td></tr>`}
+              `).join("") || `<tr><td colspan="6">No construction project entries yet (use 04-50-01 / 04-50-02 codes).</td></tr>`}
             </tbody>
           </table>
         `;
         return;
       }
 
-      // Tab 6: Vendor Neundrajaat Balance, Item Comparison & Graphs
       const vendorStats = {};
       const itemStats = {};
       approvedList.forEach(v => {
@@ -3962,7 +4014,6 @@
       const approvedList = getSortedApproved();
       document.getElementById("pendingCountBadge").textContent = pendingList.length;
 
-      // Compute Cash in Hand, Bank Balance, Income & Expense from Double-Entry Journal
       const journal = buildDoubleEntryJournal(approvedList);
       let cashBal = 0;
       let bankBal = 0;
@@ -4074,7 +4125,6 @@
         .map(o => `<div>• <strong>${o.name}</strong> (PIN: ${o.pin})</div>`).join("");
     }
 
-    // Smart Enter key navigation skipping muted/disabled fields
     document.getElementById("panel-voucher")?.addEventListener("keydown", function(e) {
       if (e.key !== "Enter") return;
       const target = e.target;
