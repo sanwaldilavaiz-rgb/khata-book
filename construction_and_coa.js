@@ -1,9 +1,9 @@
 // =========================================================================
 // construction_and_coa.js
-// 1) Merges COA into state.coa & calls renderCoaTable() cleanly
-// 2) Keeps Any Newly Created / Edited COA Code Immediately Available in All Voucher Dropdowns
-// 3) Construction (04) Voucher Header, Material Feeding (UOM, Qty, Rate, Amount),
-//    Full / Partial / Unpaid Payment & Separate Vendor Balance Settlement
+// 1) Clean COA Merge into state.coa + renderCoaTable() Sync
+// 2) Instant Sync of All Live/New/Edited COA Accounts into Main Voucher Dropdowns
+//    (Party / Account & Line Account / Combo) when EXC / Construction (04) is used
+// 3) Construction (04) Full / Partial / Unpaid & Separate Vendor Balance Helpers
 // =========================================================================
 
 (function () {
@@ -120,21 +120,19 @@
     { code: "03-02-03-026", name: "Vegetables (Sabzi Tarkari)", type: "expense" }
   ];
 
-  const CUSTOM_UI_SELECT_IDS = new Set([
-    "cHdrVendor",
-    "cRowMaterial",
-    "cHdrCashBank",
-    "cHdrProject",
-    "cRowPayStatus"
-  ]);
-
   let isUpdatingCoa = false;
+
+  // Remove old floating top panel if present so main Voucher Entry Form stays clean
+  function removeFloatingTopPanel() {
+    const oldPanel = document.getElementById("cVoucherPanel");
+    if (oldPanel && oldPanel.parentNode) {
+      oldPanel.parentNode.removeChild(oldPanel);
+    }
+  }
 
   function ensureCoaArrayOnState() {
     if (typeof state !== "object" || state === null) return null;
-    if (!Array.isArray(state.coa)) {
-      state.coa = [];
-    }
+    if (!Array.isArray(state.coa)) state.coa = [];
     return state.coa;
   }
 
@@ -168,67 +166,36 @@
     return added;
   }
 
-  function callRenderCoaTableSafely() {
-    if (typeof renderCoaTable === "function") {
-      try { renderCoaTable(); } catch (e) {}
-    } else if (typeof window.renderCoaTable === "function") {
-      try { window.renderCoaTable(); } catch (e) {}
-    }
-  }
-
-  // Syncs ALL live COA accounts (including newly created or edited ones) into ALL voucher dropdowns
-  window.syncAllVoucherDropdownsWithLiveCOA = function () {
+  function getLiveCOA() {
     const coaArr = (typeof state === "object" && state !== null && Array.isArray(state.coa))
       ? state.coa
       : CUSTOM_COA_ACCOUNTS;
-
-    if (!Array.isArray(coaArr) || !coaArr.length) return;
-
-    const cleanAccounts = coaArr
+    return coaArr
       .filter(a => a && a.code)
       .map(a => ({
         code: String(a.code).trim(),
         name: String(a.name || "").trim(),
         type: String(a.type || "expense").trim()
       }));
+  }
 
-    const vendorSel = document.getElementById("cHdrVendor");
-    const matSel = document.getElementById("cRowMaterial");
-    const cbSel = document.getElementById("cHdrCashBank");
-
-    const vendors = cleanAccounts.filter(a => {
-      const c = a.code;
-      return c.startsWith("04-50-01") || c.startsWith("04-50-02") || c.startsWith("20-");
+  function isConstructionHintSelected() {
+    return Array.from(document.querySelectorAll("select")).some(sel => {
+      const txt = (sel.options[sel.selectedIndex]?.textContent || "").toUpperCase();
+      const val = (sel.value || "").toUpperCase();
+      return val.includes("EXC") || txt.includes("EXC") || txt.includes("CONSTRUCTION");
     });
-    const materials = cleanAccounts.filter(a => a.code.startsWith("04-"));
-    const cashBanks = cleanAccounts.filter(a => a.code.startsWith("05-01-"));
+  }
 
-    if (vendorSel) {
-      const prev = vendorSel.value;
-      vendorSel.innerHTML =
-        `<option value="">-- Vendor / Head (04-50) Select Karein --</option>` +
-        vendors.map(v => `<option value="${v.code}">${v.code} — ${v.name}</option>`).join("");
-      if (prev) vendorSel.value = prev;
-    }
+  // Sync ALL live/new/edited COA accounts into ALL existing Voucher <select> dropdowns
+  window.syncAllVoucherDropdownsWithLiveCOA = function () {
+    removeFloatingTopPanel();
+    const liveAccounts = getLiveCOA();
+    if (!liveAccounts.length) return;
 
-    if (matSel) {
-      const prev = matSel.value;
-      matSel.innerHTML =
-        `<option value="">-- Material / Head (04) Select Karein --</option>` +
-        materials.map(m => `<option value="${m.code}">${m.code} — ${m.name}</option>`).join("");
-      if (prev) matSel.value = prev;
-    }
-
-    if (cbSel) {
-      const prev = cbSel.value;
-      const list = cashBanks.length ? cashBanks : [{ code: "05-01-01-001", name: "Cash in Hand" }];
-      cbSel.innerHTML = list.map(cb => `<option value="${cb.code}">${cb.code} — ${cb.name}</option>`).join("");
-      if (prev) cbSel.value = prev;
-      else if (!cbSel.value) cbSel.value = "05-01-01-001";
-    }
+    const excMode = isConstructionHintSelected();
 
     document.querySelectorAll("select").forEach(sel => {
-      if (CUSTOM_UI_SELECT_IDS.has(sel.id)) return;
       const opts = Array.from(sel.options);
       const hasCoaOpt = opts.some(o => /^\d{2}(?:-\d{2,3})*/.test((o.value || "").trim()));
       if (!hasCoaOpt) return;
@@ -238,7 +205,7 @@
       const prefixes = new Set(nonEmpty.map(v => v.slice(0, 2)));
       const cashOnly = prefixes.size === 1 && prefixes.has("05");
 
-      cleanAccounts.forEach(acc => {
+      liveAccounts.forEach(acc => {
         if (cashOnly && !acc.code.startsWith("05-")) return;
         const label = `${acc.code} — ${acc.name}`;
         const ex = existingMap.get(acc.code);
@@ -248,6 +215,9 @@
           const opt = document.createElement("option");
           opt.value = acc.code;
           opt.textContent = label;
+          if (excMode && acc.code.startsWith("04-")) {
+            opt.setAttribute("data-exc-priority", "1");
+          }
           sel.appendChild(opt);
           existingMap.set(acc.code, opt);
         }
@@ -259,9 +229,10 @@
     if (isUpdatingCoa) return;
     isUpdatingCoa = true;
     try {
+      removeFloatingTopPanel();
       const added = mergeIntoStateCoa();
-      if (added) {
-        callRenderCoaTableSafely();
+      if (added && typeof renderCoaTable === "function") {
+        try { renderCoaTable(); } catch (e) {}
       }
       window.syncAllVoucherDropdownsWithLiveCOA();
     } finally {
@@ -269,7 +240,6 @@
     }
   };
 
-  // Hook renderCoaTable & edit/delete/save so any new or edited account is immediately reflected everywhere
   if (typeof window.renderCoaTable === "function") {
     const origRenderCoaTable = window.renderCoaTable;
     window.renderCoaTable = function (...args) {
@@ -280,7 +250,7 @@
     };
   }
 
-  ["editCoaAccount", "deleteCoaAccount", "saveState"].forEach(fnName => {
+  ["editCoaAccount", "deleteCoaAccount", "saveState", "onCombinedCodeChange"].forEach(fnName => {
     if (typeof window[fnName] === "function") {
       const origFn = window[fnName];
       window[fnName] = function (...args) {
@@ -294,280 +264,103 @@
     }
   });
 
-  // Construction (04) Voucher Panel & Logic
-  function getDraftLinesRef() {
-    if (Array.isArray(window.draftLines)) return window.draftLines;
-    if (typeof draftLines !== "undefined" && Array.isArray(draftLines)) return draftLines;
-    if (typeof state === "object" && state !== null && Array.isArray(state.draftLines)) return state.draftLines;
-    return null;
-  }
+  // Helper for Full / Partial / Unpaid & Separate Vendor Balance Payment lines
+  window.pushConstructionVoucherLines = function (linesArr, payload) {
+    if (!Array.isArray(linesArr)) return linesArr;
 
-  function renderDraftSafely() {
-    if (typeof renderDraftLines === "function") renderDraftLines();
-    else if (typeof window.renderDraftLines === "function") window.renderDraftLines();
-  }
+    const total = Number(payload.amount) || 0;
+    const paid = payload.payMode === "full"
+      ? total
+      : payload.payMode === "unpaid"
+        ? 0
+        : (Number(payload.paidAmount) || 0);
+    const remaining = Math.max(0, total - paid);
 
-  function ensureConstructionUI() {
-    if (document.getElementById("cVoucherPanel")) {
-      window.syncAllVoucherDropdownsWithLiveCOA();
-      return;
-    }
-
-    const anchor =
-      document.getElementById("voucherSection") ||
-      document.getElementById("voucherEntry") ||
-      document.querySelector('[data-section="voucher"]') ||
-      document.querySelector(".voucher-card") ||
-      document.body;
-
-    const panel = document.createElement("div");
-    panel.id = "cVoucherPanel";
-    panel.style.cssText = [
-      "margin:12px 0",
-      "padding:12px",
-      "border:1px solid #cbd5e1",
-      "border-radius:8px",
-      "background:#f8fafc",
-      "font-size:14px",
-      "direction:ltr"
-    ].join(";");
-
-    panel.innerHTML = `
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;">
-        <strong style="color:#0f172a;">Construction (04) Voucher — Material, Payment & Vendor Khata</strong>
-        <span id="cPayableSummary" style="font-weight:600;color:#b45309;">Line Status: Full Settled (PKR 0 Due)</span>
-      </div>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px;">
-        <div>
-          <label style="display:block;font-size:12px;color:#475569;">Voucher No</label>
-          <input id="cHdrVoucherNo" type="text" placeholder="EXC-0001" style="width:100%;padding:5px 7px;font-size:14px;border:1px solid #cbd5e1;border-radius:4px;">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:#475569;">Date (DD-MM-YYYY)</label>
-          <input id="cHdrDate" type="text" placeholder="DD-MM-YYYY" style="width:100%;padding:5px 7px;font-size:14px;border:1px solid #cbd5e1;border-radius:4px;">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:#475569;">Project (04)</label>
-          <select id="cHdrProject" style="width:100%;padding:5px 7px;font-size:14px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;">
-            <option value="04-01">04-01 — Bait ul Mussa</option>
-            <option value="04-02">04-02 — Sanwal House</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:#475569;">Vendor / Head (04-50)</label>
-          <select id="cHdrVendor" style="width:100%;padding:5px 7px;font-size:14px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;"></select>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:#475569;">Cash / Bank</label>
-          <select id="cHdrCashBank" style="width:100%;padding:5px 7px;font-size:14px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;"></select>
-        </div>
-      </div>
-
-      <div style="display:grid;grid-template-columns:2fr 80px 85px 95px 105px 125px 105px 1.2fr auto;gap:6px;align-items:end;overflow-x:auto;">
-        <div>
-          <label style="display:block;font-size:12px;color:#475569;">Material / Head</label>
-          <select id="cRowMaterial" style="width:100%;padding:5px 6px;font-size:14px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;"></select>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:#475569;">UOM</label>
-          <input id="cRowUom" type="text" placeholder="Bag/CFT" style="width:100%;padding:5px 6px;font-size:14px;border:1px solid #cbd5e1;border-radius:4px;">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:#475569;">Qty</label>
-          <input id="cRowQty" type="number" step="any" placeholder="0" oninput="window.calcConstructionRow()" style="width:100%;padding:5px 6px;font-size:14px;border:1px solid #cbd5e1;border-radius:4px;">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:#475569;">Rate</label>
-          <input id="cRowRate" type="number" step="any" placeholder="0" oninput="window.calcConstructionRow()" style="width:100%;padding:5px 6px;font-size:14px;border:1px solid #cbd5e1;border-radius:4px;">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:#475569;">Amount</label>
-          <input id="cRowAmount" type="number" step="any" placeholder="0" oninput="window.syncConstructionPayment()" style="width:100%;padding:5px 6px;font-size:14px;border:1px solid #cbd5e1;border-radius:4px;">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:#475569;">Payment</label>
-          <select id="cRowPayStatus" onchange="window.syncConstructionPayment()" style="width:100%;padding:5px 6px;font-size:14px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;">
-            <option value="full">Full Paid</option>
-            <option value="partial">Partial Paid</option>
-            <option value="unpaid">Unpaid (Udhaar)</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:#475569;">Paid Now</label>
-          <input id="cRowPaidNow" type="number" step="any" placeholder="0" oninput="window.syncConstructionPayment()" style="width:100%;padding:5px 6px;font-size:14px;border:1px solid #cbd5e1;border-radius:4px;">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;color:#475569;">Remarks</label>
-          <input id="cRowRemarks" type="text" placeholder="Detail / bill ref" style="width:100%;padding:5px 6px;font-size:14px;border:1px solid #cbd5e1;border-radius:4px;">
-        </div>
-        <div>
-          <button type="button" onclick="window.addConstructionMaterialEntry()" style="padding:6px 12px;font-size:14px;background:#0f766e;color:#fff;border:none;border-radius:4px;cursor:pointer;white-space:nowrap;">+ Add Line</button>
-        </div>
-      </div>
-
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;">
-        <span style="font-size:13px;color:#334155;">Baqi Vendor Balance Payment (Alag Voucher):</span>
-        <input id="cSettleAmt" type="number" step="any" placeholder="Baqi payment amount" style="width:165px;padding:4px 7px;font-size:14px;border:1px solid #cbd5e1;border-radius:4px;">
-        <button type="button" onclick="window.addSeparateVendorPaymentLine()" style="padding:5px 10px;font-size:13px;background:#1d4ed8;color:#fff;border:none;border-radius:4px;cursor:pointer;">+ Pay Balance Line</button>
-      </div>
-    `;
-
-    if (anchor === document.body) document.body.prepend(panel);
-    else anchor.prepend(panel);
-
-    const vDateEl = document.getElementById("vDate");
-    const cDateEl = document.getElementById("cHdrDate");
-    if (cDateEl && !cDateEl.value && vDateEl?.value) cDateEl.value = vDateEl.value;
-
-    window.syncAllVoucherDropdownsWithLiveCOA();
-    window.syncConstructionPayment();
-  }
-
-  window.calcConstructionRow = function () {
-    const qty = parseFloat(document.getElementById("cRowQty")?.value) || 0;
-    const rate = parseFloat(document.getElementById("cRowRate")?.value) || 0;
-    const amtEl = document.getElementById("cRowAmount");
-    if (amtEl && qty > 0 && rate > 0) {
-      amtEl.value = (qty * rate).toFixed(2).replace(/\.00$/, "");
-    }
-    window.syncConstructionPayment();
-  };
-
-  window.syncConstructionPayment = function () {
-    const status = document.getElementById("cRowPayStatus")?.value || "full";
-    const total = parseFloat(document.getElementById("cRowAmount")?.value) || 0;
-    const paidEl = document.getElementById("cRowPaidNow");
-    const sumEl = document.getElementById("cPayableSummary");
-
-    if (paidEl) {
-      if (status === "full") {
-        paidEl.value = total || "";
-        paidEl.readOnly = true;
-        paidEl.style.background = "#e2e8f0";
-      } else if (status === "unpaid") {
-        paidEl.value = "0";
-        paidEl.readOnly = true;
-        paidEl.style.background = "#e2e8f0";
-      } else {
-        paidEl.readOnly = false;
-        paidEl.style.background = "#ffffff";
-        if (parseFloat(paidEl.value) >= total) paidEl.value = "";
-      }
-    }
-
-    const paidNow = parseFloat(paidEl?.value) || 0;
-    const bal = Math.max(0, total - paidNow);
-    if (sumEl) {
-      sumEl.textContent = bal > 0
-        ? `Line Balance Payable: PKR ${bal.toLocaleString("en-US")}`
-        : "Line Status: Full Settled (PKR 0 Due)";
-    }
-  };
-
-  window.addConstructionMaterialEntry = function () {
-    const draft = getDraftLinesRef();
-    if (!draft) return alert("Draft lines list nahi mili; pehle Voucher Entry tab open karein.");
-
-    const vNo = (document.getElementById("cHdrVoucherNo")?.value || "").trim();
-    const vDate = (document.getElementById("cHdrDate")?.value || "").trim();
-    const project = document.getElementById("cHdrProject")?.value || "04-01";
-    const vendorSel = document.getElementById("cHdrVendor");
-    const vendorCode = vendorSel?.value || "";
-    const vendorName = (vendorSel?.options[vendorSel.selectedIndex]?.textContent || "Construction Vendor")
-      .replace(/^\d{2}(?:-\d{2,3})+\s*—\s*/, "").trim();
-    const cashBankCode = document.getElementById("cHdrCashBank")?.value || "05-01-01-001";
-
-    const matSel = document.getElementById("cRowMaterial");
-    const matCode = matSel?.value || "";
-    const matText = matSel?.options[matSel.selectedIndex]?.textContent || "";
-    const matName = matText.replace(/^\d{2}(?:-\d{2,3})+\s*—\s*/, "").trim();
-
-    const uom = (document.getElementById("cRowUom")?.value || "").trim();
-    const qty = parseFloat(document.getElementById("cRowQty")?.value) || 0;
-    const rate = parseFloat(document.getElementById("cRowRate")?.value) || 0;
-    const amount = parseFloat(document.getElementById("cRowAmount")?.value) || (qty * rate);
-    const status = document.getElementById("cRowPayStatus")?.value || "full";
-    const paidNow = status === "full"
-      ? amount
-      : (status === "unpaid" ? 0 : (parseFloat(document.getElementById("cRowPaidNow")?.value) || 0));
-    const remarks = (document.getElementById("cRowRemarks")?.value || "").trim();
-
-    if (!matCode) return alert("Material / Expense head select karein.");
-    if (!amount || amount <= 0) return alert("Amount darj karein.");
-    if (paidNow > amount) return alert("Paid Now total amount se zyada nahi ho sakti.");
-    if (paidNow < amount && !vendorCode) {
-      return alert("Partial ya Unpaid entry ke liye Header mein Vendor (04-50) select karna zaroori hai.");
-    }
-
-    const balDue = Math.max(0, amount - paidNow);
-    const metaTag = [vNo, vDate, `Proj:${project}`, uom ? `${qty} ${uom} @ ${rate}` : "", remarks].filter(Boolean).join(" | ");
-
-    if (balDue === 0) {
-      draft.push({
-        code: matCode, accountCode: matCode, name: matName,
-        description: `${matName} (${metaTag}) [Full Paid]`,
-        debit: amount, credit: 0, uom, qty, rate, amount, paidAmount: paidNow, balanceDue: 0, payStatus: "Full Paid"
+    if (remaining === 0) {
+      linesArr.push({
+        code: payload.materialCode,
+        name: payload.materialName,
+        uom: payload.uom || "",
+        qty: Number(payload.qty) || 0,
+        rate: Number(payload.rate) || 0,
+        debit: total,
+        credit: 0,
+        payStatus: "Full Paid",
+        balanceDue: 0,
+        remarks: payload.remarks || ""
       });
-      draft.push({
-        code: cashBankCode, accountCode: cashBankCode, name: "Cash / Bank",
-        description: `Paid for ${matName} (${metaTag})`,
-        debit: 0, credit: amount, uom: "", qty: 0, rate: 0, amount, paidAmount: paidNow, balanceDue: 0, payStatus: "Full Paid"
+      linesArr.push({
+        code: payload.cashBankCode,
+        name: payload.cashBankName,
+        uom: "",
+        qty: 0,
+        rate: 0,
+        debit: 0,
+        credit: total,
+        payStatus: "Full Paid",
+        balanceDue: 0,
+        remarks: payload.remarks || ""
       });
     } else {
-      draft.push({
-        code: matCode, accountCode: matCode, name: matName,
-        description: `${matName} (${metaTag})`,
-        debit: amount, credit: 0, uom, qty, rate, amount, paidAmount: paidNow, balanceDue: balDue,
-        payStatus: paidNow > 0 ? "Partial Paid" : "Unpaid"
+      linesArr.push({
+        code: payload.materialCode,
+        name: payload.materialName,
+        uom: payload.uom || "",
+        qty: Number(payload.qty) || 0,
+        rate: Number(payload.rate) || 0,
+        debit: total,
+        credit: 0,
+        payStatus: paid > 0 ? "Partial Paid" : "Unpaid",
+        balanceDue: remaining,
+        remarks: payload.remarks || ""
       });
-      draft.push({
-        code: vendorCode, accountCode: vendorCode, name: vendorName,
-        description: `Bill booked (${metaTag}) — Bal Due: ${balDue}`,
-        debit: 0, credit: amount, uom: "", qty: 0, rate: 0, amount, paidAmount: paidNow, balanceDue: balDue,
-        payStatus: paidNow > 0 ? "Partial Paid" : "Unpaid"
+      linesArr.push({
+        code: payload.vendorCode,
+        name: payload.vendorName,
+        uom: "",
+        qty: 0,
+        rate: 0,
+        debit: 0,
+        credit: total,
+        payStatus: paid > 0 ? "Partial Paid" : "Unpaid",
+        balanceDue: remaining,
+        remarks: `Bill booked (Remaining payable: ${remaining})`
       });
-      if (paidNow > 0) {
-        draft.push({
-          code: vendorCode, accountCode: vendorCode, name: vendorName,
-          description: `Partial paid (${metaTag}) — Baqi: ${balDue}`,
-          debit: paidNow, credit: 0, uom: "", qty: 0, rate: 0, amount: paidNow, paidAmount: paidNow, balanceDue: balDue,
-          payStatus: "Partial Settlement"
+
+      if (paid > 0) {
+        linesArr.push({
+          code: payload.vendorCode,
+          name: payload.vendorName,
+          uom: "",
+          qty: 0,
+          rate: 0,
+          debit: paid,
+          credit: 0,
+          payStatus: "Partial Settlement",
+          balanceDue: remaining,
+          remarks: `Partial paid (Baqi: ${remaining})`
         });
-        draft.push({
-          code: cashBankCode, accountCode: cashBankCode, name: "Cash / Bank",
-          description: `Partial cash/bank paid (${metaTag})`,
-          debit: 0, credit: paidNow, uom: "", qty: 0, rate: 0, amount: paidNow, paidAmount: paidNow, balanceDue: balDue,
-          payStatus: "Partial Settlement"
+        linesArr.push({
+          code: payload.cashBankCode,
+          name: payload.cashBankName,
+          uom: "",
+          qty: 0,
+          rate: 0,
+          debit: 0,
+          credit: paid,
+          payStatus: "Partial Settlement",
+          balanceDue: remaining,
+          remarks: payload.remarks || ""
         });
       }
     }
 
-    renderDraftSafely();
+    return linesArr;
   };
 
-  window.addSeparateVendorPaymentLine = function () {
-    const draft = getDraftLinesRef();
-    if (!draft) return alert("Draft lines list nahi mili.");
-
-    const vendorSel = document.getElementById("cHdrVendor");
-    const vendorCode = vendorSel?.value || "";
-    const vendorName = (vendorSel?.options[vendorSel.selectedIndex]?.textContent || "Construction Vendor")
-      .replace(/^\d{2}(?:-\d{2,3})+\s*—\s*/, "").trim();
-    const cashBankCode = document.getElementById("cHdrCashBank")?.value || "05-01-01-001";
-    const payAmt = parseFloat(document.getElementById("cSettleAmt")?.value) || 0;
-    const vNo = (document.getElementById("cHdrVoucherNo")?.value || "").trim();
-    const vDate = (document.getElementById("cHdrDate")?.value || "").trim();
-
-    if (!vendorCode) return alert("Baqi payment ke liye Vendor (04-50) select karein.");
-    if (!payAmt || payAmt <= 0) return alert("Baqi payment ki raqam darj karein.");
-
-    const info = [vNo, vDate, "Vendor Balance Settlement"].filter(Boolean).join(" | ");
-    draft.push({ code: vendorCode, accountCode: vendorCode, name: vendorName, description: info, debit: payAmt, credit: 0, payStatus: "Balance Settlement" });
-    draft.push({ code: cashBankCode, accountCode: cashBankCode, name: "Cash / Bank", description: info, debit: 0, credit: payAmt, payStatus: "Balance Settlement" });
-
-    renderDraftSafely();
-  };
+  document.addEventListener("change", function () {
+    setTimeout(window.syncAllVoucherDropdownsWithLiveCOA, 40);
+  }, true);
 
   document.addEventListener("focusin", function (e) {
     if (e.target && e.target.tagName === "SELECT") {
@@ -577,10 +370,6 @@
 
   window.addEventListener("DOMContentLoaded", function () {
     window.applyCoaToStateAndTable();
-    ensureConstructionUI();
-    setTimeout(function () {
-      window.applyCoaToStateAndTable();
-      ensureConstructionUI();
-    }, 700);
+    setTimeout(window.applyCoaToStateAndTable, 600);
   });
 })();
