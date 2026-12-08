@@ -329,7 +329,7 @@
       .panel { display: block !important; border: none; box-shadow: none; max-width: 100%; }
     }
   
-    /* Voucher Entry Form - Accounting Voucher Style inspired by sample */
+    /* Voucher Entry Form - ZeeOne Accounting Style with User's Own Fields & Inline Grid Entry Pattern */
     .zee-voucher-wrap {
       background: #dce3ec;
       border: 2px solid #64748b;
@@ -337,13 +337,13 @@
       padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
     .zee-header-grid {
       display: grid;
-      grid-template-columns: 1.5fr 1fr 180px 150px;
+      grid-template-columns: 1.15fr 1.45fr 130px;
       gap: 8px;
-      align-items: start;
+      align-items: stretch;
       background: #e2e8f0;
       border: 1.5px solid #94a3b8;
       padding: 8px;
@@ -352,40 +352,58 @@
     .zee-hdr-col {
       display: flex;
       flex-direction: column;
+      gap: 5px;
+    }
+    .zee-hdr-row {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      align-items: center;
       gap: 6px;
-    }
-    .zee-lbl-box {
-      background: #14532d;
-      color: #ffffff;
-      font-weight: 700;
-      padding: 5px 8px;
-      border-radius: 3px;
-      font-size: 13px;
-      text-align: center;
-      border: 1px solid #0f172a;
-    }
-    .zee-hdr-box {
       background: #f8fafc;
-      border: 1.5px solid #94a3b8;
+      border: 1px solid #94a3b8;
+      padding: 4px 6px;
+      border-radius: 3px;
+    }
+    .zee-hdr-row label {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 4px 6px;
+      border-radius: 3px;
+      text-align: left;
+    }
+    .zee-hdr-row input,
+    .zee-hdr-row select {
+      padding: 5px 8px;
       border-radius: 4px;
-      padding: 6px 8px;
+      font-size: 13px;
+    }
+    .zee-vendor-stack {
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
-    .zee-hdr-box label {
-      margin-bottom: 1px;
-      font-size: 13px;
-      color: #0f172a;
-    }
     .zee-nav-panel {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 5px;
       background: #cbd5e1;
       border: 1.5px solid #64748b;
       padding: 6px;
       border-radius: 4px;
+    }
+    .zee-nav-title {
+      background: #14532d;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      text-align: center;
+      padding: 4px;
+      border-radius: 3px;
     }
     .zee-nav-row {
       display: grid;
@@ -396,7 +414,7 @@
       background: #f1f5f9;
       border: 1.5px solid #475569;
       border-radius: 3px;
-      padding: 5px 6px;
+      padding: 5px 4px;
       font-weight: 800;
       cursor: pointer;
       font-size: 13px;
@@ -405,25 +423,12 @@
     .zee-nav-btn:hover {
       background: #e2e8f0;
     }
-    .zee-line-bar {
-      background: #f1f5f9;
-      border: 1.5px solid #64748b;
-      border-radius: 4px;
-      padding: 8px;
-      display: grid;
-      grid-template-columns: 1.4fr 1.5fr 0.7fr 0.6fr 0.8fr 0.9fr 1fr auto;
-      gap: 6px;
-      align-items: end;
-    }
-    .zee-line-bar .form-group {
-      margin-bottom: 0;
-    }
     .zee-grid-wrap {
       background: #ffffff;
       border: 1.5px solid #64748b;
       border-radius: 4px;
       overflow-x: auto;
-      min-height: 150px;
+      min-height: 210px;
     }
     .zee-grid-table {
       width: 100%;
@@ -438,20 +443,39 @@
       padding: 5px 6px;
       font-weight: 800;
       white-space: nowrap;
+      text-align: left;
     }
     .zee-grid-table td {
       border: 1px solid #cbd5e1;
-      padding: 5px 6px;
+      padding: 4px 5px;
       background: #ffffff;
+      vertical-align: middle;
     }
     .zee-grid-table tr.active-line td {
-      background: #3b82f6;
-      color: #ffffff;
+      background: #bfdbfe;
+      color: #0f172a;
       font-weight: 700;
+    }
+    .zee-grid-table tr.new-entry-row td {
+      background: #f0fdf4;
+      border-top: 2px solid #16a34a;
+      border-bottom: 2px solid #16a34a;
+      padding: 4px;
+    }
+    .zee-grid-table tr.new-entry-row input,
+    .zee-grid-table tr.new-entry-row select {
+      padding: 5px 6px;
+      font-size: 13px;
+      border-radius: 4px;
+      border: 1.5px solid #94a3b8;
+    }
+    .zee-grid-table tr.empty-grid-row td {
+      height: 26px;
+      background: #ffffff;
     }
     .zee-footer-bar {
       display: grid;
-      grid-template-columns: 1.6fr 1.2fr;
+      grid-template-columns: 1.6fr 1.1fr;
       gap: 10px;
       background: #e2e8f0;
       border: 1.5px solid #94a3b8;
@@ -465,6 +489,12 @@
       gap: 4px;
       font-size: 13px;
       font-weight: 700;
+    }
+    .zee-audit-pill {
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      padding: 4px 8px;
+      border-radius: 3px;
     }
     .zee-totals-box {
       display: flex;
@@ -483,14 +513,24 @@
       background: #ffffff;
       border: 1.5px solid #64748b;
       padding: 4px 10px;
-      min-width: 145px;
+      min-width: 155px;
+      text-align: right;
+      border-radius: 3px;
+      font-weight: 800;
+    }
+    .zee-tot-nil {
+      background: #0f172a;
+      color: #ffffff;
+      border: 1.5px solid #0f172a;
+      padding: 4px 10px;
+      min-width: 155px;
       text-align: right;
       border-radius: 3px;
       font-weight: 800;
     }
     @media (max-width: 980px) {
       .zee-header-grid { grid-template-columns: 1fr; }
-      .zee-line-bar { grid-template-columns: 1fr 1fr; }
+      .zee-hdr-row { grid-template-columns: 1fr; }
       .zee-footer-bar { grid-template-columns: 1fr; }
       .zee-totals-box { align-items: stretch; }
     }
@@ -601,27 +641,12 @@
         <div id="voucherValidationBanner" class="alert alert-error no-print" style="display:none;"></div>
 
         <div class="zee-voucher-wrap">
-          <!-- Top Voucher Header Block (Inspired by Sample Layout) -->
+          <!-- Top Header Block: ONLY User's Own Voucher Header Fields -->
           <div class="zee-header-grid">
+            <!-- Left Header Column: Voucher Type, Title/Hint, Voucher No, Date -->
             <div class="zee-hdr-col">
-              <div class="zee-hdr-box">
-                <label>Organization / Unit</label>
-                <input type="text" id="vOrgUnit" value="SHADAB TEXTILE MILLS LIMITED (UNIT-2) / KHATA BOOK" readonly style="background:#f1f5f9; font-weight:700;" />
-              </div>
-              <div class="zee-hdr-box">
-                <label>1. Voucher No. (Auto Prefix + Serial)</label>
-                <input type="text" id="vVoucherNo" readonly style="background:#f1f5f9; font-weight:800;" />
-              </div>
-              <div class="zee-hdr-box">
-                <label>4. Vendor / Party Name & Code (Required) *</label>
-                <input type="text" id="vVendorSearch" class="mini-search" placeholder="Search Vendor by Name or Code..." oninput="populateVendorSelect()" />
-                <select id="vVendor" onchange="onVendorCodeChange()"></select>
-              </div>
-            </div>
-
-            <div class="zee-hdr-col">
-              <div class="zee-hdr-box">
-                <label>2. Voucher Type</label>
+              <div class="zee-hdr-row">
+                <label>Voucher Type</label>
                 <select id="vType" onchange="onVoucherTypeChange()">
                   <option value="neundra">Neundrajaat</option>
                   <option value="expense">Expense</option>
@@ -629,108 +654,74 @@
                   <option value="journal">Journal / ETC</option>
                 </select>
               </div>
-              <div class="zee-hdr-box">
-                <label>2B. Voucher Title / Hint (Ref Prefix)</label>
-                <select id="vSubHint" onchange="updateAutoVoucherNumber()"></select>
+              <div class="zee-hdr-row">
+                <label>Title / Hint</label>
+                <select id="vSubHint" onchange="onSubHintChange()"></select>
               </div>
-              <div id="neundraEventWrap" class="neundra-event-box" style="display:none;">
-                <label>5. Event Name (Required) *</label>
-                <input type="text" id="vNeundraEvent" list="neundraEventOptions" oninput="onNeundraEventChange()" placeholder="Select or type Event..." />
-                <datalist id="neundraEventOptions"></datalist>
+              <div class="zee-hdr-row">
+                <label>Voucher No.</label>
+                <input type="text" id="vVoucherNo" readonly style="background:#f1f5f9; font-weight:800;" />
               </div>
-            </div>
-
-            <div class="zee-hdr-col">
-              <div class="zee-hdr-box">
-                <label>3. Voucher Date (DD-MM-YYYY)</label>
+              <div class="zee-hdr-row">
+                <label>Voucher Date</label>
                 <input type="text" id="vDate" placeholder="DD-MM-YYYY" maxlength="10" onblur="normalizeVoucherDateInput()" />
               </div>
-              <div class="zee-hdr-box">
-                <label>Inst / Ref No.</label>
-                <input type="text" id="vInstNo" placeholder="0 / Ref No." />
-              </div>
-              <div class="zee-hdr-box">
-                <label>Cash / Bank Flag</label>
-                <label style="display:flex; align-items:center; gap:6px; margin:0; font-weight:700; cursor:pointer;">
-                  <input type="checkbox" id="vCashTxn" checked style="width:auto;" /> Cash / Direct Txn
-                </label>
-              </div>
             </div>
 
+            <!-- Middle Header Column: Vendor Name & Code + Event Name -->
             <div class="zee-hdr-col">
-              <div class="zee-lbl-box">Voucher Ref No</div>
-              <div class="zee-lbl-box">Event / Remarks</div>
-              <div class="zee-lbl-box">Approval Status</div>
-              <div class="zee-nav-panel">
-                <div class="zee-nav-row">
-                  <button type="button" class="zee-nav-btn" title="Previous Line" onclick="stepSelectedLine(-1)">◀</button>
-                  <button type="button" class="zee-nav-btn" title="Next Line" onclick="stepSelectedLine(1)">▶</button>
+              <div class="zee-hdr-row">
+                <label>Vendor / Party *</label>
+                <div class="zee-vendor-stack">
+                  <input type="text" id="vVendorSearch" class="mini-search" style="margin-top:0;" placeholder="Search by Name or Code (e.g. 03-01-00-003 or Sahjowal)..." oninput="populateVendorSelect()" />
+                  <select id="vVendor" onchange="onVendorCodeChange()"></select>
                 </div>
-                <div class="zee-nav-row">
-                  <button type="button" class="zee-nav-btn" title="Add Line" onclick="addLineToVoucher()">➕ Add</button>
-                  <button type="button" class="zee-nav-btn" title="Remove Selected Line" onclick="removeSelectedLine()">✖ Del</button>
+              </div>
+              <div id="neundraEventWrap" class="zee-hdr-row" style="background:#fefce8; border-color:#eab308;">
+                <label style="background:#854d0e;">Event Name *</label>
+                <div>
+                  <input type="text" id="vNeundraEvent" list="neundraEventOptions" oninput="onNeundraEventChange()" placeholder="Select or type Event (e.g. Ayesha Birthday, Wedding Sadia Abbas)..." />
+                  <datalist id="neundraEventOptions"></datalist>
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- Line Entry Bar (Sno, Account / Combo, Description, Qty, UOM, Rate, Amount, Remarks) -->
-          <div class="zee-line-bar no-print">
-            <div class="form-group">
-              <label>Account / Combo Item *</label>
-              <select id="lineCombinedCode" onchange="onCombinedCodeChange()"></select>
-            </div>
-            <div class="form-group">
-              <label>Voucher / Item Description</label>
-              <input type="text" id="lineDescription" placeholder="Description / Item detail" />
-            </div>
-            <div class="form-group">
-              <label>Qty</label>
-              <input type="number" id="lineQty" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" />
-            </div>
-            <div class="form-group">
-              <label>UOM</label>
-              <input type="text" id="lineUom" placeholder="KG / Nos" />
-            </div>
-            <div class="form-group">
-              <label>Rate</label>
-              <input type="number" id="lineRate" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" />
-            </div>
-            <div class="form-group">
-              <label>Amount (PKR) *</label>
-              <input type="number" id="lineAmount" placeholder="0" step="any" min="0" />
-            </div>
-            <div class="form-group">
-              <label>Remarks</label>
-              <input type="text" id="lineRemarks" placeholder="Remarks" />
-            </div>
-            <div style="display:flex; flex-direction:column; gap:4px;">
-              <button type="button" class="btn btn-blue" onclick="addLineToVoucher()">+ Add Line</button>
-              <button type="button" class="btn btn-outline" onclick="clearLineInputs()">Clear</button>
+            <!-- Right Record/Row Navigation Box (Sample Style) -->
+            <div class="zee-nav-panel no-print">
+              <div class="zee-nav-title">Line Navigation</div>
+              <div class="zee-nav-row">
+                <button type="button" class="zee-nav-btn" title="Previous Line" onclick="stepSelectedLine(-1)">◀</button>
+                <button type="button" class="zee-nav-btn" title="Next Line" onclick="stepSelectedLine(1)">▶</button>
+              </div>
+              <div class="zee-nav-row">
+                <button type="button" class="zee-nav-btn" title="Focus New Line (*)" onclick="focusNewLineRow()">▶*</button>
+                <button type="button" class="zee-nav-btn" title="Add Line" onclick="addLineToVoucher()">➕</button>
+              </div>
+              <button type="button" class="zee-nav-btn" style="background:#fee2e2; border-color:#dc2626; color:#991b1b;" title="Delete Selected Line" onclick="removeSelectedLine()">✖ Del Row</button>
             </div>
           </div>
 
-          <!-- Multi-Line Grid Table (Sno, Account/Item, Description, Qty, UOM, Rate, Debit/Amount, Credit, Remarks) -->
+          <!-- Center Data Grid: Existing Draft Lines + Active Inline Entry Row (*) right inside the table like the sample -->
           <div class="zee-grid-wrap" id="draftLinesWrap"></div>
 
-          <!-- Bottom Audit & Totals Bar -->
+          <!-- Bottom Audit & Totals Bar (Sample Style with User's Own Fields) -->
           <div class="zee-footer-bar">
             <div class="zee-audit-box">
-              <div>Selected Party / Account: <span id="footerPartyName">-</span></div>
-              <div>Entered By: <span id="footerEnteredBy">Muhammad Abbas (Admin)</span> | Lines: <span id="draftLineCount">0</span></div>
+              <div class="zee-audit-pill">Vendor / Party: <span id="footerPartyName">-</span></div>
+              <div class="zee-audit-pill">Event: <span id="footerEventName">-</span> | Entered By: <span id="footerEnteredBy">Muhammad Abbas (Admin)</span></div>
             </div>
             <div class="zee-totals-box">
               <div class="zee-tot-row">
-                <span>Total Amount (Dr / Voucher Total):</span>
+                <span>Total Lines :</span>
+                <span class="zee-tot-val" id="draftLineCount">0</span>
+              </div>
+              <div class="zee-tot-row">
+                <span>Total Amount :</span>
                 <span class="zee-tot-val" id="draftTotalAmount">PKR 0</span>
               </div>
               <div class="zee-tot-row">
-                <span>Total Credit / Contra:</span>
-                <span class="zee-tot-val" id="draftCreditAmount">PKR 0</span>
-              </div>
-              <div class="zee-tot-row">
-                <span>Balance:</span>
-                <span class="zee-tot-val" id="draftBalanceStatus">Nil</span>
+                <span>Status :</span>
+                <span class="zee-tot-nil" id="draftBalanceStatus">Ready</span>
               </div>
             </div>
           </div>
@@ -1768,6 +1759,8 @@
     function onVendorCodeChange() {
       const sel = document.getElementById("vVendor");
       const banner = document.getElementById("voucherValidationBanner");
+      const partyEl = document.getElementById("footerPartyName");
+      if (partyEl) partyEl.textContent = (sel && sel.value) ? sel.value : "-";
       if (sel && sel.value) {
         sel.classList.remove("field-invalid");
         if (banner) banner.style.display = "none";
@@ -1777,6 +1770,8 @@
     function onNeundraEventChange() {
       const evInput = document.getElementById("vNeundraEvent");
       const banner = document.getElementById("voucherValidationBanner");
+      const evEl = document.getElementById("footerEventName");
+      if (evEl) evEl.textContent = (evInput && evInput.value.trim()) ? evInput.value.trim() : "-";
       if (evInput && evInput.value.trim()) {
         evInput.classList.remove("field-invalid");
         if (banner) banner.style.display = "none";
@@ -1806,9 +1801,6 @@
       const rateInp = document.getElementById("lineRate");
       const amtInp = document.getElementById("lineAmount");
       const remInp = document.getElementById("lineRemarks");
-      const box = document.querySelector(".line-entry-box");
-      const addBtn = box?.querySelector("button[onclick='addLineToVoucher()']");
-      const clearBtn = box?.querySelector("button[onclick='clearLineInputs()']");
 
       const mutedFields = [comboSel, descInp, qtyInp, uomInp, rateInp];
       mutedFields.forEach(el => {
@@ -1832,28 +1824,19 @@
         }
       });
 
-      if (amtInp) {
-        amtInp.disabled = false;
-        amtInp.tabIndex = 0;
-        amtInp.style.backgroundColor = "#ffffff";
-        amtInp.style.opacity = "1";
-        amtInp.style.pointerEvents = "auto";
-      }
-      if (remInp) {
-        remInp.disabled = false;
-        remInp.tabIndex = 0;
-        remInp.style.backgroundColor = "#ffffff";
-        remInp.style.opacity = "1";
-        remInp.style.pointerEvents = "auto";
-      }
-      if (addBtn) {
-        addBtn.disabled = false;
-        addBtn.style.opacity = "1";
-      }
-      if (clearBtn) {
-        clearBtn.disabled = false;
-        clearBtn.style.opacity = "1";
-      }
+      [amtInp, remInp].forEach(el => {
+        if (!el) return;
+        el.disabled = false;
+        el.tabIndex = 0;
+        el.style.backgroundColor = "#ffffff";
+        el.style.opacity = "1";
+        el.style.pointerEvents = "auto";
+      });
+    }
+
+    function onSubHintChange() {
+      updateAutoVoucherNumber();
+      updateComboSectionState();
     }
 
     function onVoucherTypeChange() {
@@ -2000,6 +1983,16 @@
       removeDraftLine(selectedDraftIdx);
     }
 
+    function focusNewLineRow() {
+      const target = isNeundraNdiVoucher()
+        ? document.getElementById("lineCombinedCode")
+        : document.getElementById("lineAmount");
+      if (target) {
+        target.focus();
+        if (typeof target.select === "function") target.select();
+      }
+    }
+
     function renderDraftLines() {
       const total = draftLines.reduce((sum, l) => sum + Number(l.amount || 0), 0);
       if (selectedDraftIdx >= draftLines.length) {
@@ -2008,81 +2001,113 @@
 
       const cntEl = document.getElementById("draftLineCount");
       const totEl = document.getElementById("draftTotalAmount");
-      const crEl = document.getElementById("draftCreditAmount");
       const balEl = document.getElementById("draftBalanceStatus");
       const partyEl = document.getElementById("footerPartyName");
+      const evEl = document.getElementById("footerEventName");
       const entEl = document.getElementById("footerEnteredBy");
 
       if (cntEl) cntEl.textContent = draftLines.length;
       if (totEl) totEl.textContent = formatPKR(total);
-      if (crEl) crEl.textContent = formatPKR(total);
-      if (balEl) balEl.textContent = draftLines.length > 0 ? "Nil" : "0";
+      if (balEl) balEl.textContent = draftLines.length > 0 ? `${draftLines.length} Line(s) Ready` : "Ready";
       if (partyEl) partyEl.textContent = (document.getElementById("vVendor")?.value || "-");
-      if (entEl) entEl.textContent = `${session.name} (${session.role})`;
+      if (evEl) evEl.textContent = (document.getElementById("vNeundraEvent")?.value.trim() || "-");
+      if (entEl) entEl.textContent = `${session.name}`;
 
       const wrap = document.getElementById("draftLinesWrap");
       if (!wrap) return;
 
-      if (draftLines.length === 0) {
-        wrap.innerHTML = `<table class="zee-grid-table">
-          <thead>
-            <tr>
-              <th>Sno</th>
-              <th>Account / Item</th>
-              <th>Voucher / Item Description</th>
-              <th>Qty</th>
-              <th>UOM</th>
-              <th>Rate</th>
-              <th>Debit / Amount</th>
-              <th>Credit</th>
-              <th>Remarks</th>
-              <th class="no-print">Del</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td colspan="10" style="text-align:center; color:#64748b; padding:18px;">
-                No voucher lines added yet. Fill the line bar above and click <strong>+ Add Line</strong>.
-              </td>
-            </tr>
-          </tbody>
-        </table>`;
-        return;
-      }
+      // Save in-progress inline inputs and focused element before re-rendering
+      const activeId = document.activeElement?.id || "";
+      const savedDraftInputs = {
+        combo: document.getElementById("lineCombinedCode")?.value || "",
+        desc: document.getElementById("lineDescription")?.value || "",
+        qty: document.getElementById("lineQty")?.value || "",
+        uom: document.getElementById("lineUom")?.value || "",
+        rate: document.getElementById("lineRate")?.value || "",
+        amount: document.getElementById("lineAmount")?.value || "",
+        remarks: document.getElementById("lineRemarks")?.value || ""
+      };
+
+      const comboCodes = new Set(NEUNDRA_COMBO_ITEMS.map(x => x.code));
+      const extraCoa = (state.coa || []).filter(c => c.code && !c.code.startsWith("20") && !comboCodes.has(c.code));
+      const fullList = [...NEUNDRA_COMBO_ITEMS, ...extraCoa];
+      const comboOptsHtml = `<option value="">-- Select Combo Item --</option>` +
+        fullList.map(c => `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}">${c.name}</option>`).join("");
+
+      const emptyRowsCount = Math.max(0, 5 - draftLines.length);
+      const emptyRowsHtml = Array.from({ length: emptyRowsCount }).map(() => `
+        <tr class="empty-grid-row">
+          <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="no-print"></td>
+        </tr>
+      `).join("");
 
       wrap.innerHTML = `<table class="zee-grid-table">
         <thead>
           <tr>
-            <th>Sno</th>
-            <th>Account / Item</th>
-            <th>Voucher / Item Description</th>
-            <th>Qty</th>
-            <th>UOM</th>
-            <th>Rate</th>
-            <th>Debit / Amount</th>
-            <th>Credit</th>
-            <th>Remarks</th>
-            <th class="no-print">Del</th>
+            <th style="width:46px;">Sno</th>
+            <th style="min-width:155px;">Combo Item *</th>
+            <th style="min-width:185px;">Description</th>
+            <th style="width:72px;">Qty</th>
+            <th style="width:75px;">UOM</th>
+            <th style="width:90px;">Rate</th>
+            <th style="width:115px;">Amount (PKR) *</th>
+            <th style="min-width:135px;">Remarks</th>
+            <th class="no-print" style="width:82px; text-align:center;">Action</th>
           </tr>
         </thead>
         <tbody>
           ${draftLines.map((l, idx) => {
             const isSel = idx === selectedDraftIdx;
             return `<tr class="${isSel ? 'active-line' : ''}" onclick="selectDraftLine(${idx})" style="cursor:pointer;">
-              <td>${(idx + 1) * 10}</td>
-              <td><strong>${l.itemName || l.combinedCode}</strong></td>
-              <td>${l.description}</td>
+              <td style="text-align:center;">${(idx + 1) * 10}</td>
+              <td><strong>${l.itemName || l.combinedCode || "-"}</strong></td>
+              <td>${l.description || "-"}</td>
               <td style="text-align:right;">${l.qty || "-"}</td>
               <td>${l.uom || "-"}</td>
               <td style="text-align:right;">${l.rate ? Number(l.rate).toLocaleString("en-US") : "-"}</td>
-              <td style="text-align:right;"><strong>${Number(l.amount || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></td>
-              <td style="text-align:right;">-</td>
+              <td style="text-align:right;"><strong>${Number(l.amount || 0).toLocaleString("en-US")}</strong></td>
               <td>${l.remarks || "-"}</td>
-              <td class="no-print" onclick="event.stopPropagation();"><button class="btn btn-danger" onclick="removeDraftLine(${idx})">✖</button></td>
+              <td class="no-print" style="text-align:center;" onclick="event.stopPropagation();">
+                <button type="button" class="btn btn-danger" style="padding:3px 7px;" onclick="removeDraftLine(${idx})">✖</button>
+              </td>
             </tr>`;
           }).join("")}
+
+          <!-- Inline New Entry Row (*) just like the sample grid -->
+          <tr class="new-entry-row no-print">
+            <td style="text-align:center; font-weight:800; color:#15803d;">*</td>
+            <td><select id="lineCombinedCode" onchange="onCombinedCodeChange()">${comboOptsHtml}</select></td>
+            <td><input type="text" id="lineDescription" placeholder="Description" /></td>
+            <td><input type="number" id="lineQty" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" /></td>
+            <td><input type="text" id="lineUom" placeholder="UOM" /></td>
+            <td><input type="number" id="lineRate" placeholder="0" step="any" min="0" oninput="recalcFromQtyRate()" /></td>
+            <td><input type="number" id="lineAmount" placeholder="0" step="any" min="0" /></td>
+            <td><input type="text" id="lineRemarks" placeholder="Remarks" /></td>
+            <td style="text-align:center;">
+              <button type="button" class="btn btn-blue" style="padding:4px 8px; white-space:nowrap;" onclick="addLineToVoucher()">+ Add</button>
+            </td>
+          </tr>
+
+          ${emptyRowsHtml}
         </tbody>
       </table>`;
+
+      // Restore any in-progress typed values & focus
+      if (savedDraftInputs.combo && document.getElementById("lineCombinedCode")) {
+        document.getElementById("lineCombinedCode").value = savedDraftInputs.combo;
+      }
+      if (document.getElementById("lineDescription")) document.getElementById("lineDescription").value = savedDraftInputs.desc;
+      if (document.getElementById("lineQty")) document.getElementById("lineQty").value = savedDraftInputs.qty;
+      if (document.getElementById("lineUom")) document.getElementById("lineUom").value = savedDraftInputs.uom;
+      if (document.getElementById("lineRate")) document.getElementById("lineRate").value = savedDraftInputs.rate;
+      if (document.getElementById("lineAmount")) document.getElementById("lineAmount").value = savedDraftInputs.amount;
+      if (document.getElementById("lineRemarks")) document.getElementById("lineRemarks").value = savedDraftInputs.remarks;
+
+      updateComboSectionState();
+
+      if (activeId && document.getElementById(activeId) && !document.getElementById(activeId).disabled) {
+        document.getElementById(activeId).focus();
+      }
     }
 
     async function submitCompleteVoucher() {
@@ -3433,9 +3458,10 @@
           fields[idx + 1].select();
         }
       } else {
-        // Last field in voucher entry: add line if amount/qty/rate entered
+        // Last field in voucher entry: add line and move cursor to next inline row
         if (target.id === "lineRemarks" || target.id === "lineAmount") {
           addLineToVoucher();
+          setTimeout(() => focusNewLineRow(), 20);
         }
       }
     });
