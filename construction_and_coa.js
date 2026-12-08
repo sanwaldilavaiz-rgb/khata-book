@@ -1,11 +1,12 @@
 // =========================================================================
 // construction_and_coa.js
 // 1) Clean COA Merge into state.coa + renderCoaTable() Sync
-// 2) Step-by-Step Cascading Voucher Logic:
-//    - Title / Hint: ONLY 2-step / 3-step Heads (xx-xx or xx-xx-xx)
-//    - Party / Account * & Line Account / Combo: 9-digit Accounts (xx-xx-xx-xxx)
-//      filtered automatically by selected Title / Hint (and search input)
-//    - Preserves selected values without resetting when moving to next field
+// 2) Removes Obsolete 02-07 CON/BUM/SHA Hints & Replaces with 04-50 Heads:
+//    - CON — Construction Vendors (04-50)
+//    - BUM — Bait ul Mussa (04-50-01)
+//    - SHA — Sanwal House (04-50-02)
+// 3) Step-by-Step Cascading Filter into Party / Account * & Line Account / Combo
+//    with Selection Preservation + Full/Partial/Unpaid & Balance Helpers
 // =========================================================================
 
 (function () {
@@ -121,14 +122,11 @@
     { code: "03-02-03-026", name: "Vegetables (Sabzi Tarkari)", type: "expense" }
   ];
 
-  // Clean 2-step & 3-step Hints ONLY (NO 9-digit accounts here)
-  const STEP_3_HINTS = [
-    { prefix: "04-50", label: "CON — Construction Vendors (04-50)", type: "expense" },
-    { prefix: "04-50-01", label: "BUM — Bait ul Mussa Vendors (04-50-01)", type: "expense" },
-    { prefix: "04-50-02", label: "SHA — Sanwal House Vendors (04-50-02)", type: "expense" },
-    { prefix: "03-02-02", label: "WJH — Wedding Jaheez (03-02-02)", type: "expense" },
-    { prefix: "03-02-03", label: "WMG — Wedding Management (03-02-03)", type: "expense" },
-    { prefix: "01-05-01", label: "INC — General Income Parties (01-05-01)", type: "income" }
+  // New 04-50 Construction Hints (replaces obsolete 02-07 CON/BUM/SHA)
+  const NEW_04_50_HINTS = [
+    { prefix: "04-50", label: "CON — Construction Vendors (04-50)" },
+    { prefix: "04-50-01", label: "BUM — Bait ul Mussa (04-50-01)" },
+    { prefix: "04-50-02", label: "SHA — Sanwal House (04-50-02)" }
   ];
 
   let isUpdatingCoa = false;
@@ -187,7 +185,36 @@
       }));
   }
 
-  // Extract 2-step or 3-step prefix from Title / Hint (e.g. "(04-50-02)" -> "04-50-02", "(02-07-01)" -> "02-07-01")
+  function findFormSelects() {
+    const allSelects = Array.from(document.querySelectorAll("select"));
+    let hintSelect = null;
+    let partySelect = null;
+    const lineSelects = [];
+
+    allSelects.forEach(sel => {
+      const id = (sel.id || "").toLowerCase();
+      const opts = Array.from(sel.options);
+      const hasParenCode = opts.some(o => /\(\d{2}-\d{2}(?:-\d{2})?\)/.test(o.textContent || ""));
+      const has9Digit = opts.some(o =>
+        /^\d{2}-\d{2}-\d{2}-\d{3}/.test((o.value || "").trim()) ||
+        /\d{2}-\d{2}-\d{2}-\d{3}/.test((o.textContent || "").trim())
+      );
+      const isCashOnly =
+        opts.some(o => (o.value || "").startsWith("05-01")) &&
+        !opts.some(o => (o.value || "").startsWith("02-") || (o.value || "").startsWith("04-"));
+
+      if (id.includes("hint") || id.includes("sub") || hasParenCode) {
+        hintSelect = sel;
+      } else if (id.includes("party") || id.includes("head") || (sel.closest("td, div")?.textContent || "").includes("Party / Account")) {
+        if (!partySelect && !isCashOnly) partySelect = sel;
+      } else if (!isCashOnly && (has9Digit || sel.closest("table"))) {
+        lineSelects.push(sel);
+      }
+    });
+
+    return { hintSelect, partySelect, lineSelects };
+  }
+
   function extractHintPrefix(hintSelect) {
     if (!hintSelect) return "";
     const opt = hintSelect.options[hintSelect.selectedIndex];
@@ -199,53 +226,24 @@
     return "";
   }
 
-  function findFormSelects() {
-    const allSelects = Array.from(document.querySelectorAll("select"));
-    let hintSelect = null;
-    let partySelect = null;
-    let cashBankSelect = null;
-    const lineSelects = [];
-
-    allSelects.forEach(sel => {
-      const id = (sel.id || "").toLowerCase();
-      const opts = Array.from(sel.options);
-      const hasParenCode = opts.some(o => /\(\d{2}-\d{2}(?:-\d{2})?\)/.test(o.textContent || ""));
-      const has9Digit = opts.some(o => /^\d{2}-\d{2}-\d{2}-\d{3}/.test((o.value || "").trim()) || /^\d{2}-\d{2}-\d{2}-\d{3}/.test((o.textContent || "").trim()));
-      const isCashOnly = opts.some(o => (o.value || "").startsWith("05-01")) && !opts.some(o => (o.value || "").startsWith("02-") || (o.value || "").startsWith("04-"));
-
-      if (id.includes("hint") || id.includes("sub") || hasParenCode) {
-        hintSelect = sel;
-      } else if (id.includes("party") || id.includes("head") || (sel.closest("td, div")?.textContent || "").includes("Party / Account")) {
-        if (!partySelect && !isCashOnly) partySelect = sel;
-      } else if (isCashOnly || id.includes("cash") || id.includes("bank")) {
-        cashBankSelect = sel;
-      } else if (has9Digit || sel.closest("table")) {
-        lineSelects.push(sel);
-      }
-    });
-
-    return { hintSelect, partySelect, cashBankSelect, lineSelects };
-  }
-
-  // Clean Title / Hint so it ONLY has 2-step / 3-step codes (never 9-digit xx-xx-xx-xxx)
+  // Remove obsolete 02-07 CON/BUM/SHA hints and insert clean 04-50 hints + any 3-step live COA heads
   function cleanAndPopulateHints(hintSelect) {
     if (!hintSelect) return;
-    const prevVal = hintSelect.value;
+    let prevVal = hintSelect.value;
 
-    // Remove any 9-digit options that accidentally got added earlier
     Array.from(hintSelect.options).forEach(opt => {
-      const combo = `${opt.value} ${opt.textContent}`;
-      if (/\d{2}-\d{2}-\d{2}-\d{3}/.test(combo)) {
+      const combo = `${opt.value || ""} ${opt.textContent || ""}`;
+      const isObsolete0207 = /\(\s*02-07(?:-\d{2})?\s*\)/.test(combo) || /\b02-07(?:-\d{2})?\b/.test(opt.value || "");
+      const is9Digit = /\d{2}-\d{2}-\d{2}-\d{3}/.test(combo);
+      if (isObsolete0207 || is9Digit) {
+        if (opt.selected) prevVal = "";
         opt.remove();
       }
     });
 
-    // Also add any new 3-step heads (xx-xx-000) created by user in live COA
-    const liveAccounts = getLiveCOA();
-    const existingText = new Set(Array.from(hintSelect.options).map(o => o.textContent.trim()));
-
-    STEP_3_HINTS.forEach(h => {
-      if (!Array.from(hintSelect.options).some(o => (o.textContent || "").includes(`(${h.prefix})`))) {
+    NEW_04_50_HINTS.forEach(h => {
+      const exists = Array.from(hintSelect.options).some(o => (o.textContent || "").includes(`(${h.prefix})`));
+      if (!exists) {
         const opt = document.createElement("option");
         opt.value = h.prefix;
         opt.textContent = h.label;
@@ -253,20 +251,18 @@
       }
     });
 
+    const liveAccounts = getLiveCOA();
     liveAccounts
-      .filter(a => /^\d{2}-\d{2}-\d{2}-000$/.test(a.code))
+      .filter(a => /^\d{2}-\d{2}-\d{2}-000$/.test(a.code) && !a.code.startsWith("04-50-"))
       .forEach(a => {
-        const p3 = a.code.slice(0, 8); // xx-xx-xx
-        if (!Array.from(hintSelect.options).some(o => (o.textContent || "").includes(`(${p3})`))) {
+        const p3 = a.code.slice(0, 8);
+        const exists = Array.from(hintSelect.options).some(o => (o.textContent || "").includes(`(${p3})`));
+        if (!exists) {
           const tag = a.name.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "COA";
-          const label = `${tag} — ${a.name} (${p3})`;
-          if (!existingText.has(label)) {
-            const opt = document.createElement("option");
-            opt.value = p3;
-            opt.textContent = label;
-            hintSelect.appendChild(opt);
-            existingText.add(label);
-          }
+          const opt = document.createElement("option");
+          opt.value = p3;
+          opt.textContent = `${tag} — ${a.name} (${p3})`;
+          hintSelect.appendChild(opt);
         }
       });
 
@@ -275,15 +271,14 @@
     }
   }
 
-  // Populate 9-digit leaf accounts (xx-xx-xx-xxx where last 3 digits != 000) into target <select>
-  // Filtered by selected Title / Hint prefix when chosen, while preserving current selection!
   function populate9DigitSelect(sel, prefixFilter, searchTerm) {
     if (!sel) return;
     const savedVal = sel.value;
     const liveAccounts = getLiveCOA();
 
-    // Only 9-digit operational accounts (exclude -000 group headers)
-    let leafAccounts = liveAccounts.filter(a => /^\d{2}-\d{2}-\d{2}-\d{3}$/.test(a.code) && !a.code.endsWith("-000"));
+    let leafAccounts = liveAccounts.filter(
+      a => /^\d{2}-\d{2}-\d{2}-\d{3}$/.test(a.code) && !a.code.endsWith("-000")
+    );
 
     if (prefixFilter) {
       const matched = leafAccounts.filter(a => a.code.startsWith(prefixFilter));
@@ -294,7 +289,9 @@
 
     if (searchTerm) {
       const q = searchTerm.toLowerCase();
-      const searched = leafAccounts.filter(a => a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q));
+      const searched = leafAccounts.filter(
+        a => a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q)
+      );
       if (searched.length > 0) {
         leafAccounts = searched;
       }
@@ -304,22 +301,21 @@
       ? `<option value="${sel.options[0].value}">${sel.options[0].textContent}</option>`
       : `<option value="">-- Select 9-Digit Account --</option>`;
 
-    // Ensure savedVal stays present even if user switches fields so selection never vanishes
     if (savedVal && /^\d{2}-\d{2}-\d{2}-\d{3}$/.test(savedVal) && !leafAccounts.some(a => a.code === savedVal)) {
       const found = liveAccounts.find(a => a.code === savedVal);
       if (found) leafAccounts.unshift(found);
     }
 
-    sel.innerHTML = firstOpt + leafAccounts
-      .map(a => `<option value="${a.code}">${a.code} — ${a.name}</option>`)
-      .join("");
+    sel.innerHTML =
+      firstOpt +
+      leafAccounts.map(a => `<option value="${a.code}">${a.code} — ${a.name}</option>`).join("");
 
     if (savedVal && Array.from(sel.options).some(o => o.value === savedVal)) {
       sel.value = savedVal;
     }
   }
 
-  window.syncCascadingVoucherFields = function (forceRefresh) {
+  window.syncCascadingVoucherFields = function () {
     removeFloatingTopPanel();
     const { hintSelect, partySelect, lineSelects } = findFormSelects();
 
@@ -335,12 +331,7 @@
     }
 
     lineSelects.forEach(ls => {
-      // Do not overwrite while user has an active selection unless hint changed
-      if (forceRefresh || !ls.value) {
-        populate9DigitSelect(ls, prefix, "");
-      } else {
-        populate9DigitSelect(ls, prefix, "");
-      }
+      populate9DigitSelect(ls, prefix, "");
     });
   };
 
@@ -353,7 +344,7 @@
       if (added && typeof renderCoaTable === "function") {
         try { renderCoaTable(); } catch (e) {}
       }
-      window.syncCascadingVoucherFields(false);
+      window.syncCascadingVoucherFields();
     } finally {
       isUpdatingCoa = false;
     }
@@ -364,7 +355,7 @@
     window.renderCoaTable = function (...args) {
       mergeIntoStateCoa();
       const res = origRenderCoaTable.apply(this, args);
-      try { window.syncCascadingVoucherFields(false); } catch (e) {}
+      try { window.syncCascadingVoucherFields(); } catch (e) {}
       return res;
     };
   }
@@ -376,28 +367,26 @@
         const res = origFn.apply(this, args);
         setTimeout(() => {
           mergeIntoStateCoa();
-          window.syncCascadingVoucherFields(false);
+          window.syncCascadingVoucherFields();
         }, 50);
         return res;
       };
     }
   });
 
-  // Listen to Title / Hint change -> cascade filter Party / Account & Line Account
   document.addEventListener("change", function (e) {
     const target = e.target;
     if (!target || target.tagName !== "SELECT") return;
     const { hintSelect } = findFormSelects();
     if (target === hintSelect) {
-      setTimeout(() => window.syncCascadingVoucherFields(true), 30);
+      setTimeout(() => window.syncCascadingVoucherFields(), 30);
     }
   }, true);
 
-  // Listen to Party search box input without wiping selected value
   document.addEventListener("input", function (e) {
     const target = e.target;
     if (target && target.tagName === "INPUT" && (target.placeholder || "").toLowerCase().includes("search party")) {
-      window.syncCascadingVoucherFields(false);
+      window.syncCascadingVoucherFields();
     }
   }, true);
 
