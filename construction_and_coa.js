@@ -1,9 +1,9 @@
 // =========================================================================
 // construction_and_coa.js
 // 1) Clean COA Merge into state.coa + renderCoaTable() Sync
-// 2) Instant Sync of All Live/New/Edited COA Accounts into Main Voucher Dropdowns
-//    (Party / Account & Line Account / Combo) when EXC / Construction (04) is used
-// 3) Construction (04) Full / Partial / Unpaid & Separate Vendor Balance Helpers
+// 2) Instant Sync of ALL Live/New/Edited COA Accounts into Main Voucher Form
+//    (Party / Account & Line Account / Combo) including CON / BUM / SHA / EXC
+// 3) Construction Full / Partial / Unpaid & Separate Vendor Balance Helpers
 // =========================================================================
 
 (function () {
@@ -122,7 +122,6 @@
 
   let isUpdatingCoa = false;
 
-  // Remove old floating top panel if present so main Voucher Entry Form stays clean
   function removeFloatingTopPanel() {
     const oldPanel = document.getElementById("cVoucherPanel");
     if (oldPanel && oldPanel.parentNode) {
@@ -179,31 +178,38 @@
       }));
   }
 
-  function isConstructionHintSelected() {
-    return Array.from(document.querySelectorAll("select")).some(sel => {
-      const txt = (sel.options[sel.selectedIndex]?.textContent || "").toUpperCase();
-      const val = (sel.value || "").toUpperCase();
-      return val.includes("EXC") || txt.includes("EXC") || txt.includes("CONSTRUCTION");
-    });
-  }
-
-  // Sync ALL live/new/edited COA accounts into ALL existing Voucher <select> dropdowns
+  // Sync ALL live/new/edited COA accounts into ALL Voucher <select> dropdowns
   window.syncAllVoucherDropdownsWithLiveCOA = function () {
     removeFloatingTopPanel();
     const liveAccounts = getLiveCOA();
     if (!liveAccounts.length) return;
 
-    const excMode = isConstructionHintSelected();
-
     document.querySelectorAll("select").forEach(sel => {
       const opts = Array.from(sel.options);
       const hasCoaOpt = opts.some(o => /^\d{2}(?:-\d{2,3})*/.test((o.value || "").trim()));
-      if (!hasCoaOpt) return;
+      const textHintSelect = opts.some(o => /\(\d{2}-\d{2}/.test(o.textContent || ""));
+      if (!hasCoaOpt && !textHintSelect) return;
 
       const existingMap = new Map(opts.map(o => [(o.value || "").trim(), o]));
       const nonEmpty = opts.map(o => (o.value || "").trim()).filter(v => /^\d{2}/.test(v));
       const prefixes = new Set(nonEmpty.map(v => v.slice(0, 2)));
       const cashOnly = prefixes.size === 1 && prefixes.has("05");
+
+      if (textHintSelect) {
+        // Ensure Construction (04-50) items are also available in hint/account dropdowns if needed
+        liveAccounts
+          .filter(a => a.code.startsWith("04-50-01") || a.code.startsWith("04-50-02"))
+          .forEach(acc => {
+            if (!existingMap.has(acc.code)) {
+              const opt = document.createElement("option");
+              opt.value = acc.code;
+              opt.textContent = `CON — ${acc.name} (${acc.code})`;
+              sel.appendChild(opt);
+              existingMap.set(acc.code, opt);
+            }
+          });
+        return;
+      }
 
       liveAccounts.forEach(acc => {
         if (cashOnly && !acc.code.startsWith("05-")) return;
@@ -215,9 +221,6 @@
           const opt = document.createElement("option");
           opt.value = acc.code;
           opt.textContent = label;
-          if (excMode && acc.code.startsWith("04-")) {
-            opt.setAttribute("data-exc-priority", "1");
-          }
           sel.appendChild(opt);
           existingMap.set(acc.code, opt);
         }
@@ -278,79 +281,37 @@
 
     if (remaining === 0) {
       linesArr.push({
-        code: payload.materialCode,
-        name: payload.materialName,
-        uom: payload.uom || "",
-        qty: Number(payload.qty) || 0,
-        rate: Number(payload.rate) || 0,
-        debit: total,
-        credit: 0,
-        payStatus: "Full Paid",
-        balanceDue: 0,
-        remarks: payload.remarks || ""
+        code: payload.materialCode, name: payload.materialName, uom: payload.uom || "",
+        qty: Number(payload.qty) || 0, rate: Number(payload.rate) || 0,
+        debit: total, credit: 0, payStatus: "Full Paid", balanceDue: 0, remarks: payload.remarks || ""
       });
       linesArr.push({
-        code: payload.cashBankCode,
-        name: payload.cashBankName,
-        uom: "",
-        qty: 0,
-        rate: 0,
-        debit: 0,
-        credit: total,
-        payStatus: "Full Paid",
-        balanceDue: 0,
-        remarks: payload.remarks || ""
+        code: payload.cashBankCode, name: payload.cashBankName, uom: "",
+        qty: 0, rate: 0, debit: 0, credit: total, payStatus: "Full Paid", balanceDue: 0, remarks: payload.remarks || ""
       });
     } else {
       linesArr.push({
-        code: payload.materialCode,
-        name: payload.materialName,
-        uom: payload.uom || "",
-        qty: Number(payload.qty) || 0,
-        rate: Number(payload.rate) || 0,
-        debit: total,
-        credit: 0,
-        payStatus: paid > 0 ? "Partial Paid" : "Unpaid",
-        balanceDue: remaining,
-        remarks: payload.remarks || ""
+        code: payload.materialCode, name: payload.materialName, uom: payload.uom || "",
+        qty: Number(payload.qty) || 0, rate: Number(payload.rate) || 0,
+        debit: total, credit: 0, payStatus: paid > 0 ? "Partial Paid" : "Unpaid",
+        balanceDue: remaining, remarks: payload.remarks || ""
       });
       linesArr.push({
-        code: payload.vendorCode,
-        name: payload.vendorName,
-        uom: "",
-        qty: 0,
-        rate: 0,
-        debit: 0,
-        credit: total,
-        payStatus: paid > 0 ? "Partial Paid" : "Unpaid",
-        balanceDue: remaining,
-        remarks: `Bill booked (Remaining payable: ${remaining})`
+        code: payload.vendorCode, name: payload.vendorName, uom: "",
+        qty: 0, rate: 0, debit: 0, credit: total, payStatus: paid > 0 ? "Partial Paid" : "Unpaid",
+        balanceDue: remaining, remarks: `Bill booked (Remaining payable: ${remaining})`
       });
 
       if (paid > 0) {
         linesArr.push({
-          code: payload.vendorCode,
-          name: payload.vendorName,
-          uom: "",
-          qty: 0,
-          rate: 0,
-          debit: paid,
-          credit: 0,
-          payStatus: "Partial Settlement",
-          balanceDue: remaining,
-          remarks: `Partial paid (Baqi: ${remaining})`
+          code: payload.vendorCode, name: payload.vendorName, uom: "",
+          qty: 0, rate: 0, debit: paid, credit: 0, payStatus: "Partial Settlement",
+          balanceDue: remaining, remarks: `Partial paid (Baqi: ${remaining})`
         });
         linesArr.push({
-          code: payload.cashBankCode,
-          name: payload.cashBankName,
-          uom: "",
-          qty: 0,
-          rate: 0,
-          debit: 0,
-          credit: paid,
-          payStatus: "Partial Settlement",
-          balanceDue: remaining,
-          remarks: payload.remarks || ""
+          code: payload.cashBankCode, name: payload.cashBankName, uom: "",
+          qty: 0, rate: 0, debit: 0, credit: paid, payStatus: "Partial Settlement",
+          balanceDue: remaining, remarks: payload.remarks || ""
         });
       }
     }
