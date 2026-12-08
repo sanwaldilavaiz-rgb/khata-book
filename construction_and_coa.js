@@ -1,12 +1,9 @@
 // =========================================================================
 // construction_and_coa.js
 // 1) Clean COA Merge into state.coa + renderCoaTable() Sync
-// 2) Keeps 02-09 (Wedding Expense) Intact; Replaces Obsolete 02-07 with 04-50:
-//    - CON — Construction Vendors (04-50)
-//    - BUM — Bait ul Mussa (04-50-01)
-//    - SHA — Sanwal House (04-50-02)
-// 3) Step-by-Step Cascading Filter + Instant Search (e.g. "qadri") in Party / Account *
-//    & Line Account / Combo with Selection Preservation
+// 2) MutationObserver Lock: Permanently Replaces 02-07 Hints with 04-50
+//    (CON / BUM / SHA) Even When index.html Re-Renders Voucher Dropdowns
+// 3) Keeps 02-09 (Wedding Expense) Intact + Instant Search ("qadri") & Cascading
 // =========================================================================
 
 (function () {
@@ -128,7 +125,7 @@
     { prefix: "04-50-02", label: "SHA — Sanwal House (04-50-02)" }
   ];
 
-  let isUpdatingCoa = false;
+  let isUpdating = false;
 
   function removeFloatingTopPanel() {
     const oldPanel = document.getElementById("cVoucherPanel");
@@ -227,32 +224,39 @@
     return "";
   }
 
-  // Remove ONLY obsolete 02-07 hints; keep 02-09 (Wedding Expense) and 04-50 (Construction) intact
-  function cleanAndPopulateHints(hintSelect) {
-    if (!hintSelect) return;
-    let prevVal = hintSelect.value;
+  // Patch ANY select that contains Title/Hint options: remove 02-07 & add 04-50
+  function patchHintDropdown(sel) {
+    if (!sel) return;
+    let prevVal = sel.value;
+    let prevText = sel.options[sel.selectedIndex]?.textContent || "";
 
-    Array.from(hintSelect.options).forEach(opt => {
+    Array.from(sel.options).forEach(opt => {
       const combo = `${opt.value || ""} ${opt.textContent || ""}`;
-      const isObsolete0207 = /\(\s*02-07(?:-\d{2,3})?\s*\)/.test(combo) || /\b02-07(?:-\d{2,3})?\b/.test(opt.value || "");
-      if (isObsolete0207) {
-        if (opt.selected) prevVal = "";
+      const is0207 = /\(\s*02-07(?:-\d{2,3})?\s*\)/.test(combo) || /\b02-07(?:-\d{2,3})?\b/.test(opt.value || "");
+      if (is0207) {
+        if (opt.selected) {
+          prevVal = "";
+          prevText = "";
+        }
         opt.remove();
       }
     });
 
     CONSTRUCTION_04_50_HINTS.forEach(h => {
-      const exists = Array.from(hintSelect.options).some(o => (o.textContent || "").includes(`(${h.prefix})`));
+      const exists = Array.from(sel.options).some(o => (o.textContent || "").includes(`(${h.prefix})`));
       if (!exists) {
         const opt = document.createElement("option");
         opt.value = h.prefix;
         opt.textContent = h.label;
-        hintSelect.appendChild(opt);
+        sel.appendChild(opt);
       }
     });
 
-    if (prevVal && Array.from(hintSelect.options).some(o => o.value === prevVal)) {
-      hintSelect.value = prevVal;
+    if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+      sel.value = prevVal;
+    } else if (prevText) {
+      const byTxt = Array.from(sel.options).find(o => o.textContent === prevText);
+      if (byTxt) sel.value = byTxt.value;
     }
   }
 
@@ -271,14 +275,10 @@
       const allMatched = liveAccounts.filter(
         a => a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q)
       );
-      if (allMatched.length > 0) {
-        pool = allMatched;
-      }
+      if (allMatched.length > 0) pool = allMatched;
     } else if (prefixFilter) {
       const prefixed = pool.filter(a => a.code.startsWith(prefixFilter));
-      if (prefixed.length > 0) {
-        pool = prefixed;
-      }
+      if (prefixed.length > 0) pool = prefixed;
     }
 
     const firstOpt = sel.options[0] && !/^\d{2}-\d{2}/.test(sel.options[0].value)
@@ -290,9 +290,13 @@
       if (found) pool.unshift(found);
     }
 
-    sel.innerHTML =
+    const nextHtml =
       firstOpt +
       pool.map(a => `<option value="${a.code}">${a.code} — ${a.name}</option>`).join("");
+
+    if (sel.innerHTML !== nextHtml) {
+      sel.innerHTML = nextHtml;
+    }
 
     if (savedVal && Array.from(sel.options).some(o => o.value === savedVal)) {
       sel.value = savedVal;
@@ -300,38 +304,33 @@
   }
 
   window.syncCascadingVoucherFields = function () {
-    removeFloatingTopPanel();
-    const { hintSelect, partySelect, lineSelects } = findFormSelects();
+    if (isUpdating) return;
+    isUpdating = true;
+    try {
+      removeFloatingTopPanel();
+      const { hintSelect, partySelect, lineSelects } = findFormSelects();
 
-    cleanAndPopulateHints(hintSelect);
+      if (hintSelect) patchHintDropdown(hintSelect);
 
-    const prefix = extractHintPrefix(hintSelect);
-    const partySearchInput = Array.from(document.querySelectorAll("input[type='text'], input:not([type])"))
-      .find(inp => (inp.placeholder || "").toLowerCase().includes("search party"));
-    const searchQ = (partySearchInput?.value || "").trim();
+      const prefix = extractHintPrefix(hintSelect);
+      const partySearchInput = Array.from(document.querySelectorAll("input[type='text'], input:not([type])"))
+        .find(inp => (inp.placeholder || "").toLowerCase().includes("search party"));
+      const searchQ = (partySearchInput?.value || "").trim();
 
-    if (partySelect) {
-      populate9DigitSelect(partySelect, prefix, searchQ);
+      if (partySelect) populate9DigitSelect(partySelect, prefix, searchQ);
+      lineSelects.forEach(ls => populate9DigitSelect(ls, prefix, ""));
+    } finally {
+      isUpdating = false;
     }
-
-    lineSelects.forEach(ls => {
-      populate9DigitSelect(ls, prefix, "");
-    });
   };
 
   window.applyCoaToStateAndTable = function () {
-    if (isUpdatingCoa) return;
-    isUpdatingCoa = true;
-    try {
-      removeFloatingTopPanel();
-      const added = mergeIntoStateCoa();
-      if (added && typeof renderCoaTable === "function") {
-        try { renderCoaTable(); } catch (e) {}
-      }
-      window.syncCascadingVoucherFields();
-    } finally {
-      isUpdatingCoa = false;
+    removeFloatingTopPanel();
+    const added = mergeIntoStateCoa();
+    if (added && typeof renderCoaTable === "function") {
+      try { renderCoaTable(); } catch (e) {}
     }
+    window.syncCascadingVoucherFields();
   };
 
   if (typeof window.renderCoaTable === "function") {
@@ -344,27 +343,17 @@
     };
   }
 
-  ["editCoaAccount", "deleteCoaAccount", "saveState"].forEach(fnName => {
-    if (typeof window[fnName] === "function") {
-      const origFn = window[fnName];
-      window[fnName] = function (...args) {
-        const res = origFn.apply(this, args);
-        setTimeout(() => {
-          mergeIntoStateCoa();
-          window.syncCascadingVoucherFields();
-        }, 50);
-        return res;
-      };
-    }
+  // MutationObserver: Whenever index.html re-populates Title/Hint or Party dropdowns,
+  // immediately re-apply 04-50 (removing 02-07) and live COA accounts!
+  const observer = new MutationObserver(function () {
+    if (isUpdating) return;
+    window.syncCascadingVoucherFields();
   });
 
   document.addEventListener("change", function (e) {
     const target = e.target;
     if (!target || target.tagName !== "SELECT") return;
-    const { hintSelect } = findFormSelects();
-    if (target === hintSelect) {
-      setTimeout(() => window.syncCascadingVoucherFields(), 30);
-    }
+    setTimeout(window.syncCascadingVoucherFields, 20);
   }, true);
 
   document.addEventListener("input", function (e) {
@@ -376,6 +365,7 @@
 
   window.addEventListener("DOMContentLoaded", function () {
     window.applyCoaToStateAndTable();
-    setTimeout(window.applyCoaToStateAndTable, 600);
+    observer.observe(document.body, { childList: true, subtree: true });
+    setTimeout(window.applyCoaToStateAndTable, 500);
   });
 })();
