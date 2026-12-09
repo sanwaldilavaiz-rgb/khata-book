@@ -1085,7 +1085,7 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
-    const COA_SCHEMA_VERSION = 24;
+    const COA_SCHEMA_VERSION = 25;
 
     function isObsoleteVendorCode(code) {
       const c = String(code || "").trim();
@@ -1135,6 +1135,63 @@
     let isPulling = false;
     let isSavingCoa = false;
     let busyIds = new Set();
+
+    function refreshVoucherFromNewCoa(newCode, newName, newType) {
+      const cleanCode = String(newCode || "").trim();
+      if (!cleanCode) return;
+
+      const typeSel = document.getElementById("vType");
+      if (typeSel && newType) {
+        if (newType === "income") typeSel.value = "income";
+        else if (newType === "neundra" || cleanCode.startsWith("03-")) typeSel.value = "neundra";
+        else if (newType === "journal" || cleanCode.startsWith("20-")) typeSel.value = "journal";
+        else typeSel.value = "expense";
+      }
+
+      populateVoucherSubHints();
+      toggleNeundraEventField();
+      populateCashBankSelect();
+
+      const subSel = document.getElementById("vSubHint");
+      if (subSel) {
+        const matchedHint = Array.from(subSel.options).find(o => o.value && cleanCode.startsWith(o.value));
+        if (matchedHint) {
+          subSel.value = matchedHint.value;
+          updateAutoVoucherNumber();
+        }
+      }
+
+      const vSearch = document.getElementById("vVendorSearch");
+      if (vSearch) vSearch.value = "";
+      populateVendorSelect();
+
+      const vVendorSel = document.getElementById("vVendor");
+      if (vVendorSel) {
+        const matchedVendor = Array.from(vVendorSel.options).find(o => o.value.startsWith(cleanCode + " —") || o.value.includes(cleanCode));
+        if (matchedVendor) {
+          vVendorSel.value = matchedVendor.value;
+          onVendorCodeChange();
+        }
+      }
+
+      populateCombinedCodeSelect();
+      const lineSel = document.getElementById("lineCombinedCode");
+      if (lineSel) {
+        const matchedLine = Array.from(lineSel.options).find(o => o.value === cleanCode);
+        if (matchedLine) {
+          lineSel.value = matchedLine.value;
+          onCombinedCodeChange();
+        }
+      }
+
+      renderDraftLines();
+      if (lineSel && Array.from(lineSel.options).some(o => o.value === cleanCode)) {
+        lineSel.value = cleanCode;
+        onCombinedCodeChange();
+      }
+      updateComboSectionState();
+      updateAutoAccountingPreview();
+    }
 
     function getVoucherType() {
       return String(document.getElementById("vType")?.value || "expense").trim().toLowerCase();
@@ -1465,7 +1522,12 @@
       });
       if (tab === "coa") renderCoaTable();
       else if (tab === "reports") renderReportsPanel();
-      else if (tab === "voucher") renderDraftLines();
+      else if (tab === "voucher") {
+        populateVendorSelect();
+        populateCombinedCodeSelect();
+        populateNeundraEventOptions();
+        renderDraftLines();
+      }
     }
 
     function populateNeundraEventOptions() {
@@ -2503,6 +2565,7 @@
       updateGeneratedCoaCode();
       saveLocalState();
       renderAll();
+      refreshVoucherFromNewCoa(code, description, type);
 
       isSavingCoa = true;
       try {
