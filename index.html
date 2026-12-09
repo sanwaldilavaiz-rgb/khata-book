@@ -1007,7 +1007,6 @@
       { code: "03-01-06", name: "6-Mehndi", type: "neundra", pattern: "amount_only", defaultDesc: "Mehndi" },
       { code: "03-01-07", name: "7-Cheene", type: "neundra", pattern: "qty_uom_remarks", defaultDesc: "Cheene" },
       { code: "03-01-08", name: "8-Dresses", type: "neundra", pattern: "qty_uom_remarks", defaultDesc: "Dresses" },
-      { code: "03-01-09", name: "9-Gift", type: "neundra", pattern: "qty_uom_remarks", defaultDesc: "Gift" },
       { code: "03-01-10", name: "10-Other", type: "neundra", pattern: "qty_uom_remarks", defaultDesc: "Other" }
     ];
 
@@ -1237,7 +1236,9 @@
 
     function getAllComboItems() {
       const custom = Array.isArray(state.customComboItems) ? state.customComboItems : [];
-      return [...NEUNDRA_COMBO_ITEMS, ...custom];
+      return [...NEUNDRA_COMBO_ITEMS, ...custom].filter(
+        item => item && item.code !== "03-01-09" && !/^9-gift$/i.test(String(item.name || "").trim())
+      );
     }
 
     function deriveShortHintCode(nameStr, fallbackCode) {
@@ -1809,7 +1810,7 @@
       const name = String((opt && (opt.dataset.name || opt.textContent)) || "").trim().toLowerCase();
       if (["03-01-01", "03-01-02", "03-01-03", "03-01-04", "03-01-05", "03-01-06"].includes(code)) return "amount_only";
       if (/^(1-salami|2-neudra|3-mala|4-gana|5-sehra|6-mehndi|salami|neudra|neundra|mala|gana|sahra|sehra|mehndi)$/i.test(name)) return "amount_only";
-      if (["03-01-07", "03-01-08", "03-01-09", "03-01-10"].includes(code) || /cheene|dresses|gift|other/i.test(name)) return "qty_uom_remarks";
+      if (["03-01-07", "03-01-08", "03-01-10"].includes(code) || /cheene|dresses|other/i.test(name)) return "qty_uom_remarks";
       return "qty_uom_remarks";
     }
 
@@ -1877,7 +1878,6 @@
         setFieldMutedState(remInp, true);
         if (ruleText) ruleText.textContent = "Active: Amount | Muted: Description, Qty, UOM, Rate, Remarks.";
       } else {
-        // S.No 7, 8, 9, 10 (7-Cheene, 8-Dresses, 9-Gift, 10-Other): UOM, Qty, Remarks & Amount active
         setFieldMutedState(descInp, true);
         setFieldMutedState(qtyInp, false);
         setFieldMutedState(uomInp, false);
