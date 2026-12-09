@@ -656,7 +656,7 @@
               <div class="zee-hdr-row">
                 <label>Party / Account *</label>
                 <div class="zee-vendor-stack">
-                  <input type="text" id="vVendorSearch" class="mini-search" style="margin-top:0;" placeholder="Search Party, Project, or Account Code/Name..." oninput="populateVendorSelect()" />
+                  <input type="text" id="vVendorSearch" class="mini-search" style="margin-top:0;" placeholder="Search Any COA Code or Account Name..." oninput="populateVendorSelect()" />
                   <select id="vVendor" onchange="onVendorCodeChange()"></select>
                 </div>
               </div>
@@ -688,7 +688,7 @@
           </div>
 
           <div id="comboPatternIndicator" class="pattern-hint-bar no-print">
-            <span id="patternRuleText">Fields follow selected Voucher Type automatically.</span>
+            <span id="patternRuleText">All COA accounts &amp; step descriptions are synced universally.</span>
             <span id="autoAccountingPreview">Auto Accounting: System will balance Debit &amp; Credit automatically.</span>
           </div>
 
@@ -739,21 +739,21 @@
         <div class="coa-search-stack no-print">
           <div class="form-group">
             <label>🔢 سرچ بذریعہ کوڈ نمبر (By Code No.)</label>
-            <input type="text" id="coaSearchCode" placeholder="مثلاً 01, 02-01, 02-10-01, 03-02, 04-50, 05-01, 20-01..." oninput="renderCoaTable()" />
+            <input type="text" id="coaSearchCode" placeholder="کوئی بھی کوڈ لکھیں (مثلاً 01, 02, 03, 04, 05, 20)..." oninput="renderCoaTable()" />
           </div>
           <div class="form-group">
             <label>🔤 سرچ بذریعہ نام / کسی بھی حصہ سے (By Any Part of Name)</label>
-            <input type="text" id="coaSearchName" placeholder="نام، ایونٹ، بینک، پروجیکٹ یا کوئی بھی حصہ لکھیں..." oninput="renderCoaTable()" />
+            <input type="text" id="coaSearchName" placeholder="کوئی بھی نام یا تفصیل لکھیں..." oninput="renderCoaTable()" />
           </div>
           <div class="form-group">
             <label>📂 زمرہ (Category)</label>
             <select id="coaSearchType" onchange="renderCoaTable()">
               <option value="all">تمام زمروں میں</option>
-              <option value="cash">کیش / بینک (Cash/Bank - 05)</option>
-              <option value="neundra">نیوندرا (Neundra - 03)</option>
-              <option value="income">آمدنی (Income - 01)</option>
-              <option value="expense">خرچہ (Expense - 02/03-02/04)</option>
-              <option value="journal">جنرل / وینڈرز (Journal - 20)</option>
+              <option value="cash">کیش / بینک (Cash/Bank)</option>
+              <option value="neundra">نیوندرا (Neundra)</option>
+              <option value="income">آمدنی (Income)</option>
+              <option value="expense">خرچہ (Expense)</option>
+              <option value="journal">جنرل / وینڈرز (Journal)</option>
             </select>
           </div>
           <button type="button" class="btn btn-outline" onclick="resetCoaSearch()">↺ ری سیٹ</button>
@@ -767,7 +767,7 @@
         </div>
 
         <div id="coaAdminForm" style="display:none; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:10px; padding:12px; margin-bottom:12px;">
-          <h3 id="coaWizardHeading" style="margin-top:0; margin-bottom:8px; color:#14532d;">New Account Step-by-Step Setup (xx-xx-xx-xxx)</h3>
+          <h3 id="coaWizardHeading" style="margin-top:0; margin-bottom:8px; color:#14532d;">Universal COA Step Editor (xx-xx-xx-xxx — All Steps &amp; Descriptions Editable)</h3>
           <input type="hidden" id="editingCoaOriginalKey" value="" />
           <div class="voucher-header-box" style="background:#ffffff;">
             <div class="form-group">
@@ -783,21 +783,21 @@
               </select>
             </div>
             <div class="form-group">
-              <label>Step 2: Sub Head (Editable) *</label>
+              <label>Step 2: Sub Head Code &amp; Description (Editable) *</label>
               <select id="newCoaSubHead" onchange="onNewCoaSubHeadChange()"></select>
-              <input type="text" id="newCoaSubHeadCustom" class="mini-search" style="display:none;" placeholder="Custom Sub Head (e.g. 02-10 or Instalment)" oninput="updateGeneratedCoaCode()" />
+              <input type="text" id="newCoaSubHeadCustom" class="mini-search" style="display:none;" placeholder="Enter Sub Head Code or Description (Editable)" oninput="updateGeneratedCoaCode()" />
             </div>
             <div class="form-group">
-              <label>Step 3: Detail (Editable) *</label>
+              <label>Step 3: Detail Code &amp; Description (Editable) *</label>
               <select id="newCoaDetail" onchange="onNewCoaDetailChange()"></select>
-              <input type="text" id="newCoaDetailCustom" class="mini-search" style="display:none;" placeholder="Custom Detail (e.g. 02-10-02 or Home Appliances / Property)" oninput="updateGeneratedCoaCode()" />
+              <input type="text" id="newCoaDetailCustom" class="mini-search" style="display:none;" placeholder="Enter Detail Code or Description (Editable)" oninput="updateGeneratedCoaCode()" />
             </div>
             <div class="form-group">
-              <label>Step 4: Description / Account Name (Editable) *</label>
-              <input type="text" id="newCoaName" placeholder="Enter account description / name" />
+              <label>Step 4: Account Description / Name (Editable) *</label>
+              <input type="text" id="newCoaName" placeholder="Enter independent description for this step/account" />
             </div>
             <div class="form-group">
-              <label>Generated Account Code (xx-xx-xx-xxx - Editable)</label>
+              <label>Account Code (xx-xx-xx-xxx — Editable)</label>
               <input type="text" id="newCoaCode" placeholder="xx-xx-xx-xxx" />
             </div>
             <div class="form-group">
@@ -1088,7 +1088,7 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
-    const COA_SCHEMA_VERSION = 26;
+    const COA_SCHEMA_VERSION = 27;
 
     function isObsoleteVendorCode(code) {
       const c = String(code || "").trim();
@@ -1139,6 +1139,97 @@
     let isSavingCoa = false;
     let busyIds = new Set();
 
+    function getVoucherType() {
+      return String(document.getElementById("vType")?.value || "expense").trim().toLowerCase();
+    }
+
+    function getAllComboItems() {
+      const custom = Array.isArray(state.customComboItems) ? state.customComboItems : [];
+      return [...NEUNDRA_COMBO_ITEMS, ...custom].filter(Boolean);
+    }
+
+    // Universal dynamic hints across all COA sub-heads for the selected Voucher Type
+    function getHintsForType(vType) {
+      const coaAll = Array.isArray(state.coa) ? state.coa : [];
+      if (vType === "neundra") {
+        return [
+          { code: "NDI", label: "NDI — Neundra Inflow (وصولی)" },
+          { code: "NDO", label: "NDO — Neundra Outflow (ادائیگی)" }
+        ];
+      }
+
+      const mainPrefix = vType === "income" ? "01" : vType === "journal" ? "20" : "02";
+      const dynamicSubs = coaAll
+        .filter(c => {
+          const code = String(c.code || "").trim();
+          return code.startsWith(mainPrefix + "-") && code.split("-").length === 2;
+        })
+        .map(c => ({ code: c.code, label: `${c.code} — ${c.name}` }));
+
+      if (vType === "expense") {
+        const extraSubs = coaAll
+          .filter(c => {
+            const code = String(c.code || "").trim();
+            return (code.startsWith("04-") || code.startsWith("20-03")) && code.split("-").length === 2;
+          })
+          .map(c => ({ code: c.code, label: `${c.code} — ${c.name}` }));
+        dynamicSubs.push(...extraSubs);
+      }
+
+      if (vType === "journal") {
+        const extraSubs = coaAll
+          .filter(c => {
+            const code = String(c.code || "").trim();
+            return code.startsWith("04-") && code.split("-").length === 2;
+          })
+          .map(c => ({ code: c.code, label: `${c.code} — ${c.name}` }));
+        dynamicSubs.push(...extraSubs);
+      }
+
+      const allOption = {
+        code: mainPrefix,
+        label: vType === "income" ? "01 — All Income Accounts" : vType === "journal" ? "20 — All Journal / Vendor Accounts" : "02 — All Expense Accounts"
+      };
+
+      const deduped = [];
+      const seenCodes = new Set();
+      [...dynamicSubs, allOption].forEach(h => {
+        if (!seenCodes.has(h.code)) {
+          seenCodes.add(h.code);
+          deduped.push(h);
+        }
+      });
+      return deduped;
+    }
+
+    // Universal account list across all COA codes for each Voucher Type
+    function getAccountsForType(vType) {
+      const coaAll = Array.isArray(state.coa) ? state.coa : [];
+      if (vType === "income") {
+        return coaAll.filter(c => c.type === "income" || String(c.code || "").startsWith("01-"));
+      }
+      if (vType === "neundra") {
+        return coaAll.filter(c =>
+          c.type === "neundra" ||
+          String(c.code || "").startsWith("03-") ||
+          String(c.code || "").startsWith("20-02")
+        );
+      }
+      if (vType === "journal") {
+        return coaAll.filter(c =>
+          c.type === "journal" ||
+          String(c.code || "").startsWith("20-") ||
+          String(c.code || "").startsWith("04-")
+        );
+      }
+      return coaAll.filter(c =>
+        c.type === "expense" ||
+        String(c.code || "").startsWith("02-") ||
+        String(c.code || "").startsWith("04-") ||
+        String(c.code || "").startsWith("20-03")
+      );
+    }
+
     function refreshVoucherFromNewCoa(newCode, newName, newType) {
       const cleanCode = String(newCode || "").trim();
       if (!cleanCode) return;
@@ -1188,75 +1279,6 @@
       updateAutoAccountingPreview();
     }
 
-    function getVoucherType() {
-      return String(document.getElementById("vType")?.value || "expense").trim().toLowerCase();
-    }
-
-    function getAllComboItems() {
-      const custom = Array.isArray(state.customComboItems) ? state.customComboItems : [];
-      return [...NEUNDRA_COMBO_ITEMS, ...custom].filter(Boolean);
-    }
-
-    function getHintsForType(vType) {
-      if (vType === "income") {
-        return [
-          { code: "01-01", label: "01-01 — Salary" },
-          { code: "01-02", label: "01-02 — Allowances" },
-          { code: "01-04", label: "01-04 — Nursery & Business" },
-          { code: "01-06", label: "01-06 — Commission" },
-          { code: "01-07", label: "01-07 — Rental Income" },
-          { code: "01", label: "01 — Other Income" }
-        ];
-      }
-      if (vType === "neundra") {
-        return [
-          { code: "NDI", label: "NDI — Neundra Inflow (وصولی)" },
-          { code: "NDO", label: "NDO — Neundra Outflow (ادائیگی)" }
-        ];
-      }
-      if (vType === "journal") {
-        return [
-          { code: "04-50", label: "04-50 — Construction Project" },
-          { code: "20-01", label: "20-01 — Personal / Market" },
-          { code: "JRN", label: "JRN — General Journal / ETC" }
-        ];
-      }
-      return [
-        { code: "02-01", label: "02-01 — Utility Bills" },
-        { code: "02-02", label: "02-02 — Household & Grocery" },
-        { code: "02-03", label: "02-03 — Education & Academy" },
-        { code: "02-06", label: "02-06 — Vehicles & Fuel" },
-        { code: "02-09", label: "02-09 — Wedding Expense" },
-        { code: "02-10", label: "02-10 — Instalment" },
-        { code: "04-50", label: "04-50 — Construction Project" },
-        { code: "02", label: "02 — General Expense" }
-      ];
-    }
-
-    function getAccountsForType(vType) {
-      const coaAll = Array.isArray(state.coa) ? state.coa : [];
-      if (vType === "income") {
-        return coaAll.filter(c => String(c.code || "").startsWith("01-"));
-      }
-      if (vType === "neundra") {
-        return coaAll.filter(c =>
-          String(c.code || "").startsWith("03-") ||
-          String(c.code || "").startsWith("20-02")
-        );
-      }
-      if (vType === "journal") {
-        return coaAll.filter(c =>
-          String(c.code || "").startsWith("20-") ||
-          String(c.code || "").startsWith("04-")
-        );
-      }
-      return coaAll.filter(c =>
-        String(c.code || "").startsWith("02-") ||
-        String(c.code || "").startsWith("04-50") ||
-        String(c.code || "").startsWith("20-03")
-      );
-    }
-
     function populateVoucherSubHints() {
       const vType = getVoucherType();
       const subSel = document.getElementById("vSubHint");
@@ -1296,7 +1318,7 @@
     }
 
     function nextVoucherNumber(prefixOverride) {
-      const prefix = (prefixOverride || document.getElementById("vSubHint")?.value || "02-01").trim().toUpperCase();
+      const prefix = (prefixOverride || document.getElementById("vSubHint")?.value || "02").trim().toUpperCase();
       const escapedPrefix = prefix.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");
       const allVouchers = [
         ...Object.values(state?.approvedMap || {}),
@@ -1318,7 +1340,7 @@
     function updateAutoVoucherNumber() {
       const vNoEl = document.getElementById("vVoucherNo");
       const subSel = document.getElementById("vSubHint");
-      if (vNoEl) vNoEl.value = nextVoucherNumber((subSel?.value || "02-01").toUpperCase());
+      if (vNoEl) vNoEl.value = nextVoucherNumber((subSel?.value || "02").toUpperCase());
     }
 
     function cleanFbUrl(url) {
@@ -1796,7 +1818,7 @@
         setFieldMutedState(uomInp, false);
         setFieldMutedState(rateInp, false);
         if (descInp) descInp.placeholder = "Description / Detail";
-        if (ruleText) ruleText.textContent = `Voucher Type (${vType.toUpperCase()}): All fields filtered for ${vType.toUpperCase()}.`;
+        if (ruleText) ruleText.textContent = `Universal COA active for ${vType.toUpperCase()} — all matching COA codes & editable steps available.`;
         updateAutoAccountingPreview();
         return;
       }
@@ -2089,7 +2111,7 @@
       const isNeundra = isNeundraVoucher();
       const list = getCombinedOptionsList();
 
-      const comboOptsHtml = `<option value="">-- ${isNeundra ? "Select Combo Item" : "Select Account / Item"} --</option>` +
+      const comboOptsHtml = `<option value="">-- ${isNeundra ? "Select Combo Item" : "Select COA Account / Item"} --</option>` +
         list.map(c => `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}" data-pattern="${c.pattern || "qty_uom_remarks"}">${c.name}</option>`).join("");
 
       const emptyRowsCount = Math.max(0, 4 - draftLines.length);
@@ -2399,7 +2421,7 @@
       const editKeyEl = document.getElementById("editingCoaOriginalKey");
       if (editKeyEl) editKeyEl.value = "";
       const heading = document.getElementById("coaWizardHeading");
-      if (heading) heading.textContent = "New Account Step-by-Step Setup (xx-xx-xx-xxx)";
+      if (heading) heading.textContent = "Universal COA Step Editor (xx-xx-xx-xxx — All Steps & Descriptions Editable)";
       const saveBtn = document.getElementById("saveCoaWizardBtn");
       if (saveBtn) saveBtn.textContent = "Save to Chart of Accounts";
     }
