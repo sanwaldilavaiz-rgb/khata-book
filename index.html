@@ -963,8 +963,8 @@
         <label>Select Active / Muted Field Pattern *</label>
         <select id="newComboItemPattern">
           <option value="amount_only">1. Amount Only (Qty, UOM, Description, Rate, Remarks muted — 1–6 pattern)</option>
-          <option value="qty_uom_remarks">2. Qty + UOM + Remarks + Amount (Description, Rate muted — 7–10 pattern)</option>
-          <option value="detail_remarks">3. Detail / Description + Remarks + Amount</option>
+          <option value="qty_uom_remarks">2. Qty + UOM + Remarks + Amount (Description, Rate muted — 7–8 pattern)</option>
+          <option value="detail_remarks">3. Detail / Description + Remarks + Amount (Qty, UOM, Rate muted — 9–10 pattern)</option>
           <option value="desc_uom_qty">4. Description + Qty + UOM + Remarks + Amount</option>
         </select>
       </div>
@@ -988,8 +988,8 @@
         <input type="password" id="rolePinInput" placeholder="PIN لکھیں" />
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
-        <button class="btn btn-outline" onclick="closeRoleModal()">بند کریں</button>
-        <button class="btn btn-primary" onclick="confirmRoleSwitch()">لاگ اِن کریں</button>
+        <button type="button" class="btn btn-outline" onclick="closeRoleModal()">بند کریں</button>
+        <button type="button" class="btn btn-primary" onclick="confirmRoleSwitch()">لاگ اِن کریں</button>
       </div>
     </div>
   </div>
@@ -1007,7 +1007,8 @@
       { code: "03-01-06", name: "6-Mehndi", type: "neundra", pattern: "amount_only", defaultDesc: "Mehndi" },
       { code: "03-01-07", name: "7-Cheene", type: "neundra", pattern: "qty_uom_remarks", defaultDesc: "Cheene" },
       { code: "03-01-08", name: "8-Dresses", type: "neundra", pattern: "qty_uom_remarks", defaultDesc: "Dresses" },
-      { code: "03-01-10", name: "10-Other", type: "neundra", pattern: "qty_uom_remarks", defaultDesc: "Other" }
+      { code: "03-01-09", name: "9-Gift", type: "neundra", pattern: "gift_detail_remarks", defaultDesc: "Gift" },
+      { code: "03-01-10", name: "10-Other", type: "neundra", pattern: "other_detail_remarks", defaultDesc: "Other" }
     ];
 
     const DEFAULT_COA = [
@@ -1146,7 +1147,7 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
-    const COA_SCHEMA_VERSION = 18;
+    const COA_SCHEMA_VERSION = 19;
 
     function isObsoleteVendorCode(code) {
       const c = String(code || "").trim();
@@ -1236,9 +1237,7 @@
 
     function getAllComboItems() {
       const custom = Array.isArray(state.customComboItems) ? state.customComboItems : [];
-      return [...NEUNDRA_COMBO_ITEMS, ...custom].filter(
-        item => item && item.code !== "03-01-09" && !/^9-gift$/i.test(String(item.name || "").trim())
-      );
+      return [...NEUNDRA_COMBO_ITEMS, ...custom].filter(Boolean);
     }
 
     function deriveShortHintCode(nameStr, fallbackCode) {
@@ -1288,6 +1287,8 @@
       subSel.innerHTML = mergedOptions.map(h => `<option value="${h.code}">${h.label}</option>`).join("");
       if (prev && mergedOptions.some(h => h.code === prev)) {
         subSel.value = prev;
+      } else if (vType === "neundra" && mergedOptions.some(h => h.code === "NDI")) {
+        subSel.value = "NDI";
       } else if (vType === "expense" && mergedOptions.some(h => h.code === "BLE")) {
         subSel.value = "BLE";
       }
@@ -1794,9 +1795,9 @@
     }
 
     function isNeundraNdiVoucher() {
-      const vType = document.getElementById("vType")?.value || "";
-      const subHint = (document.getElementById("vSubHint")?.value || "").trim().toUpperCase();
-      return vType === "neundra" && subHint === "NDI";
+      const vType = String(document.getElementById("vType")?.value || "").trim().toLowerCase();
+      const subHint = String(document.getElementById("vSubHint")?.value || "").trim().toUpperCase();
+      return vType === "neundra" && (subHint === "NDI" || subHint.startsWith("NDI"));
     }
 
     function detectComboPattern() {
@@ -1804,14 +1805,24 @@
       if (!comboSel || !comboSel.value) return "none";
       const code = String(comboSel.value || "").trim();
       const opt = comboSel.options[comboSel.selectedIndex];
-      const pat = (opt && opt.dataset.pattern) ? opt.dataset.pattern : "";
-      if (pat) return pat;
-
       const name = String((opt && (opt.dataset.name || opt.textContent)) || "").trim().toLowerCase();
-      if (["03-01-01", "03-01-02", "03-01-03", "03-01-04", "03-01-05", "03-01-06"].includes(code)) return "amount_only";
-      if (/^(1-salami|2-neudra|3-mala|4-gana|5-sehra|6-mehndi|salami|neudra|neundra|mala|gana|sahra|sehra|mehndi)$/i.test(name)) return "amount_only";
-      if (["03-01-07", "03-01-08", "03-01-10"].includes(code) || /cheene|dresses|other/i.test(name)) return "qty_uom_remarks";
-      return "qty_uom_remarks";
+
+      if (["03-01-01", "03-01-02", "03-01-03", "03-01-04", "03-01-05", "03-01-06"].includes(code)) {
+        return "amount_only";
+      }
+      if (/^(1-salami|2-neudra|3-mala|4-gana|5-sehra|6-mehndi|salami|neudra|neundra|mala|gana|sahra|sehra|mehndi)$/i.test(name)) {
+        return "amount_only";
+      }
+      if (["03-01-07", "03-01-08"].includes(code) || /^(7-cheene|8-dresses|cheene|dresses)$/i.test(name)) {
+        return "qty_uom_remarks";
+      }
+      if (code === "03-01-09" || /^9-gift$/i.test(name)) {
+        return "gift_detail_remarks";
+      }
+      if (code === "03-01-10" || /^10-other$/i.test(name)) {
+        return "other_detail_remarks";
+      }
+      return (opt && opt.dataset.pattern) ? opt.dataset.pattern : "qty_uom_remarks";
     }
 
     function setFieldMutedState(el, muted) {
@@ -1855,6 +1866,7 @@
         setFieldMutedState(rateInp, false);
         setFieldMutedState(amtInp, false);
         setFieldMutedState(remInp, false);
+        if (descInp) descInp.placeholder = "Description / Detail";
         if (ruleText) ruleText.textContent = "COA Account / Item Mode: Select any COA Head, enter Amount & Remarks.";
         updateAutoAccountingPreview();
         return;
@@ -1868,7 +1880,8 @@
         setFieldMutedState(rateInp, true);
         setFieldMutedState(amtInp, false);
         setFieldMutedState(remInp, true);
-        if (ruleText) ruleText.textContent = "NDI Combo: Select item (1–10 or custom) to activate its fields.";
+        if (descInp) descInp.placeholder = "Description / Detail";
+        if (ruleText) ruleText.textContent = "NDI Combo: Select item (1–10) to activate its fields.";
       } else if (pattern === "amount_only") {
         setFieldMutedState(descInp, true);
         setFieldMutedState(qtyInp, true);
@@ -1876,17 +1889,52 @@
         setFieldMutedState(rateInp, true);
         setFieldMutedState(amtInp, false);
         setFieldMutedState(remInp, true);
+        if (descInp) descInp.placeholder = "Description / Detail";
         if (ruleText) ruleText.textContent = "Active: Amount | Muted: Description, Qty, UOM, Rate, Remarks.";
-      } else {
+      } else if (pattern === "qty_uom_remarks") {
         setFieldMutedState(descInp, true);
         setFieldMutedState(qtyInp, false);
         setFieldMutedState(uomInp, false);
         setFieldMutedState(rateInp, true);
         setFieldMutedState(amtInp, false);
         setFieldMutedState(remInp, false);
-        if (ruleText) {
-          ruleText.textContent = "Active: Qty, UOM, Remarks, Amount | Muted: Description, Rate.";
-        }
+        if (descInp) descInp.placeholder = "Description / Detail";
+        if (ruleText) ruleText.textContent = "Active: Qty, UOM, Remarks, Amount | Muted: Description, Rate.";
+      } else if (pattern === "gift_detail_remarks") {
+        setFieldMutedState(descInp, false);
+        setFieldMutedState(qtyInp, true);
+        setFieldMutedState(uomInp, true);
+        setFieldMutedState(rateInp, true);
+        setFieldMutedState(amtInp, false);
+        setFieldMutedState(remInp, false);
+        if (descInp) descInp.placeholder = "Gift ke detail...";
+        if (ruleText) ruleText.textContent = "Active: Gift Detail, Remarks, Amount | Muted: Qty, UOM, Rate.";
+      } else if (pattern === "other_detail_remarks") {
+        setFieldMutedState(descInp, false);
+        setFieldMutedState(qtyInp, true);
+        setFieldMutedState(uomInp, true);
+        setFieldMutedState(rateInp, true);
+        setFieldMutedState(amtInp, false);
+        setFieldMutedState(remInp, false);
+        if (descInp) descInp.placeholder = "Items ke detail...";
+        if (ruleText) ruleText.textContent = "Active: Items Detail, Remarks, Amount | Muted: Qty, UOM, Rate.";
+      } else if (pattern === "detail_remarks") {
+        setFieldMutedState(descInp, false);
+        setFieldMutedState(qtyInp, true);
+        setFieldMutedState(uomInp, true);
+        setFieldMutedState(rateInp, true);
+        setFieldMutedState(amtInp, false);
+        setFieldMutedState(remInp, false);
+        if (descInp) descInp.placeholder = "Detail...";
+        if (ruleText) ruleText.textContent = "Active: Detail, Remarks, Amount | Muted: Qty, UOM, Rate.";
+      } else {
+        setFieldMutedState(descInp, false);
+        setFieldMutedState(qtyInp, false);
+        setFieldMutedState(uomInp, false);
+        setFieldMutedState(rateInp, true);
+        setFieldMutedState(amtInp, false);
+        setFieldMutedState(remInp, false);
+        if (descInp) descInp.placeholder = "Description / Detail";
       }
       updateAutoAccountingPreview();
     }
@@ -1895,6 +1943,7 @@
       updateAutoVoucherNumber();
       populateVendorSelect();
       populateCombinedCodeSelect();
+      renderDraftLines();
       updateComboSectionState();
     }
 
@@ -1903,8 +1952,25 @@
       toggleNeundraEventField();
       populateVendorSelect();
       populateCombinedCodeSelect();
+      renderDraftLines();
       onCombinedCodeChange();
       updateComboSectionState();
+    }
+
+    function getCombinedOptionsList() {
+      const isNdi = isNeundraNdiVoucher();
+      if (isNdi) {
+        return getAllComboItems();
+      }
+      const hintPrefix = getSelectedHintCodePrefix();
+      let coaItems = (state.coa || [])
+        .filter(c => c.code && !c.code.startsWith("05-") && !c.code.endsWith("-000") && c.code.split("-").length >= 2)
+        .map(c => ({ code: c.code, name: `${c.code} — ${c.name}`, pattern: "qty_uom_remarks" }));
+      if (hintPrefix && hintPrefix.startsWith("04-50")) {
+        const filtered = coaItems.filter(c => c.code.startsWith(hintPrefix));
+        if (filtered.length > 0) coaItems = filtered;
+      }
+      return [...coaItems, ...getAllComboItems()];
     }
 
     function populateCombinedCodeSelect() {
@@ -1912,21 +1978,7 @@
       if (!sel) return;
       const prevVal = sel.value;
       const isNdi = isNeundraNdiVoucher();
-      const hintPrefix = getSelectedHintCodePrefix();
-
-      let list = [];
-      if (isNdi) {
-        list = getAllComboItems();
-      } else {
-        let coaItems = (state.coa || [])
-          .filter(c => c.code && !c.code.startsWith("05-") && !c.code.endsWith("-000") && c.code.split("-").length >= 2)
-          .map(c => ({ code: c.code, name: `${c.code} — ${c.name}`, pattern: "qty_uom_remarks" }));
-        if (hintPrefix && hintPrefix.startsWith("04-50")) {
-          const filtered = coaItems.filter(c => c.code.startsWith(hintPrefix));
-          if (filtered.length > 0) coaItems = filtered;
-        }
-        list = [...coaItems, ...getAllComboItems()];
-      }
+      const list = getCombinedOptionsList();
 
       sel.innerHTML = `<option value="">-- ${isNdi ? "Select Combo Item" : "Select COA Account / Item"} --</option>` +
         list.map(c =>
@@ -1943,7 +1995,7 @@
       if (!sel) return;
       const opt = sel.options[sel.selectedIndex];
       const descInput = document.getElementById("lineDescription");
-      const pat = (opt && opt.dataset.pattern) ? opt.dataset.pattern : "";
+      const pat = detectComboPattern();
       if (opt && opt.value) {
         sel.classList.remove("field-invalid");
         if (descInput && (!isNeundraNdiVoucher() || pat === "detail_remarks" || pat === "desc_uom_qty")) {
@@ -1956,7 +2008,7 @@
 
     function openAddComboItemModal() {
       document.getElementById("newComboItemName").value = "";
-      document.getElementById("newComboItemPattern").value = "qty_uom_remarks";
+      document.getElementById("newComboItemPattern").value = "detail_remarks";
       document.getElementById("addComboItemModal").classList.add("open");
       setTimeout(() => document.getElementById("newComboItemName")?.focus(), 20);
     }
@@ -1969,7 +2021,7 @@
       const nameInp = document.getElementById("newComboItemName");
       const patSel = document.getElementById("newComboItemPattern");
       const name = (nameInp?.value || "").trim();
-      const pattern = patSel?.value || "qty_uom_remarks";
+      const pattern = patSel?.value || "detail_remarks";
       if (!name) {
         alert("Please enter Combo Item Name.");
         nameInp?.focus();
@@ -1988,6 +2040,7 @@
       state.customComboItems.push(newItem);
       saveLocalState();
       populateCombinedCodeSelect();
+      renderDraftLines();
       const comboSel = document.getElementById("lineCombinedCode");
       if (comboSel) {
         comboSel.value = code;
@@ -2163,20 +2216,7 @@
       };
 
       const isNdi = isNeundraNdiVoucher();
-      const hintPrefix = getSelectedHintCodePrefix();
-      let list = [];
-      if (isNdi) {
-        list = getAllComboItems();
-      } else {
-        let coaItems = (state.coa || [])
-          .filter(c => c.code && !c.code.startsWith("05-") && !c.code.endsWith("-000") && c.code.split("-").length >= 2)
-          .map(c => ({ code: c.code, name: `${c.code} — ${c.name}`, pattern: "qty_uom_remarks" }));
-        if (hintPrefix && hintPrefix.startsWith("04-50")) {
-          const filtered = coaItems.filter(c => c.code.startsWith(hintPrefix));
-          if (filtered.length > 0) coaItems = filtered;
-        }
-        list = [...coaItems, ...getAllComboItems()];
-      }
+      const list = getCombinedOptionsList();
 
       const comboOptsHtml = `<option value="">-- ${isNdi ? "Select Combo Item" : "Select Account / Item"} --</option>` +
         list.map(c => `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}" data-pattern="${c.pattern || "qty_uom_remarks"}">${c.name}</option>`).join("");
