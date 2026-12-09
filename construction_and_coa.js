@@ -1,7 +1,8 @@
 /**
- * construction_and_coa.js (Final Verified Build)
+ * construction_and_coa.js (Final Verified Build + Strict Expense Income-Strip Guard)
  * Strict Cascade for Voucher Entry (Expense / Neundrajaat / Income / Construction),
  * Auto-Merge of New DEFAULT_COA Entries into Existing localStorage,
+ * Automatic Removal of 01 - Income & Unrelated Options During Expense Mode,
  * Neundrajaat (03-01-00) Vendors with Parentage/Address/Phone, Combo Items 1-10
  * with UOM, Qty, Amount & Remarks, Edit/Delete on Saved Neundrajaat Vouchers,
  * and COA Manager with Live Sync.
@@ -189,7 +190,8 @@
     vouchers: [],
     coaMode: "new",
     coaEditingId: null,
-    editingVoucherId: null
+    editingVoucherId: null,
+    isSanitizingExternal: false
   };
 
   function escapeHtml(val) {
@@ -290,6 +292,18 @@
     }
   }
 
+  function getActiveVoucherType() {
+    const internalType = document.getElementById("step1VoucherType")?.value;
+    if (internalType) return internalType;
+
+    const extTypeEl = document.querySelector(
+      "#voucherType, #voucherTypeSelect, select[name='voucherType'], select[data-voucher-type]"
+    );
+    if (extTypeEl && extTypeEl.value) return extTypeEl.value;
+
+    return "Expense";
+  }
+
   // Strictly filter COA by Voucher Type so Income/Construction/Neundrajaat never leak into Expense
   function getAccountsForVoucherType(vType) {
     const type = String(vType || "Expense").trim().toLowerCase();
@@ -326,27 +340,101 @@
     );
   }
 
-  // Sync external voucher dropdowns without clobbering an already chosen external value
-  function syncExternalVoucherDropdowns(strictAccounts, preserveExisting = true) {
-    const externalSelects = document.querySelectorAll(
-      "select[data-strict-coa='true'], #partyAccountSelect, #voucherAccountSelect"
+  function isIncomeOptionTextOrValue(val, text) {
+    const combined = `${String(val || "")} ${String(text || "")}`.trim().toLowerCase();
+    if (!combined) return false;
+    if (
+      combined.startsWith("01 -") ||
+      combined.startsWith("01—") ||
+      combined.startsWith("01-") ||
+      combined.startsWith("01 ") ||
+      combined.includes("01 — income") ||
+      combined.includes("01 - income") ||
+      combined.includes("regular monthly salary") ||
+      combined.includes("food subsidy") ||
+      combined.includes("petrol subsidy") ||
+      combined.includes("anvail bounce") ||
+      /\bincome\b/.test(combined)
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  function isExpenseContextSelect(sel) {
+    if (!sel || sel.closest(`#${ROOT_CONTAINER_ID}`)) return false;
+    if (sel.matches("select[data-strict-coa='true'], #partyAccountSelect, #voucherAccountSelect")) {
+      return true;
+    }
+    const firstOptText = String(sel.options?.[0]?.textContent || "").toLowerCase();
+    const ariaOrId = `${sel.id || ""} ${sel.name || ""} ${sel.getAttribute("aria-label") || ""}`.toLowerCase();
+    return (
+      firstOptText.includes("expense") ||
+      ariaOrId.includes("expense") ||
+      ariaOrId.includes("party") ||
+      ariaOrId.includes("account")
     );
-    externalSelects.forEach((sel) => {
-      if (sel.closest(`#${ROOT_CONTAINER_ID}`)) return;
-      const prevVal = preserveExisting ? sel.value : "";
-      sel.innerHTML = `<option value="">-- منتخب کھاتہ --</option>`;
-      strictAccounts.forEach((acc) => {
-        const code = acc.accountCode || acc.detailCode || acc.subHeadCode || acc.id;
-        const name = acc.accountName || acc.detailName || acc.subHeadName || "";
-        const opt = document.createElement("option");
-        opt.value = code;
-        opt.textContent = `${code} — ${name}`;
-        sel.appendChild(opt);
+  }
+
+  // Strip 01 - Income & non-Expense options whenever Voucher Type is Expense
+  function enforceStrictExternalDropdowns(strictAccounts = null, preserveExisting = true) {
+    if (state.isSanitizingExternal) return;
+    state.isSanitizingExternal = true;
+
+    try {
+      const activeType = String(getActiveVoucherType() || "Expense").trim().toLowerCase();
+      const isExpenseMode = activeType === "expense" || activeType === "expance";
+
+      const allSelects = Array.from(document.querySelectorAll("select"));
+      allSelects.forEach((sel) => {
+        if (sel.closest(`#${ROOT_CONTAINER_ID}`)) return;
+
+        if (strictAccounts && sel.matches("select[data-strict-coa='true'], #partyAccountSelect, #voucherAccountSelect")) {
+          const prevVal = preserveExisting ? sel.value : "";
+          sel.innerHTML = `<option value="">-- منتخب کھاتہ --</option>`;
+          strictAccounts.forEach((acc) => {
+            const code = acc.accountCode || acc.detailCode || acc.subHeadCode || acc.id;
+            const name = acc.accountName || acc.detailName || acc.subHeadName || "";
+            if (isExpenseMode && isIncomeOptionTextOrValue(code, name)) return;
+            const opt = document.createElement("option");
+            opt.value = code;
+            opt.textContent = `${code} — ${name}`;
+            sel.appendChild(opt);
+          });
+          if (prevVal && Array.from(sel.options).some((o) => o.value === prevVal)) {
+            sel.value = prevVal;
+          }
+        }
+
+        if (isExpenseMode && isExpenseContextSelect(sel)) {
+          let removedAny = false;
+          Array.from(sel.options).forEach((opt, idx) => {
+            if (idx === 0 && (!opt.value || String(opt.textContent || "").trim().startsWith("--"))) {
+              return;
+            }
+            if (isIncomeOptionTextOrValue(opt.value, opt.textContent)) {
+              opt.remove();
+              removedAny = true;
+            }
+          });
+          if (removedAny && sel.selectedIndex === -1 && sel.options.length > 0) {
+            sel.selectedIndex = 0;
+          }
+        }
       });
-      if (prevVal && Array.from(sel.options).some((o) => o.value === prevVal)) {
-        sel.value = prevVal;
+    } finally {
+      state.isSanitizingExternal = false;
+    }
+  }
+
+  function installDropdownGuardObserver() {
+    if (typeof MutationObserver === "undefined" || !document.body) return;
+    const observer = new MutationObserver(() => {
+      if (!state.isSanitizingExternal) {
+        enforceStrictExternalDropdowns(null, true);
       }
     });
+    observer.observe(document.body, { childList: true, subtree: true });
   }
 
   function renderLayout() {
@@ -585,11 +673,12 @@
     `;
 
     bindAllEvents();
-    syncStepCascade(false);
+    syncStepCascade(true);
     refreshCoaSubHeads();
     refreshCoaDetails();
     toggleNdVendorExtraFields();
     renderNeundrajaatVouchers();
+    installDropdownGuardObserver();
   }
 
   function syncStepCascade(forceExternalSync = false) {
@@ -601,7 +690,9 @@
 
     const typeAccounts = getAccountsForVoucherType(vType);
     if (forceExternalSync) {
-      syncExternalVoucherDropdowns(typeAccounts, true);
+      enforceStrictExternalDropdowns(typeAccounts, true);
+    } else {
+      enforceStrictExternalDropdowns(null, true);
     }
 
     const subSelect = document.getElementById("step2SubHead");
@@ -675,7 +766,9 @@
     }
 
     if (forceExternalSync) {
-      syncExternalVoucherDropdowns(filtered, true);
+      enforceStrictExternalDropdowns(filtered, true);
+    } else {
+      enforceStrictExternalDropdowns(null, true);
     }
     updateConditionalColumnsAndFullForm(vType, selectedAcc);
   }
@@ -1101,6 +1194,12 @@
     document.getElementById("step2SubHead")?.addEventListener("change", () => syncStep3AndStep4(false));
     document.getElementById("step3DetailHead")?.addEventListener("change", () => syncStep3AndStep4(false));
 
+    document.addEventListener("change", (e) => {
+      if (e.target && e.target.tagName === "SELECT") {
+        enforceStrictExternalDropdowns(null, true);
+      }
+    });
+
     document.getElementById("saveVoucherBtn")?.addEventListener("click", handleSaveVoucher);
     document.getElementById("resetVoucherBtn")?.addEventListener("click", resetVoucherForm);
 
@@ -1178,6 +1277,7 @@
   function init() {
     loadData();
     renderLayout();
+    enforceStrictExternalDropdowns(null, true);
   }
 
   if (document.readyState === "loading") {
