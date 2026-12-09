@@ -1,9 +1,9 @@
 /**
  * construction_and_coa.js
- * Complete Step-by-Step Voucher Entry, Conditional Vendor/Event Columns,
- * Neundrajaat (03-01-00) Vendors with Name/Parentage/Address/Phone,
- * Edit & Delete for Saved Neundrajaat Inflow/Outflow Vouchers,
- * and Always-Visible COA Sub/Detail Head Manager.
+ * Clean Strict Cascade for Voucher Entry (Expense -> Utility Bills shows ONLY relevant accounts,
+ * no Income/unrelated accounts leaking), Conditional Vendor/Event, Neundrajaat (03-01-00)
+ * Vendors with Parentage/Address/Phone, Edit/Delete on Saved Neundrajaat Vouchers,
+ * and Always-Visible COA Sub/Detail Descriptions.
  */
 (function () {
   "use strict";
@@ -26,7 +26,7 @@
   ];
 
   const DEFAULT_COA = [
-    // Expense - Utility Bills (no external vendor column; detail head is the bill head)
+    // 02 - Expenses -> Utility Bills (ONLY utility bills; NO external vendor column)
     {
       id: "coa-02-01-01",
       mainHead: "02 - Expenses",
@@ -63,7 +63,7 @@
       requiresVendor: false,
       branchType: "utility_bill"
     },
-    // Expense - Installment (requires vendor)
+    // 02 - Expenses -> Installment (requires vendor)
     {
       id: "coa-02-02-01",
       mainHead: "02 - Expenses",
@@ -76,7 +76,7 @@
       requiresVendor: true,
       branchType: "installment"
     },
-    // Expense - Building Material & Grocery (requires vendor)
+    // 02 - Expenses -> Building Material & Grocery (requires vendor)
     {
       id: "coa-02-03-01",
       mainHead: "02 - Expenses",
@@ -101,7 +101,7 @@
       requiresVendor: true,
       branchType: "vendor_purchase"
     },
-    // Expense - 02-07 Kameete chain
+    // 02 - Expenses -> 02-07 Kameete chain
     {
       id: "coa-02-07-01-001",
       mainHead: "02 - Expenses",
@@ -116,7 +116,7 @@
       requiresVendor: false,
       branchType: "standard"
     },
-    // Neundrajaat Vendors under 03-01-00
+    // 03 - Neundrajaat Vendors under 03-01-00
     {
       id: "coa-03-01-00-001",
       mainHead: "03 - Neundrajaat",
@@ -133,7 +133,7 @@
       requiresEvent: true,
       branchType: "neundrajaat"
     },
-    // Income & Construction sample entries
+    // 01 - Income (strictly isolated to Income voucher type only)
     {
       id: "coa-01-01-01",
       mainHead: "01 - Income",
@@ -146,6 +146,7 @@
       requiresVendor: false,
       branchType: "standard"
     },
+    // 04 - Construction
     {
       id: "coa-04-01-01",
       mainHead: "04 - Construction",
@@ -163,7 +164,7 @@
   const state = {
     coa: [],
     vouchers: [],
-    coaMode: "new", // "new" | "edit"
+    coaMode: "new",
     coaEditingId: null,
     editingVoucherId: null
   };
@@ -236,10 +237,28 @@
     }
   }
 
+  // Strictly filter COA by Voucher Type so Income/Construction/Neundrajaat never leak into Expense
+  function getAccountsForVoucherType(vType) {
+    const type = String(vType || "Expense").trim().toLowerCase();
+    if (type === "expense" || type === "expance") {
+      return state.coa.filter((a) => String(a.mainHead || "").toLowerCase().includes("expense"));
+    }
+    if (type === "neundrajaat") {
+      return state.coa.filter((a) => String(a.mainHead || "").toLowerCase().includes("neundrajaat"));
+    }
+    if (type === "income") {
+      return state.coa.filter((a) => String(a.mainHead || "").toLowerCase().includes("income"));
+    }
+    if (type === "construction") {
+      return state.coa.filter((a) => String(a.mainHead || "").toLowerCase().includes("construction"));
+    }
+    return [];
+  }
+
   function getNeundrajaatVendors() {
     return state.coa.filter(
       (item) =>
-        String(item.mainHead || "").includes("Neundrajaat") ||
+        String(item.mainHead || "").toLowerCase().includes("neundrajaat") ||
         String(item.subHeadCode || "").startsWith("03-01-00") ||
         String(item.detailCode || "").startsWith("03-01-00")
     );
@@ -248,9 +267,29 @@
   function getPurchaseVendors() {
     return state.coa.filter(
       (item) =>
-        item.requiresVendor &&
-        !String(item.mainHead || "").includes("Neundrajaat")
+        item.requiresVendor === true &&
+        !String(item.mainHead || "").toLowerCase().includes("neundrajaat") &&
+        !String(item.mainHead || "").toLowerCase().includes("income")
     );
+  }
+
+  // Also keep any external page dropdowns in sync with strictly filtered accounts (no appending unrelated items)
+  function syncExternalVoucherDropdowns(strictAccounts) {
+    const externalSelects = document.querySelectorAll(
+      "select[data-strict-coa='true'], #partyAccountSelect, #voucherAccountSelect"
+    );
+    externalSelects.forEach((sel) => {
+      if (sel.closest(`#${ROOT_CONTAINER_ID}`)) return;
+      sel.innerHTML = `<option value="">-- منتخب کھاتہ --</option>`;
+      strictAccounts.forEach((acc) => {
+        const code = acc.accountCode || acc.detailCode || acc.subHeadCode || acc.id;
+        const name = acc.accountName || acc.detailName || acc.subHeadName || "";
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = `${code} — ${name}`;
+        sel.appendChild(opt);
+      });
+    });
   }
 
   function renderLayout() {
@@ -268,14 +307,13 @@
     root.innerHTML = `
       <div style="font-family:system-ui,-apple-system,sans-serif;color:#0f172a;display:grid;gap:18px;margin:14px 0;">
 
-        <!-- SECTION A: STEP-BY-STEP VOUCHER ENTRY & FULL FORM -->
+        <!-- STEP-BY-STEP VOUCHER ENTRY -->
         <div style="border:1px solid #cbd5e1;border-radius:10px;padding:16px;background:#ffffff;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-            <h3 style="margin:0;font-size:17px;">مرحلہ وار واؤچر انٹری (Step-by-Step Voucher Entry &amp; Full Form)</h3>
+            <h3 style="margin:0;font-size:17px;">مرحلہ وار واؤچر انٹری (Strict Step-by-Step Cascade &amp; Full Form)</h3>
             <span id="voucherEditBadge" style="font-size:12px;padding:4px 10px;border-radius:999px;background:#e2e8f0;">نیا واؤچر (New Entry)</span>
           </div>
 
-          <!-- Step 1 -> Step 2 -> Step 3 -> Step 4 -->
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
             <div>
               <label for="step1VoucherType" style="display:block;font-weight:600;margin-bottom:4px;">Step 1: Voucher Type</label>
@@ -288,7 +326,7 @@
             </div>
 
             <div id="ndDirectionWrap" style="display:none;">
-              <label for="ndFlowDirection" style="display:block;font-weight:600;margin-bottom:4px;">نیوندراجات قسم (Inflow / Outflow)</label>
+              <label for="ndFlowDirection" style="display:block;font-weight:600;margin-bottom:4px;">نیوندراجات نوعیت (Inflow / Outflow)</label>
               <select id="ndFlowDirection" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#fff;">
                 <option value="Outflow">Outflow (آؤٹ فلو — دیا گیا)</option>
                 <option value="Inflow">Inflow (ان فلو — موصول ہوا)</option>
@@ -301,7 +339,7 @@
             </div>
 
             <div>
-              <label for="step3DetailHead" style="display:block;font-weight:600;margin-bottom:4px;">Step 3: Detail Head / ذیلی شاخ</label>
+              <label for="step3DetailHead" style="display:block;font-weight:600;margin-bottom:4px;">Step 3: Detail Head / ذیلی قسم</label>
               <select id="step3DetailHead" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#fff;"></select>
             </div>
 
@@ -324,24 +362,21 @@
             </div>
           </div>
 
-          <!-- Full Form Section based on selected branch -->
+          <!-- Branch Full Form -->
           <div id="branchFullFormBox" style="margin-top:14px;padding:14px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;">
             <div id="fullFormTitle" style="font-weight:700;margin-bottom:10px;">مطلوبہ فل فارم (Full Form)</div>
 
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
-              <!-- Utility Bill specific fields -->
               <div id="utilityLocationWrap" style="display:none;">
                 <label for="utilityLocationInput" style="display:block;font-weight:600;margin-bottom:4px;">گھر / جگہ / کنکشن نمبر</label>
                 <input type="text" id="utilityLocationInput" placeholder="مثال: مکان نمبر / میٹر یا کنکشن نمبر" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#fff;box-sizing:border-box;" />
               </div>
 
-              <!-- Installment specific fields -->
               <div id="installmentItemWrap" style="display:none;">
                 <label for="installmentItemInput" style="display:block;font-weight:600;margin-bottom:4px;">آئٹم / قسط کی تفصیل</label>
                 <input type="text" id="installmentItemInput" placeholder="مثال: فریج / اے سی / بیٹری / موبائل قسط" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#fff;box-sizing:border-box;" />
               </div>
 
-              <!-- Neundrajaat Combo / Voucher Detail fields -->
               <div id="neundrajaatComboWrap" style="display:none;grid-column:1 / -1;">
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
                   <div>
@@ -358,7 +393,6 @@
                 </div>
               </div>
 
-              <!-- Common Amount & Remarks -->
               <div>
                 <label for="voucherAmountInput" style="display:block;font-weight:600;margin-bottom:4px;">Amount (رقم)</label>
                 <input type="number" id="voucherAmountInput" placeholder="0" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#fff;box-sizing:border-box;" />
@@ -376,14 +410,14 @@
             </div>
           </div>
 
-          <!-- Saved Neundrajaat Inflow / Outflow Vouchers with Edit & Delete -->
+          <!-- Saved Neundrajaat Vouchers with Edit & Delete -->
           <div style="margin-top:18px;">
             <div style="font-weight:700;margin-bottom:8px;">محفوظ شدہ نیوندراجات واؤچرز — Inflow / Outflow (Edit &amp; Delete)</div>
             <div id="neundrajaatVouchersList" style="border:1px solid #e2e8f0;border-radius:8px;padding:10px;background:#ffffff;max-height:280px;overflow:auto;"></div>
           </div>
         </div>
 
-        <!-- SECTION B: COA MANAGER (SUB HEAD, DETAIL HEAD, ALWAYS-VISIBLE DESCRIPTION & 03-01-00 VENDOR DETAILS) -->
+        <!-- COA MANAGER -->
         <div style="border:1px solid #cbd5e1;border-radius:10px;padding:16px;background:#ffffff;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
             <h3 style="margin:0;font-size:17px;">Chart of Accounts منیجر (Sub Head, Detail Head &amp; نیا وینڈر 03-01-00)</h3>
@@ -415,7 +449,7 @@
 
             <div>
               <label for="coaSubCodeInput" style="display:block;font-weight:600;margin-bottom:4px;">Sub Head Code</label>
-              <input type="text" id="coaSubCodeInput" placeholder="مثال: 02-07 یا 03-01-00" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;box-sizing:border-box;" />
+              <input type="text" id="coaSubCodeInput" placeholder="مثال: 02-01 یا 03-01-00" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;box-sizing:border-box;" />
             </div>
 
             <div>
@@ -435,7 +469,7 @@
 
             <div>
               <label for="coaDetailCodeInput" style="display:block;font-weight:600;margin-bottom:4px;">Detail / Account Code</label>
-              <input type="text" id="coaDetailCodeInput" placeholder="مثال: 02-07-01-001 یا 03-01-00-002" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;box-sizing:border-box;" />
+              <input type="text" id="coaDetailCodeInput" placeholder="مثال: 02-01-04 یا 03-01-00-002" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;box-sizing:border-box;" />
             </div>
 
             <div>
@@ -448,7 +482,6 @@
               <textarea id="coaDetailDescInput" rows="2" placeholder="Detail Head کی Description لکھیں" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;box-sizing:border-box;"></textarea>
             </div>
 
-            <!-- Extra Vendor Fields for Neundrajaat (03-01-00) -->
             <div id="ndVendorExtraFields" style="display:none;grid-column:1 / -1;padding:10px;border:1px dashed #94a3b8;border-radius:8px;background:#f8fafc;">
               <div style="font-weight:700;margin-bottom:8px;">نیا نیوندراجات وینڈر (03-01-00) کی لازمی تفصیل</div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
@@ -494,22 +527,6 @@
     renderNeundrajaatVouchers();
   }
 
-  function getAccountsForVoucherType(vType) {
-    if (vType === "Expense") {
-      return state.coa.filter((a) => String(a.mainHead || "").includes("Expenses"));
-    }
-    if (vType === "Neundrajaat") {
-      return state.coa.filter((a) => String(a.mainHead || "").includes("Neundrajaat"));
-    }
-    if (vType === "Income") {
-      return state.coa.filter((a) => String(a.mainHead || "").includes("Income"));
-    }
-    if (vType === "Construction") {
-      return state.coa.filter((a) => String(a.mainHead || "").includes("Construction"));
-    }
-    return state.coa;
-  }
-
   function syncStepCascade() {
     const vType = document.getElementById("step1VoucherType")?.value || "Expense";
     const ndWrap = document.getElementById("ndDirectionWrap");
@@ -518,6 +535,8 @@
     }
 
     const typeAccounts = getAccountsForVoucherType(vType);
+    syncExternalVoucherDropdowns(typeAccounts);
+
     const subSelect = document.getElementById("step2SubHead");
     if (!subSelect) return;
 
@@ -530,7 +549,7 @@
       }
     });
 
-    subSelect.innerHTML = `<option value="">-- منتخب کریں --</option>`;
+    subSelect.innerHTML = `<option value="">-- Sub Head منتخب کریں --</option>`;
     subMap.forEach((acc, key) => {
       const opt = document.createElement("option");
       opt.value = key;
@@ -556,8 +575,9 @@
     const step4 = document.getElementById("step4Account");
     if (!step3 || !step4) return;
 
+    // Strictly match ONLY selected Voucher Type AND selected Sub Head
     const filtered = getAccountsForVoucherType(vType).filter((acc) => {
-      if (!subKey) return true;
+      if (!subKey) return false;
       return (acc.subHeadCode || "") === (subCode || "") && (acc.subHeadName || "") === (subName || "");
     });
 
@@ -575,7 +595,7 @@
       step3.selectedIndex = 1;
     }
 
-    const selectedAcc = filtered.find((x) => x.id === step3.value) || filtered[0] || null;
+    const selectedAcc = filtered.find((x) => x.id === step3.value) || null;
     step4.innerHTML = `<option value="">-- Account / تفصیل منتخب کریں --</option>`;
     if (selectedAcc) {
       const label = selectedAcc.accountCode
@@ -588,6 +608,7 @@
       step4.value = selectedAcc.id;
     }
 
+    syncExternalVoucherDropdowns(filtered);
     updateConditionalColumnsAndFullForm(vType, selectedAcc);
   }
 
@@ -603,8 +624,9 @@
     const formTitle = document.getElementById("fullFormTitle");
 
     const branchType = selectedAcc?.branchType || "standard";
-    const isUtility = branchType === "utility_bill" || String(selectedAcc?.subHeadName || "").toLowerCase().includes("utility");
-    const isInstallment = branchType === "installment" || String(selectedAcc?.subHeadName || "").toLowerCase().includes("installment");
+    const subNameLower = String(selectedAcc?.subHeadName || "").toLowerCase();
+    const isUtility = branchType === "utility_bill" || subNameLower.includes("utility");
+    const isInstallment = branchType === "installment" || subNameLower.includes("installment");
     const isNeundrajaat = vType === "Neundrajaat";
 
     let showVendor = false;
@@ -646,12 +668,10 @@
             vendorSelect.appendChild(opt);
           });
         } else {
-          ["General Vendor / Supplier"].forEach((name) => {
-            const opt = document.createElement("option");
-            opt.value = name;
-            opt.textContent = name;
-            vendorSelect.appendChild(opt);
-          });
+          const opt = document.createElement("option");
+          opt.value = "General Vendor / Supplier";
+          opt.textContent = "General Vendor / Supplier";
+          vendorSelect.appendChild(opt);
         }
       }
       if (prevV) vendorSelect.value = prevV;
@@ -670,7 +690,7 @@
         const flow = document.getElementById("ndFlowDirection")?.value || "Outflow";
         formTitle.textContent = `نیوندراجات (${flow}) — Vendor، Event اور Combo/Voucher Detail فل فارم`;
       } else if (isUtility) {
-        formTitle.textContent = "یوٹیلیٹی بل فل فارم (گھر / جگہ / کنکشن نمبر و تفصیل)";
+        formTitle.textContent = `${selectedAcc?.detailName || "یوٹیلیٹی بل"} — فل فارم (گھر / جگہ / کنکشن نمبر و تفصیل)`;
       } else if (isInstallment) {
         formTitle.textContent = "انسٹالمنٹ فل فارم (وینڈر، آئٹم/قسط و تفصیل)";
       } else {
@@ -718,11 +738,8 @@
 
     if (state.editingVoucherId) {
       const idx = state.vouchers.findIndex((v) => v.id === state.editingVoucherId);
-      if (idx !== -1) {
-        state.vouchers[idx] = record;
-      } else {
-        state.vouchers.unshift(record);
-      }
+      if (idx !== -1) state.vouchers[idx] = record;
+      else state.vouchers.unshift(record);
     } else {
       state.vouchers.unshift(record);
     }
@@ -841,7 +858,6 @@
     });
   }
 
-  // COA Manager functions (always-visible Description & New vs Edit)
   function toggleNdVendorExtraFields() {
     const mainHead = document.getElementById("coaMainHeadInput")?.value || "";
     const subCode = document.getElementById("coaSubCodeInput")?.value || "";
