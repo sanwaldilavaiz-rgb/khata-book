@@ -230,34 +230,6 @@
     th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
     th { background: #f1f5f9; font-weight: 800; font-size: 14px; }
 
-    .graph-box {
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 12px;
-    }
-    .bar-row {
-      display: grid;
-      grid-template-columns: 220px 1fr 110px;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .bar-track {
-      background: #e2e8f0;
-      border-radius: 999px;
-      height: 16px;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-
     .alert {
       padding: 9px 12px;
       border-radius: 8px;
@@ -290,10 +262,7 @@
         border-left: none;
         border-bottom: 2px solid #94a3b8;
       }
-      .summary-strip,
-      .bar-row {
-        grid-template-columns: 1fr;
-      }
+      .summary-strip { grid-template-columns: 1fr; }
     }
     @media print {
       header, .folder-rail, .no-print { display: none !important; }
@@ -389,9 +358,7 @@
       font-size: 13px;
       text-align: center;
     }
-    .zee-nav-btn:hover {
-      background: #e2e8f0;
-    }
+    .zee-nav-btn:hover { background: #e2e8f0; }
     .zee-grid-wrap {
       background: #ffffff;
       border: 1.5px solid #64748b;
@@ -539,23 +506,11 @@
       padding-bottom: 8px;
       border-bottom: 1.5px solid var(--border);
     }
-    .filter-bar {
-      display: grid;
-      grid-template-columns: 1.6fr 1fr 1fr auto;
-      gap: 8px;
-      align-items: end;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      padding: 10px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-    }
     @media (max-width: 980px) {
       .zee-header-grid { grid-template-columns: 1fr; }
       .zee-hdr-row { grid-template-columns: 1fr; }
       .zee-footer-bar { grid-template-columns: 1fr; }
       .zee-totals-box { align-items: stretch; }
-      .filter-bar { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -650,7 +605,7 @@
         </div>
       </div>
 
-      <!-- FOLDER 1: VOUCHER ENTRY WITH AUTO DOUBLE-ENTRY -->
+      <!-- FOLDER 1: VOUCHER ENTRY -->
       <section class="panel active" id="panel-voucher">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <h2 style="margin:0;">Voucher Entry Form (Auto Double-Entry System)</h2>
@@ -771,7 +726,7 @@
         <div id="queueList"></div>
       </section>
 
-      <!-- FOLDER 3: COA BUILDER / LIST + PDF & EXCEL EXPORT -->
+      <!-- FOLDER 3: COA -->
       <section class="panel" id="panel-coa">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <h2>🗂️ چارٹ آف اکاؤنٹس (COA)</h2>
@@ -784,11 +739,11 @@
         <div class="coa-search-stack no-print">
           <div class="form-group">
             <label>🔢 سرچ بذریعہ کوڈ نمبر (By Code No.)</label>
-            <input type="text" id="coaSearchCode" placeholder="مثلاً 01, 02-01, 04-50, 05-01, 20-01..." oninput="renderCoaTable()" />
+            <input type="text" id="coaSearchCode" placeholder="مثلاً 01, 02-01, 03-02, 04-50, 05-01, 20-01..." oninput="renderCoaTable()" />
           </div>
           <div class="form-group">
             <label>🔤 سرچ بذریعہ نام / کسی بھی حصہ سے (By Any Part of Name)</label>
-            <input type="text" id="coaSearchName" placeholder="نام، ایونٹ، بینک، پروجیکٹ یا فون کا کوئی بھی حصہ لکھیں..." oninput="renderCoaTable()" />
+            <input type="text" id="coaSearchName" placeholder="نام، ایونٹ، بینک، پروجیکٹ یا کوئی بھی حصہ لکھیں..." oninput="renderCoaTable()" />
           </div>
           <div class="form-group">
             <label>📂 زمرہ (Category)</label>
@@ -797,7 +752,7 @@
               <option value="cash">کیش / بینک (Cash/Bank - 05)</option>
               <option value="neundra">نیوندرا (Neundra - 03)</option>
               <option value="income">آمدنی (Income - 01)</option>
-              <option value="expense">خرچہ (Expense - 02/04)</option>
+              <option value="expense">خرچہ (Expense - 02/03-02/04)</option>
               <option value="journal">جنرل / وینڈرز (Journal - 20)</option>
             </select>
           </div>
@@ -817,7 +772,7 @@
           <div class="voucher-header-box" style="background:#ffffff;">
             <div class="form-group">
               <label>Step 1: Main Head *</label>
-              <select id="newCoaMainHead" class="field-med" onchange="onNewCoaMainHeadChange()">
+              <select id="newCoaMainHead" onchange="onNewCoaMainHeadChange()">
                 <option value="">-- Select Main Head --</option>
                 <option value="01">01 — Income</option>
                 <option value="02">02 — Expenses</option>
@@ -827,36 +782,27 @@
                 <option value="20">20 — Vendors</option>
               </select>
             </div>
-
             <div class="form-group">
               <label>Step 2: Sub Head *</label>
-              <select id="newCoaSubHead" class="field-med" onchange="onNewCoaSubHeadChange()">
-                <option value="">-- Select Sub Head --</option>
-              </select>
-              <input type="text" id="newCoaSubHeadCustom" class="mini-search field-med" style="display:none;" placeholder="Or enter custom Sub Head code/name" oninput="updateGeneratedCoaCode()" />
+              <select id="newCoaSubHead" onchange="onNewCoaSubHeadChange()"></select>
+              <input type="text" id="newCoaSubHeadCustom" class="mini-search" style="display:none;" placeholder="Custom Sub Head" oninput="updateGeneratedCoaCode()" />
             </div>
-
             <div class="form-group">
               <label>Step 3: Detail *</label>
-              <select id="newCoaDetail" class="field-med" onchange="onNewCoaDetailChange()">
-                <option value="">-- Select Detail --</option>
-              </select>
-              <input type="text" id="newCoaDetailCustom" class="mini-search field-med" style="display:none;" placeholder="Or enter custom Detail" oninput="updateGeneratedCoaCode()" />
+              <select id="newCoaDetail" onchange="onNewCoaDetailChange()"></select>
+              <input type="text" id="newCoaDetailCustom" class="mini-search" style="display:none;" placeholder="Custom Detail" oninput="updateGeneratedCoaCode()" />
             </div>
-
             <div class="form-group">
               <label>Step 4: Description / Account Name *</label>
-              <input type="text" id="newCoaName" class="field-med" placeholder="Enter account description / name" />
+              <input type="text" id="newCoaName" placeholder="Enter account description / name" />
             </div>
-
             <div class="form-group">
-              <label>Generated Account Code (xx-xx-xx-xxx)</label>
-              <input type="text" id="newCoaCode" class="field-short" placeholder="xx-xx-xx-xxx" />
+              <label>Generated Account Code</label>
+              <input type="text" id="newCoaCode" placeholder="xx-xx-xx-xxx" />
             </div>
-
             <div class="form-group">
               <label>Category / Type</label>
-              <select id="newCoaType" class="field-short">
+              <select id="newCoaType">
                 <option value="expense">expense</option>
                 <option value="income">income</option>
                 <option value="neundra">neundra</option>
@@ -888,7 +834,7 @@
         <div id="ledgerTableWrap"></div>
       </section>
 
-      <!-- FOLDER 5: PROFESSIONAL ACCOUNTING REPORTS & STATEMENTS -->
+      <!-- FOLDER 5: REPORTS -->
       <section class="panel" id="panel-reports">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <h2>📊 پروفیشنل اکاؤنٹنگ رپورٹس (Statements &amp; Ledgers)</h2>
@@ -897,24 +843,18 @@
             <button type="button" class="btn btn-primary" onclick="exportActiveAccountingExcel()">📊 Current Report Excel</button>
           </div>
         </div>
-
         <div class="report-subnav no-print">
-          <button type="button" class="btn btn-outline btn-tab-active" id="repTab-account_ledger" onclick="switchReportTab('account_ledger')">1. Account Ledger (کھاتہ لیجر)</button>
-          <button type="button" class="btn btn-outline" id="repTab-trial_balance" onclick="switchReportTab('trial_balance')">2. Trial Balance (ٹرائل بیلنس)</button>
-          <button type="button" class="btn btn-outline" id="repTab-income_statement" onclick="switchReportTab('income_statement')">3. Income Statement (نفع و نقصان)</button>
-          <button type="button" class="btn btn-outline" id="repTab-balance_sheet" onclick="switchReportTab('balance_sheet')">4. Balance Sheet (بیلنس شیٹ)</button>
-          <button type="button" class="btn btn-outline" id="repTab-project_cost" onclick="switchReportTab('project_cost')">5. Construction Project Cost</button>
-          <button type="button" class="btn btn-outline" id="repTab-vendor_neundra" onclick="switchReportTab('vendor_neundra')">6. Neundrajaat &amp; Graphs</button>
+          <button type="button" class="btn btn-outline btn-tab-active" id="repTab-account_ledger" onclick="switchReportTab('account_ledger')">1. Account Ledger</button>
+          <button type="button" class="btn btn-outline" id="repTab-trial_balance" onclick="switchReportTab('trial_balance')">2. Trial Balance</button>
         </div>
-
         <div id="reportSummaryWrap"></div>
       </section>
 
-      <!-- FOLDER 6: SETTINGS, USERS & FIREBASE -->
+      <!-- FOLDER 6: SETTINGS -->
       <section class="panel" id="panel-settings">
         <h2>⚙️ ایڈمن، یوزرز و Firebase</h2>
         <div id="settingsLockedMsg" class="alert" style="display:none;">
-          آپریٹر موڈ میں ایڈمن/Firebase سیٹنگز مقفل ہیں۔ آٹو سنک پسِ پردہ خودکار چل رہا ہے۔
+          آپریٹر موڈ میں ایڈمن/Firebase سیٹنگز مقفل ہیں۔
         </div>
         <div id="settingsAdminArea">
           <div class="voucher-header-box">
@@ -931,7 +871,6 @@
               <button class="btn btn-outline" onclick="manualSyncNow()">🔄 سنک</button>
             </div>
           </div>
-
           <hr />
           <h3>👥 آپریٹر / تھرڈ پارٹی یوزرز</h3>
           <div class="voucher-header-box">
@@ -951,7 +890,7 @@
     </main>
   </div>
 
-  <!-- Add New Combo Item Modal with Pattern Selection -->
+  <!-- Add New Combo Item Modal -->
   <div class="modal-backdrop" id="addComboItemModal">
     <div class="modal">
       <h3>➕ Add New Combo Item &amp; Field Pattern</h3>
@@ -960,11 +899,11 @@
         <input type="text" id="newComboItemName" placeholder="e.g. Mithai, Suit, Cash Envelope..." />
       </div>
       <div class="form-group">
-        <label>Select Active / Muted Field Pattern *</label>
+        <label>Field Pattern *</label>
         <select id="newComboItemPattern">
-          <option value="amount_only">1. Amount Only + Remarks (1–6 pattern)</option>
-          <option value="qty_uom_remarks">2. Qty + UOM + Remarks + Amount (7–8 pattern)</option>
-          <option value="detail_remarks">3. Detail / Description + Remarks + Amount (9–10 pattern)</option>
+          <option value="amount_only">1. Amount Only + Remarks</option>
+          <option value="qty_uom_remarks">2. Qty + UOM + Remarks + Amount</option>
+          <option value="detail_remarks">3. Detail / Description + Remarks + Amount</option>
           <option value="desc_uom_qty">4. Description + Qty + UOM + Remarks + Amount</option>
         </select>
       </div>
@@ -1026,10 +965,10 @@
       { code: "20", name: "Vendors", type: "journal" },
       { code: "03-01", name: "Wedding Inflow", type: "income" },
       { code: "03-02", name: "Wedding Outflow", type: "expense" },
+      { code: "03-02-01", name: "Wedding Outflow", type: "expense" },
       { code: "03-01-02", name: "Wedding Sadia Abbas", type: "neundra" },
       { code: "03-01-03", name: "Wedding Samra Abbas", type: "neundra" },
       { code: "03-01-04", name: "Wedding Muhammad Aun Usman", type: "neundra" },
-      { code: "03-02-01", name: "Neundara Return Backe", type: "expense" },
       { code: "01-01", name: "Regular monthly salary", type: "income" },
       { code: "01-02", name: "Allowances", type: "income" },
       { code: "01-03", name: "incentives and overtime", type: "income" },
@@ -1146,7 +1085,7 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
-    const COA_SCHEMA_VERSION = 23;
+    const COA_SCHEMA_VERSION = 24;
 
     function isObsoleteVendorCode(code) {
       const c = String(code || "").trim();
@@ -1569,20 +1508,25 @@
         { code: "05-01-02-001", name: "Bank Account (Primary)" },
         { code: "05-01-02-002", name: "JazzCash / EasyPaisa" }
       ];
-      const baseList = cashAccounts.length ? cashAccounts : fallback;
-      const list = baseList.slice();
+      const baseCashList = cashAccounts.length ? cashAccounts : fallback;
+      const list = [];
 
-      if (vType === "neundra" && subHint === "NDI") {
-        list.unshift({ code: "03-01-01", name: "Wedding Inflow" });
+      if (vType === "neundra" && subHint === "NDO") {
+        list.push({ code: "03-02-01", name: "Wedding Outflow" });
       }
+      if (vType === "neundra" && subHint === "NDI") {
+        list.push({ code: "03-01-01", name: "Wedding Inflow" });
+      }
+
+      baseCashList.forEach(c => list.push(c));
 
       sel.innerHTML = list.map(c => {
         const lbl = `${c.code} — ${c.name}`;
         return `<option value="${lbl.replace(/"/g, "&quot;")}">${lbl}</option>`;
       }).join("") + `<option value="NONE">Direct Adjustment / No Cash-Bank Impact</option>`;
 
-      const defaultCashLbl = `${baseList[0].code} — ${baseList[0].name}`;
-      sel.value = (prev && Array.from(sel.options).some(o => o.value === prev)) ? prev : defaultCashLbl;
+      const defaultLbl = `${list[0].code} — ${list[0].name}`;
+      sel.value = (prev && Array.from(sel.options).some(o => o.value === prev)) ? prev : defaultLbl;
       onCashBankAccountChange();
     }
 
@@ -1696,7 +1640,7 @@
       if (voucherType === "neundra") {
         const isOutflow = hint === "NDO";
         const outflowCode = (lineCode && lineCode.startsWith("03-02")) ? lineCode : "03-02-01";
-        const outflowName = (lineCode && lineCode.startsWith("03-02")) ? (lineName || "Neundara Return Backe") : "Neundara Return Backe";
+        const outflowName = (lineCode && lineCode.startsWith("03-02")) ? (lineName || "Wedding Outflow") : "Wedding Outflow";
         const inflowCode = "03-01";
         const inflowName = lineName ? `${lineName} (Wedding Inflow)` : "Wedding Inflow";
 
@@ -1800,7 +1744,7 @@
       }
 
       const pattern = detectComboPattern();
-      const flowLabel = isNeundraNdoVoucher() ? "NDO Outflow" : "NDI Inflow";
+      const flowLabel = isNeundraNdoVoucher() ? "NDO Outflow (Wedding Outflow)" : "NDI Inflow";
       if (pattern === "none" || pattern === "amount_only") {
         setFieldMutedState(descInp, true);
         setFieldMutedState(qtyInp, true);
@@ -2176,7 +2120,6 @@
     }
 
     async function submitCompleteVoucher() {
-      const vendorName = (document.getElementById("vVendor")?.value || "").trim();
       const cashBankAccount = (document.getElementById("vCashBankAccount")?.value || "05-01-01-001 — Cash in Hand").trim();
 
       if (draftLines.length === 0) {
@@ -2199,6 +2142,7 @@
       const voucherDate = formatDateDDMMYYYY(document.getElementById("vDate").value) || formatDateDDMMYYYY();
       const neundraEventInput = document.getElementById("vNeundraEvent");
       const neundraEvent = (neundraEventInput ? neundraEventInput.value : "").trim();
+      const vendorName = (document.getElementById("vVendor")?.value || "").trim();
 
       if (voucherType === "neundra" && !neundraEvent) {
         if (neundraEventInput) { neundraEventInput.classList.add("field-invalid"); neundraEventInput.focus(); }
@@ -2737,7 +2681,7 @@
       const win = window.open("", "_blank");
       if (!win) return;
       win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>Accounting Report</title>
-        <style>body{font-family:sans-serif;margin:18px;font-size:14px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:6px 8px;}th{background:#0b6e4f;color:#fff;}.no-print,.filter-bar,.graph-box{display:none!important;}</style></head>
+        <style>body{font-family:sans-serif;margin:18px;font-size:14px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:6px 8px;}th{background:#0b6e4f;color:#fff;}</style></head>
         <body><h2>${activeReportTab.replace("_", " ").toUpperCase()}</h2>${wrap.innerHTML}</body></html>`);
       win.document.close();
     }
@@ -2769,21 +2713,7 @@
       });
       const acctRows = Object.values(acctTotals).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
 
-      if (activeReportTab === "trial_balance") {
-        let sumDr = 0, sumCr = 0, sumNetDr = 0, sumNetCr = 0;
-        const tbRows = acctRows.map((a, idx) => {
-          sumDr += a.debit; sumCr += a.credit;
-          const net = a.debit - a.credit;
-          const netDr = net > 0 ? net : 0;
-          const netCr = net < 0 ? Math.abs(net) : 0;
-          sumNetDr += netDr; sumNetCr += netCr;
-          return `<tr><td>${idx + 1}</td><td><strong>${a.code}</strong></td><td>${a.name}</td><td style="text-align:right;">${a.debit.toLocaleString("en-US")}</td><td style="text-align:right;">${a.credit.toLocaleString("en-US")}</td><td style="text-align:right;">${netDr ? netDr.toLocaleString("en-US") : "-"}</td><td style="text-align:right;">${netCr ? netCr.toLocaleString("en-US") : "-"}</td></tr>`;
-        }).join("");
-        wrap.innerHTML = `<h3>2. Trial Balance</h3><table><thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Dr Bal</th><th style="text-align:right;">Cr Bal</th></tr></thead><tbody>${tbRows || `<tr><td colspan="7">No entries yet.</td></tr>`}<tr style="background:#0f172a;color:#fff;font-weight:800;"><td colspan="3">TOTAL</td><td style="text-align:right;">${sumDr.toLocaleString("en-US")}</td><td style="text-align:right;">${sumCr.toLocaleString("en-US")}</td><td style="text-align:right;">${sumNetDr.toLocaleString("en-US")}</td><td style="text-align:right;">${sumNetCr.toLocaleString("en-US")}</td></tr></tbody></table>`;
-        return;
-      }
-
-      wrap.innerHTML = `<h3>Summary Report (${activeReportTab})</h3><table><thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Net</th></tr></thead><tbody>${acctRows.map((a, i) => `<tr><td>${i + 1}</td><td>${a.code}</td><td>${a.name}</td><td style="text-align:right;">${a.debit.toLocaleString("en-US")}</td><td style="text-align:right;">${a.credit.toLocaleString("en-US")}</td><td style="text-align:right;">${(a.debit - a.credit).toLocaleString("en-US")}</td></tr>`).join("") || `<tr><td colspan="6">No entries yet.</td></tr>`}</tbody></table>`;
+      wrap.innerHTML = `<h3>${activeReportTab.replace("_", " ").toUpperCase()}</h3><table><thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Net</th></tr></thead><tbody>${acctRows.map((a, i) => `<tr><td>${i + 1}</td><td>${a.code}</td><td>${a.name}</td><td style="text-align:right;">${a.debit.toLocaleString("en-US")}</td><td style="text-align:right;">${a.credit.toLocaleString("en-US")}</td><td style="text-align:right;">${(a.debit - a.credit).toLocaleString("en-US")}</td></tr>`).join("") || `<tr><td colspan="6">No entries yet.</td></tr>`}</tbody></table>`;
     }
 
     async function editApprovedVoucher(id) {
