@@ -1147,7 +1147,7 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
-    const COA_SCHEMA_VERSION = 20;
+    const COA_SCHEMA_VERSION = 21;
 
     function isObsoleteVendorCode(code) {
       const c = String(code || "").trim();
@@ -1573,7 +1573,7 @@
           (c.code && (c.code.startsWith("03-") || c.code.startsWith("20-02-02-")))
         )
         .map(c => (c.name || "").trim())
-        .filter(n => n && !/^neudra\s*(inflow|out\s*flow)$/i.test(n) && !/^wedding\s*inflow$/i.test(n) && !/^[0-9]+\s*-\s*/i.test(n) && !/^other$/i.test(n));
+        .filter(n => n && !/^neudra\s*(inflow|out\s*flow)$/i.test(n) && !/^[0-9]+\s*-\s*/i.test(n) && !/^other$/i.test(n));
 
       const unique = Array.from(new Set(fromCoa));
       dl.innerHTML = unique.map(ev => `<option value="${ev.replace(/"/g, "&quot;")}"></option>`).join("");
@@ -1594,12 +1594,13 @@
       const prev = sel.value;
       const cashAccounts = (state.coa || []).filter(c => {
         const code = String(c.code || "").trim();
-        return code.startsWith("05-") && code.split("-").length >= 4;
+        return (code.startsWith("05-") && code.split("-").length >= 4) || code === "03-01-01";
       });
       const fallback = [
         { code: "05-01-01-001", name: "Cash in Hand" },
         { code: "05-01-02-001", name: "Bank Account (Primary)" },
-        { code: "05-01-02-002", name: "JazzCash / EasyPaisa" }
+        { code: "05-01-02-002", name: "JazzCash / EasyPaisa" },
+        { code: "03-01-01", name: "Wedding Inflow" }
       ];
       const list = cashAccounts.length ? cashAccounts : fallback;
       sel.innerHTML = list.map(c => {
@@ -1733,7 +1734,7 @@
       const hint = String(subHint || "").trim().toUpperCase();
       const cbParts = String(cashBankStr || "").split(" — ");
       const rawCbCode = cbParts[0] ? cbParts[0].trim() : "05-01-01-001";
-      const cbCode = rawCbCode.startsWith("05-") && rawCbCode !== "NONE" ? rawCbCode : "05-01-01-001";
+      const cbCode = rawCbCode !== "NONE" ? rawCbCode : "05-01-01-001";
       const cbName = cbParts[1] ? cbParts[1].trim() : "Cash in Hand";
 
       const partyParts = String(headerParty || "").split(" — ");
