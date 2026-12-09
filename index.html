@@ -1853,17 +1853,11 @@
       const prevVal = sel.value;
       const q = (document.getElementById("vVendorSearch")?.value || "").trim().toLowerCase();
       const vType = getVoucherType();
-      const subHint = String(document.getElementById("vSubHint")?.value || "").trim();
 
       let list = getAccountsForType(vType).filter(c => {
         const codeStr = String(c.code || "").trim();
         return codeStr && !codeStr.startsWith("05-") && !codeStr.endsWith("-000");
       });
-
-      if (!q && vType !== "neundra" && /^\d{2}-\d{2}/.test(subHint)) {
-        const byHint = list.filter(c => String(c.code || "").startsWith(subHint));
-        if (byHint.length > 0) list = byHint;
-      }
 
       if (q) {
         list = list.filter(c =>
@@ -2089,16 +2083,9 @@
       if (vType === "neundra") {
         return getAllComboItems();
       }
-      const subHint = String(document.getElementById("vSubHint")?.value || "").trim();
-      let list = getAccountsForType(vType)
+      return getAccountsForType(vType)
         .filter(c => c.code && !c.code.startsWith("05-") && !c.code.endsWith("-000"))
         .map(c => ({ code: c.code, name: `${c.code} — ${c.name}`, pattern: "qty_uom_remarks" }));
-
-      if (/^\d{2}-\d{2}/.test(subHint)) {
-        const byHint = list.filter(c => c.code.startsWith(subHint));
-        if (byHint.length > 0) list = byHint;
-      }
-      return list;
     }
 
     function populateCombinedCodeSelect() {
@@ -2242,6 +2229,27 @@
       renderDraftLines();
     }
 
+    function editDraftLine(idx) {
+      const l = draftLines[idx];
+      if (!l) return;
+      draftLines.splice(idx, 1);
+      draftLines.forEach((item, i) => item.lineNo = i + 1);
+      renderDraftLines();
+
+      const sel = document.getElementById("lineCombinedCode");
+      if (sel && l.combinedCode) {
+        sel.value = l.combinedCode;
+        onCombinedCodeChange();
+      }
+      if (document.getElementById("lineDescription")) document.getElementById("lineDescription").value = l.description || "";
+      if (document.getElementById("lineQty")) document.getElementById("lineQty").value = l.qty || "";
+      if (document.getElementById("lineUom")) document.getElementById("lineUom").value = l.uom || "";
+      if (document.getElementById("lineRate")) document.getElementById("lineRate").value = l.rate || "";
+      if (document.getElementById("lineAmount")) document.getElementById("lineAmount").value = l.amount || "";
+      if (document.getElementById("lineRemarks")) document.getElementById("lineRemarks").value = l.remarks || "";
+      document.getElementById("lineAmount")?.focus();
+    }
+
     function removeDraftLine(idx) {
       draftLines.splice(idx, 1);
       draftLines.forEach((l, i) => l.lineNo = i + 1);
@@ -2344,7 +2352,7 @@
             <th style="width:110px;">Amount (PKR) *</th>
             <th style="min-width:165px;">Auto Dr / Cr Posting</th>
             <th style="min-width:125px;">Remarks</th>
-            <th class="no-print" style="width:78px; text-align:center;">Action</th>
+            <th class="no-print" style="width:92px; text-align:center;">Action</th>
           </tr>
         </thead>
         <tbody>
@@ -2363,8 +2371,9 @@
                 <span class="dr-cr-tag tag-cr">Cr ${l.crCode || "-"}</span>
               </td>
               <td>${l.remarks || "-"}</td>
-              <td class="no-print" style="text-align:center;" onclick="event.stopPropagation();">
-                <button type="button" class="btn btn-danger" style="padding:3px 7px;" onclick="removeDraftLine(${idx})">✖</button>
+              <td class="no-print" style="text-align:center; white-space:nowrap;" onclick="event.stopPropagation();">
+                <button type="button" class="btn btn-outline" style="padding:3px 6px;" title="ترمیم" onclick="editDraftLine(${idx})">✏️</button>
+                <button type="button" class="btn btn-danger" style="padding:3px 6px;" title="حذف" onclick="removeDraftLine(${idx})">✖</button>
               </td>
             </tr>`;
           }).join("")}
