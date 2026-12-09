@@ -1026,7 +1026,6 @@
       { code: "20", name: "Vendors", type: "journal" },
       { code: "03-01", name: "Wedding Inflow", type: "income" },
       { code: "03-02", name: "Wedding Outflow", type: "expense" },
-      { code: "03-01-01", name: "Wedding Inflow", type: "income" },
       { code: "03-01-02", name: "Wedding Sadia Abbas", type: "neundra" },
       { code: "03-01-03", name: "Wedding Samra Abbas", type: "neundra" },
       { code: "03-01-04", name: "Wedding Muhammad Aun Usman", type: "neundra" },
@@ -1147,7 +1146,7 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
-    const COA_SCHEMA_VERSION = 21;
+    const COA_SCHEMA_VERSION = 22;
 
     function isObsoleteVendorCode(code) {
       const c = String(code || "").trim();
@@ -1263,32 +1262,36 @@
       const seenCodes = new Set(baseHints.map(h => h.code));
       const mergedOptions = baseHints.slice();
 
-      const allowedPrefixes = vType === "income"
-        ? ["01-"]
-        : vType === "expense"
-          ? ["02-", "04-50"]
-          : vType === "neundra"
-            ? ["03-"]
+      if (vType !== "neundra") {
+        const allowedPrefixes = vType === "income"
+          ? ["01-"]
+          : vType === "expense"
+            ? ["02-", "04-50"]
             : ["04-"];
 
-      (state.coa || []).forEach(c => {
-        const code = String(c.code || "").trim();
-        if (!allowedPrefixes.some(p => code.startsWith(p)) || code.split("-").length > 3) return;
-        const shortCode = deriveShortHintCode(c.name, vType === "expense" ? "EXO" : vType === "income" ? "ICO" : "JRN");
-        if (!seenCodes.has(shortCode)) {
-          seenCodes.add(shortCode);
-          mergedOptions.push({
-            code: shortCode,
-            label: `${shortCode} — ${c.name} (${code})`
-          });
-        }
-      });
+        (state.coa || []).forEach(c => {
+          const code = String(c.code || "").trim();
+          if (!allowedPrefixes.some(p => code.startsWith(p)) || code.split("-").length > 3) return;
+          const shortCode = deriveShortHintCode(c.name, vType === "expense" ? "EXO" : vType === "income" ? "ICO" : "JRN");
+          if (!seenCodes.has(shortCode)) {
+            seenCodes.add(shortCode);
+            mergedOptions.push({
+              code: shortCode,
+              label: `${shortCode} — ${c.name} (${code})`
+            });
+          }
+        });
+      }
 
       subSel.innerHTML = mergedOptions.map(h => `<option value="${h.code}">${h.label}</option>`).join("");
-      if (prev && mergedOptions.some(h => h.code === prev)) {
+      if (vType === "neundra") {
+        if (prev && (prev === "NDI" || prev === "NDO")) {
+          subSel.value = prev;
+        } else {
+          subSel.value = "NDI";
+        }
+      } else if (prev && mergedOptions.some(h => h.code === prev)) {
         subSel.value = prev;
-      } else if (vType === "neundra" && mergedOptions.some(h => h.code === "NDI")) {
-        subSel.value = "NDI";
       } else if (vType === "expense" && mergedOptions.some(h => h.code === "BLE")) {
         subSel.value = "BLE";
       }
@@ -1573,7 +1576,7 @@
           (c.code && (c.code.startsWith("03-") || c.code.startsWith("20-02-02-")))
         )
         .map(c => (c.name || "").trim())
-        .filter(n => n && !/^neudra\s*(inflow|out\s*flow)$/i.test(n) && !/^[0-9]+\s*-\s*/i.test(n) && !/^other$/i.test(n));
+        .filter(n => n && !/^neudra\s*(inflow|out\s*flow)$/i.test(n) && !/^wedding\s*(inflow|outflow)$/i.test(n) && !/^[0-9]+\s*-\s*/i.test(n) && !/^other$/i.test(n));
 
       const unique = Array.from(new Set(fromCoa));
       dl.innerHTML = unique.map(ev => `<option value="${ev.replace(/"/g, "&quot;")}"></option>`).join("");
@@ -1588,30 +1591,55 @@
       populateNeundraEventOptions();
     }
 
+    function isNeundraVoucher() {
+      return String(document.getElementById("vType")?.value || "").trim().toLowerCase() === "neundra";
+    }
+
+    function isNeundraNdiVoucher() {
+      const vType = String(document.getElementById("vType")?.value || "").trim().toLowerCase();
+      const subHint = String(document.getElementById("vSubHint")?.value || "").trim().toUpperCase();
+      return vType === "neundra" && subHint !== "NDO";
+    }
+
+    function isNeundraNdoVoucher() {
+      const vType = String(document.getElementById("vType")?.value || "").trim().toLowerCase();
+      const subHint = String(document.getElementById("vSubHint")?.value || "").trim().toUpperCase();
+      return vType === "neundra" && subHint === "NDO";
+    }
+
     function populateCashBankSelect() {
       const sel = document.getElementById("vCashBankAccount");
       if (!sel) return;
       const prev = sel.value;
+      const vType = String(document.getElementById("vType")?.value || "").trim().toLowerCase();
+      const subHint = String(document.getElementById("vSubHint")?.value || "").trim().toUpperCase();
+
       const cashAccounts = (state.coa || []).filter(c => {
         const code = String(c.code || "").trim();
-        return (code.startsWith("05-") && code.split("-").length >= 4) || code === "03-01-01";
+        return code.startsWith("05-") && code.split("-").length >= 4;
       });
       const fallback = [
         { code: "05-01-01-001", name: "Cash in Hand" },
         { code: "05-01-02-001", name: "Bank Account (Primary)" },
-        { code: "05-01-02-002", name: "JazzCash / EasyPaisa" },
-        { code: "03-01-01", name: "Wedding Inflow" }
+        { code: "05-01-02-002", name: "JazzCash / EasyPaisa" }
       ];
-      const list = cashAccounts.length ? cashAccounts : fallback;
+      const baseList = cashAccounts.length ? cashAccounts : fallback;
+      const list = baseList.slice();
+
+      if (vType === "neundra" && subHint === "NDI") {
+        list.unshift({ code: "03-01-01", name: "Wedding Inflow" });
+      }
+
       sel.innerHTML = list.map(c => {
         const lbl = `${c.code} — ${c.name}`;
         return `<option value="${lbl.replace(/"/g, "&quot;")}">${lbl}</option>`;
       }).join("") + `<option value="NONE">Direct Adjustment / No Cash-Bank Impact</option>`;
 
+      const defaultCashLbl = `${baseList[0].code} — ${baseList[0].name}`;
       if (prev && Array.from(sel.options).some(o => o.value === prev)) {
         sel.value = prev;
-      } else if (list.length > 0) {
-        sel.value = `${list[0].code} — ${list[0].name}`;
+      } else {
+        sel.value = defaultCashLbl;
       }
       onCashBankAccountChange();
     }
@@ -1741,22 +1769,39 @@
       const partyCode = partyParts[0] ? partyParts[0].trim() : "";
       const partyName = partyParts[1] ? partyParts[1].trim() : partyCode;
 
-      const targetCode = lineCode || partyCode || (voucherType === "neundra" ? "03" : "02-01-01");
-      const targetName = lineName || partyName || (voucherType === "neundra" ? "Neundrajaat" : "General Account");
+      if (voucherType === "neundra") {
+        const isOutflow = hint === "NDO";
+        const outflowCode = (lineCode && lineCode.startsWith("03-02")) ? lineCode : "03-02-01";
+        const outflowName = (lineCode && lineCode.startsWith("03-02")) ? (lineName || "Neundara Return Backe") : "Neundara Return Backe";
+        const inflowCode = "03-01";
+        const inflowName = lineName ? `${lineName} (Wedding Inflow)` : "Wedding Inflow";
+
+        if (isOutflow) {
+          return {
+            drCode: outflowCode,
+            drName: outflowName,
+            crCode: cbCode,
+            crName: cbName
+          };
+        }
+        return {
+          drCode: cbCode,
+          drName: cbName,
+          crCode: inflowCode,
+          crName: inflowName
+        };
+      }
+
+      const targetCode = lineCode || partyCode || "02-01-01";
+      const targetName = lineName || partyName || "General Account";
 
       let isInflow = false;
       if (voucherType === "income") {
         isInflow = true;
-      } else if (voucherType === "neundra") {
-        isInflow = (hint !== "NDO");
       } else if (voucherType === "expense") {
         isInflow = false;
       } else {
-        if (targetCode.startsWith("01-") || targetCode.startsWith("03-01")) {
-          isInflow = true;
-        } else {
-          isInflow = false;
-        }
+        isInflow = targetCode.startsWith("01-");
       }
 
       if (cashBankStr === "NONE" && partyCode && lineCode && partyCode !== lineCode) {
@@ -1772,14 +1817,13 @@
           crCode: targetCode,
           crName: targetName
         };
-      } else {
-        return {
-          drCode: targetCode,
-          drName: targetName,
-          crCode: cbCode,
-          crName: cbName
-        };
       }
+      return {
+        drCode: targetCode,
+        drName: targetName,
+        crCode: cbCode,
+        crName: cbName
+      };
     }
 
     function updateAutoAccountingPreview() {
@@ -1796,12 +1840,6 @@
 
       const pair = resolveDoubleEntryAccounts(vType, subHint, lineCode, lineName, party, cb);
       el.innerHTML = `<span class="dr-cr-tag tag-dr">Dr: ${pair.drCode} (${pair.drName})</span> &nbsp; <span class="dr-cr-tag tag-cr">Cr: ${pair.crCode} (${pair.crName})</span>`;
-    }
-
-    function isNeundraNdiVoucher() {
-      const vType = String(document.getElementById("vType")?.value || "").trim().toLowerCase();
-      const subHint = String(document.getElementById("vSubHint")?.value || "").trim().toUpperCase();
-      return vType === "neundra" && (subHint === "NDI" || subHint.startsWith("NDI"));
     }
 
     function detectComboPattern() {
@@ -1851,7 +1889,7 @@
     }
 
     function updateComboSectionState() {
-      const isNdi = isNeundraNdiVoucher();
+      const isNeundra = isNeundraVoucher();
       const comboSel = document.getElementById("lineCombinedCode");
       const descInp = document.getElementById("lineDescription");
       const qtyInp = document.getElementById("lineQty");
@@ -1865,7 +1903,7 @@
       setFieldMutedState(amtInp, false);
       setFieldMutedState(remInp, false);
 
-      if (!isNdi) {
+      if (!isNeundra) {
         setFieldMutedState(descInp, false);
         setFieldMutedState(qtyInp, false);
         setFieldMutedState(uomInp, false);
@@ -1877,48 +1915,49 @@
       }
 
       const pattern = detectComboPattern();
+      const flowLabel = isNeundraNdoVoucher() ? "NDO Outflow" : "NDI Inflow";
       if (pattern === "none") {
         setFieldMutedState(descInp, true);
         setFieldMutedState(qtyInp, true);
         setFieldMutedState(uomInp, true);
         setFieldMutedState(rateInp, true);
         if (descInp) descInp.placeholder = "Description / Detail";
-        if (ruleText) ruleText.textContent = "NDI Combo: Select item (1–10) | Remarks & Amount open.";
+        if (ruleText) ruleText.textContent = `${flowLabel} Combo: Select item (1–10) | Remarks & Amount open.`;
       } else if (pattern === "amount_only") {
         setFieldMutedState(descInp, true);
         setFieldMutedState(qtyInp, true);
         setFieldMutedState(uomInp, true);
         setFieldMutedState(rateInp, true);
         if (descInp) descInp.placeholder = "Description / Detail";
-        if (ruleText) ruleText.textContent = "Active: Amount, Remarks | Muted: Description, Qty, UOM, Rate.";
+        if (ruleText) ruleText.textContent = `${flowLabel} Active: Amount, Remarks | Muted: Description, Qty, UOM, Rate.`;
       } else if (pattern === "qty_uom_remarks") {
         setFieldMutedState(descInp, true);
         setFieldMutedState(qtyInp, false);
         setFieldMutedState(uomInp, false);
         setFieldMutedState(rateInp, true);
         if (descInp) descInp.placeholder = "Description / Detail";
-        if (ruleText) ruleText.textContent = "Active: Qty, UOM, Remarks, Amount | Muted: Description, Rate.";
+        if (ruleText) ruleText.textContent = `${flowLabel} Active: Qty, UOM, Remarks, Amount | Muted: Description, Rate.`;
       } else if (pattern === "gift_detail_remarks") {
         setFieldMutedState(descInp, false);
         setFieldMutedState(qtyInp, true);
         setFieldMutedState(uomInp, true);
         setFieldMutedState(rateInp, true);
         if (descInp) descInp.placeholder = "Gift ke detail...";
-        if (ruleText) ruleText.textContent = "Active: Gift Detail, Remarks, Amount | Muted: Qty, UOM, Rate.";
+        if (ruleText) ruleText.textContent = `${flowLabel} Active: Gift Detail, Remarks, Amount | Muted: Qty, UOM, Rate.`;
       } else if (pattern === "other_detail_remarks") {
         setFieldMutedState(descInp, false);
         setFieldMutedState(qtyInp, true);
         setFieldMutedState(uomInp, true);
         setFieldMutedState(rateInp, true);
         if (descInp) descInp.placeholder = "Items ke detail...";
-        if (ruleText) ruleText.textContent = "Active: Items Detail, Remarks, Amount | Muted: Qty, UOM, Rate.";
+        if (ruleText) ruleText.textContent = `${flowLabel} Active: Items Detail, Remarks, Amount | Muted: Qty, UOM, Rate.`;
       } else if (pattern === "detail_remarks") {
         setFieldMutedState(descInp, false);
         setFieldMutedState(qtyInp, true);
         setFieldMutedState(uomInp, true);
         setFieldMutedState(rateInp, true);
         if (descInp) descInp.placeholder = "Detail...";
-        if (ruleText) ruleText.textContent = "Active: Detail, Remarks, Amount | Muted: Qty, UOM, Rate.";
+        if (ruleText) ruleText.textContent = `${flowLabel} Active: Detail, Remarks, Amount | Muted: Qty, UOM, Rate.`;
       } else {
         setFieldMutedState(descInp, false);
         setFieldMutedState(qtyInp, false);
@@ -1931,6 +1970,7 @@
 
     function onSubHintChange() {
       updateAutoVoucherNumber();
+      populateCashBankSelect();
       populateVendorSelect();
       populateCombinedCodeSelect();
       renderDraftLines();
@@ -1940,6 +1980,7 @@
     function onVoucherTypeChange() {
       populateVoucherSubHints();
       toggleNeundraEventField();
+      populateCashBankSelect();
       populateVendorSelect();
       populateCombinedCodeSelect();
       renderDraftLines();
@@ -1948,8 +1989,7 @@
     }
 
     function getCombinedOptionsList() {
-      const isNdi = isNeundraNdiVoucher();
-      if (isNdi) {
+      if (isNeundraVoucher()) {
         return getAllComboItems();
       }
       const hintPrefix = getSelectedHintCodePrefix();
@@ -1960,17 +2000,17 @@
         const filtered = coaItems.filter(c => c.code.startsWith(hintPrefix));
         if (filtered.length > 0) coaItems = filtered;
       }
-      return [...coaItems, ...getAllComboItems()];
+      return coaItems;
     }
 
     function populateCombinedCodeSelect() {
       const sel = document.getElementById("lineCombinedCode");
       if (!sel) return;
       const prevVal = sel.value;
-      const isNdi = isNeundraNdiVoucher();
+      const isNeundra = isNeundraVoucher();
       const list = getCombinedOptionsList();
 
-      sel.innerHTML = `<option value="">-- ${isNdi ? "Select Combo Item" : "Select COA Account / Item"} --</option>` +
+      sel.innerHTML = `<option value="">-- ${isNeundra ? "Select Combo Item" : "Select COA Account / Item"} --</option>` +
         list.map(c =>
           `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}" data-pattern="${c.pattern || "qty_uom_remarks"}">${c.name}</option>`
         ).join("");
@@ -1988,7 +2028,7 @@
       const pat = detectComboPattern();
       if (opt && opt.value) {
         sel.classList.remove("field-invalid");
-        if (descInput && (!isNeundraNdiVoucher() || pat === "detail_remarks" || pat === "desc_uom_qty")) {
+        if (descInput && (!isNeundraVoucher() || pat === "detail_remarks" || pat === "desc_uom_qty")) {
           const cleanLabel = String(opt.dataset.name || "").replace(/^\d{2}(?:-\d{2,3})+\s*—\s*/, "");
           if (!descInput.value.trim()) descInput.value = cleanLabel;
         }
@@ -2060,7 +2100,7 @@
     }
 
     function addLineToVoucher() {
-      const isNdi = isNeundraNdiVoucher();
+      const isNeundra = isNeundraVoucher();
       const vType = document.getElementById("vType")?.value || "neundra";
       const subHint = document.getElementById("vSubHint")?.value || "";
       const headerParty = document.getElementById("vVendor")?.value || "";
@@ -2079,12 +2119,12 @@
       if (!amount && qty > 0 && rate > 0) amount = qty * rate;
       const remarks = (document.getElementById("lineRemarks")?.value || "").trim();
 
-      if (isNdi && !combinedCode) {
+      if (isNeundra && !combinedCode) {
         if (sel) {
           sel.classList.add("field-invalid");
           sel.focus();
         }
-        alert("Combo item selection is required for NDI.");
+        alert("Combo item selection is required for Neundrajaat.");
         return;
       }
       if (!amount || amount <= 0) {
@@ -2205,10 +2245,10 @@
         remarks: document.getElementById("lineRemarks")?.value || ""
       };
 
-      const isNdi = isNeundraNdiVoucher();
+      const isNeundra = isNeundraVoucher();
       const list = getCombinedOptionsList();
 
-      const comboOptsHtml = `<option value="">-- ${isNdi ? "Select Combo Item" : "Select Account / Item"} --</option>` +
+      const comboOptsHtml = `<option value="">-- ${isNeundra ? "Select Combo Item" : "Select Account / Item"} --</option>` +
         list.map(c => `<option value="${c.code}" data-name="${String(c.name || "").replace(/"/g, "&quot;")}" data-pattern="${c.pattern || "qty_uom_remarks"}">${c.name}</option>`).join("");
 
       const emptyRowsCount = Math.max(0, 4 - draftLines.length);
@@ -2470,25 +2510,18 @@
         lines.forEach(l => {
           const amt = Number(l.amount || 0);
           if (!amt) return;
-          let drCode = l.drCode;
-          let drName = l.drName;
-          let crCode = l.crCode;
-          let crName = l.crName;
-
-          if (!drCode || !crCode) {
-            const resolved = resolveDoubleEntryAccounts(
-              v.voucherType || "expense",
-              v.subHint || "",
-              l.combinedCode || "",
-              l.itemName || l.description || "",
-              v.vendorName || "",
-              cbStr
-            );
-            drCode = resolved.drCode;
-            drName = resolved.drName;
-            crCode = resolved.crCode;
-            crName = resolved.crName;
-          }
+          const resolved = resolveDoubleEntryAccounts(
+            v.voucherType || "expense",
+            v.subHint || "",
+            l.combinedCode || "",
+            l.itemName || l.description || "",
+            v.vendorName || "",
+            cbStr
+          );
+          const drCode = resolved.drCode;
+          const drName = resolved.drName;
+          const crCode = resolved.crCode;
+          const crName = resolved.crName;
 
           const partyTag = v.vendorName ? ` [${v.vendorName}]` : "";
           const eventTag = v.neundraEvent ? ` (${v.neundraEvent})` : "";
