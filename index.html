@@ -677,9 +677,9 @@
               <div class="zee-hdr-row">
                 <label>Voucher Type</label>
                 <select id="vType" onchange="onVoucherTypeChange()">
-                  <option value="neundra">Neundrajaat</option>
                   <option value="expense">Expense</option>
                   <option value="income">Income</option>
+                  <option value="neundra">Neundrajaat</option>
                   <option value="journal">Journal / ETC</option>
                 </select>
               </div>
@@ -709,10 +709,10 @@
                 <label style="background:#1d4ed8;">Cash / Bank Mode</label>
                 <select id="vCashBankAccount" onchange="onCashBankAccountChange()"></select>
               </div>
-              <div id="neundraEventWrap" class="zee-hdr-row" style="background:#fefce8; border-color:#eab308;">
+              <div id="neundraEventWrap" class="zee-hdr-row" style="background:#fefce8; border-color:#eab308; display:none;">
                 <label style="background:#854d0e;">Event Name *</label>
                 <div>
-                  <input type="text" id="vNeundraEvent" list="neundraEventOptions" oninput="onNeundraEventChange()" placeholder="Select or type Event (e.g. Ayesha Birthday, Wedding Sadia Abbas)..." />
+                  <input type="text" id="vNeundraEvent" list="neundraEventOptions" oninput="onNeundraEventChange()" placeholder="Select or type Event (e.g. Wedding Sadia Abbas)..." />
                   <datalist id="neundraEventOptions"></datalist>
                 </div>
               </div>
@@ -733,7 +733,7 @@
           </div>
 
           <div id="comboPatternIndicator" class="pattern-hint-bar no-print">
-            <span id="patternRuleText">Combo Pattern: Select an item or COA account.</span>
+            <span id="patternRuleText">Fields follow selected Voucher Type automatically.</span>
             <span id="autoAccountingPreview">Auto Accounting: System will balance Debit &amp; Credit automatically.</span>
           </div>
 
@@ -833,7 +833,7 @@
               <select id="newCoaSubHead" class="field-med" onchange="onNewCoaSubHeadChange()">
                 <option value="">-- Select Sub Head --</option>
               </select>
-              <input type="text" id="newCoaSubHeadCustom" class="mini-search field-med" style="display:none;" placeholder="Or enter custom Sub Head code/name (e.g. 05-02 Bank Accounts)" oninput="updateGeneratedCoaCode()" />
+              <input type="text" id="newCoaSubHeadCustom" class="mini-search field-med" style="display:none;" placeholder="Or enter custom Sub Head code/name" oninput="updateGeneratedCoaCode()" />
             </div>
 
             <div class="form-group">
@@ -841,7 +841,7 @@
               <select id="newCoaDetail" class="field-med" onchange="onNewCoaDetailChange()">
                 <option value="">-- Select Detail --</option>
               </select>
-              <input type="text" id="newCoaDetailCustom" class="mini-search field-med" style="display:none;" placeholder="Or enter custom Detail (e.g. Meezan Bank)" oninput="updateGeneratedCoaCode()" />
+              <input type="text" id="newCoaDetailCustom" class="mini-search field-med" style="display:none;" placeholder="Or enter custom Detail" oninput="updateGeneratedCoaCode()" />
             </div>
 
             <div class="form-group">
@@ -957,14 +957,14 @@
       <h3>➕ Add New Combo Item &amp; Field Pattern</h3>
       <div class="form-group">
         <label>Combo Item Name *</label>
-        <input type="text" id="newComboItemName" placeholder="e.g. Mithai, Fruit, Suit, Cash Envelope..." />
+        <input type="text" id="newComboItemName" placeholder="e.g. Mithai, Suit, Cash Envelope..." />
       </div>
       <div class="form-group">
         <label>Select Active / Muted Field Pattern *</label>
         <select id="newComboItemPattern">
-          <option value="amount_only">1. Amount Only + Remarks (Qty, UOM, Description, Rate muted — 1–6 pattern)</option>
-          <option value="qty_uom_remarks">2. Qty + UOM + Remarks + Amount (Description, Rate muted — 7–8 pattern)</option>
-          <option value="detail_remarks">3. Detail / Description + Remarks + Amount (Qty, UOM, Rate muted — 9–10 pattern)</option>
+          <option value="amount_only">1. Amount Only + Remarks (1–6 pattern)</option>
+          <option value="qty_uom_remarks">2. Qty + UOM + Remarks + Amount (7–8 pattern)</option>
+          <option value="detail_remarks">3. Detail / Description + Remarks + Amount (9–10 pattern)</option>
           <option value="desc_uom_qty">4. Description + Qty + UOM + Remarks + Amount</option>
         </select>
       </div>
@@ -1146,7 +1146,7 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
-    const COA_SCHEMA_VERSION = 22;
+    const COA_SCHEMA_VERSION = 23;
 
     function isObsoleteVendorCode(code) {
       const c = String(code || "").trim();
@@ -1169,11 +1169,7 @@
       (Array.isArray(existingCoa) ? existingCoa : []).forEach(x => {
         const code = String(x.code || "").trim();
         if (!code || isObsoleteVendorCode(code)) return;
-        if (defMap.has(code)) {
-          list.push(defMap.get(code));
-        } else {
-          list.push(Object.assign({}, x));
-        }
+        list.push(defMap.has(code) ? defMap.get(code) : Object.assign({}, x));
         seen.add(code);
       });
       DEFAULT_COA.forEach(def => {
@@ -1201,99 +1197,83 @@
     let isSavingCoa = false;
     let busyIds = new Set();
 
-    const VOUCHER_TITLE_HINTS = {
-      income: [
-        { code: "ICB", label: "ICB — Income from Business" },
-        { code: "ICS", label: "ICS — Income from Salary" },
-        { code: "ICR", label: "ICR — Rental Income" },
-        { code: "ICC", label: "ICC — Commission Income" },
-        { code: "ICL", label: "ICL — Loan Received" },
-        { code: "ICO", label: "ICO — Other Income" }
-      ],
-      expense: [
-        { code: "BLE", label: "BLE — Business Loan Expense" },
-        { code: "CON", label: "CON — Construction Vendors (04-50)" },
-        { code: "BUM", label: "BUM — Bait ul Mussa (04-50-01)" },
-        { code: "SHA", label: "SHA — Sanwal House (04-50-02)" },
-        { code: "EXU", label: "EXU — Utility Bills Expense" },
-        { code: "EXG", label: "EXG — Household & Grocery Expense" },
-        { code: "EXV", label: "EXV — Vehicle & Fuel Expense" },
-        { code: "EXW", label: "EXW — Wedding Expense" },
-        { code: "EXM", label: "EXM — Medical & Education Expense" },
-        { code: "EXO", label: "EXO — Other General Expense" }
-      ],
-      neundra: [
-        { code: "NDI", label: "NDI — Neundra Inflow (وصولی)" },
-        { code: "NDO", label: "NDO — Neundra Outflow (ادائیگی)" }
-      ],
-      journal: [
-        { code: "JRN", label: "JRN — General Journal / ETC" },
-        { code: "CON", label: "CON — Construction Vendors (04-50)" },
-        { code: "BUM", label: "BUM — Bait ul Mussa (04-50-01)" },
-        { code: "SHA", label: "SHA — Sanwal House (04-50-02)" }
-      ]
-    };
+    function getVoucherType() {
+      return String(document.getElementById("vType")?.value || "expense").trim().toLowerCase();
+    }
 
     function getAllComboItems() {
       const custom = Array.isArray(state.customComboItems) ? state.customComboItems : [];
       return [...NEUNDRA_COMBO_ITEMS, ...custom].filter(Boolean);
     }
 
-    function deriveShortHintCode(nameStr, fallbackCode) {
-      const clean = String(nameStr || "").replace(/[^A-Za-z0-9 ]+/g, " ").trim();
-      if (!clean) return fallbackCode;
-      const words = clean.split(/\s+/).filter(Boolean);
-      if (words.length >= 2) {
-        const letters = (words[0][0] + words[1][0] + (words[2] ? words[2][0] : words[0][1] || "E")).toUpperCase();
-        if (/^[A-Z]{2,4}$/.test(letters)) return letters;
+    function getHintsForType(vType) {
+      if (vType === "income") {
+        return [
+          { code: "01-01", label: "01-01 — Salary" },
+          { code: "01-02", label: "01-02 — Allowances" },
+          { code: "01-04", label: "01-04 — Nursery & Business" },
+          { code: "01-06", label: "01-06 — Commission" },
+          { code: "01-07", label: "01-07 — Rental Income" },
+          { code: "01", label: "01 — Other Income" }
+        ];
       }
-      const alpha = clean.replace(/[^A-Za-z]/g, "").toUpperCase();
-      if (alpha.length >= 3) return alpha.slice(0, 3);
-      return fallbackCode;
+      if (vType === "neundra") {
+        return [
+          { code: "NDI", label: "NDI — Neundra Inflow (وصولی)" },
+          { code: "NDO", label: "NDO — Neundra Outflow (ادائیگی)" }
+        ];
+      }
+      if (vType === "journal") {
+        return [
+          { code: "04-50", label: "04-50 — Construction Project" },
+          { code: "20-01", label: "20-01 — Personal / Market" },
+          { code: "JRN", label: "JRN — General Journal / ETC" }
+        ];
+      }
+      return [
+        { code: "02-01", label: "02-01 — Utility Bills" },
+        { code: "02-02", label: "02-02 — Household & Grocery" },
+        { code: "02-03", label: "02-03 — Education & Academy" },
+        { code: "02-06", label: "02-06 — Vehicles & Fuel" },
+        { code: "02-09", label: "02-09 — Wedding Expense" },
+        { code: "04-50", label: "04-50 — Construction Project" },
+        { code: "02", label: "02 — General Expense" }
+      ];
+    }
+
+    function getAccountsForType(vType) {
+      const coaAll = Array.isArray(state.coa) ? state.coa : [];
+      if (vType === "income") {
+        return coaAll.filter(c => String(c.code || "").startsWith("01-"));
+      }
+      if (vType === "neundra") {
+        return coaAll.filter(c =>
+          String(c.code || "").startsWith("03-") ||
+          String(c.code || "").startsWith("20-02")
+        );
+      }
+      if (vType === "journal") {
+        return coaAll.filter(c =>
+          String(c.code || "").startsWith("20-") ||
+          String(c.code || "").startsWith("04-")
+        );
+      }
+      return coaAll.filter(c =>
+        String(c.code || "").startsWith("02-") ||
+        String(c.code || "").startsWith("04-50") ||
+        String(c.code || "").startsWith("20-03")
+      );
     }
 
     function populateVoucherSubHints() {
-      const vType = document.getElementById("vType")?.value || "neundra";
+      const vType = getVoucherType();
       const subSel = document.getElementById("vSubHint");
       if (!subSel) return;
       const prev = subSel.value;
-
-      const baseHints = VOUCHER_TITLE_HINTS[vType] || VOUCHER_TITLE_HINTS.journal;
-      const seenCodes = new Set(baseHints.map(h => h.code));
-      const mergedOptions = baseHints.slice();
-
-      if (vType !== "neundra") {
-        const allowedPrefixes = vType === "income"
-          ? ["01-"]
-          : vType === "expense"
-            ? ["02-", "04-50"]
-            : ["04-"];
-
-        (state.coa || []).forEach(c => {
-          const code = String(c.code || "").trim();
-          if (!allowedPrefixes.some(p => code.startsWith(p)) || code.split("-").length > 3) return;
-          const shortCode = deriveShortHintCode(c.name, vType === "expense" ? "EXO" : vType === "income" ? "ICO" : "JRN");
-          if (!seenCodes.has(shortCode)) {
-            seenCodes.add(shortCode);
-            mergedOptions.push({
-              code: shortCode,
-              label: `${shortCode} — ${c.name} (${code})`
-            });
-          }
-        });
-      }
-
-      subSel.innerHTML = mergedOptions.map(h => `<option value="${h.code}">${h.label}</option>`).join("");
-      if (vType === "neundra") {
-        if (prev && (prev === "NDI" || prev === "NDO")) {
-          subSel.value = prev;
-        } else {
-          subSel.value = "NDI";
-        }
-      } else if (prev && mergedOptions.some(h => h.code === prev)) {
+      const options = getHintsForType(vType);
+      subSel.innerHTML = options.map(h => `<option value="${h.code}">${h.label}</option>`).join("");
+      if (prev && options.some(o => o.code === prev)) {
         subSel.value = prev;
-      } else if (vType === "expense" && mergedOptions.some(h => h.code === "BLE")) {
-        subSel.value = "BLE";
       }
       updateAutoVoucherNumber();
     }
@@ -1301,35 +1281,26 @@
     function formatDateDDMMYYYY(val) {
       if (val === undefined || val === null) {
         const d = new Date();
-        const dd = String(d.getDate()).padStart(2, "0");
-        const mm = String(d.getMonth() + 1).padStart(2, "0");
-        const yyyy = d.getFullYear();
-        return `${dd}-${mm}-${yyyy}`;
+        return `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`;
       }
       const s = String(val).trim();
       if (!s) return "";
       const mDMY = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
-      if (mDMY) {
-        return `${mDMY[1].padStart(2, "0")}-${mDMY[2].padStart(2, "0")}-${mDMY[3]}`;
-      }
+      if (mDMY) return `${mDMY[1].padStart(2, "0")}-${mDMY[2].padStart(2, "0")}-${mDMY[3]}`;
       const mYMD = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
-      if (mYMD) {
-        return `${mYMD[3].padStart(2, "0")}-${mYMD[2].padStart(2, "0")}-${mYMD[1]}`;
-      }
+      if (mYMD) return `${mYMD[3].padStart(2, "0")}-${mYMD[2].padStart(2, "0")}-${mYMD[1]}`;
       return s;
     }
 
     function parseDateComparable(dStr) {
       const norm = formatDateDDMMYYYY(dStr);
       const m = norm.match(/^(\d{2})-(\d{2})-(\d{4})$/);
-      if (!m) return 0;
-      return Number(`${m[3]}${m[2]}${m[1]}`);
+      return m ? Number(`${m[3]}${m[2]}${m[1]}`) : 0;
     }
 
     function normalizeVoucherDateInput() {
       const el = document.getElementById("vDate");
-      if (!el) return;
-      el.value = formatDateDDMMYYYY(el.value);
+      if (el) el.value = formatDateDDMMYYYY(el.value);
     }
 
     function nextVoucherNumber(prefixOverride) {
@@ -1343,24 +1314,19 @@
       let maxSerial = 0;
       const rx = new RegExp("^" + escapedPrefix + "-(\\d+)$", "i");
       allVouchers.forEach(v => {
-        const vNo = String(v.voucherNo || "").trim();
-        const m = vNo.match(rx);
+        const m = String(v.voucherNo || "").trim().match(rx);
         if (m) {
           const n = parseInt(m[1], 10);
           if (!isNaN(n) && n > maxSerial) maxSerial = n;
         }
       });
-
-      const nextNum = String(maxSerial + 1).padStart(4, "0");
-      return `${prefix}-${nextNum}`;
+      return `${prefix}-${String(maxSerial + 1).padStart(4, "0")}`;
     }
 
     function updateAutoVoucherNumber() {
       const vNoEl = document.getElementById("vVoucherNo");
       const subSel = document.getElementById("vSubHint");
-      if (!vNoEl) return;
-      const prefix = (subSel?.value || "BLE").toUpperCase();
-      vNoEl.value = nextVoucherNumber(prefix);
+      if (vNoEl) vNoEl.value = nextVoucherNumber((subSel?.value || "02-01").toUpperCase());
     }
 
     function cleanFbUrl(url) {
@@ -1558,60 +1524,40 @@
       document.querySelectorAll(".panel").forEach(el => {
         el.classList.toggle("active", el.id === "panel-" + tab);
       });
-      if (tab === "coa" && typeof renderCoaTable === "function") {
-        renderCoaTable();
-      } else if (tab === "reports" && typeof renderReportsPanel === "function") {
-        renderReportsPanel();
-      } else if (tab === "voucher" && typeof renderDraftLines === "function") {
-        renderDraftLines();
-      }
+      if (tab === "coa") renderCoaTable();
+      else if (tab === "reports") renderReportsPanel();
+      else if (tab === "voucher") renderDraftLines();
     }
 
     function populateNeundraEventOptions() {
       const dl = document.getElementById("neundraEventOptions");
       if (!dl) return;
       const fromCoa = (state.coa || [])
-        .filter(c =>
-          c.type === "neundra" ||
-          (c.code && (c.code.startsWith("03-") || c.code.startsWith("20-02-02-")))
-        )
+        .filter(c => c.type === "neundra" || (c.code && (c.code.startsWith("03-") || c.code.startsWith("20-02-02-"))))
         .map(c => (c.name || "").trim())
         .filter(n => n && !/^neudra\s*(inflow|out\s*flow)$/i.test(n) && !/^wedding\s*(inflow|outflow)$/i.test(n) && !/^[0-9]+\s*-\s*/i.test(n) && !/^other$/i.test(n));
-
-      const unique = Array.from(new Set(fromCoa));
-      dl.innerHTML = unique.map(ev => `<option value="${ev.replace(/"/g, "&quot;")}"></option>`).join("");
+      dl.innerHTML = Array.from(new Set(fromCoa)).map(ev => `<option value="${ev.replace(/"/g, "&quot;")}"></option>`).join("");
     }
 
     function toggleNeundraEventField() {
-      const vType = document.getElementById("vType")?.value;
       const wrap = document.getElementById("neundraEventWrap");
-      if (wrap) {
-        wrap.style.display = vType === "neundra" ? "grid" : "none";
-      }
+      if (wrap) wrap.style.display = getVoucherType() === "neundra" ? "grid" : "none";
       populateNeundraEventOptions();
     }
 
     function isNeundraVoucher() {
-      return String(document.getElementById("vType")?.value || "").trim().toLowerCase() === "neundra";
-    }
-
-    function isNeundraNdiVoucher() {
-      const vType = String(document.getElementById("vType")?.value || "").trim().toLowerCase();
-      const subHint = String(document.getElementById("vSubHint")?.value || "").trim().toUpperCase();
-      return vType === "neundra" && subHint !== "NDO";
+      return getVoucherType() === "neundra";
     }
 
     function isNeundraNdoVoucher() {
-      const vType = String(document.getElementById("vType")?.value || "").trim().toLowerCase();
-      const subHint = String(document.getElementById("vSubHint")?.value || "").trim().toUpperCase();
-      return vType === "neundra" && subHint === "NDO";
+      return getVoucherType() === "neundra" && String(document.getElementById("vSubHint")?.value || "").trim().toUpperCase() === "NDO";
     }
 
     function populateCashBankSelect() {
       const sel = document.getElementById("vCashBankAccount");
       if (!sel) return;
       const prev = sel.value;
-      const vType = String(document.getElementById("vType")?.value || "").trim().toLowerCase();
+      const vType = getVoucherType();
       const subHint = String(document.getElementById("vSubHint")?.value || "").trim().toUpperCase();
 
       const cashAccounts = (state.coa || []).filter(c => {
@@ -1636,11 +1582,7 @@
       }).join("") + `<option value="NONE">Direct Adjustment / No Cash-Bank Impact</option>`;
 
       const defaultCashLbl = `${baseList[0].code} — ${baseList[0].name}`;
-      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
-        sel.value = prev;
-      } else {
-        sel.value = defaultCashLbl;
-      }
+      sel.value = (prev && Array.from(sel.options).some(o => o.value === prev)) ? prev : defaultCashLbl;
       onCashBankAccountChange();
     }
 
@@ -1652,19 +1594,14 @@
     }
 
     function getFilteredCoa() {
-      const codeQ = (document.getElementById("coaSearchCode")?.value || "").trim().toLowerCase();
-      const nameQ = (document.getElementById("coaSearchName")?.value || "").trim().toLowerCase();
+      const codeQ = (document.getElementById("coaSearchCode")?.value || "").trim().toLowerCase().replace(/\s+/g, "");
+      const nameQ = (document.getElementById("coaSearchName")?.value || "").trim().toLowerCase().replace(/\s+/g, " ");
       const typeQ = document.getElementById("coaSearchType")?.value || "all";
 
-      const normCodeQ = codeQ.replace(/\s+/g, "");
-      const normNameQ = nameQ.replace(/\s+/g, " ");
       return (state.coa || []).filter(c => {
         const cCode = String(c.code || "").toLowerCase().replace(/\s+/g, "");
         const cName = String(c.name || "").toLowerCase().replace(/\s+/g, " ");
-        const matchCode = !normCodeQ || cCode.includes(normCodeQ);
-        const matchName = !normNameQ || cName.includes(normNameQ);
-        const matchType = typeQ === "all" || c.type === typeQ;
-        return matchCode && matchName && matchType;
+        return (!codeQ || cCode.includes(codeQ)) && (!nameQ || cName.includes(nameQ)) && (typeQ === "all" || c.type === typeQ);
       });
     }
 
@@ -1675,53 +1612,40 @@
       renderCoaTable();
     }
 
-    function getSelectedHintCodePrefix() {
-      const subSel = document.getElementById("vSubHint");
-      if (!subSel) return "";
-      const codeVal = (subSel.value || "").toUpperCase();
-      if (codeVal === "CON") return "04-50";
-      if (codeVal === "BUM") return "04-50-01";
-      if (codeVal === "SHA") return "04-50-02";
-      const opt = subSel.options[subSel.selectedIndex];
-      const m = (opt?.textContent || "").match(/\((\d{2}-\d{2}(?:-\d{2})?)\)/);
-      return m ? m[1] : "";
-    }
-
     function populateVendorSelect() {
       const sel = document.getElementById("vVendor");
       if (!sel) return;
       const prevVal = sel.value;
       const q = (document.getElementById("vVendorSearch")?.value || "").trim().toLowerCase();
-      const hintPrefix = getSelectedHintCodePrefix();
+      const vType = getVoucherType();
+      const subHint = String(document.getElementById("vSubHint")?.value || "").trim();
 
-      let parties = (state.coa || []).filter(c => {
+      let list = getAccountsForType(vType).filter(c => {
         const codeStr = String(c.code || "").trim();
-        if (!codeStr || codeStr.startsWith("05-") || codeStr.endsWith("-000")) return false;
-        const isPartyOrLeaf =
-          codeStr.startsWith("20-") ||
-          codeStr.startsWith("03-01-00-") ||
-          codeStr.startsWith("03-02-01-") ||
-          codeStr.startsWith("04-") ||
-          codeStr.split("-").length >= 3;
-        if (!isPartyOrLeaf) return false;
-        if (!q) return true;
-        return codeStr.toLowerCase().includes(q) || String(c.name || "").toLowerCase().includes(q);
+        return codeStr && !codeStr.startsWith("05-") && !codeStr.endsWith("-000");
       });
 
-      if (!q && hintPrefix && hintPrefix.startsWith("04-50")) {
-        const filteredByHint = parties.filter(c => String(c.code || "").startsWith(hintPrefix));
-        if (filteredByHint.length > 0) parties = filteredByHint;
+      if (!q && vType !== "neundra" && /^\d{2}-\d{2}/.test(subHint)) {
+        const byHint = list.filter(c => String(c.code || "").startsWith(subHint));
+        if (byHint.length > 0) list = byHint;
       }
 
-      sel.innerHTML = `<option value="">-- Select Party / Vendor / Project Head (Optional or Search) --</option>` +
-        parties.map(v => {
+      if (q) {
+        list = list.filter(c =>
+          String(c.code || "").toLowerCase().includes(q) ||
+          String(c.name || "").toLowerCase().includes(q)
+        );
+      }
+
+      sel.innerHTML = `<option value="">-- Select ${vType.toUpperCase()} Account / Party --</option>` +
+        list.map(v => {
           const label = `${v.code} — ${v.name}`;
           return `<option value="${label.replace(/"/g, "&quot;")}">${label}</option>`;
         }).join("");
 
-      if (prevVal && parties.some(v => `${v.code} — ${v.name}` === prevVal)) {
+      if (prevVal && list.some(v => `${v.code} — ${v.name}` === prevVal)) {
         sel.value = prevVal;
-      } else if (q && parties.length > 0) {
+      } else if (q && list.length > 0) {
         sel.selectedIndex = 1;
         onVendorCodeChange();
       }
@@ -1776,33 +1700,14 @@
         const inflowCode = "03-01";
         const inflowName = lineName ? `${lineName} (Wedding Inflow)` : "Wedding Inflow";
 
-        if (isOutflow) {
-          return {
-            drCode: outflowCode,
-            drName: outflowName,
-            crCode: cbCode,
-            crName: cbName
-          };
-        }
-        return {
-          drCode: cbCode,
-          drName: cbName,
-          crCode: inflowCode,
-          crName: inflowName
-        };
+        return isOutflow
+          ? { drCode: outflowCode, drName: outflowName, crCode: cbCode, crName: cbName }
+          : { drCode: cbCode, drName: cbName, crCode: inflowCode, crName: inflowName };
       }
 
-      const targetCode = lineCode || partyCode || "02-01-01";
+      const targetCode = lineCode || partyCode || (voucherType === "income" ? "01-01-01" : "02-01-01");
       const targetName = lineName || partyName || "General Account";
-
-      let isInflow = false;
-      if (voucherType === "income") {
-        isInflow = true;
-      } else if (voucherType === "expense") {
-        isInflow = false;
-      } else {
-        isInflow = targetCode.startsWith("01-");
-      }
+      const isInflow = voucherType === "income" || (voucherType === "journal" && targetCode.startsWith("01-"));
 
       if (cashBankStr === "NONE" && partyCode && lineCode && partyCode !== lineCode) {
         return isInflow
@@ -1810,26 +1715,15 @@
           : { drCode: lineCode, drName: lineName, crCode: partyCode, crName: partyName };
       }
 
-      if (isInflow) {
-        return {
-          drCode: cbCode,
-          drName: cbName,
-          crCode: targetCode,
-          crName: targetName
-        };
-      }
-      return {
-        drCode: targetCode,
-        drName: targetName,
-        crCode: cbCode,
-        crName: cbName
-      };
+      return isInflow
+        ? { drCode: cbCode, drName: cbName, crCode: targetCode, crName: targetName }
+        : { drCode: targetCode, drName: targetName, crCode: cbCode, crName: cbName };
     }
 
     function updateAutoAccountingPreview() {
       const el = document.getElementById("autoAccountingPreview");
       if (!el) return;
-      const vType = document.getElementById("vType")?.value || "neundra";
+      const vType = getVoucherType();
       const subHint = document.getElementById("vSubHint")?.value || "";
       const comboSel = document.getElementById("lineCombinedCode");
       const lineCode = comboSel?.value || "";
@@ -1849,21 +1743,11 @@
       const opt = comboSel.options[comboSel.selectedIndex];
       const name = String((opt && (opt.dataset.name || opt.textContent)) || "").trim().toLowerCase();
 
-      if (["03-01-01", "03-01-02", "03-01-03", "03-01-04", "03-01-05", "03-01-06"].includes(code)) {
-        return "amount_only";
-      }
-      if (/^(1-salami|2-neudra|3-mala|4-gana|5-sehra|6-mehndi|salami|neudra|neundra|mala|gana|sahra|sehra|mehndi)$/i.test(name)) {
-        return "amount_only";
-      }
-      if (["03-01-07", "03-01-08"].includes(code) || /^(7-cheene|8-dresses|cheene|dresses)$/i.test(name)) {
-        return "qty_uom_remarks";
-      }
-      if (code === "03-01-09" || /^9-gift$/i.test(name)) {
-        return "gift_detail_remarks";
-      }
-      if (code === "03-01-10" || /^10-other$/i.test(name)) {
-        return "other_detail_remarks";
-      }
+      if (["03-01-01", "03-01-02", "03-01-03", "03-01-04", "03-01-05", "03-01-06"].includes(code)) return "amount_only";
+      if (/^(1-salami|2-neudra|3-mala|4-gana|5-sehra|6-mehndi|salami|neudra|neundra|mala|gana|sahra|sehra|mehndi)$/i.test(name)) return "amount_only";
+      if (["03-01-07", "03-01-08"].includes(code) || /^(7-cheene|8-dresses|cheene|dresses)$/i.test(name)) return "qty_uom_remarks";
+      if (code === "03-01-09" || /^9-gift$/i.test(name)) return "gift_detail_remarks";
+      if (code === "03-01-10" || /^10-other$/i.test(name)) return "other_detail_remarks";
       return (opt && opt.dataset.pattern) ? opt.dataset.pattern : "qty_uom_remarks";
     }
 
@@ -1889,7 +1773,8 @@
     }
 
     function updateComboSectionState() {
-      const isNeundra = isNeundraVoucher();
+      const vType = getVoucherType();
+      const isNeundra = vType === "neundra";
       const comboSel = document.getElementById("lineCombinedCode");
       const descInp = document.getElementById("lineDescription");
       const qtyInp = document.getElementById("lineQty");
@@ -1909,61 +1794,37 @@
         setFieldMutedState(uomInp, false);
         setFieldMutedState(rateInp, false);
         if (descInp) descInp.placeholder = "Description / Detail";
-        if (ruleText) ruleText.textContent = "COA Account / Item Mode: Select COA Head, enter Amount & Remarks.";
+        if (ruleText) ruleText.textContent = `Voucher Type (${vType.toUpperCase()}): All fields filtered for ${vType.toUpperCase()}.`;
         updateAutoAccountingPreview();
         return;
       }
 
       const pattern = detectComboPattern();
       const flowLabel = isNeundraNdoVoucher() ? "NDO Outflow" : "NDI Inflow";
-      if (pattern === "none") {
+      if (pattern === "none" || pattern === "amount_only") {
         setFieldMutedState(descInp, true);
         setFieldMutedState(qtyInp, true);
         setFieldMutedState(uomInp, true);
         setFieldMutedState(rateInp, true);
-        if (descInp) descInp.placeholder = "Description / Detail";
-        if (ruleText) ruleText.textContent = `${flowLabel} Combo: Select item (1–10) | Remarks & Amount open.`;
-      } else if (pattern === "amount_only") {
-        setFieldMutedState(descInp, true);
-        setFieldMutedState(qtyInp, true);
-        setFieldMutedState(uomInp, true);
-        setFieldMutedState(rateInp, true);
-        if (descInp) descInp.placeholder = "Description / Detail";
-        if (ruleText) ruleText.textContent = `${flowLabel} Active: Amount, Remarks | Muted: Description, Qty, UOM, Rate.`;
+        if (ruleText) ruleText.textContent = `${flowLabel} Combo: Amount & Remarks active.`;
       } else if (pattern === "qty_uom_remarks") {
         setFieldMutedState(descInp, true);
         setFieldMutedState(qtyInp, false);
         setFieldMutedState(uomInp, false);
         setFieldMutedState(rateInp, true);
-        if (descInp) descInp.placeholder = "Description / Detail";
-        if (ruleText) ruleText.textContent = `${flowLabel} Active: Qty, UOM, Remarks, Amount | Muted: Description, Rate.`;
-      } else if (pattern === "gift_detail_remarks") {
+        if (ruleText) ruleText.textContent = `${flowLabel} Combo: Qty, UOM, Remarks & Amount active.`;
+      } else if (pattern === "gift_detail_remarks" || pattern === "other_detail_remarks" || pattern === "detail_remarks") {
         setFieldMutedState(descInp, false);
         setFieldMutedState(qtyInp, true);
         setFieldMutedState(uomInp, true);
         setFieldMutedState(rateInp, true);
-        if (descInp) descInp.placeholder = "Gift ke detail...";
-        if (ruleText) ruleText.textContent = `${flowLabel} Active: Gift Detail, Remarks, Amount | Muted: Qty, UOM, Rate.`;
-      } else if (pattern === "other_detail_remarks") {
-        setFieldMutedState(descInp, false);
-        setFieldMutedState(qtyInp, true);
-        setFieldMutedState(uomInp, true);
-        setFieldMutedState(rateInp, true);
-        if (descInp) descInp.placeholder = "Items ke detail...";
-        if (ruleText) ruleText.textContent = `${flowLabel} Active: Items Detail, Remarks, Amount | Muted: Qty, UOM, Rate.`;
-      } else if (pattern === "detail_remarks") {
-        setFieldMutedState(descInp, false);
-        setFieldMutedState(qtyInp, true);
-        setFieldMutedState(uomInp, true);
-        setFieldMutedState(rateInp, true);
-        if (descInp) descInp.placeholder = "Detail...";
-        if (ruleText) ruleText.textContent = `${flowLabel} Active: Detail, Remarks, Amount | Muted: Qty, UOM, Rate.`;
+        if (descInp) descInp.placeholder = pattern === "gift_detail_remarks" ? "Gift detail..." : "Items detail...";
+        if (ruleText) ruleText.textContent = `${flowLabel} Combo: Detail, Remarks & Amount active.`;
       } else {
         setFieldMutedState(descInp, false);
         setFieldMutedState(qtyInp, false);
         setFieldMutedState(uomInp, false);
         setFieldMutedState(rateInp, true);
-        if (descInp) descInp.placeholder = "Description / Detail";
       }
       updateAutoAccountingPreview();
     }
@@ -1989,18 +1850,20 @@
     }
 
     function getCombinedOptionsList() {
-      if (isNeundraVoucher()) {
+      const vType = getVoucherType();
+      if (vType === "neundra") {
         return getAllComboItems();
       }
-      const hintPrefix = getSelectedHintCodePrefix();
-      let coaItems = (state.coa || [])
-        .filter(c => c.code && !c.code.startsWith("05-") && !c.code.endsWith("-000") && c.code.split("-").length >= 2)
+      const subHint = String(document.getElementById("vSubHint")?.value || "").trim();
+      let list = getAccountsForType(vType)
+        .filter(c => c.code && !c.code.startsWith("05-") && !c.code.endsWith("-000"))
         .map(c => ({ code: c.code, name: `${c.code} — ${c.name}`, pattern: "qty_uom_remarks" }));
-      if (hintPrefix && hintPrefix.startsWith("04-50")) {
-        const filtered = coaItems.filter(c => c.code.startsWith(hintPrefix));
-        if (filtered.length > 0) coaItems = filtered;
+
+      if (/^\d{2}-\d{2}/.test(subHint)) {
+        const byHint = list.filter(c => c.code.startsWith(subHint));
+        if (byHint.length > 0) list = byHint;
       }
-      return coaItems;
+      return list;
     }
 
     function populateCombinedCodeSelect() {
@@ -2060,14 +1923,7 @@
       if (!Array.isArray(state.customComboItems)) state.customComboItems = [];
       const nextIdx = getAllComboItems().length + 1;
       const code = `03-01-C${String(nextIdx).padStart(2, "0")}`;
-      const newItem = {
-        code,
-        name,
-        type: "neundra",
-        pattern,
-        defaultDesc: name
-      };
-      state.customComboItems.push(newItem);
+      state.customComboItems.push({ code, name, type: "neundra", pattern, defaultDesc: name });
       saveLocalState();
       populateCombinedCodeSelect();
       renderDraftLines();
@@ -2091,8 +1947,7 @@
     }
 
     function clearLineInputs() {
-      const fields = ["lineCombinedCode", "lineDescription", "lineQty", "lineUom", "lineRate", "lineAmount", "lineRemarks"];
-      fields.forEach(id => {
+      ["lineCombinedCode", "lineDescription", "lineQty", "lineUom", "lineRate", "lineAmount", "lineRemarks"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = "";
       });
@@ -2101,7 +1956,7 @@
 
     function addLineToVoucher() {
       const isNeundra = isNeundraVoucher();
-      const vType = document.getElementById("vType")?.value || "neundra";
+      const vType = getVoucherType();
       const subHint = document.getElementById("vSubHint")?.value || "";
       const headerParty = document.getElementById("vVendor")?.value || "";
       const cashBankStr = document.getElementById("vCashBankAccount")?.value || "05-01-01-001 — Cash in Hand";
@@ -2120,10 +1975,7 @@
       const remarks = (document.getElementById("lineRemarks")?.value || "").trim();
 
       if (isNeundra && !combinedCode) {
-        if (sel) {
-          sel.classList.add("field-invalid");
-          sel.focus();
-        }
+        if (sel) { sel.classList.add("field-invalid"); sel.focus(); }
         alert("Combo item selection is required for Neundrajaat.");
         return;
       }
@@ -2168,16 +2020,10 @@
       const vDateEl = document.getElementById("vDate");
       if (vDateEl) vDateEl.value = formatDateDDMMYYYY();
       const vendorSel = document.getElementById("vVendor");
-      if (vendorSel) {
-        vendorSel.value = "";
-        vendorSel.classList.remove("field-invalid");
-      }
+      if (vendorSel) { vendorSel.value = ""; vendorSel.classList.remove("field-invalid"); }
       if (document.getElementById("vVendorSearch")) document.getElementById("vVendorSearch").value = "";
-      if (document.getElementById("vNeundraEvent")) {
-        const evEl = document.getElementById("vNeundraEvent");
-        evEl.value = "";
-        evEl.classList.remove("field-invalid");
-      }
+      const evEl = document.getElementById("vNeundraEvent");
+      if (evEl) { evEl.value = ""; evEl.classList.remove("field-invalid"); }
       const banner = document.getElementById("voucherValidationBanner");
       if (banner) banner.style.display = "none";
       clearLineInputs();
@@ -2185,22 +2031,17 @@
     }
 
     function selectDraftLine(idx) {
-      if (draftLines.length === 0) {
-        selectedDraftIdx = 0;
-        return;
-      }
+      if (draftLines.length === 0) { selectedDraftIdx = 0; return; }
       selectedDraftIdx = Math.max(0, Math.min(draftLines.length - 1, idx));
       renderDraftLines();
     }
 
     function stepSelectedLine(delta) {
-      if (draftLines.length === 0) return;
-      selectDraftLine(selectedDraftIdx + delta);
+      if (draftLines.length > 0) selectDraftLine(selectedDraftIdx + delta);
     }
 
     function removeSelectedLine() {
-      if (draftLines.length === 0) return;
-      removeDraftLine(selectedDraftIdx);
+      if (draftLines.length > 0) removeDraftLine(selectedDraftIdx);
     }
 
     function focusNewLineRow() {
@@ -2213,9 +2054,7 @@
 
     function renderDraftLines() {
       const total = draftLines.reduce((sum, l) => sum + Number(l.amount || 0), 0);
-      if (selectedDraftIdx >= draftLines.length) {
-        selectedDraftIdx = Math.max(0, draftLines.length - 1);
-      }
+      if (selectedDraftIdx >= draftLines.length) selectedDraftIdx = Math.max(0, draftLines.length - 1);
 
       const cntEl = document.getElementById("draftLineCount");
       const totEl = document.getElementById("draftTotalAmount");
@@ -2337,17 +2176,14 @@
     }
 
     async function submitCompleteVoucher() {
-      const vendorSel = document.getElementById("vVendor");
-      const vendorName = (vendorSel ? vendorSel.value : "").trim();
+      const vendorName = (document.getElementById("vVendor")?.value || "").trim();
       const cashBankAccount = (document.getElementById("vCashBankAccount")?.value || "05-01-01-001 — Cash in Hand").trim();
 
       if (draftLines.length === 0) {
         const directAmt = parseFloat(document.getElementById("lineAmount")?.value) || 0;
         const qty = parseFloat(document.getElementById("lineQty")?.value) || 0;
         const rate = parseFloat(document.getElementById("lineRate")?.value) || 0;
-        if (directAmt > 0 || (qty > 0 && rate > 0)) {
-          addLineToVoucher();
-        }
+        if (directAmt > 0 || (qty > 0 && rate > 0)) addLineToVoucher();
       }
 
       if (draftLines.length === 0) {
@@ -2358,17 +2194,14 @@
       }
 
       const voucherNo = (document.getElementById("vVoucherNo")?.value || "").trim() || nextVoucherNumber();
-      const voucherType = document.getElementById("vType").value;
+      const voucherType = getVoucherType();
       const subHint = document.getElementById("vSubHint")?.value || "";
       const voucherDate = formatDateDDMMYYYY(document.getElementById("vDate").value) || formatDateDDMMYYYY();
       const neundraEventInput = document.getElementById("vNeundraEvent");
       const neundraEvent = (neundraEventInput ? neundraEventInput.value : "").trim();
 
       if (voucherType === "neundra" && !neundraEvent) {
-        if (neundraEventInput) {
-          neundraEventInput.classList.add("field-invalid");
-          neundraEventInput.focus();
-        }
+        if (neundraEventInput) { neundraEventInput.classList.add("field-invalid"); neundraEventInput.focus(); }
         const evWarn = "⚠️ واؤچر محفوظ نہیں ہوا (Unsaved)! نیوندرا جات واؤچر کے لیے ایونٹ کا نام (Event Name) بھرنا لازمی ہے۔";
         showVoucherValidationError(evWarn);
         alert(evWarn);
@@ -2479,8 +2312,7 @@
 
     async function approveAllPending() {
       if (session.role !== "admin") return;
-      const ids = Object.keys(state.pendingMap || {});
-      for (const id of ids) {
+      for (const id of Object.keys(state.pendingMap || {})) {
         await approveEntry(id);
       }
     }
@@ -2518,11 +2350,6 @@
             v.vendorName || "",
             cbStr
           );
-          const drCode = resolved.drCode;
-          const drName = resolved.drName;
-          const crCode = resolved.crCode;
-          const crName = resolved.crName;
-
           const partyTag = v.vendorName ? ` [${v.vendorName}]` : "";
           const eventTag = v.neundraEvent ? ` (${v.neundraEvent})` : "";
           const narration = `${l.description || l.itemName || ""}${partyTag}${eventTag}${l.remarks ? " — " + l.remarks : ""}`.trim();
@@ -2534,10 +2361,10 @@
             voucherType: v.voucherType || "",
             vendorName: v.vendorName || "",
             neundraEvent: v.neundraEvent || "",
-            accountCode: drCode,
-            accountName: drName,
-            contraCode: crCode,
-            contraName: crName,
+            accountCode: resolved.drCode,
+            accountName: resolved.drName,
+            contraCode: resolved.crCode,
+            contraName: resolved.crName,
             narration,
             debit: amt,
             credit: 0
@@ -2550,10 +2377,10 @@
             voucherType: v.voucherType || "",
             vendorName: v.vendorName || "",
             neundraEvent: v.neundraEvent || "",
-            accountCode: crCode,
-            accountName: crName,
-            contraCode: drCode,
-            contraName: drName,
+            accountCode: resolved.crCode,
+            accountName: resolved.crName,
+            contraCode: resolved.drCode,
+            contraName: resolved.drName,
             narration,
             debit: 0,
             credit: amt
@@ -2601,10 +2428,7 @@
 
       const subSel = document.getElementById("newCoaSubHead");
       const subCustom = document.getElementById("newCoaSubHeadCustom");
-      if (subCustom) {
-        subCustom.style.display = "none";
-        subCustom.value = "";
-      }
+      if (subCustom) { subCustom.style.display = "none"; subCustom.value = ""; }
       if (!subSel) return;
 
       const subs = (state.coa || []).filter(c => {
@@ -2627,10 +2451,7 @@
 
       const subVal = subSel ? subSel.value : "";
       if (subCustom) subCustom.style.display = subVal === "__CUSTOM__" ? "block" : "none";
-      if (detCustom) {
-        detCustom.style.display = "none";
-        detCustom.value = "";
-      }
+      if (detCustom) { detCustom.style.display = "none"; detCustom.value = ""; }
 
       const prefix = subVal && subVal !== "__CUSTOM__" ? subVal + "-" : "";
       const details = prefix
@@ -2661,27 +2482,21 @@
 
     function updateGeneratedCoaCode() {
       const mainCode = (document.getElementById("newCoaMainHead")?.value || "").trim();
-      const subSel = document.getElementById("newCoaSubHead");
-      const subVal = subSel ? subSel.value : "";
+      const subVal = document.getElementById("newCoaSubHead")?.value || "";
       const subCustomVal = (document.getElementById("newCoaSubHeadCustom")?.value || "").trim();
-      const detSel = document.getElementById("newCoaDetail");
-      const detVal = detSel ? detSel.value : "";
+      const detVal = document.getElementById("newCoaDetail")?.value || "";
       const detCustomVal = (document.getElementById("newCoaDetailCustom")?.value || "").trim();
       const codeInput = document.getElementById("newCoaCode");
 
-      if (!mainCode) {
-        if (codeInput) codeInput.value = "";
-        return;
-      }
+      if (!mainCode) { if (codeInput) codeInput.value = ""; return; }
 
       let subCode = `${mainCode}-01`;
       if (subVal && subVal !== "__CUSTOM__") {
         subCode = subVal;
       } else if (subVal === "__CUSTOM__" && subCustomVal) {
         const m = subCustomVal.match(/^(\d{2}-\d{2})/);
-        if (m) {
-          subCode = m[1];
-        } else {
+        if (m) subCode = m[1];
+        else {
           const existingSubs = (state.coa || []).filter(c => String(c.code || "").startsWith(mainCode + "-") && String(c.code || "").split("-").length === 2);
           subCode = `${mainCode}-${String(existingSubs.length + 1).padStart(2, "0")}`;
         }
@@ -2692,19 +2507,15 @@
         detCode = detVal;
       } else if (detVal === "__CUSTOM__" && detCustomVal) {
         const m = detCustomVal.match(/^(\d{2}-\d{2}-\d{2,3})/);
-        if (m) {
-          detCode = m[1];
-        } else {
+        if (m) detCode = m[1];
+        else {
           const existingDets = (state.coa || []).filter(c => String(c.code || "").startsWith(subCode + "-") && String(c.code || "").split("-").length === 3);
           detCode = `${subCode}-${String(existingDets.length + 1).padStart(2, "0")}`;
         }
       }
 
       const existingLeafs = (state.coa || []).filter(c => String(c.code || "").startsWith(detCode + "-"));
-      const nextLeaf = String(existingLeafs.length + 1).padStart(3, "0");
-      const finalCode = `${detCode}-${nextLeaf}`;
-
-      if (codeInput) codeInput.value = finalCode;
+      if (codeInput) codeInput.value = `${detCode}-${String(existingLeafs.length + 1).padStart(3, "0")}`;
     }
 
     async function addCoaAccount() {
@@ -2717,65 +2528,26 @@
       const description = (document.getElementById("newCoaName")?.value || "").trim();
       const type = document.getElementById("newCoaType")?.value || "expense";
 
-      if (!mainHead) {
-        alert("Please select Main Head.");
-        return;
-      }
-      if (!subHeadSel || (subHeadSel === "__CUSTOM__" && !subHeadCustom)) {
-        alert("Please select or enter Sub Head.");
-        return;
-      }
-      if (!detailSel || (detailSel === "__CUSTOM__" && !detailCustom)) {
-        alert("Please select or enter Detail.");
-        return;
-      }
-      if (!description) {
-        alert("Please enter Description.");
+      if (!mainHead || !subHeadSel || (subHeadSel === "__CUSTOM__" && !subHeadCustom) || !detailSel || (detailSel === "__CUSTOM__" && !detailCustom) || !description) {
+        alert("Please complete all required fields.");
         return;
       }
 
       updateGeneratedCoaCode();
       const code = (document.getElementById("newCoaCode")?.value || "").trim();
-      if (!code) {
-        alert("Unable to generate Account Code.");
-        return;
-      }
+      if (!code) return;
 
-      const subLabel = subHeadSel === "__CUSTOM__"
-        ? subHeadCustom
-        : (document.getElementById("newCoaSubHead")?.selectedOptions[0]?.dataset.name || subHeadSel);
-      const detLabel = detailSel === "__CUSTOM__"
-        ? detailCustom
-        : (document.getElementById("newCoaDetail")?.selectedOptions[0]?.dataset.name || detailSel);
-
+      const subLabel = subHeadSel === "__CUSTOM__" ? subHeadCustom : (document.getElementById("newCoaSubHead")?.selectedOptions[0]?.dataset.name || subHeadSel);
+      const detLabel = detailSel === "__CUSTOM__" ? detailCustom : (document.getElementById("newCoaDetail")?.selectedOptions[0]?.dataset.name || detailSel);
       const editOrigKey = (document.getElementById("editingCoaOriginalKey")?.value || "").trim();
       const fullName = `${description} (${subLabel} / ${detLabel})`;
-
-      const codeParts = code.split("-");
-      if (codeParts.length >= 2) {
-        const p2 = `${codeParts[0]}-${codeParts[1]}`;
-        if (!state.coa.some(c => String(c.code || "").trim() === p2)) {
-          const cleanSub = subLabel.replace(/^\d{2}-\d{2}\s*[-—]?\s*/, "").trim() || subLabel;
-          state.coa.push({ code: p2, name: cleanSub, type });
-        }
-      }
-      if (codeParts.length >= 3) {
-        const p3 = `${codeParts[0]}-${codeParts[1]}-${codeParts[2]}`;
-        if (!state.coa.some(c => String(c.code || "").trim() === p3)) {
-          const cleanDet = detLabel.replace(/^\d{2}-\d{2}-\d{2,3}\s*[-—]?\s*/, "").trim() || detLabel;
-          state.coa.push({ code: p3, name: cleanDet, type });
-        }
-      }
 
       if (editOrigKey) {
         const [origCode, ...origNameParts] = editOrigKey.split("|||");
         const origName = origNameParts.join("|||");
         const idx = (state.coa || []).findIndex(c => c.code === origCode && c.name === origName);
-        if (idx !== -1) {
-          state.coa[idx] = { code, name: description, type };
-        } else {
-          state.coa.push({ code, name: description, type });
-        }
+        if (idx !== -1) state.coa[idx] = { code, name: description, type };
+        else state.coa.push({ code, name: description, type });
         resetCoaWizardMode();
       } else {
         state.coa.push({ code, name: fullName, type });
@@ -2783,10 +2555,7 @@
 
       state.coa.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
       state.coaVersion = COA_SCHEMA_VERSION;
-
       document.getElementById("newCoaName").value = "";
-      if (document.getElementById("newCoaSubHeadCustom")) document.getElementById("newCoaSubHeadCustom").value = "";
-      if (document.getElementById("newCoaDetailCustom")) document.getElementById("newCoaDetailCustom").value = "";
       updateGeneratedCoaCode();
       saveLocalState();
       renderAll();
@@ -2801,56 +2570,23 @@
       } finally {
         isSavingCoa = false;
       }
-      alert(`Chart of Accounts updated immediately: ${code}`);
     }
 
     function editCoaAccount(codeValue, nameValue) {
       if (session.role !== "admin") return;
-      const idx = (state.coa || []).findIndex(c => c.code === codeValue && c.name === nameValue);
-      if (idx === -1) return;
-      const item = state.coa[idx];
+      const item = (state.coa || []).find(c => c.code === codeValue && c.name === nameValue);
+      if (!item) return;
 
       newAccountFormOpen = true;
       const box = document.getElementById("coaAdminForm");
       if (box) box.style.display = "block";
-
       document.getElementById("editingCoaOriginalKey").value = `${item.code}|||${item.name}`;
-      document.getElementById("coaWizardHeading").textContent = `Edit Account Step-by-Step: ${item.code} (xx-xx-xx-xxx)`;
+      document.getElementById("coaWizardHeading").textContent = `Edit Account Step-by-Step: ${item.code}`;
       document.getElementById("saveCoaWizardBtn").textContent = "Update Chart of Accounts";
 
       const parts = String(item.code || "").split("-");
-      const mainPart = parts[0] || "02";
-      const subPart = parts.length >= 2 ? `${parts[0]}-${parts[1]}` : "";
-      const detPart = parts.length >= 3 ? `${parts[0]}-${parts[1]}-${parts[2]}` : "";
-
       const mainSel = document.getElementById("newCoaMainHead");
-      if (mainSel) {
-        mainSel.value = mainPart;
-        onNewCoaMainHeadChange();
-      }
-      const subSel = document.getElementById("newCoaSubHead");
-      if (subSel && subPart) {
-        if (Array.from(subSel.options).some(o => o.value === subPart)) {
-          subSel.value = subPart;
-        } else {
-          subSel.value = "__CUSTOM__";
-          document.getElementById("newCoaSubHeadCustom").style.display = "block";
-          document.getElementById("newCoaSubHeadCustom").value = subPart;
-        }
-        onNewCoaSubHeadChange();
-      }
-      const detSel = document.getElementById("newCoaDetail");
-      if (detSel && detPart) {
-        if (Array.from(detSel.options).some(o => o.value === detPart)) {
-          detSel.value = detPart;
-        } else {
-          detSel.value = "__CUSTOM__";
-          document.getElementById("newCoaDetailCustom").style.display = "block";
-          document.getElementById("newCoaDetailCustom").value = detPart;
-        }
-        onNewCoaDetailChange();
-      }
-
+      if (mainSel) { mainSel.value = parts[0] || "02"; onNewCoaMainHeadChange(); }
       document.getElementById("newCoaName").value = item.name || "";
       document.getElementById("newCoaCode").value = item.code || "";
       document.getElementById("newCoaType").value = item.type || "expense";
@@ -2860,8 +2596,7 @@
     async function deleteCoaAccount(codeValue, nameValue) {
       if (session.role !== "admin") return;
       const idx = (state.coa || []).findIndex(c => c.code === codeValue && c.name === nameValue);
-      if (idx === -1) return;
-      if (!confirm("کیا آپ اس کوڈ کو حذف کرنا چاہتے ہیں؟")) return;
+      if (idx === -1 || !confirm("کیا آپ اس کوڈ کو حذف کرنا چاہتے ہیں؟")) return;
       state.coa.splice(idx, 1);
       saveLocalState();
       renderAll();
@@ -2882,11 +2617,8 @@
       document.getElementById("coaAdminForm").style.display = (isAdmin && newAccountFormOpen) ? "block" : "none";
       const totalAll = (state.coa || []).length;
       const list = getFilteredCoa();
-
       const summaryEl = document.getElementById("coaFilterSummary");
-      if (summaryEl) {
-        summaryEl.textContent = `دکھائے گئے ریکارڈز: ${list.length} از کل ${totalAll} کوڈز`;
-      }
+      if (summaryEl) summaryEl.textContent = `دکھائے گئے ریکارڈز: ${list.length} از کل ${totalAll} کوڈز`;
 
       document.getElementById("coaTableWrap").innerHTML = `<table>
         <thead><tr><th>#</th><th>کوڈ</th><th>تفصیل / نام</th><th>زمرہ</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
@@ -2894,8 +2626,7 @@
           ${list.map((c, idx) => {
             const safeCode = String(c.code || "").replace(/'/g, "\\'");
             const safeName = String(c.name || "").replace(/'/g, "\\'");
-            return `
-            <tr>
+            return `<tr>
               <td>${idx + 1}</td>
               <td><strong>${c.code}</strong></td>
               <td>${c.name}</td>
@@ -2948,212 +2679,47 @@
     }
 
     function viewVoucherPdfReport() {
-      const approvedList = getSortedApproved();
-      const rows = buildAllVoucherRows(approvedList);
+      const rows = buildAllVoucherRows(getSortedApproved());
       const win = window.open("", "_blank");
-      if (!win) {
-        alert("Please allow pop-ups to open the Voucher Detail PDF report.");
-        return;
-      }
+      if (!win) { alert("Please allow pop-ups to open the Voucher Detail PDF report."); return; }
       const totalAmt = rows.reduce((s, r) => s + r.amount, 0);
-      const rowsHtml = rows.map((r, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td><strong>${r.voucherNo}</strong></td>
-          <td>${r.date}</td>
-          <td>${r.voucherType}</td>
-          <td>${r.vendorName || "-"}</td>
-          <td>${r.neundraEvent || "-"}</td>
-          <td><strong>${r.itemName}</strong></td>
-          <td>${r.description}</td>
-          <td style="text-align:right;">${r.qty || "-"}</td>
-          <td>${r.uom || "-"}</td>
-          <td style="text-align:right;"><strong>${r.amount.toLocaleString("en-US")}</strong></td>
-          <td>Dr: ${r.drCode} / Cr: ${r.crCode}</td>
-          <td>${r.remarks || "-"}</td>
-        </tr>
-      `).join("");
-
-      win.document.write(`<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Voucher Detail Report - Muhammad Abbas Talib</title>
-  <style>
-    body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; margin: 18px; color: #0f172a; font-size: 14px; }
-    .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0b6e4f; padding-bottom: 8px; margin-bottom: 12px; }
-    h1 { margin: 0; font-size: 18px; color: #0b6e4f; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; }
-    th { background: #0b6e4f; color: #fff; }
-    .print-btn { background: #0b6e4f; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
-    @media print { .print-btn { display: none; } }
-  </style>
-</head>
-<body>
-  <div class="hdr">
-    <div>
-      <h1>Voucher &amp; Line-Item Detail Report</h1>
-      <div>Total Lines: ${rows.length} | Total Amount: PKR ${totalAmt.toLocaleString("en-US")} | Generated: ${new Date().toLocaleDateString()}</div>
-    </div>
-    <button class="print-btn" onclick="window.print()">Save as PDF / Print</button>
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th>#</th><th>Voucher No</th><th>Date</th><th>Type</th><th>Party/Vendor</th><th>Event</th>
-        <th>Item</th><th>Description</th><th>Qty</th><th>UOM</th><th>Amount</th><th>Dr / Cr</th><th>Remarks</th>
-      </tr>
-    </thead>
-    <tbody>${rowsHtml}</tbody>
-  </table>
-</body>
-</html>`);
+      win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>Voucher Detail Report</title>
+        <style>body{font-family:sans-serif;margin:18px;font-size:14px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:5px 7px;}th{background:#0b6e4f;color:#fff;}</style></head>
+        <body><h2>Voucher Detail Report — Total: PKR ${totalAmt.toLocaleString("en-US")}</h2>
+        <table><thead><tr><th>#</th><th>Voucher No</th><th>Date</th><th>Type</th><th>Party</th><th>Event</th><th>Item</th><th>Description</th><th>Qty</th><th>UOM</th><th>Amount</th><th>Dr/Cr</th><th>Remarks</th></tr></thead>
+        <tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.voucherNo}</td><td>${r.date}</td><td>${r.voucherType}</td><td>${r.vendorName || "-"}</td><td>${r.neundraEvent || "-"}</td><td>${r.itemName}</td><td>${r.description}</td><td>${r.qty || "-"}</td><td>${r.uom || "-"}</td><td>${r.amount.toLocaleString("en-US")}</td><td>Dr:${r.drCode}/Cr:${r.crCode}</td><td>${r.remarks || "-"}</td></tr>`).join("")}</tbody></table></body></html>`);
       win.document.close();
     }
 
     function exportVoucherExcel() {
-      const approvedList = getSortedApproved();
-      const rows = buildAllVoucherRows(approvedList);
-      const tableRows = rows.map((r, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>${r.voucherNo}</td>
-          <td>${r.date}</td>
-          <td>${r.voucherType}</td>
-          <td>${r.vendorName || "-"}</td>
-          <td>${r.neundraEvent || "-"}</td>
-          <td>${r.itemName}</td>
-          <td>${r.description}</td>
-          <td>${r.qty || 0}</td>
-          <td>${r.uom || "-"}</td>
-          <td>${r.amount || 0}</td>
-          <td>${r.drCode}</td>
-          <td>${r.crCode}</td>
-          <td>${r.remarks || "-"}</td>
-        </tr>
-      `).join("");
-
-      const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-<head><meta charset="UTF-8"></head>
-<body>
-  <table border="1">
-    <thead>
-      <tr style="background:#0b6e4f; color:#ffffff; font-weight:bold;">
-        <th>Sr#</th><th>Voucher No</th><th>Date</th><th>Voucher Type</th><th>Party/Vendor</th><th>Event</th>
-        <th>Item</th><th>Description</th><th>Qty</th><th>UOM</th><th>Amount (PKR)</th><th>Debit A/C</th><th>Credit A/C</th><th>Remarks</th>
-      </tr>
-    </thead>
-    <tbody>${tableRows}</tbody>
-  </table>
-</body>
-</html>`;
-
+      const rows = buildAllVoucherRows(getSortedApproved());
+      const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1"><thead><tr><th>#</th><th>Voucher No</th><th>Date</th><th>Type</th><th>Party</th><th>Event</th><th>Item</th><th>Description</th><th>Qty</th><th>UOM</th><th>Amount</th><th>Dr</th><th>Cr</th><th>Remarks</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.voucherNo}</td><td>${r.date}</td><td>${r.voucherType}</td><td>${r.vendorName || "-"}</td><td>${r.neundraEvent || "-"}</td><td>${r.itemName}</td><td>${r.description}</td><td>${r.qty || 0}</td><td>${r.uom || "-"}</td><td>${r.amount || 0}</td><td>${r.drCode}</td><td>${r.crCode}</td><td>${r.remarks || "-"}</td></tr>`).join("")}</tbody></table></body></html>`;
       const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "Voucher_Detail_Report.xls";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      a.href = url; a.download = "Voucher_Detail_Report.xls";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
 
     function viewCoaPdfReport() {
       const list = getFilteredCoa();
       const win = window.open("", "_blank");
-      if (!win) {
-        alert("براہ کرم پاپ اپ (Pop-up) کی اجازت دیں تاکہ PDF رپورٹ کھل سکے۔");
-        return;
-      }
-      const rowsHtml = list.map((c, i) => `
-        <tr>
-          <td style="text-align:center;">${i + 1}</td>
-          <td><strong>${c.code}</strong></td>
-          <td>${c.name}</td>
-          <td style="text-transform:capitalize;">${c.type}</td>
-        </tr>
-      `).join("");
-
-      win.document.write(`<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Chart of Accounts (COA) Report - Muhammad Abbas Talib</title>
-  <style>
-    body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; margin: 20px; color: #0f172a; font-size: 14px; }
-    .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0b6e4f; padding-bottom: 8px; margin-bottom: 14px; }
-    h1 { margin: 0; font-size: 18px; color: #0b6e4f; }
-    .meta { font-size: 14px; color: #475569; margin-top: 3px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
-    th { background: #0b6e4f; color: #fff; }
-    tr:nth-child(even) { background: #f8fafc; }
-    .print-btn { background: #0b6e4f; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
-    @media print { .print-btn { display: none; } }
-  </style>
-</head>
-<body>
-  <div class="hdr">
-    <div>
-      <h1>Chart of Accounts (COA) — View Report</h1>
-      <div class="meta">Account Holder: Muhammad Abbas Talib | Showing Codes: ${list.length} | Generated: ${new Date().toLocaleDateString()}</div>
-    </div>
-    <button class="print-btn" onclick="window.print()">🖨️ Save as PDF / Print</button>
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th style="width:55px; text-align:center;">#</th>
-        <th style="width:160px;">Account Code</th>
-        <th>Account Description / Name</th>
-        <th style="width:120px;">Category</th>
-      </tr>
-    </thead>
-    <tbody>${rowsHtml}</tbody>
-  </table>
-</body>
-</html>`);
+      if (!win) { alert("براہ کرم پاپ اپ کی اجازت دیں۔"); return; }
+      win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>COA Report</title>
+        <style>body{font-family:sans-serif;margin:20px;font-size:14px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:6px 8px;}th{background:#0b6e4f;color:#fff;}</style></head>
+        <body><h2>Chart of Accounts (${list.length} codes)</h2><table><thead><tr><th>#</th><th>Code</th><th>Name</th><th>Type</th></tr></thead><tbody>${list.map((c, i) => `<tr><td>${i + 1}</td><td>${c.code}</td><td>${c.name}</td><td>${c.type}</td></tr>`).join("")}</tbody></table></body></html>`);
       win.document.close();
     }
 
     function exportCoaExcel() {
       const list = getFilteredCoa();
-      const tableRows = list.map((c, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td style="mso-number-format:'\\@';">${c.code}</td>
-          <td>${c.name}</td>
-          <td>${c.type}</td>
-        </tr>
-      `).join("");
-
-      const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-<head><meta charset="UTF-8"></head>
-<body>
-  <table border="1">
-    <thead>
-      <tr style="background:#0b6e4f; color:#ffffff; font-weight:bold;">
-        <th>Sr#</th>
-        <th>Account Code</th>
-        <th>Account Description / Name</th>
-        <th>Category</th>
-      </tr>
-    </thead>
-    <tbody>${tableRows}</tbody>
-  </table>
-</body>
-</html>`;
-
+      const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1"><thead><tr><th>#</th><th>Code</th><th>Name</th><th>Type</th></tr></thead><tbody>${list.map((c, i) => `<tr><td>${i + 1}</td><td>${c.code}</td><td>${c.name}</td><td>${c.type}</td></tr>`).join("")}</tbody></table></body></html>`;
       const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "Chart_of_Accounts_COA.xls";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      a.href = url; a.download = "Chart_of_Accounts_COA.xls";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
 
@@ -3169,60 +2735,23 @@
       const wrap = document.getElementById("reportSummaryWrap");
       if (!wrap) return;
       const win = window.open("", "_blank");
-      if (!win) {
-        alert("Please allow pop-ups to open the PDF report.");
-        return;
-      }
-      win.document.write(`<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Accounting Report - Muhammad Abbas Talib</title>
-  <style>
-    body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; margin: 18px; color: #0f172a; font-size: 14px; }
-    h1, h2, h3 { color: #0b6e4f; margin: 8px 0; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 14px; }
-    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
-    th { background: #0b6e4f; color: #fff; }
-    .no-print, .filter-bar, .graph-box { display: none !important; }
-    .print-btn { background: #0b6e4f; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
-    @media print { .print-btn { display: none; } }
-  </style>
-</head>
-<body>
-  <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0b6e4f; padding-bottom:8px; margin-bottom:12px;">
-    <div>
-      <h1>Muhammad Abbas Talib — Accounting Statement</h1>
-      <div>Report: ${activeReportTab.replace("_", " ").toUpperCase()} | Date: ${new Date().toLocaleDateString()}</div>
-    </div>
-    <button class="print-btn" onclick="window.print()">Save as PDF / Print</button>
-  </div>
-  ${wrap.innerHTML}
-</body>
-</html>`);
+      if (!win) return;
+      win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>Accounting Report</title>
+        <style>body{font-family:sans-serif;margin:18px;font-size:14px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:6px 8px;}th{background:#0b6e4f;color:#fff;}.no-print,.filter-bar,.graph-box{display:none!important;}</style></head>
+        <body><h2>${activeReportTab.replace("_", " ").toUpperCase()}</h2>${wrap.innerHTML}</body></html>`);
       win.document.close();
     }
 
     function exportActiveAccountingExcel() {
       const wrap = document.getElementById("reportSummaryWrap");
-      if (!wrap) return;
-      const tables = Array.from(wrap.querySelectorAll("table")).map(t => t.outerHTML).join("<br/>");
-      if (!tables) {
-        alert("No table data available in the current report tab.");
-        return;
-      }
-      const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-<head><meta charset="UTF-8"></head>
-<body>${tables}</body>
-</html>`;
+      const tables = wrap ? Array.from(wrap.querySelectorAll("table")).map(t => t.outerHTML).join("<br/>") : "";
+      if (!tables) return;
+      const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>${tables}</body></html>`;
       const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `Accounting_${activeReportTab}.xls`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      a.href = url; a.download = `Accounting_${activeReportTab}.xls`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
 
@@ -3231,460 +2760,42 @@
       if (!wrap) return;
       const approvedList = getSortedApproved();
       const journal = buildDoubleEntryJournal(approvedList);
-
       const acctTotals = {};
       journal.forEach(p => {
         const key = `${p.accountCode}|||${p.accountName}`;
-        if (!acctTotals[key]) {
-          acctTotals[key] = {
-            code: p.accountCode,
-            name: p.accountName,
-            debit: 0,
-            credit: 0
-          };
-        }
+        if (!acctTotals[key]) acctTotals[key] = { code: p.accountCode, name: p.accountName, debit: 0, credit: 0 };
         acctTotals[key].debit += Number(p.debit || 0);
         acctTotals[key].credit += Number(p.credit || 0);
       });
       const acctRows = Object.values(acctTotals).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
 
-      if (activeReportTab === "account_ledger") {
-        const prevAcct = document.getElementById("ledgerFilterAcct")?.value || "";
-        const prevFrom = document.getElementById("ledgerFilterFrom")?.value || "";
-        const prevTo = document.getElementById("ledgerFilterTo")?.value || "";
-
-        const allOptionsMap = new Map();
-        (state.coa || []).forEach(c => {
-          if (c.code && c.code.split("-").length >= 2) {
-            allOptionsMap.set(c.code, `${c.code} — ${c.name}`);
-          }
-        });
-        acctRows.forEach(a => {
-          if (!allOptionsMap.has(a.code)) allOptionsMap.set(a.code, `${a.code} — ${a.name}`);
-        });
-        const sortedOpts = Array.from(allOptionsMap.entries()).sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
-
-        const selectedCode = prevAcct || (sortedOpts[0] ? sortedOpts[0][0] : "05-01-01-001");
-        const fromNum = prevFrom ? parseDateComparable(prevFrom) : 0;
-        const toNum = prevTo ? parseDateComparable(prevTo) : 99999999;
-
-        const matchingPostings = journal.filter(p =>
-          p.accountCode === selectedCode ||
-          p.accountCode.startsWith(selectedCode + "-") ||
-          (p.vendorName && p.vendorName.startsWith(selectedCode + " "))
-        );
-
-        let openingDr = 0;
-        let openingCr = 0;
-        const periodRows = [];
-
-        matchingPostings.forEach(p => {
-          if (fromNum && p.dateNum < fromNum) {
-            openingDr += p.debit;
-            openingCr += p.credit;
-          } else if (p.dateNum <= toNum) {
-            periodRows.push(p);
-          }
-        });
-
-        let runningBal = openingDr - openingCr;
-        let periodDr = 0;
-        let periodCr = 0;
-
-        const ledgerHtmlRows = periodRows.map((r, i) => {
-          periodDr += r.debit;
-          periodCr += r.credit;
-          runningBal += (r.debit - r.credit);
-          const balSide = runningBal >= 0 ? "Dr" : "Cr";
-          return `
-            <tr>
-              <td>${i + 1}</td>
-              <td>${r.date}</td>
-              <td><strong>${r.voucherNo}</strong></td>
-              <td>${r.contraCode} — ${r.contraName}</td>
-              <td>${r.narration || "-"}</td>
-              <td style="text-align:right;">${r.debit ? r.debit.toLocaleString("en-US") : "-"}</td>
-              <td style="text-align:right;">${r.credit ? r.credit.toLocaleString("en-US") : "-"}</td>
-              <td style="text-align:right;"><strong>${Math.abs(runningBal).toLocaleString("en-US")} ${balSide}</strong></td>
-            </tr>
-          `;
-        }).join("");
-
-        const openSide = (openingDr - openingCr) >= 0 ? "Dr" : "Cr";
-        const closeSide = runningBal >= 0 ? "Dr" : "Cr";
-
-        wrap.innerHTML = `
-          <h3>1. Account Ledger (کھاتہ لیجر — Opening, Dr, Cr &amp; Running Balance)</h3>
-          <div class="filter-bar no-print">
-            <div class="form-group">
-              <label>Select Account / Party / Cash-Bank *</label>
-              <select id="ledgerFilterAcct" onchange="renderReportsPanel()">
-                ${sortedOpts.map(([c, lbl]) => `<option value="${c}" ${c === selectedCode ? "selected" : ""}>${lbl}</option>`).join("")}
-              </select>
-            </div>
-            <div class="form-group">
-              <label>From Date (DD-MM-YYYY)</label>
-              <input type="text" id="ledgerFilterFrom" value="${prevFrom}" placeholder="01-01-2026" onblur="this.value=formatDateDDMMYYYY(this.value); renderReportsPanel();" />
-            </div>
-            <div class="form-group">
-              <label>To Date (DD-MM-YYYY)</label>
-              <input type="text" id="ledgerFilterTo" value="${prevTo}" placeholder="31-12-2026" onblur="this.value=formatDateDDMMYYYY(this.value); renderReportsPanel();" />
-            </div>
-            <button type="button" class="btn btn-blue" onclick="renderReportsPanel()">🔍 Refresh</button>
-          </div>
-
-          <table>
-            <thead>
-              <tr>
-                <th>#</th><th>Date</th><th>Voucher #</th><th>Contra Account</th><th>Narration / Detail</th>
-                <th style="text-align:right;">Debit (Dr)</th><th style="text-align:right;">Credit (Cr)</th><th style="text-align:right;">Running Balance</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr style="background:#f8fafc; font-weight:700;">
-                <td colspan="5">Opening Balance (Before Selected Period)</td>
-                <td style="text-align:right;">${openingDr ? openingDr.toLocaleString("en-US") : "-"}</td>
-                <td style="text-align:right;">${openingCr ? openingCr.toLocaleString("en-US") : "-"}</td>
-                <td style="text-align:right;">${Math.abs(openingDr - openingCr).toLocaleString("en-US")} ${openSide}</td>
-              </tr>
-              ${ledgerHtmlRows || `<tr><td colspan="8">No transactions found in this period for selected account.</td></tr>`}
-              <tr style="background:#f1f5f9; font-weight:800;">
-                <td colspan="5">Closing Total &amp; Net Balance</td>
-                <td style="text-align:right;">${periodDr.toLocaleString("en-US")}</td>
-                <td style="text-align:right;">${periodCr.toLocaleString("en-US")}</td>
-                <td style="text-align:right;">${Math.abs(runningBal).toLocaleString("en-US")} ${closeSide}</td>
-              </tr>
-            </tbody>
-          </table>
-        `;
-        return;
-      }
-
       if (activeReportTab === "trial_balance") {
-        let sumDr = 0;
-        let sumCr = 0;
-        let sumNetDr = 0;
-        let sumNetCr = 0;
-
+        let sumDr = 0, sumCr = 0, sumNetDr = 0, sumNetCr = 0;
         const tbRows = acctRows.map((a, idx) => {
-          sumDr += a.debit;
-          sumCr += a.credit;
+          sumDr += a.debit; sumCr += a.credit;
           const net = a.debit - a.credit;
           const netDr = net > 0 ? net : 0;
           const netCr = net < 0 ? Math.abs(net) : 0;
-          sumNetDr += netDr;
-          sumNetCr += netCr;
-          return `
-            <tr>
-              <td>${idx + 1}</td>
-              <td><strong>${a.code}</strong></td>
-              <td>${a.name}</td>
-              <td style="text-align:right;">${a.debit.toLocaleString("en-US")}</td>
-              <td style="text-align:right;">${a.credit.toLocaleString("en-US")}</td>
-              <td style="text-align:right;"><strong>${netDr ? netDr.toLocaleString("en-US") : "-"}</strong></td>
-              <td style="text-align:right;"><strong>${netCr ? netCr.toLocaleString("en-US") : "-"}</strong></td>
-            </tr>
-          `;
+          sumNetDr += netDr; sumNetCr += netCr;
+          return `<tr><td>${idx + 1}</td><td><strong>${a.code}</strong></td><td>${a.name}</td><td style="text-align:right;">${a.debit.toLocaleString("en-US")}</td><td style="text-align:right;">${a.credit.toLocaleString("en-US")}</td><td style="text-align:right;">${netDr ? netDr.toLocaleString("en-US") : "-"}</td><td style="text-align:right;">${netCr ? netCr.toLocaleString("en-US") : "-"}</td></tr>`;
         }).join("");
-
-        wrap.innerHTML = `
-          <h3>2. Trial Balance (ٹرائل بیلنس — Auto-Balanced Dr = Cr)</h3>
-          <p><strong>Status:</strong> ${sumDr === sumCr ? "✅ Balanced (Total Debit equals Total Credit)" : "⚠️ Check Entries"}</p>
-          <table>
-            <thead>
-              <tr>
-                <th>#</th><th>Account Code</th><th>Account Title</th>
-                <th style="text-align:right;">Total Debit</th><th style="text-align:right;">Total Credit</th>
-                <th style="text-align:right;">Closing Dr</th><th style="text-align:right;">Closing Cr</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${tbRows || `<tr><td colspan="7">No approved accounting entries yet.</td></tr>`}
-              <tr style="background:#0f172a; color:#ffffff; font-weight:800;">
-                <td colspan="3">GRAND TOTAL</td>
-                <td style="text-align:right;">${sumDr.toLocaleString("en-US")}</td>
-                <td style="text-align:right;">${sumCr.toLocaleString("en-US")}</td>
-                <td style="text-align:right;">${sumNetDr.toLocaleString("en-US")}</td>
-                <td style="text-align:right;">${sumNetCr.toLocaleString("en-US")}</td>
-              </tr>
-            </tbody>
-          </table>
-        `;
+        wrap.innerHTML = `<h3>2. Trial Balance</h3><table><thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Dr Bal</th><th style="text-align:right;">Cr Bal</th></tr></thead><tbody>${tbRows || `<tr><td colspan="7">No entries yet.</td></tr>`}<tr style="background:#0f172a;color:#fff;font-weight:800;"><td colspan="3">TOTAL</td><td style="text-align:right;">${sumDr.toLocaleString("en-US")}</td><td style="text-align:right;">${sumCr.toLocaleString("en-US")}</td><td style="text-align:right;">${sumNetDr.toLocaleString("en-US")}</td><td style="text-align:right;">${sumNetCr.toLocaleString("en-US")}</td></tr></tbody></table>`;
         return;
       }
 
-      if (activeReportTab === "income_statement") {
-        const incomeAccts = acctRows.filter(a => a.code.startsWith("01-") || a.code.startsWith("03-01"));
-        const expenseAccts = acctRows.filter(a => a.code.startsWith("02-") || a.code.startsWith("03-02"));
-
-        let totalInc = 0;
-        const incRows = incomeAccts.map((a, idx) => {
-          const val = a.credit - a.debit;
-          totalInc += val;
-          return `<tr><td>${idx + 1}</td><td>${a.code}</td><td>${a.name}</td><td style="text-align:right;"><strong>${val.toLocaleString("en-US")}</strong></td></tr>`;
-        }).join("");
-
-        let totalExp = 0;
-        const expRows = expenseAccts.map((a, idx) => {
-          const val = a.debit - a.credit;
-          totalExp += val;
-          return `<tr><td>${idx + 1}</td><td>${a.code}</td><td>${a.name}</td><td style="text-align:right;"><strong>${val.toLocaleString("en-US")}</strong></td></tr>`;
-        }).join("");
-
-        const netProfit = totalInc - totalExp;
-        wrap.innerHTML = `
-          <h3>3. Income Statement / Profit &amp; Loss (نفع و نقصان کی رپورٹ)</h3>
-          <table>
-            <thead><tr><th>#</th><th>Code</th><th>Income / Revenue Head</th><th style="text-align:right;">Amount (PKR)</th></tr></thead>
-            <tbody>
-              ${incRows || `<tr><td colspan="4">No income entries yet.</td></tr>`}
-              <tr style="background:#dbeafe; font-weight:800;"><td colspan="3">TOTAL INCOME / INFLOW</td><td style="text-align:right;">${formatPKR(totalInc)}</td></tr>
-            </tbody>
-          </table>
-
-          <table>
-            <thead><tr><th>#</th><th>Code</th><th>Expense Head</th><th style="text-align:right;">Amount (PKR)</th></tr></thead>
-            <tbody>
-              ${expRows || `<tr><td colspan="4">No expense entries yet.</td></tr>`}
-              <tr style="background:#fee2e2; font-weight:800;"><td colspan="3">TOTAL EXPENSES</td><td style="text-align:right;">${formatPKR(totalExp)}</td></tr>
-            </tbody>
-          </table>
-
-          <div class="graph-box" style="background:${netProfit >= 0 ? '#ecfdf5' : '#fef2f2'}; border-color:${netProfit >= 0 ? '#16a34a' : '#dc2626'};">
-            <h3 style="margin:0;">Net Surplus / Profit (Income minus Expense): ${formatPKR(netProfit)}</h3>
-          </div>
-        `;
-        return;
-      }
-
-      if (activeReportTab === "balance_sheet") {
-        let cashBankAssets = 0;
-        let constructionAssets = 0;
-        let receivables = 0;
-        let payables = 0;
-
-        const assetRows = [];
-        const liabRows = [];
-
-        acctRows.forEach(a => {
-          const net = a.debit - a.credit;
-          if (a.code.startsWith("05-")) {
-            cashBankAssets += net;
-            assetRows.push({ code: a.code, name: a.name, amount: net });
-          } else if (a.code.startsWith("04-")) {
-            constructionAssets += net;
-            assetRows.push({ code: a.code, name: `Project Asset: ${a.name}`, amount: net });
-          } else if (a.code.startsWith("20-") || a.code.startsWith("03-01-00-")) {
-            if (net > 0) {
-              receivables += net;
-              assetRows.push({ code: a.code, name: `Receivable: ${a.name}`, amount: net });
-            } else if (net < 0) {
-              payables += Math.abs(net);
-              liabRows.push({ code: a.code, name: `Payable / Neundra Received: ${a.name}`, amount: Math.abs(net) });
-            }
-          }
-        });
-
-        const totalInc = acctRows.filter(a => a.code.startsWith("01-") || a.code.startsWith("03-01")).reduce((s, a) => s + (a.credit - a.debit), 0);
-        const totalExp = acctRows.filter(a => a.code.startsWith("02-") || a.code.startsWith("03-02")).reduce((s, a) => s + (a.debit - a.credit), 0);
-        const retainedSurplus = totalInc - totalExp;
-        liabRows.push({ code: "EQUITY", name: "Net Accumulated Surplus (Income - Expense)", amount: retainedSurplus });
-
-        const totalAssets = cashBankAssets + constructionAssets + receivables;
-        const totalLiabEq = payables + retainedSurplus;
-
-        wrap.innerHTML = `
-          <h3>4. Balance Sheet (بیلنس شیٹ — Assets vs Liabilities &amp; Capital)</h3>
-          <table>
-            <thead><tr><th>#</th><th>Code</th><th>Assets (اثاثہ جات)</th><th style="text-align:right;">Amount (PKR)</th></tr></thead>
-            <tbody>
-              ${assetRows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.code}</td><td>${r.name}</td><td style="text-align:right;">${r.amount.toLocaleString("en-US")}</td></tr>`).join("") || `<tr><td colspan="4">No asset balances yet.</td></tr>`}
-              <tr style="background:#047857; color:#fff; font-weight:800;"><td colspan="3">TOTAL ASSETS</td><td style="text-align:right;">${formatPKR(totalAssets)}</td></tr>
-            </tbody>
-          </table>
-
-          <table>
-            <thead><tr><th>#</th><th>Code</th><th>Liabilities &amp; Capital (ذمہ داریاں اور سرمایہ)</th><th style="text-align:right;">Amount (PKR)</th></tr></thead>
-            <tbody>
-              ${liabRows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.code}</td><td>${r.name}</td><td style="text-align:right;">${r.amount.toLocaleString("en-US")}</td></tr>`).join("")}
-              <tr style="background:#1d4ed8; color:#fff; font-weight:800;"><td colspan="3">TOTAL LIABILITIES &amp; CAPITAL</td><td style="text-align:right;">${formatPKR(totalLiabEq)}</td></tr>
-            </tbody>
-          </table>
-        `;
-        return;
-      }
-
-      if (activeReportTab === "project_cost") {
-        const projAccts = acctRows.filter(a => a.code.startsWith("04-") || a.code.startsWith("02-07-"));
-        let baitTotal = 0;
-        let sanwalTotal = 0;
-        let otherProjTotal = 0;
-
-        projAccts.forEach(a => {
-          const val = a.debit - a.credit;
-          if (a.code.startsWith("04-01") || a.code.startsWith("04-50-01") || a.code === "02-07-01") baitTotal += val;
-          else if (a.code.startsWith("04-02") || a.code.startsWith("04-50-02") || a.code === "02-07-02") sanwalTotal += val;
-          else otherProjTotal += val;
-        });
-
-        wrap.innerHTML = `
-          <h3>5. Construction Project Cost Sheet (تعمیرِ پروجیکٹ اخراجات)</h3>
-          <div class="summary-strip" style="grid-template-columns: repeat(3, 1fr);">
-            <div class="sum-box sum-bal"><span>🏗️ 04-50-01 Bait ul Mussa</span><strong>${formatPKR(baitTotal)}</strong></div>
-            <div class="sum-box sum-bank"><span>🏠 04-50-02 Sanwal House</span><strong>${formatPKR(sanwalTotal)}</strong></div>
-            <div class="sum-box sum-inc"><span>📊 Total Construction Cost</span><strong>${formatPKR(baitTotal + sanwalTotal + otherProjTotal)}</strong></div>
-          </div>
-          <table>
-            <thead><tr><th>#</th><th>Project / Material Code</th><th>Description</th><th style="text-align:right;">Debit (Cost)</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Net Cost</th></tr></thead>
-            <tbody>
-              ${projAccts.map((a, idx) => `
-                <tr>
-                  <td>${idx + 1}</td>
-                  <td><strong>${a.code}</strong></td>
-                  <td>${a.name}</td>
-                  <td style="text-align:right;">${a.debit.toLocaleString("en-US")}</td>
-                  <td style="text-align:right;">${a.credit.toLocaleString("en-US")}</td>
-                  <td style="text-align:right;"><strong>${(a.debit - a.credit).toLocaleString("en-US")}</strong></td>
-                </tr>
-              `).join("") || `<tr><td colspan="6">No construction project entries yet (use 04-50-01 / 04-50-02 codes).</td></tr>`}
-            </tbody>
-          </table>
-        `;
-        return;
-      }
-
-      const vendorStats = {};
-      const itemStats = {};
-      approvedList.forEach(v => {
-        const vk = (v.vendorName || "Unspecified Party").trim();
-        if (!vendorStats[vk]) {
-          vendorStats[vk] = { vendor: vk, entries: 0, neundra: 0, income: 0, expense: 0, net: 0 };
-        }
-        const vAmt = Number(v.amount || 0);
-        vendorStats[vk].entries += 1;
-        if (v.voucherType === "neundra") vendorStats[vk].neundra += vAmt;
-        else if (v.voucherType === "income") vendorStats[vk].income += vAmt;
-        else if (v.voucherType === "expense") vendorStats[vk].expense += vAmt;
-        vendorStats[vk].net = (vendorStats[vk].neundra + vendorStats[vk].income) - vendorStats[vk].expense;
-
-        const vLines = Array.isArray(v.lines) && v.lines.length ? v.lines : [{
-          itemName: v.itemName || v.description || "Other",
-          qty: v.qty || 0,
-          amount: vAmt
-        }];
-        vLines.forEach(l => {
-          const ik = (l.itemName || l.description || "Other").trim();
-          if (!itemStats[ik]) {
-            itemStats[ik] = { item: ik, recAmt: 0, recQty: 0, givAmt: 0, givQty: 0 };
-          }
-          const lAmt = Number(l.amount || 0);
-          const lQty = Number(l.qty || 0);
-          if (v.voucherType === "income" || v.voucherType === "neundra") {
-            itemStats[ik].recAmt += lAmt;
-            itemStats[ik].recQty += lQty;
-          } else if (v.voucherType === "expense") {
-            itemStats[ik].givAmt += lAmt;
-            itemStats[ik].givQty += lQty;
-          }
-        });
-      });
-
-      const pendingList = getSortedPending();
-      const f1Count = draftLines.length;
-      const f2Count = pendingList.length;
-      const f3Count = (state.coa || []).length;
-      const f4Count = approvedList.length;
-      const f5Count = f1Count + f2Count + f3Count + f4Count;
-      const f6Count = (state.operators || []).length;
-      const folderStats = [
-        { name: "1. واؤچر انٹری (لائنز)", count: f1Count, color: "#0284c7" },
-        { name: "2. منظوری قطار (Pending)", count: f2Count, color: "#dc2626" },
-        { name: "3. چارٹ آف اکاؤنٹس (COA)", count: f3Count, color: "#059669" },
-        { name: "4. منظور شدہ کھاتہ", count: f4Count, color: "#1d4ed8" },
-        { name: "5. رپورٹس / کل ریکارڈز", count: f5Count, color: "#7c3aed" },
-        { name: "6. ایڈمن و یوزرز", count: f6Count, color: "#475569" }
-      ];
-      const maxCount = Math.max(1, ...folderStats.map(x => x.count));
-
-      wrap.innerHTML = `
-        <h3>6. Vendor Neundrajaat Entries &amp; Item Comparison</h3>
-        <table>
-          <thead>
-            <tr><th>#</th><th>Party / Vendor</th><th>Entries</th><th>Neundrajaat (+)</th><th>Income (+)</th><th>Expense (-)</th><th>Net Balance</th></tr>
-          </thead>
-          <tbody>
-            ${Object.values(vendorStats).map((vs, idx) => `
-              <tr>
-                <td>${idx + 1}</td>
-                <td><strong>${vs.vendor}</strong></td>
-                <td>${vs.entries}</td>
-                <td>${formatPKR(vs.neundra)}</td>
-                <td>${formatPKR(vs.income)}</td>
-                <td>${formatPKR(vs.expense)}</td>
-                <td><strong>${formatPKR(vs.net)}</strong></td>
-              </tr>
-            `).join("") || `<tr><td colspan="7">No approved entries yet.</td></tr>`}
-          </tbody>
-        </table>
-
-        <h3>Items Given vs Received Comparison</h3>
-        <table>
-          <thead>
-            <tr><th>#</th><th>Item</th><th>Received (Inflow)</th><th>Given (Outflow)</th><th>Comparison (Net)</th></tr>
-          </thead>
-          <tbody>
-            ${Object.values(itemStats).map((is, idx) => {
-              const dAmt = is.recAmt - is.givAmt;
-              const dQty = is.recQty - is.givQty;
-              return `
-              <tr>
-                <td>${idx + 1}</td>
-                <td><strong>${is.item}</strong></td>
-                <td>${formatPKR(is.recAmt)} (Qty: ${is.recQty})</td>
-                <td>${formatPKR(is.givAmt)} (Qty: ${is.givQty})</td>
-                <td><strong>${formatPKR(dAmt)} (Qty: ${dQty})</strong></td>
-              </tr>`;
-            }).join("") || `<tr><td colspan="5">No item entries yet.</td></tr>`}
-          </tbody>
-        </table>
-
-        <div class="graph-box">
-          <h3>📈 تمام 6 فولڈرز کے ریکارڈز کی تعداد کا گراف</h3>
-          ${folderStats.map(fs => {
-            const pct = Math.round((fs.count / maxCount) * 100);
-            return `<div class="bar-row">
-              <span>${fs.name}</span>
-              <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${fs.color};"></div></div>
-              <span style="text-align:left;">${fs.count}</span>
-            </div>`;
-          }).join("")}
-        </div>
-      `;
+      wrap.innerHTML = `<h3>Summary Report (${activeReportTab})</h3><table><thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Net</th></tr></thead><tbody>${acctRows.map((a, i) => `<tr><td>${i + 1}</td><td>${a.code}</td><td>${a.name}</td><td style="text-align:right;">${a.debit.toLocaleString("en-US")}</td><td style="text-align:right;">${a.credit.toLocaleString("en-US")}</td><td style="text-align:right;">${(a.debit - a.credit).toLocaleString("en-US")}</td></tr>`).join("") || `<tr><td colspan="6">No entries yet.</td></tr>`}</tbody></table>`;
     }
 
     async function editApprovedVoucher(id) {
       if (session.role !== "admin") return;
       const vch = state.approvedMap[id];
       if (!vch) return;
-      const newVendor = prompt("وینڈر / پارٹی کوڈ و نام:", vch.vendorName || "");
-      if (newVendor === null) return;
-      const newEvent = vch.voucherType === "neundra" || vch.neundraEvent
-        ? prompt("ایونٹ کا نام / تقریب:", vch.neundraEvent || "")
-        : (vch.neundraEvent || "");
-      if (newEvent === null) return;
       const newAmtRaw = prompt("کل رقم (PKR):", vch.amount);
       if (newAmtRaw === null) return;
       const newAmt = parseFloat(newAmtRaw);
-      if (!newAmt || newAmt <= 0) {
-        alert("درست رقم درج کریں۔");
-        return;
-      }
-      vch.vendorName = newVendor.trim();
-      vch.neundraEvent = String(newEvent || "").trim();
+      if (!newAmt || newAmt <= 0) return;
       vch.amount = newAmt;
-      if (Array.isArray(vch.lines) && vch.lines.length === 1) {
-        vch.lines[0].amount = newAmt;
-      }
+      if (Array.isArray(vch.lines) && vch.lines.length === 1) vch.lines[0].amount = newAmt;
       state.approvedMap[id] = Object.assign({}, vch, { _localOnly: true });
       saveLocalState();
       renderAll();
@@ -3692,24 +2803,15 @@
         await fbRequest(`/approved/${id}`, "PUT", cleanRecord(vch));
         delete state.approvedMap[id]._localOnly;
         saveLocalState();
-        setSyncStatus("☁️ Firebase Auto-Synced", true, "");
-      } catch (err) {
-        setSyncStatus("⚠️ سنک خرابی", false, err.message);
-      }
+      } catch (err) {}
     }
 
     async function deleteApprovedVoucher(id) {
-      if (session.role !== "admin") return;
-      if (!confirm("کیا آپ واقعی اس واؤچر کو حذف کرنا چاہتے ہیں؟")) return;
+      if (session.role !== "admin" || !confirm("کیا آپ واقعی اس واؤچر کو حذف کرنا چاہتے ہیں؟")) return;
       delete state.approvedMap[id];
       saveLocalState();
       renderAll();
-      try {
-        await fbRequest(`/approved/${id}`, "DELETE");
-        setSyncStatus("☁️ Firebase Auto-Synced", true, "");
-      } catch (err) {
-        setSyncStatus("⚠️ سنک خرابی", false, err.message);
-      }
+      try { await fbRequest(`/approved/${id}`, "DELETE"); } catch (err) {}
     }
 
     async function saveFirebaseConfig() {
@@ -3725,23 +2827,19 @@
       if (session.role !== "admin") return;
       const name = document.getElementById("newOpName").value.trim();
       const pin = document.getElementById("newOpPin").value.trim();
-      if (!name || !pin) {
-        alert("نام اور PIN درج کریں۔");
-        return;
-      }
+      if (!name || !pin) return;
       state.operators.push({ id: "op_" + Date.now(), name, pin });
       document.getElementById("newOpName").value = "";
       document.getElementById("newOpPin").value = "";
       saveLocalState();
       renderAll();
-      await fbRequest("/meta/operators", "PUT", state.operators).catch(err => setSyncStatus("⚠️ سنک خرابی", false, err.message));
+      await fbRequest("/meta/operators", "PUT", state.operators).catch(() => {});
     }
 
     function openRoleModal() {
       const sel = document.getElementById("roleUserSelect");
-      const opts = [`<option value="admin">👑 Muhammad Abbas (Admin)</option>`]
-        .concat((state.operators || []).map(op => `<option value="${op.id}">👤 ${op.name} (Operator)</option>`));
-      sel.innerHTML = opts.join("");
+      sel.innerHTML = [`<option value="admin">👑 Muhammad Abbas (Admin)</option>`]
+        .concat((state.operators || []).map(op => `<option value="${op.id}">👤 ${op.name} (Operator)</option>`)).join("");
       document.getElementById("rolePinInput").value = "";
       document.getElementById("roleModal").classList.add("open");
     }
@@ -3754,17 +2852,11 @@
       const val = document.getElementById("roleUserSelect").value;
       const pin = document.getElementById("rolePinInput").value.trim();
       if (val === "admin") {
-        if (pin !== "1234") {
-          alert("غلط ایڈمن PIN!");
-          return;
-        }
+        if (pin !== "1234") { alert("غلط ایڈمن PIN!"); return; }
         session = { role: "admin", id: "admin", name: "Muhammad Abbas (Admin)" };
       } else {
         const op = (state.operators || []).find(o => o.id === val);
-        if (!op || op.pin !== pin) {
-          alert("غلط آپریٹر PIN!");
-          return;
-        }
+        if (!op || op.pin !== pin) { alert("غلط آپریٹر PIN!"); return; }
         session = { role: "operator", id: op.id, name: op.name };
       }
       saveSession();
@@ -3785,9 +2877,7 @@
     }
 
     function getSortedApproved() {
-      return Object.values(state.approvedMap || {})
-        .filter(Boolean)
-        .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      return Object.values(state.approvedMap || {}).filter(Boolean).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
     }
 
     function getSortedPending() {
@@ -3796,25 +2886,28 @@
         .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
     }
 
+    function syncVoucherCascadeFields() {
+      populateVoucherSubHints();
+      toggleNeundraEventField();
+      populateVendorSelect();
+      populateCashBankSelect();
+      populateCombinedCodeSelect();
+      updateComboSectionState();
+      renderDraftLines();
+    }
+
     function renderAll() {
       const isAdmin = session.role === "admin";
-      document.getElementById("roleBadge").textContent = isAdmin
-        ? `👑 Admin: ${session.name}`
-        : `👤 Operator: ${session.name}`;
+      document.getElementById("roleBadge").textContent = isAdmin ? `👑 Admin: ${session.name}` : `👤 Operator: ${session.name}`;
       document.getElementById("operatorNotice").style.display = isAdmin ? "none" : "block";
-      document.getElementById("submitVoucherBtn").textContent = isAdmin
-        ? "💾 مکمل واؤچر محفوظ کریں"
-        : "📤 واؤچر منظوری کے لیے بھیجیں";
+      document.getElementById("submitVoucherBtn").textContent = isAdmin ? "💾 مکمل واؤچر محفوظ کریں" : "📤 واؤچر منظوری کے لیے بھیجیں";
 
       const pendingList = getSortedPending();
       const approvedList = getSortedApproved();
       document.getElementById("pendingCountBadge").textContent = pendingList.length;
 
       const journal = buildDoubleEntryJournal(approvedList);
-      let cashBal = 0;
-      let bankBal = 0;
-      let totalIncome = 0;
-      let totalExpense = 0;
+      let cashBal = 0, bankBal = 0, totalIncome = 0, totalExpense = 0;
 
       journal.forEach(p => {
         const net = p.debit - p.credit;
@@ -3829,42 +2922,13 @@
       document.getElementById("sumIncome").textContent = formatPKR(totalIncome);
       document.getElementById("sumExpense").textContent = formatPKR(totalExpense);
 
-      populateVoucherSubHints();
-      toggleNeundraEventField();
-      populateVendorSelect();
-      populateCashBankSelect();
-      populateCombinedCodeSelect();
-      updateComboSectionState();
-      renderDraftLines();
+      syncVoucherCascadeFields();
 
       const qWrap = document.getElementById("queueList");
       document.getElementById("btnApproveAll").style.display = (isAdmin && pendingList.length > 0) ? "inline-flex" : "none";
-      if (pendingList.length === 0) {
-        qWrap.innerHTML = "<p>کوئی زیرِ منظوری واؤچر موجود نہیں ہے۔</p>";
-      } else {
-        qWrap.innerHTML = `<table>
-          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>پارٹی / وینڈر</th><th>کیش / بینک</th><th>لائنز (Dr / Cr)</th><th>کل رقم</th><th>عمل</th></tr></thead>
-          <tbody>
-            ${pendingList.map(v => `
-              <tr>
-                <td>${v.voucherNo || v.id}</td>
-                <td>${typeLabel(v.voucherType)}</td>
-                <td>${formatDateDDMMYYYY(v.date)}</td>
-                <td>${v.vendorName || "-"}</td>
-                <td>${v.cashBankAccount || "-"}</td>
-                <td>${(v.lines || []).map(l => `${l.itemName || l.combinedCode}: ${formatPKR(l.amount)} [Dr ${l.drCode || "-"} / Cr ${l.crCode || "-"}]`).join("<br>")}</td>
-                <td><strong>${formatPKR(v.amount)}</strong></td>
-                <td>
-                  ${isAdmin
-                    ? `<button class="btn btn-primary" ${busyIds.has(v.id) ? "disabled" : ""} onclick="approveEntry('${v.id}')">✅ منظور</button>
-                       <button class="btn btn-danger" ${busyIds.has(v.id) ? "disabled" : ""} onclick="rejectEntry('${v.id}')">✖</button>`
-                    : `<span>⏳ زیرِ منظوری</span>`}
-                </td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>`;
-      }
+      qWrap.innerHTML = pendingList.length === 0
+        ? "<p>کوئی زیرِ منظوری واؤچر موجود نہیں ہے۔</p>"
+        : `<table><thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>پارٹی / وینڈر</th><th>کیش / بینک</th><th>لائنز</th><th>کل رقم</th><th>عمل</th></tr></thead><tbody>${pendingList.map(v => `<tr><td>${v.voucherNo || v.id}</td><td>${typeLabel(v.voucherType)}</td><td>${formatDateDDMMYYYY(v.date)}</td><td>${v.vendorName || "-"}</td><td>${v.cashBankAccount || "-"}</td><td>${(v.lines || []).map(l => `${l.itemName || l.combinedCode}: ${formatPKR(l.amount)}`).join("<br>")}</td><td><strong>${formatPKR(v.amount)}</strong></td><td>${isAdmin ? `<button class="btn btn-primary" onclick="approveEntry('${v.id}')">✅ منظور</button> <button class="btn btn-danger" onclick="rejectEntry('${v.id}')">✖</button>` : "⏳ زیرِ منظوری"}</td></tr>`).join("")}</tbody></table>`;
 
       renderCoaTable();
 
@@ -3872,64 +2936,32 @@
       const filtered = approvedList.filter(v => !q || JSON.stringify(v).toLowerCase().includes(q));
       document.getElementById("ledgerTableWrap").innerHTML = filtered.length === 0
         ? "<p>کوئی منظور شدہ واؤچر موجود نہیں ہے۔</p>"
-        : `<table>
-          <thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>پارٹی / وینڈر</th><th>ایونٹ</th><th>تفصیلی لائنز (Auto Dr / Cr)</th><th>کل رقم</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
-          <tbody>
-            ${filtered.map(v => `
-              <tr>
-                <td><strong>${v.voucherNo || v.id}</strong></td>
-                <td>${typeLabel(v.voucherType)}</td>
-                <td>${formatDateDDMMYYYY(v.date)}</td>
-                <td>${v.vendorName || "-"}</td>
-                <td>${v.neundraEvent ? `<strong>${v.neundraEvent}</strong>` : "-"}</td>
-                <td>${(v.lines || []).map(l => {
-                  const det = [l.qty ? "Qty:" + l.qty : "", l.uom, l.remarks ? "Rem:" + l.remarks : ""].filter(Boolean).join(" | ");
-                  const drCrInfo = (l.drCode && l.crCode) ? ` <span class="dr-cr-tag tag-dr">Dr ${l.drCode}</span> <span class="dr-cr-tag tag-cr">Cr ${l.crCode}</span>` : "";
-                  return `• <strong>${l.itemName || l.combinedCode}</strong> — ${l.description} (${formatPKR(l.amount)})${det ? " [" + det + "]" : ""}${drCrInfo}`;
-                }).join("<br>")}</td>
-                <td><strong>${formatPKR(v.amount)}</strong></td>
-                ${isAdmin ? `<td>
-                  <button class="btn btn-outline" onclick="editApprovedVoucher('${v.id}')">✏️ ترمیم</button>
-                  <button class="btn btn-danger" onclick="deleteApprovedVoucher('${v.id}')">🗑️ حذف</button>
-                </td>` : ""}
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>`;
+        : `<table><thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>پارٹی / وینڈر</th><th>ایونٹ</th><th>لائنز</th><th>کل رقم</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead><tbody>${filtered.map(v => `<tr><td><strong>${v.voucherNo || v.id}</strong></td><td>${typeLabel(v.voucherType)}</td><td>${formatDateDDMMYYYY(v.date)}</td><td>${v.vendorName || "-"}</td><td>${v.neundraEvent || "-"}</td><td>${(v.lines || []).map(l => `• <strong>${l.itemName || l.combinedCode}</strong> (${formatPKR(l.amount)}) [Dr ${l.drCode} / Cr ${l.crCode}]`).join("<br>")}</td><td><strong>${formatPKR(v.amount)}</strong></td>${isAdmin ? `<td><button class="btn btn-outline" onclick="editApprovedVoucher('${v.id}')">✏️ ترمیم</button> <button class="btn btn-danger" onclick="deleteApprovedVoucher('${v.id}')">🗑️ حذف</button></td>` : ""}</tr>`).join("")}</tbody></table>`;
 
-      const f1Count = draftLines.length;
-      const f2Count = pendingList.length;
-      const f3Count = (state.coa || []).length;
-      const f4Count = approvedList.length;
-      const f5Count = f1Count + f2Count + f3Count + f4Count;
-      const f6Count = (state.operators || []).length;
+      document.getElementById("countFolder1").textContent = draftLines.length;
+      document.getElementById("pendingCountBadge").textContent = pendingList.length;
+      document.getElementById("countFolder3").textContent = (state.coa || []).length;
+      document.getElementById("countFolder4").textContent = approvedList.length;
+      document.getElementById("countFolder5").textContent = draftLines.length + pendingList.length + (state.coa || []).length + approvedList.length;
+      document.getElementById("countFolder6").textContent = (state.operators || []).length;
 
-      document.getElementById("countFolder1").textContent = f1Count;
-      document.getElementById("pendingCountBadge").textContent = f2Count;
-      document.getElementById("countFolder3").textContent = f3Count;
-      document.getElementById("countFolder4").textContent = f4Count;
-      document.getElementById("countFolder5").textContent = f5Count;
-      document.getElementById("countFolder6").textContent = f6Count;
-
-      renderReportsPanel();
+      if (document.getElementById("panel-reports")?.classList.contains("active")) {
+        renderReportsPanel();
+      }
 
       document.getElementById("settingsLockedMsg").style.display = isAdmin ? "none" : "block";
       document.getElementById("settingsAdminArea").style.display = isAdmin ? "block" : "none";
       document.getElementById("fbUrlInput").value = config.fbUrl;
       document.getElementById("fbWorkspaceInput").value = config.workspace;
-      document.getElementById("operatorsList").innerHTML = (state.operators || [])
-        .map(o => `<div>• <strong>${o.name}</strong> (PIN: ${o.pin})</div>`).join("");
+      document.getElementById("operatorsList").innerHTML = (state.operators || []).map(o => `<div>• <strong>${o.name}</strong> (PIN: ${o.pin})</div>`).join("");
     }
 
     document.getElementById("panel-voucher")?.addEventListener("keydown", function(e) {
       if (e.key !== "Enter") return;
       const target = e.target;
-      if (!target || !["INPUT", "SELECT"].includes(target.tagName)) return;
-      if (target.type === "button" || target.type === "submit") return;
+      if (!target || !["INPUT", "SELECT"].includes(target.tagName) || target.type === "button") return;
 
-      const fields = Array.from(
-        this.querySelectorAll("input:not([type='hidden']):not([readonly]), select")
-      ).filter(el => {
+      const fields = Array.from(this.querySelectorAll("input:not([type='hidden']):not([readonly]), select")).filter(el => {
         if (el.disabled || el.offsetParent === null) return false;
         const style = window.getComputedStyle(el);
         return style.display !== "none" && style.visibility !== "hidden";
@@ -3937,26 +2969,21 @@
 
       const idx = fields.indexOf(target);
       if (idx === -1) return;
-
       e.preventDefault();
       if (idx + 1 < fields.length) {
         fields[idx + 1].focus();
-        if (fields[idx + 1].tagName === "INPUT" && typeof fields[idx + 1].select === "function") {
-          fields[idx + 1].select();
-        }
+        if (fields[idx + 1].tagName === "INPUT" && typeof fields[idx + 1].select === "function") fields[idx + 1].select();
       } else {
         addLineToVoucher();
         setTimeout(() => focusNewLineRow(), 25);
       }
     });
 
-    populateVoucherSubHints();
     document.getElementById("vDate").value = formatDateDDMMYYYY();
     renderAll();
-    onCombinedCodeChange();
 
     pullFromCloud();
-    setInterval(() => pullFromCloud(), 30000);
+    setInterval(() => pullFromCloud(), 45000);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) pullFromCloud();
     });
@@ -3965,6 +2992,5 @@
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
   </script>
-  <script src="construction_and_coa.js"></script>
 </body>
 </html>
