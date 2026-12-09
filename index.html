@@ -506,6 +506,38 @@
       padding-bottom: 8px;
       border-bottom: 1.5px solid var(--border);
     }
+    .report-filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .report-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .report-kpi-card {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    .report-kpi-card span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .report-kpi-card strong {
+      font-size: 14px;
+      color: var(--text);
+    }
     @media (max-width: 980px) {
       .zee-header-grid { grid-template-columns: 1fr; }
       .zee-hdr-row { grid-template-columns: 1fr; }
@@ -846,7 +878,29 @@
         <div class="report-subnav no-print">
           <button type="button" class="btn btn-outline btn-tab-active" id="repTab-account_ledger" onclick="switchReportTab('account_ledger')">1. Account Ledger</button>
           <button type="button" class="btn btn-outline" id="repTab-trial_balance" onclick="switchReportTab('trial_balance')">2. Trial Balance</button>
+          <button type="button" class="btn btn-outline" id="repTab-profit_loss" onclick="switchReportTab('profit_loss')">3. Profit &amp; Loss</button>
+          <button type="button" class="btn btn-outline" id="repTab-balance_sheet" onclick="switchReportTab('balance_sheet')">4. Balance Sheet</button>
+          <button type="button" class="btn btn-outline" id="repTab-project_event" onclick="switchReportTab('project_event')">5. Project / Event Ledger</button>
         </div>
+
+        <div class="report-filter-bar no-print">
+          <div class="form-group">
+            <label>From Date (DD-MM-YYYY)</label>
+            <input type="text" id="repFromDate" placeholder="DD-MM-YYYY" oninput="renderReportsPanel()" />
+          </div>
+          <div class="form-group">
+            <label>To Date (DD-MM-YYYY)</label>
+            <input type="text" id="repToDate" placeholder="DD-MM-YYYY" oninput="renderReportsPanel()" />
+          </div>
+          <div class="form-group">
+            <label>Account / Code / Party / Event</label>
+            <input type="text" id="repFilterQuery" placeholder="Code, Name, Event, Voucher..." oninput="renderReportsPanel()" />
+          </div>
+          <div class="form-group" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-outline" onclick="resetReportFilters()">↺ Reset Filters</button>
+          </div>
+        </div>
+
         <div id="reportSummaryWrap"></div>
       </section>
 
@@ -1148,7 +1202,6 @@
       return [...NEUNDRA_COMBO_ITEMS, ...custom].filter(Boolean);
     }
 
-    // Universal dynamic hints across all COA sub-heads for the selected Voucher Type
     function getHintsForType(vType) {
       const coaAll = Array.isArray(state.coa) ? state.coa : [];
       if (vType === "neundra") {
@@ -1202,7 +1255,6 @@
       return deduped;
     }
 
-    // Universal account list across all COA codes for each Voucher Type
     function getAccountsForType(vType) {
       const coaAll = Array.isArray(state.coa) ? state.coa : [];
       if (vType === "income") {
@@ -2749,13 +2801,40 @@
       renderReportsPanel();
     }
 
+    function resetReportFilters() {
+      if (document.getElementById("repFromDate")) document.getElementById("repFromDate").value = "";
+      if (document.getElementById("repToDate")) document.getElementById("repToDate").value = "";
+      if (document.getElementById("repFilterQuery")) document.getElementById("repFilterQuery").value = "";
+      renderReportsPanel();
+    }
+
+    function getFilteredJournalForReports() {
+      const approvedList = getSortedApproved();
+      const baseJournal = buildDoubleEntryJournal(approvedList);
+
+      const fromRaw = (document.getElementById("repFromDate")?.value || "").trim();
+      const toRaw = (document.getElementById("repToDate")?.value || "").trim();
+      const q = (document.getElementById("repFilterQuery")?.value || "").trim().toLowerCase();
+
+      const fromNum = fromRaw ? parseDateComparable(fromRaw) : 0;
+      const toNum = toRaw ? parseDateComparable(toRaw) : 0;
+
+      return baseJournal.filter(p => {
+        if (fromNum && p.dateNum < fromNum) return false;
+        if (toNum && p.dateNum > toNum) return false;
+        if (!q) return true;
+        const hay = `${p.voucherNo} ${p.voucherType} ${p.vendorName} ${p.neundraEvent} ${p.accountCode} ${p.accountName} ${p.contraCode} ${p.contraName} ${p.narration}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
     function viewActiveAccountingPdf() {
       const wrap = document.getElementById("reportSummaryWrap");
       if (!wrap) return;
       const win = window.open("", "_blank");
       if (!win) return;
       win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>Accounting Report</title>
-        <style>body{font-family:sans-serif;margin:18px;font-size:14px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:6px 8px;}th{background:#0b6e4f;color:#fff;}</style></head>
+        <style>body{font-family:sans-serif;margin:18px;font-size:14px;}table{width:100%;border-collapse:collapse;margin-bottom:14px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;}th{background:#0b6e4f;color:#fff;}.report-kpi-grid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}.report-kpi-card{border:1px solid #cbd5e1;padding:6px 10px;border-radius:6px;}</style></head>
         <body><h2>${activeReportTab.replace("_", " ").toUpperCase()}</h2>${wrap.innerHTML}</body></html>`);
       win.document.close();
     }
@@ -2776,8 +2855,8 @@
     function renderReportsPanel() {
       const wrap = document.getElementById("reportSummaryWrap");
       if (!wrap) return;
-      const approvedList = getSortedApproved();
-      const journal = buildDoubleEntryJournal(approvedList);
+      const journal = getFilteredJournalForReports();
+
       const acctTotals = {};
       journal.forEach(p => {
         const key = `${p.accountCode}|||${p.accountName}`;
@@ -2787,7 +2866,158 @@
       });
       const acctRows = Object.values(acctTotals).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
 
-      wrap.innerHTML = `<h3>${activeReportTab.replace("_", " ").toUpperCase()}</h3><table><thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Net</th></tr></thead><tbody>${acctRows.map((a, i) => `<tr><td>${i + 1}</td><td>${a.code}</td><td>${a.name}</td><td style="text-align:right;">${a.debit.toLocaleString("en-US")}</td><td style="text-align:right;">${a.credit.toLocaleString("en-US")}</td><td style="text-align:right;">${(a.debit - a.credit).toLocaleString("en-US")}</td></tr>`).join("") || `<tr><td colspan="6">No entries yet.</td></tr>`}</tbody></table>`;
+      const totalDr = acctRows.reduce((s, r) => s + r.debit, 0);
+      const totalCr = acctRows.reduce((s, r) => s + r.credit, 0);
+
+      if (activeReportTab === "trial_balance") {
+        wrap.innerHTML = `
+          <div class="report-kpi-grid">
+            <div class="report-kpi-card"><span>Total Debit</span><strong>${formatPKR(totalDr)}</strong></div>
+            <div class="report-kpi-card"><span>Total Credit</span><strong>${formatPKR(totalCr)}</strong></div>
+            <div class="report-kpi-card"><span>Difference (Dr - Cr)</span><strong>${formatPKR(totalDr - totalCr)}</strong></div>
+          </div>
+          <h3>Trial Balance</h3>
+          <table>
+            <thead>
+              <tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Balance (Dr - Cr)</th></tr>
+            </thead>
+            <tbody>
+              ${acctRows.map((a, i) => `<tr>
+                <td>${i + 1}</td>
+                <td><strong>${a.code}</strong></td>
+                <td>${a.name}</td>
+                <td style="text-align:right;">${a.debit.toLocaleString("en-US")}</td>
+                <td style="text-align:right;">${a.credit.toLocaleString("en-US")}</td>
+                <td style="text-align:right;"><strong>${(a.debit - a.credit).toLocaleString("en-US")}</strong></td>
+              </tr>`).join("") || `<tr><td colspan="6">No entries found for selected filter.</td></tr>`}
+              ${acctRows.length ? `<tr style="background:#f1f5f9; font-weight:800;">
+                <td colspan="3">Total</td>
+                <td style="text-align:right;">${totalDr.toLocaleString("en-US")}</td>
+                <td style="text-align:right;">${totalCr.toLocaleString("en-US")}</td>
+                <td style="text-align:right;">${(totalDr - totalCr).toLocaleString("en-US")}</td>
+              </tr>` : ""}
+            </tbody>
+          </table>`;
+        return;
+      }
+
+      if (activeReportTab === "profit_loss") {
+        let incomeTotal = 0;
+        let expenseTotal = 0;
+        const incRows = [];
+        const expRows = [];
+
+        acctRows.forEach(a => {
+          const c = String(a.code || "");
+          if (c.startsWith("01-") || c.startsWith("03-01")) {
+            const netInc = a.credit - a.debit;
+            incomeTotal += netInc;
+            incRows.push(Object.assign({}, a, { net: netInc }));
+          } else if (c.startsWith("02-") || c.startsWith("03-02") || c.startsWith("04-")) {
+            const netExp = a.debit - a.credit;
+            expenseTotal += netExp;
+            expRows.push(Object.assign({}, a, { net: netExp }));
+          }
+        });
+
+        const netSurplus = incomeTotal - expenseTotal;
+        wrap.innerHTML = `
+          <div class="report-kpi-grid">
+            <div class="report-kpi-card"><span>Total Income / Inflow</span><strong>${formatPKR(incomeTotal)}</strong></div>
+            <div class="report-kpi-card"><span>Total Expense / Outflow</span><strong>${formatPKR(expenseTotal)}</strong></div>
+            <div class="report-kpi-card"><span>Net Surplus / (Deficit)</span><strong>${formatPKR(netSurplus)}</strong></div>
+          </div>
+          <h3>Income / Inflow Heads</h3>
+          <table>
+            <thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Amount</th></tr></thead>
+            <tbody>
+              ${incRows.map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.code}</strong></td><td>${r.name}</td><td style="text-align:right;">${r.net.toLocaleString("en-US")}</td></tr>`).join("") || `<tr><td colspan="4">No income entries.</td></tr>`}
+            </tbody>
+          </table>
+          <h3>Expense / Outflow Heads</h3>
+          <table>
+            <thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Amount</th></tr></thead>
+            <tbody>
+              ${expRows.map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.code}</strong></td><td>${r.name}</td><td style="text-align:right;">${r.net.toLocaleString("en-US")}</td></tr>`).join("") || `<tr><td colspan="4">No expense entries.</td></tr>`}
+            </tbody>
+          </table>`;
+        return;
+      }
+
+      if (activeReportTab === "balance_sheet") {
+        const cashBankRows = acctRows.filter(a => String(a.code || "").startsWith("05-"));
+        const partyRows = acctRows.filter(a => String(a.code || "").startsWith("20-"));
+        const cashBankNet = cashBankRows.reduce((s, r) => s + (r.debit - r.credit), 0);
+        const partyNet = partyRows.reduce((s, r) => s + (r.debit - r.credit), 0);
+
+        wrap.innerHTML = `
+          <div class="report-kpi-grid">
+            <div class="report-kpi-card"><span>Cash &amp; Bank Net Position</span><strong>${formatPKR(cashBankNet)}</strong></div>
+            <div class="report-kpi-card"><span>Vendors / Party Net Position</span><strong>${formatPKR(partyNet)}</strong></div>
+          </div>
+          <h3>Cash &amp; Bank Accounts (05)</h3>
+          <table>
+            <thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Net Balance</th></tr></thead>
+            <tbody>
+              ${cashBankRows.map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.code}</strong></td><td>${r.name}</td><td style="text-align:right;">${r.debit.toLocaleString("en-US")}</td><td style="text-align:right;">${r.credit.toLocaleString("en-US")}</td><td style="text-align:right;"><strong>${(r.debit - r.credit).toLocaleString("en-US")}</strong></td></tr>`).join("") || `<tr><td colspan="6">No cash/bank entries.</td></tr>`}
+            </tbody>
+          </table>
+          <h3>Vendors / Party Accounts (20)</h3>
+          <table>
+            <thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Net Balance</th></tr></thead>
+            <tbody>
+              ${partyRows.map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.code}</strong></td><td>${r.name}</td><td style="text-align:right;">${r.debit.toLocaleString("en-US")}</td><td style="text-align:right;">${r.credit.toLocaleString("en-US")}</td><td style="text-align:right;"><strong>${(r.debit - r.credit).toLocaleString("en-US")}</strong></td></tr>`).join("") || `<tr><td colspan="6">No vendor/party entries.</td></tr>`}
+            </tbody>
+          </table>`;
+        return;
+      }
+
+      if (activeReportTab === "project_event") {
+        const groups = {};
+        journal.forEach(p => {
+          const grpKey = p.neundraEvent ? `Event: ${p.neundraEvent}` : (p.vendorName ? `Party/Project: ${p.vendorName}` : `${p.accountCode} — ${p.accountName}`);
+          if (!groups[grpKey]) groups[grpKey] = { label: grpKey, debit: 0, credit: 0, count: 0 };
+          groups[grpKey].debit += Number(p.debit || 0);
+          groups[grpKey].credit += Number(p.credit || 0);
+          groups[grpKey].count += 1;
+        });
+        const grpRows = Object.values(groups);
+
+        wrap.innerHTML = `
+          <h3>Project &amp; Event Ledger Summary</h3>
+          <table>
+            <thead><tr><th>#</th><th>Project / Event / Account</th><th>Postings</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Net</th></tr></thead>
+            <tbody>
+              ${grpRows.map((g, i) => `<tr><td>${i + 1}</td><td><strong>${g.label}</strong></td><td>${g.count}</td><td style="text-align:right;">${g.debit.toLocaleString("en-US")}</td><td style="text-align:right;">${g.credit.toLocaleString("en-US")}</td><td style="text-align:right;"><strong>${(g.debit - g.credit).toLocaleString("en-US")}</strong></td></tr>`).join("") || `<tr><td colspan="6">No project or event entries.</td></tr>`}
+            </tbody>
+          </table>`;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <h3>Account Ledger (Double-Entry Statement)</h3>
+        <table>
+          <thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Net</th></tr></thead>
+          <tbody>
+            ${acctRows.map((a, i) => `<tr><td>${i + 1}</td><td><strong>${a.code}</strong></td><td>${a.name}</td><td style="text-align:right;">${a.debit.toLocaleString("en-US")}</td><td style="text-align:right;">${a.credit.toLocaleString("en-US")}</td><td style="text-align:right;">${(a.debit - a.credit).toLocaleString("en-US")}</td></tr>`).join("") || `<tr><td colspan="6">No entries yet.</td></tr>`}
+          </tbody>
+        </table>
+        <h3 style="margin-top:14px;">Detailed Voucher Journal Postings</h3>
+        <table>
+          <thead><tr><th>#</th><th>Date</th><th>Voucher #</th><th>Account</th><th>Contra</th><th>Narration</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th></tr></thead>
+          <tbody>
+            ${journal.map((p, i) => `<tr>
+              <td>${i + 1}</td>
+              <td>${p.date}</td>
+              <td><strong>${p.voucherNo}</strong></td>
+              <td>${p.accountCode} — ${p.accountName}</td>
+              <td>${p.contraCode} — ${p.contraName}</td>
+              <td>${p.narration || "-"}</td>
+              <td style="text-align:right;">${p.debit ? Number(p.debit).toLocaleString("en-US") : "-"}</td>
+              <td style="text-align:right;">${p.credit ? Number(p.credit).toLocaleString("en-US") : "-"}</td>
+            </tr>`).join("") || `<tr><td colspan="8">No postings yet.</td></tr>`}
+          </tbody>
+        </table>`;
     }
 
     async function editApprovedVoucher(id) {
