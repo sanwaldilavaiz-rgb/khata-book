@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0b6e4f" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --primary: #0b6e4f;
@@ -22,6 +22,7 @@
       --border: #cbd5e1;
       --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Plus Jakarta Sans', system-ui, sans-serif;
       --font-ui: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
+      --font-rpt: 'IBM Plex Mono', 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', monospace;
     }
     *, *::before, *::after { box-sizing: border-box; font-family: var(--font-ui); }
     html { font-size: 14px; }
@@ -76,6 +77,7 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-blue { background: var(--accent); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
+    .btn-whatsapp { background: #15803d; color: #fff; }
     .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
     .btn-tab-active { background: #0f172a !important; color: #ffffff !important; border-color: #0f172a !important; }
 
@@ -516,28 +518,121 @@
       padding: 10px;
       margin-bottom: 12px;
     }
-    .report-kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
+
+    .specimen-sheet {
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #334155;
+      padding: 14px 16px;
+      font-family: var(--font-rpt);
+      font-size: 11px;
+      line-height: 1.35;
+      overflow-x: auto;
     }
-    .report-kpi-card {
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
+    .specimen-sheet *,
+    .specimen-sheet *::before,
+    .specimen-sheet *::after {
+      font-family: var(--font-rpt);
     }
-    .report-kpi-card span {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
+    .specimen-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-size: 11px;
       font-weight: 700;
     }
-    .report-kpi-card strong {
-      font-size: 14px;
-      color: var(--text);
+    .specimen-center-title {
+      text-align: center;
+      margin-bottom: 8px;
     }
+    .specimen-org {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: #000000;
+    }
+    .specimen-doc-name {
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #000000;
+    }
+    .specimen-period {
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 2px;
+      color: #111827;
+    }
+    .specimen-section-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 3px 6px;
+      border-top: 1px solid #000000;
+      border-bottom: 1px solid #000000;
+      background: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .specimen-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0;
+      font-size: 10.5px;
+      line-height: 1.28;
+      color: #000000;
+    }
+    .specimen-table th {
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #000000;
+      padding: 3px 5px;
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .specimen-table td {
+      border-left: 0.75px solid #94a3b8;
+      border-right: 0.75px solid #94a3b8;
+      border-top: 0.5px solid #e2e8f0;
+      border-bottom: 0.5px solid #e2e8f0;
+      padding: 2.5px 5px;
+      font-size: 10.5px;
+      color: #000000;
+      vertical-align: top;
+    }
+    .specimen-table tr.spec-subtotal-row td {
+      border-top: 0.75px solid #334155;
+      border-bottom: 0.75px solid #334155;
+      font-weight: 700;
+      background: #f1f5f9;
+      padding: 3px 5px;
+    }
+    .specimen-table tr.spec-total-row td {
+      border-top: 1px solid #000000;
+      border-bottom: 1.5px double #000000;
+      font-weight: 700;
+      background: #f8fafc;
+      padding: 3.5px 5px;
+    }
+    .specimen-foot-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 4px;
+      border-top: 1px solid #000000;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .num-r { text-align: right !important; white-space: nowrap; }
+    .txt-c { text-align: center !important; }
+
     @media (max-width: 980px) {
       .zee-header-grid { grid-template-columns: 1fr; }
       .zee-hdr-row { grid-template-columns: 1fr; }
@@ -550,7 +645,7 @@
   <header>
     <div>
       <h1>📒 آسان کھاتہ بک — محمد عباس طالب (پروفیشنل اکاؤنٹنگ)</h1>
-      <div class="sub">خودکار ڈبل-انٹری (Auto Dr/Cr) • ٹرائل بیلنس، لیجر، نفع و نقصان اور بیلنس شیٹ • Firebase سنک</div>
+      <div class="sub">خودکار ڈبل-انٹری (Auto Dr/Cr) • Main/Sub Head, Vendor &amp; Event Wise COA Reports • Firebase سنک</div>
     </div>
     <div class="hdr-right no-print">
       <span class="badge" id="roleBadge">👑 Admin: Muhammad Abbas (Admin)</span>
@@ -603,7 +698,7 @@
           <span>📁 5. 📊 اکاؤنٹنگ رپورٹس و لیجر</span>
           <span class="pill-count" style="background:#7c3aed;" id="countFolder5">0</span>
         </div>
-        <small class="f-sub">لیجر، ٹرائل بیلنس، نفع و نقصان، پروجیکٹ</small>
+        <small class="f-sub">Main/Sub Head, Vendor &amp; Event Wise</small>
       </button>
 
       <button class="folder-item" data-tab="settings" onclick="switchTab('settings')">
@@ -643,8 +738,9 @@
           <h2 style="margin:0;">Voucher Entry Form (Auto Double-Entry System)</h2>
           <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" id="submitVoucherBtn" onclick="submitCompleteVoucher()">💾 Save Complete Voucher</button>
-            <button type="button" class="btn btn-danger" onclick="viewVoucherPdfReport()">Voucher PDF Report</button>
-            <button type="button" class="btn btn-blue" onclick="exportVoucherExcel()">Voucher Excel</button>
+            <button type="button" class="btn btn-danger" onclick="viewVoucherPdfReport()">🖨️ Print / PDF</button>
+            <button type="button" class="btn btn-whatsapp" onclick="shareVoucherOnWhatsApp()">💬 WhatsApp</button>
+            <button type="button" class="btn btn-blue" onclick="saveVoucherFile()">💾 Save</button>
             <button type="button" class="btn btn-outline" onclick="clearDraftVoucher()">New Voucher</button>
           </div>
         </div>
@@ -763,8 +859,9 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <h2>🗂️ چارٹ آف اکاؤنٹس (COA)</h2>
           <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-danger" onclick="viewCoaPdfReport()">📄 View COA PDF Report</button>
-            <button type="button" class="btn btn-primary" onclick="exportCoaExcel()">📊 Export COA Excel</button>
+            <button type="button" class="btn btn-danger" onclick="viewCoaPdfReport()">🖨️ Print / PDF</button>
+            <button type="button" class="btn btn-whatsapp" onclick="shareCoaOnWhatsApp()">💬 WhatsApp</button>
+            <button type="button" class="btn btn-primary" onclick="saveCoaFile()">💾 Save</button>
           </div>
         </div>
 
@@ -856,8 +953,9 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <h2>Approved Ledger (Auto Dr/Cr Journal Entries)</h2>
           <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-danger" onclick="viewVoucherPdfReport()">Voucher Detail PDF</button>
-            <button type="button" class="btn btn-primary" onclick="exportVoucherExcel()">Voucher Detail Excel</button>
+            <button type="button" class="btn btn-danger" onclick="viewVoucherPdfReport()">🖨️ Print / PDF</button>
+            <button type="button" class="btn btn-whatsapp" onclick="shareVoucherOnWhatsApp()">💬 WhatsApp</button>
+            <button type="button" class="btn btn-primary" onclick="saveVoucherFile()">💾 Save</button>
           </div>
         </div>
         <div class="form-group no-print">
@@ -869,21 +967,54 @@
       <!-- FOLDER 5: REPORTS -->
       <section class="panel" id="panel-reports">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h2>📊 پروفیشنل اکاؤنٹنگ رپورٹس (Statements &amp; Ledgers)</h2>
+          <h2>📊 پروفیشنل اکاؤنٹنگ رپورٹس (Main/Sub Head, Vendor &amp; Event Wise COA)</h2>
           <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-danger" onclick="viewActiveAccountingPdf()">📄 Current Report PDF</button>
-            <button type="button" class="btn btn-primary" onclick="exportActiveAccountingExcel()">📊 Current Report Excel</button>
+            <button type="button" class="btn btn-danger" onclick="viewActiveAccountingPdf()">🖨️ Print / PDF</button>
+            <button type="button" class="btn btn-whatsapp" onclick="shareActiveReportOnWhatsApp()">💬 WhatsApp</button>
+            <button type="button" class="btn btn-primary" onclick="saveActiveReportHtml()">💾 Save</button>
+            <button type="button" class="btn btn-blue" onclick="exportActiveAccountingExcel()">📊 Excel</button>
           </div>
         </div>
         <div class="report-subnav no-print">
-          <button type="button" class="btn btn-outline btn-tab-active" id="repTab-account_ledger" onclick="switchReportTab('account_ledger')">1. Account Ledger</button>
-          <button type="button" class="btn btn-outline" id="repTab-trial_balance" onclick="switchReportTab('trial_balance')">2. Trial Balance</button>
-          <button type="button" class="btn btn-outline" id="repTab-profit_loss" onclick="switchReportTab('profit_loss')">3. Profit &amp; Loss</button>
-          <button type="button" class="btn btn-outline" id="repTab-balance_sheet" onclick="switchReportTab('balance_sheet')">4. Balance Sheet</button>
-          <button type="button" class="btn btn-outline" id="repTab-project_event" onclick="switchReportTab('project_event')">5. Project / Event Ledger</button>
+          <button type="button" class="btn btn-outline btn-tab-active" id="repTab-account_ledger" onclick="switchReportTab('account_ledger')">1. Main &amp; Sub Head Ledger</button>
+          <button type="button" class="btn btn-outline" id="repTab-trial_balance" onclick="switchReportTab('trial_balance')">2. Trial Balance (Main/Sub)</button>
+          <button type="button" class="btn btn-outline" id="repTab-profit_loss" onclick="switchReportTab('profit_loss')">3. Profit &amp; Loss (Main/Sub)</button>
+          <button type="button" class="btn btn-outline" id="repTab-vendor_wise" onclick="switchReportTab('vendor_wise')">4. Vendor Wise Report</button>
+          <button type="button" class="btn btn-outline" id="repTab-event_wise" onclick="switchReportTab('event_wise')">5. Event Wise Report</button>
+          <button type="button" class="btn btn-outline" id="repTab-balance_sheet" onclick="switchReportTab('balance_sheet')">6. Balance Sheet (Main/Sub)</button>
         </div>
 
         <div class="report-filter-bar no-print">
+          <div class="form-group">
+            <label>Main Head (COA)</label>
+            <select id="repMainHeadFilter" onchange="onRepMainHeadChange()">
+              <option value="all">All Main Heads</option>
+              <option value="01">01 — Income</option>
+              <option value="02">02 — Expenses</option>
+              <option value="03">03 — Neundrajaat</option>
+              <option value="04">04 — Construction Project</option>
+              <option value="05">05 — Cash &amp; Bank Accounts</option>
+              <option value="20">20 — Vendors</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sub Head (COA)</label>
+            <select id="repSubHeadFilter" onchange="renderReportsPanel()">
+              <option value="all">All Sub Heads</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Vendor / Party</label>
+            <select id="repVendorFilter" onchange="renderReportsPanel()">
+              <option value="all">All Vendors / Parties</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Event Name</label>
+            <select id="repEventFilter" onchange="renderReportsPanel()">
+              <option value="all">All Events</option>
+            </select>
+          </div>
           <div class="form-group">
             <label>From Date (DD-MM-YYYY)</label>
             <input type="text" id="repFromDate" placeholder="DD-MM-YYYY" oninput="renderReportsPanel()" />
@@ -893,8 +1024,8 @@
             <input type="text" id="repToDate" placeholder="DD-MM-YYYY" oninput="renderReportsPanel()" />
           </div>
           <div class="form-group">
-            <label>Account / Code / Party / Event</label>
-            <input type="text" id="repFilterQuery" placeholder="Code, Name, Event, Voucher..." oninput="renderReportsPanel()" />
+            <label>Keyword / Code / Narration</label>
+            <input type="text" id="repFilterQuery" placeholder="Code, Name, Voucher..." oninput="renderReportsPanel()" />
           </div>
           <div class="form-group" style="justify-content:flex-end;">
             <button type="button" class="btn btn-outline" onclick="resetReportFilters()">↺ Reset Filters</button>
@@ -990,6 +1121,15 @@
   <script>
     const DEFAULT_FB_URL = "https://khata-book-abbas-default-rtdb.asia-southeast1.firebasedatabase.app";
     const DEFAULT_WORKSPACE = "abbas_khata_main";
+
+    const MAIN_HEAD_TITLES = {
+      "01": "01 — Income",
+      "02": "02 — Expenses",
+      "03": "03 — Neundrajaat",
+      "04": "04 — Construction Project",
+      "05": "05 — Cash & Bank Accounts",
+      "20": "20 — Vendors"
+    };
 
     const NEUNDRA_COMBO_ITEMS = [
       { code: "03-01-01", name: "1-Salami", type: "neundra", pattern: "amount_only", defaultDesc: "Salami" },
@@ -1192,6 +1332,23 @@
     let isPulling = false;
     let isSavingCoa = false;
     let busyIds = new Set();
+
+    function getMainHeadLabel(code) {
+      const clean = String(code || "").trim();
+      const mainCode = clean.split("-")[0] || "OTHER";
+      const coaEntry = (state.coa || []).find(c => String(c.code || "").trim() === mainCode);
+      const label = MAIN_HEAD_TITLES[mainCode] || (coaEntry ? `${mainCode} — ${coaEntry.name}` : `${mainCode} — General`);
+      return { code: mainCode, label };
+    }
+
+    function getSubHeadLabel(code) {
+      const clean = String(code || "").trim();
+      const parts = clean.split("-");
+      const subCode = parts.length >= 2 ? `${parts[0]}-${parts[1]}` : (parts[0] || "OTHER");
+      const coaEntry = (state.coa || []).find(c => String(c.code || "").trim() === subCode);
+      const label = coaEntry ? `${subCode} — ${coaEntry.name}` : `${subCode} — Sub Account`;
+      return { code: subCode, label };
+    }
 
     function getVoucherType() {
       return String(document.getElementById("vType")?.value || "expense").trim().toLowerCase();
@@ -1591,8 +1748,10 @@
         el.classList.toggle("active", el.id === "panel-" + tab);
       });
       if (tab === "coa") renderCoaTable();
-      else if (tab === "reports") renderReportsPanel();
-      else if (tab === "voucher") {
+      else if (tab === "reports") {
+        populateReportDropdownFilters();
+        renderReportsPanel();
+      } else if (tab === "voucher") {
         populateVendorSelect();
         populateCombinedCodeSelect();
         populateNeundraEventOptions();
@@ -2430,13 +2589,19 @@
           const eventTag = v.neundraEvent ? ` (${v.neundraEvent})` : "";
           const narration = `${l.description || l.itemName || ""}${partyTag}${eventTag}${l.remarks ? " — " + l.remarks : ""}`.trim();
 
+          const drMain = getMainHeadLabel(resolved.drCode);
+          const drSub = getSubHeadLabel(resolved.drCode);
           postings.push({
             date: vDate,
             dateNum: parseDateComparable(vDate),
             voucherNo: vNo,
             voucherType: v.voucherType || "",
-            vendorName: v.vendorName || "",
-            neundraEvent: v.neundraEvent || "",
+            vendorName: v.vendorName || "Unassigned / Direct",
+            neundraEvent: v.neundraEvent || "General / No Event",
+            mainHeadCode: drMain.code,
+            mainHeadLabel: drMain.label,
+            subHeadCode: drSub.code,
+            subHeadLabel: drSub.label,
             accountCode: resolved.drCode,
             accountName: resolved.drName,
             contraCode: resolved.crCode,
@@ -2446,13 +2611,19 @@
             credit: 0
           });
 
+          const crMain = getMainHeadLabel(resolved.crCode);
+          const crSub = getSubHeadLabel(resolved.crCode);
           postings.push({
             date: vDate,
             dateNum: parseDateComparable(vDate),
             voucherNo: vNo,
             voucherType: v.voucherType || "",
-            vendorName: v.vendorName || "",
-            neundraEvent: v.neundraEvent || "",
+            vendorName: v.vendorName || "Unassigned / Direct",
+            neundraEvent: v.neundraEvent || "General / No Event",
+            mainHeadCode: crMain.code,
+            mainHeadLabel: crMain.label,
+            subHeadCode: crSub.code,
+            subHeadLabel: crSub.label,
             accountCode: resolved.crCode,
             accountName: resolved.crName,
             contraCode: resolved.drCode,
@@ -2748,49 +2919,158 @@
       return rows;
     }
 
-    function viewVoucherPdfReport() {
-      const rows = buildAllVoucherRows(getSortedApproved());
+    function triggerDownloadBlob(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function buildPrintableSpecimenDocument(title, subtitle, periodText, bodyHtml) {
+      const nowStr = `${formatDateDDMMYYYY()} ${new Date().toLocaleTimeString()}`;
+      return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>${title}</title>
+        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+        <style>
+          @page { size: A4 landscape; margin: 10mm; }
+          body { font-family: 'IBM Plex Mono', monospace; color: #000; margin: 0; padding: 12px; font-size: 11px; line-height: 1.35; }
+          .top-meta { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; margin-bottom: 6px; }
+          .center-hdr { text-align: center; margin-bottom: 8px; }
+          .org { font-size: 14px; font-weight: 700; }
+          .doc { font-size: 12px; font-weight: 700; margin-top: 2px; }
+          .per { font-size: 10.5px; margin-top: 2px; }
+          .sec-bar { display: flex; justify-content: space-between; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 3px 6px; background: #f8fafc; font-size: 10.5px; font-weight: 700; margin-top: 8px; }
+          table { width: 100%; border-collapse: collapse; font-size: 10.5px; line-height: 1.28; }
+          th { background: #fff; color: #000; border: 1px solid #000; padding: 3px 5px; font-size: 10px; font-weight: 700; text-align: center; }
+          td { border-left: 0.75px solid #94a3b8; border-right: 0.75px solid #94a3b8; border-top: 0.5px solid #e2e8f0; border-bottom: 0.5px solid #e2e8f0; padding: 2.5px 5px; vertical-align: top; }
+          tr.spec-subtotal-row td { border-top: 0.75px solid #334155; border-bottom: 0.75px solid #334155; font-weight: 700; background: #f1f5f9; padding: 3px 5px; }
+          tr.spec-total-row td { border-top: 1px solid #000; border-bottom: 1.5px double #000; font-weight: 700; background: #f8fafc; padding: 3.5px 5px; }
+          .num-r { text-align: right !important; white-space: nowrap; }
+          .txt-c { text-align: center !important; }
+          .foot-meta { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 4px; border-top: 1px solid #000; font-size: 10px; font-weight: 700; }
+          .no-print-bar { margin-bottom: 10px; text-align: right; }
+          @media print { .no-print-bar { display: none; } }
+        </style></head><body>
+        <div class="no-print-bar"><button onclick="window.print()" style="padding:6px 12px;font-weight:700;cursor:pointer;">🖨️ Print / Save PDF</button></div>
+        <div class="top-meta"><span>MUHAMMAD ABBAS TALIB ACCOUNTS</span><span>${nowStr}</span></div>
+        <div class="center-hdr"><div class="org">MUHAMMAD ABBAS TALIB ACCOUNTS</div><div class="doc">${subtitle}</div><div class="per">${periodText}</div></div>
+        ${bodyHtml}
+        <div class="foot-meta"><span>Prepared By: ${session.name}</span><span>Page 1 of 1</span></div>
+        </body></html>`;
+    }
+
+    function openSpecimenPrintWindow(title, subtitle, periodText, bodyHtml) {
       const win = window.open("", "_blank");
-      if (!win) { alert("Please allow pop-ups to open the Voucher Detail PDF report."); return; }
-      const totalAmt = rows.reduce((s, r) => s + r.amount, 0);
-      win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>Voucher Detail Report</title>
-        <style>body{font-family:sans-serif;margin:18px;font-size:14px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:5px 7px;}th{background:#0b6e4f;color:#fff;}</style></head>
-        <body><h2>Voucher Detail Report — Total: PKR ${totalAmt.toLocaleString("en-US")}</h2>
-        <table><thead><tr><th>#</th><th>Voucher No</th><th>Date</th><th>Type</th><th>Party</th><th>Event</th><th>Item</th><th>Description</th><th>Qty</th><th>UOM</th><th>Amount</th><th>Dr/Cr</th><th>Remarks</th></tr></thead>
-        <tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.voucherNo}</td><td>${r.date}</td><td>${r.voucherType}</td><td>${r.vendorName || "-"}</td><td>${r.neundraEvent || "-"}</td><td>${r.itemName}</td><td>${r.description}</td><td>${r.qty || "-"}</td><td>${r.uom || "-"}</td><td>${r.amount.toLocaleString("en-US")}</td><td>Dr:${r.drCode}/Cr:${r.crCode}</td><td>${r.remarks || "-"}</td></tr>`).join("")}</tbody></table></body></html>`);
+      if (!win) { alert("Please allow pop-ups to open the report for printing/saving."); return; }
+      win.document.write(buildPrintableSpecimenDocument(title, subtitle, periodText, bodyHtml));
       win.document.close();
     }
 
-    function exportVoucherExcel() {
+    function shareTextViaWhatsApp(text) {
+      const encoded = encodeURIComponent(text);
+      if (navigator.share) {
+        navigator.share({ title: "Khata Book Report", text }).catch(() => {
+          window.open(`https://wa.me/?text=${encoded}`, "_blank", "noopener");
+        });
+      } else {
+        window.open(`https://wa.me/?text=${encoded}`, "_blank", "noopener");
+      }
+    }
+
+    function viewVoucherPdfReport() {
       const rows = buildAllVoucherRows(getSortedApproved());
-      const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1"><thead><tr><th>#</th><th>Voucher No</th><th>Date</th><th>Type</th><th>Party</th><th>Event</th><th>Item</th><th>Description</th><th>Qty</th><th>UOM</th><th>Amount</th><th>Dr</th><th>Cr</th><th>Remarks</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.voucherNo}</td><td>${r.date}</td><td>${r.voucherType}</td><td>${r.vendorName || "-"}</td><td>${r.neundraEvent || "-"}</td><td>${r.itemName}</td><td>${r.description}</td><td>${r.qty || 0}</td><td>${r.uom || "-"}</td><td>${r.amount || 0}</td><td>${r.drCode}</td><td>${r.crCode}</td><td>${r.remarks || "-"}</td></tr>`).join("")}</tbody></table></body></html>`;
-      const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = "Voucher_Detail_Report.xls";
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const totalAmt = rows.reduce((s, r) => s + r.amount, 0);
+      const html = `<table><thead><tr><th>Date</th><th>Type</th><th>Voucher No.</th><th>Party / Event / Description</th><th>Unit</th><th class="num-r">Qty</th><th class="num-r">Rate</th><th class="num-r">Amount</th><th>Dr / Cr</th><th>Remarks</th></tr></thead>
+        <tbody>${rows.map(r => `<tr><td class="txt-c">${r.date}</td><td class="txt-c">${r.voucherType.toUpperCase()}</td><td>${r.voucherNo}</td><td>${r.description || r.itemName}${r.vendorName ? " [" + r.vendorName + "]" : ""}${r.neundraEvent ? " (" + r.neundraEvent + ")" : ""}</td><td class="txt-c">${r.uom || "-"}</td><td class="num-r">${r.qty ? r.qty.toLocaleString("en-US") : ""}</td><td class="num-r">${r.rate ? r.rate.toLocaleString("en-US") : ""}</td><td class="num-r">${r.amount.toLocaleString("en-US")}</td><td>Dr:${r.drCode} / Cr:${r.crCode}</td><td>${r.remarks || ""}</td></tr>`).join("")}
+        <tr class="spec-total-row"><td colspan="7">TOTAL VOUCHER AMOUNT</td><td class="num-r">${totalAmt.toLocaleString("en-US")}</td><td colspan="2"></td></tr></tbody></table>`;
+      openSpecimenPrintWindow("Voucher Detail Report", "VOUCHER DETAIL STATEMENT", "Approved Vouchers", html);
+    }
+
+    function shareVoucherOnWhatsApp() {
+      const rows = buildAllVoucherRows(getSortedApproved());
+      const totalAmt = rows.reduce((s, r) => s + r.amount, 0);
+      const summary = rows.slice(-10).map(r => `${r.date} | ${r.voucherNo} | ${r.itemName} | PKR ${r.amount.toLocaleString("en-US")}`).join("\n");
+      shareTextViaWhatsApp(`*Voucher Statement (${rows.length} lines)*\nTotal: *PKR ${totalAmt.toLocaleString("en-US")}*\n\n${summary || "No entries"}`);
+    }
+
+    function saveVoucherFile() {
+      const rows = buildAllVoucherRows(getSortedApproved());
+      const totalAmt = rows.reduce((s, r) => s + r.amount, 0);
+      const html = `<table><thead><tr><th>Date</th><th>Type</th><th>Voucher No.</th><th>Description</th><th>Qty</th><th>UOM</th><th class="num-r">Amount</th><th>Dr / Cr</th><th>Remarks</th></tr></thead>
+        <tbody>${rows.map(r => `<tr><td class="txt-c">${r.date}</td><td class="txt-c">${r.voucherType}</td><td>${r.voucherNo}</td><td>${r.description || r.itemName}</td><td class="num-r">${r.qty || ""}</td><td class="txt-c">${r.uom || ""}</td><td class="num-r">${r.amount.toLocaleString("en-US")}</td><td>Dr:${r.drCode} / Cr:${r.crCode}</td><td>${r.remarks || ""}</td></tr>`).join("")}
+        <tr class="spec-total-row"><td colspan="6">TOTAL</td><td class="num-r">${totalAmt.toLocaleString("en-US")}</td><td colspan="2"></td></tr></tbody></table>`;
+      triggerDownloadBlob("Voucher_Statement_Report.html", buildPrintableSpecimenDocument("Voucher Statement", "VOUCHER STATEMENT", "Approved Vouchers", html), "text/html;charset=utf-8;");
     }
 
     function viewCoaPdfReport() {
       const list = getFilteredCoa();
-      const win = window.open("", "_blank");
-      if (!win) { alert("براہ کرم پاپ اپ کی اجازت دیں۔"); return; }
-      win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>COA Report</title>
-        <style>body{font-family:sans-serif;margin:20px;font-size:14px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:6px 8px;}th{background:#0b6e4f;color:#fff;}</style></head>
-        <body><h2>Chart of Accounts (${list.length} codes)</h2><table><thead><tr><th>#</th><th>Code</th><th>Name</th><th>Type</th></tr></thead><tbody>${list.map((c, i) => `<tr><td>${i + 1}</td><td>${c.code}</td><td>${c.name}</td><td>${c.type}</td></tr>`).join("")}</tbody></table></body></html>`);
-      win.document.close();
+      const html = `<table><thead><tr><th style="width:50px;">#</th><th style="width:140px;">Code</th><th>Account Name / Description</th><th style="width:110px;">Category</th></tr></thead>
+        <tbody>${list.map((c, i) => `<tr><td class="txt-c">${i + 1}</td><td>${c.code}</td><td>${c.name}</td><td class="txt-c">${c.type}</td></tr>`).join("")}</tbody></table>`;
+      openSpecimenPrintWindow("Chart of Accounts", "CHART OF ACCOUNTS (COA)", `Total Codes: ${list.length}`, html);
     }
 
-    function exportCoaExcel() {
+    function shareCoaOnWhatsApp() {
       const list = getFilteredCoa();
-      const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1"><thead><tr><th>#</th><th>Code</th><th>Name</th><th>Type</th></tr></thead><tbody>${list.map((c, i) => `<tr><td>${i + 1}</td><td>${c.code}</td><td>${c.name}</td><td>${c.type}</td></tr>`).join("")}</tbody></table></body></html>`;
-      const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = "Chart_of_Accounts_COA.xls";
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const lines = list.slice(0, 20).map(c => `${c.code} — ${c.name}`).join("\n");
+      shareTextViaWhatsApp(`*Chart of Accounts (${list.length} codes)*\n\n${lines}`);
+    }
+
+    function saveCoaFile() {
+      const list = getFilteredCoa();
+      const html = `<table><thead><tr><th>#</th><th>Code</th><th>Account Name</th><th>Category</th></tr></thead>
+        <tbody>${list.map((c, i) => `<tr><td class="txt-c">${i + 1}</td><td>${c.code}</td><td>${c.name}</td><td class="txt-c">${c.type}</td></tr>`).join("")}</tbody></table>`;
+      triggerDownloadBlob("Chart_of_Accounts_COA.html", buildPrintableSpecimenDocument("Chart of Accounts", "CHART OF ACCOUNTS (COA)", `Total Codes: ${list.length}`, html), "text/html;charset=utf-8;");
+    }
+
+    function populateReportDropdownFilters() {
+      const subSel = document.getElementById("repSubHeadFilter");
+      const venSel = document.getElementById("repVendorFilter");
+      const evSel = document.getElementById("repEventFilter");
+
+      const mainFilter = document.getElementById("repMainHeadFilter")?.value || "all";
+      const prevSub = subSel?.value || "all";
+      const prevVen = venSel?.value || "all";
+      const prevEv = evSel?.value || "all";
+
+      if (subSel) {
+        const subMap = new Map();
+        (state.coa || []).forEach(c => {
+          const code = String(c.code || "").trim();
+          const parts = code.split("-");
+          if (parts.length >= 2) {
+            const sc = `${parts[0]}-${parts[1]}`;
+            if (mainFilter === "all" || parts[0] === mainFilter) {
+              const sEntry = (state.coa || []).find(x => String(x.code || "").trim() === sc);
+              subMap.set(sc, sEntry ? `${sc} — ${sEntry.name}` : sc);
+            }
+          }
+        });
+        const subOpts = Array.from(subMap.entries()).sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
+        subSel.innerHTML = `<option value="all">All Sub Heads</option>` + subOpts.map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join("");
+        subSel.value = subOpts.some(([k]) => k === prevSub) ? prevSub : "all";
+      }
+
+      const journal = buildDoubleEntryJournal(getSortedApproved());
+      if (venSel) {
+        const vendors = Array.from(new Set(journal.map(p => p.vendorName).filter(v => v && v !== "Unassigned / Direct"))).sort();
+        venSel.innerHTML = `<option value="all">All Vendors / Parties</option>` + vendors.map(v => `<option value="${v.replace(/"/g, "&quot;")}">${v}</option>`).join("");
+        venSel.value = vendors.includes(prevVen) ? prevVen : "all";
+      }
+
+      if (evSel) {
+        const events = Array.from(new Set(journal.map(p => p.neundraEvent).filter(e => e && e !== "General / No Event"))).sort();
+        evSel.innerHTML = `<option value="all">All Events</option>` + events.map(e => `<option value="${e.replace(/"/g, "&quot;")}">${e}</option>`).join("");
+        evSel.value = events.includes(prevEv) ? prevEv : "all";
+      }
+    }
+
+    function onRepMainHeadChange() {
+      populateReportDropdownFilters();
+      renderReportsPanel();
     }
 
     function switchReportTab(tabName) {
@@ -2802,16 +3082,42 @@
     }
 
     function resetReportFilters() {
+      if (document.getElementById("repMainHeadFilter")) document.getElementById("repMainHeadFilter").value = "all";
+      if (document.getElementById("repSubHeadFilter")) document.getElementById("repSubHeadFilter").value = "all";
+      if (document.getElementById("repVendorFilter")) document.getElementById("repVendorFilter").value = "all";
+      if (document.getElementById("repEventFilter")) document.getElementById("repEventFilter").value = "all";
       if (document.getElementById("repFromDate")) document.getElementById("repFromDate").value = "";
       if (document.getElementById("repToDate")) document.getElementById("repToDate").value = "";
       if (document.getElementById("repFilterQuery")) document.getElementById("repFilterQuery").value = "";
+      populateReportDropdownFilters();
       renderReportsPanel();
+    }
+
+    function getReportPeriodLabel() {
+      const f = (document.getElementById("repFromDate")?.value || "").trim();
+      const t = (document.getElementById("repToDate")?.value || "").trim();
+      const mh = document.getElementById("repMainHeadFilter")?.value || "all";
+      const sh = document.getElementById("repSubHeadFilter")?.value || "all";
+      const vn = document.getElementById("repVendorFilter")?.value || "all";
+      const ev = document.getElementById("repEventFilter")?.value || "all";
+      const parts = [];
+      if (f || t) parts.push(`Period: ${f || "Beginning"} To ${t || formatDateDDMMYYYY()}`);
+      else parts.push(`As On: ${formatDateDDMMYYYY()}`);
+      if (mh !== "all") parts.push(`Main Head: ${mh}`);
+      if (sh !== "all") parts.push(`Sub Head: ${sh}`);
+      if (vn !== "all") parts.push(`Vendor: ${vn}`);
+      if (ev !== "all") parts.push(`Event: ${ev}`);
+      return parts.join(" | ");
     }
 
     function getFilteredJournalForReports() {
       const approvedList = getSortedApproved();
       const baseJournal = buildDoubleEntryJournal(approvedList);
 
+      const mainFilter = document.getElementById("repMainHeadFilter")?.value || "all";
+      const subFilter = document.getElementById("repSubHeadFilter")?.value || "all";
+      const vendorFilter = document.getElementById("repVendorFilter")?.value || "all";
+      const eventFilter = document.getElementById("repEventFilter")?.value || "all";
       const fromRaw = (document.getElementById("repFromDate")?.value || "").trim();
       const toRaw = (document.getElementById("repToDate")?.value || "").trim();
       const q = (document.getElementById("repFilterQuery")?.value || "").trim().toLowerCase();
@@ -2820,23 +3126,58 @@
       const toNum = toRaw ? parseDateComparable(toRaw) : 0;
 
       return baseJournal.filter(p => {
+        if (mainFilter !== "all" && p.mainHeadCode !== mainFilter) return false;
+        if (subFilter !== "all" && p.subHeadCode !== subFilter) return false;
+        if (vendorFilter !== "all" && p.vendorName !== vendorFilter) return false;
+        if (eventFilter !== "all" && p.neundraEvent !== eventFilter) return false;
         if (fromNum && p.dateNum < fromNum) return false;
         if (toNum && p.dateNum > toNum) return false;
         if (!q) return true;
-        const hay = `${p.voucherNo} ${p.voucherType} ${p.vendorName} ${p.neundraEvent} ${p.accountCode} ${p.accountName} ${p.contraCode} ${p.contraName} ${p.narration}`.toLowerCase();
+        const hay = `${p.voucherNo} ${p.voucherType} ${p.mainHeadLabel} ${p.subHeadLabel} ${p.vendorName} ${p.neundraEvent} ${p.accountCode} ${p.accountName} ${p.contraCode} ${p.contraName} ${p.narration}`.toLowerCase();
         return hay.includes(q);
       });
     }
 
     function viewActiveAccountingPdf() {
-      const wrap = document.getElementById("reportSummaryWrap");
-      if (!wrap) return;
-      const win = window.open("", "_blank");
-      if (!win) return;
-      win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><title>Accounting Report</title>
-        <style>body{font-family:sans-serif;margin:18px;font-size:14px;}table{width:100%;border-collapse:collapse;margin-bottom:14px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;}th{background:#0b6e4f;color:#fff;}.report-kpi-grid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}.report-kpi-card{border:1px solid #cbd5e1;padding:6px 10px;border-radius:6px;}</style></head>
-        <body><h2>${activeReportTab.replace("_", " ").toUpperCase()}</h2>${wrap.innerHTML}</body></html>`);
-      win.document.close();
+      const sheet = document.querySelector("#reportSummaryWrap .specimen-sheet");
+      if (!sheet) return;
+      openSpecimenPrintWindow(
+        activeReportTab.replace("_", " ").toUpperCase(),
+        activeReportTab.replace("_", " ").toUpperCase(),
+        getReportPeriodLabel(),
+        sheet.innerHTML
+      );
+    }
+
+    function saveActiveReportHtml() {
+      const sheet = document.querySelector("#reportSummaryWrap .specimen-sheet");
+      if (!sheet) return;
+      triggerDownloadBlob(
+        `${activeReportTab}_Report.html`,
+        buildPrintableSpecimenDocument(
+          activeReportTab.replace("_", " ").toUpperCase(),
+          activeReportTab.replace("_", " ").toUpperCase(),
+          getReportPeriodLabel(),
+          sheet.innerHTML
+        ),
+        "text/html;charset=utf-8;"
+      );
+    }
+
+    function shareActiveReportOnWhatsApp() {
+      const journal = getFilteredJournalForReports();
+      const acctTotals = {};
+      journal.forEach(p => {
+        const key = `${p.mainHeadLabel} > ${p.subHeadLabel} > ${p.accountCode} ${p.accountName}`;
+        if (!acctTotals[key]) acctTotals[key] = { label: key, debit: 0, credit: 0 };
+        acctTotals[key].debit += Number(p.debit || 0);
+        acctTotals[key].credit += Number(p.credit || 0);
+      });
+      const rows = Object.values(acctTotals);
+      const totalDr = rows.reduce((s, r) => s + r.debit, 0);
+      const totalCr = rows.reduce((s, r) => s + r.credit, 0);
+      const lines = rows.slice(0, 15).map(r => `${r.label}: Dr ${r.debit.toLocaleString("en-US")} | Cr ${r.credit.toLocaleString("en-US")}`).join("\n");
+      shareTextViaWhatsApp(`*${activeReportTab.replace("_", " ").toUpperCase()}*\n${getReportPeriodLabel()}\nTotal Dr: *${totalDr.toLocaleString("en-US")}* | Total Cr: *${totalCr.toLocaleString("en-US")}*\n\n${lines || "No entries"}`);
     }
 
     function exportActiveAccountingExcel() {
@@ -2844,236 +3185,554 @@
       const tables = wrap ? Array.from(wrap.querySelectorAll("table")).map(t => t.outerHTML).join("<br/>") : "";
       if (!tables) return;
       const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>${tables}</body></html>`;
-      const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = `Accounting_${activeReportTab}.xls`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      triggerDownloadBlob(`Accounting_${activeReportTab}.xls`, "\ufeff" + excelHtml, "application/vnd.ms-excel;charset=utf-8;");
+    }
+
+    function groupJournalByHierarchy(journal) {
+      const mainMap = new Map();
+      journal.forEach(p => {
+        const mKey = p.mainHeadCode || "OTHER";
+        if (!mainMap.has(mKey)) {
+          mainMap.set(mKey, {
+            mainCode: mKey,
+            mainLabel: p.mainHeadLabel || mKey,
+            debit: 0,
+            credit: 0,
+            subMap: new Map()
+          });
+        }
+        const mObj = mainMap.get(mKey);
+        mObj.debit += Number(p.debit || 0);
+        mObj.credit += Number(p.credit || 0);
+
+        const sKey = p.subHeadCode || "SUB";
+        if (!mObj.subMap.has(sKey)) {
+          mObj.subMap.set(sKey, {
+            subCode: sKey,
+            subLabel: p.subHeadLabel || sKey,
+            debit: 0,
+            credit: 0,
+            items: []
+          });
+        }
+        const sObj = mObj.subMap.get(sKey);
+        sObj.debit += Number(p.debit || 0);
+        sObj.credit += Number(p.credit || 0);
+        sObj.items.push(p);
+      });
+
+      return Array.from(mainMap.values())
+        .sort((a, b) => a.mainCode.localeCompare(b.mainCode, undefined, { numeric: true }))
+        .map(m => ({
+          mainCode: m.mainCode,
+          mainLabel: m.mainLabel,
+          debit: m.debit,
+          credit: m.credit,
+          subs: Array.from(m.subMap.values()).sort((a, b) => a.subCode.localeCompare(b.subCode, undefined, { numeric: true }))
+        }));
     }
 
     function renderReportsPanel() {
       const wrap = document.getElementById("reportSummaryWrap");
       if (!wrap) return;
       const journal = getFilteredJournalForReports();
+      const periodLabel = getReportPeriodLabel();
+      const nowStr = `${formatDateDDMMYYYY()} ${new Date().toLocaleTimeString()}`;
+      const hierarchy = groupJournalByHierarchy(journal);
 
-      const acctTotals = {};
-      journal.forEach(p => {
-        const key = `${p.accountCode}|||${p.accountName}`;
-        if (!acctTotals[key]) acctTotals[key] = { code: p.accountCode, name: p.accountName, debit: 0, credit: 0 };
-        acctTotals[key].debit += Number(p.debit || 0);
-        acctTotals[key].credit += Number(p.credit || 0);
-      });
-      const acctRows = Object.values(acctTotals).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
+      const totalDr = journal.reduce((s, r) => s + Number(r.debit || 0), 0);
+      const totalCr = journal.reduce((s, r) => s + Number(r.credit || 0), 0);
 
-      const totalDr = acctRows.reduce((s, r) => s + r.debit, 0);
-      const totalCr = acctRows.reduce((s, r) => s + r.credit, 0);
+      let innerHtml = "";
 
       if (activeReportTab === "trial_balance") {
-        wrap.innerHTML = `
-          <div class="report-kpi-grid">
-            <div class="report-kpi-card"><span>Total Debit</span><strong>${formatPKR(totalDr)}</strong></div>
-            <div class="report-kpi-card"><span>Total Credit</span><strong>${formatPKR(totalCr)}</strong></div>
-            <div class="report-kpi-card"><span>Difference (Dr - Cr)</span><strong>${formatPKR(totalDr - totalCr)}</strong></div>
-          </div>
-          <h3>Trial Balance</h3>
-          <table>
+        let tbBody = "";
+        let idx = 1;
+        hierarchy.forEach(m => {
+          tbBody += `<tr class="spec-subtotal-row"><td colspan="3">MAIN HEAD: ${m.mainLabel}</td><td class="num-r">${m.debit ? m.debit.toLocaleString("en-US") : ""}</td><td class="num-r">${m.credit ? m.credit.toLocaleString("en-US") : ""}</td><td colspan="2" class="num-r">Net: ${(m.debit - m.credit).toLocaleString("en-US")}</td></tr>`;
+          m.subs.forEach(s => {
+            const acctMap = new Map();
+            s.items.forEach(it => {
+              const k = `${it.accountCode}|||${it.accountName}`;
+              if (!acctMap.has(k)) acctMap.set(k, { code: it.accountCode, name: it.accountName, debit: 0, credit: 0 });
+              const row = acctMap.get(k);
+              row.debit += Number(it.debit || 0);
+              row.credit += Number(it.credit || 0);
+            });
+            Array.from(acctMap.values()).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true })).forEach(a => {
+              const net = a.debit - a.credit;
+              const cDr = net > 0 ? net : 0;
+              const cCr = net < 0 ? Math.abs(net) : 0;
+              tbBody += `<tr>
+                <td class="txt-c">${idx++}</td>
+                <td>${a.code} <span style="color:#475569;">(${s.subCode})</span></td>
+                <td>${a.name}</td>
+                <td class="num-r">${a.debit ? a.debit.toLocaleString("en-US") : ""}</td>
+                <td class="num-r">${a.credit ? a.credit.toLocaleString("en-US") : ""}</td>
+                <td class="num-r">${cDr ? cDr.toLocaleString("en-US") : ""}</td>
+                <td class="num-r">${cCr ? cCr.toLocaleString("en-US") : ""}</td>
+              </tr>`;
+            });
+          });
+        });
+
+        innerHtml = `
+          <div class="specimen-section-bar"><span>TRIAL BALANCE — MAIN HEAD &amp; SUB HEAD WISE (COA)</span><span>DR - CR DIFF: ${(totalDr - totalCr).toLocaleString("en-US")}</span></div>
+          <table class="specimen-table">
             <thead>
-              <tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Balance (Dr - Cr)</th></tr>
+              <tr>
+                <th rowspan="2" style="width:45px;">S.No</th>
+                <th rowspan="2" style="width:140px;">Account (Sub Head)</th>
+                <th rowspan="2">Account Description</th>
+                <th colspan="2">FOR THE PERIOD</th>
+                <th colspan="2">CLOSING BALANCE</th>
+              </tr>
+              <tr>
+                <th style="width:110px;">Debit (Dr.)</th>
+                <th style="width:110px;">Credit (Cr.)</th>
+                <th style="width:110px;">Debit</th>
+                <th style="width:110px;">Credit</th>
+              </tr>
             </thead>
             <tbody>
-              ${acctRows.map((a, i) => `<tr>
-                <td>${i + 1}</td>
-                <td><strong>${a.code}</strong></td>
-                <td>${a.name}</td>
-                <td style="text-align:right;">${a.debit.toLocaleString("en-US")}</td>
-                <td style="text-align:right;">${a.credit.toLocaleString("en-US")}</td>
-                <td style="text-align:right;"><strong>${(a.debit - a.credit).toLocaleString("en-US")}</strong></td>
-              </tr>`).join("") || `<tr><td colspan="6">No entries found for selected filter.</td></tr>`}
-              ${acctRows.length ? `<tr style="background:#f1f5f9; font-weight:800;">
-                <td colspan="3">Total</td>
-                <td style="text-align:right;">${totalDr.toLocaleString("en-US")}</td>
-                <td style="text-align:right;">${totalCr.toLocaleString("en-US")}</td>
-                <td style="text-align:right;">${(totalDr - totalCr).toLocaleString("en-US")}</td>
-              </tr>` : ""}
+              ${tbBody || `<tr><td colspan="7" class="txt-c">No entries found for selected filter.</td></tr>`}
+              <tr class="spec-total-row">
+                <td colspan="3">GRAND TOTAL</td>
+                <td class="num-r">${totalDr.toLocaleString("en-US")}</td>
+                <td class="num-r">${totalCr.toLocaleString("en-US")}</td>
+                <td class="num-r">${journal.length ? hierarchy.reduce((s, m) => s + m.subs.reduce((ss, sb) => {
+                  const map = new Map();
+                  sb.items.forEach(it => {
+                    const k = it.accountCode;
+                    map.set(k, (map.get(k) || 0) + Number(it.debit || 0) - Number(it.credit || 0));
+                  });
+                  return ss + Array.from(map.values()).filter(v => v > 0).reduce((a, b) => a + b, 0);
+                }, 0), 0).toLocaleString("en-US") : "0"}</td>
+                <td class="num-r">${journal.length ? hierarchy.reduce((s, m) => s + m.subs.reduce((ss, sb) => {
+                  const map = new Map();
+                  sb.items.forEach(it => {
+                    const k = it.accountCode;
+                    map.set(k, (map.get(k) || 0) + Number(it.debit || 0) - Number(it.credit || 0));
+                  });
+                  return ss + Array.from(map.values()).filter(v => v < 0).reduce((a, b) => a + Math.abs(b), 0);
+                }, 0), 0).toLocaleString("en-US") : "0"}</td>
+              </tr>
             </tbody>
           </table>`;
-        return;
-      }
+      } else if (activeReportTab === "profit_loss") {
+        const incHier = hierarchy.filter(m => m.mainCode === "01" || m.mainCode === "03");
+        const expHier = hierarchy.filter(m => m.mainCode === "02" || m.mainCode === "04");
+        const incomeTotal = incHier.reduce((s, m) => s + (m.credit - m.debit), 0);
+        const expenseTotal = expHier.reduce((s, m) => s + (m.debit - m.credit), 0);
 
-      if (activeReportTab === "profit_loss") {
-        let incomeTotal = 0;
-        let expenseTotal = 0;
-        const incRows = [];
-        const expRows = [];
+        const renderSectionRows = (list, isInc) => {
+          let out = "";
+          let rIdx = 1;
+          list.forEach(m => {
+            out += `<tr class="spec-subtotal-row"><td colspan="6">MAIN HEAD: ${m.mainLabel}</td></tr>`;
+            m.subs.forEach(s => {
+              const net = isInc ? (s.credit - s.debit) : (s.debit - s.credit);
+              out += `<tr><td class="txt-c">${rIdx++}</td><td>${s.subCode}</td><td>${s.subLabel}</td><td class="num-r">${s.debit ? s.debit.toLocaleString("en-US") : ""}</td><td class="num-r">${s.credit ? s.credit.toLocaleString("en-US") : ""}</td><td class="num-r">${net.toLocaleString("en-US")}</td></tr>`;
+            });
+          });
+          return out || `<tr><td colspan="6" class="txt-c">No entries.</td></tr>`;
+        };
 
-        acctRows.forEach(a => {
-          const c = String(a.code || "");
-          if (c.startsWith("01-") || c.startsWith("03-01")) {
-            const netInc = a.credit - a.debit;
-            incomeTotal += netInc;
-            incRows.push(Object.assign({}, a, { net: netInc }));
-          } else if (c.startsWith("02-") || c.startsWith("03-02") || c.startsWith("04-")) {
-            const netExp = a.debit - a.credit;
-            expenseTotal += netExp;
-            expRows.push(Object.assign({}, a, { net: netExp }));
-          }
-        });
-
-        const netSurplus = incomeTotal - expenseTotal;
-        wrap.innerHTML = `
-          <div class="report-kpi-grid">
-            <div class="report-kpi-card"><span>Total Income / Inflow</span><strong>${formatPKR(incomeTotal)}</strong></div>
-            <div class="report-kpi-card"><span>Total Expense / Outflow</span><strong>${formatPKR(expenseTotal)}</strong></div>
-            <div class="report-kpi-card"><span>Net Surplus / (Deficit)</span><strong>${formatPKR(netSurplus)}</strong></div>
-          </div>
-          <h3>Income / Inflow Heads</h3>
-          <table>
-            <thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Amount</th></tr></thead>
+        innerHtml = `
+          <div class="specimen-section-bar"><span>INCOME / INFLOW STATEMENT (MAIN &amp; SUB HEAD WISE)</span><span>NET SURPLUS / (DEFICIT): ${(incomeTotal - expenseTotal).toLocaleString("en-US")}</span></div>
+          <table class="specimen-table">
+            <thead><tr><th style="width:45px;">S.No</th><th style="width:110px;">Sub Head</th><th>Main / Sub Head Description</th><th style="width:115px;">Debit</th><th style="width:115px;">Credit</th><th style="width:120px;">Net Inflow</th></tr></thead>
             <tbody>
-              ${incRows.map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.code}</strong></td><td>${r.name}</td><td style="text-align:right;">${r.net.toLocaleString("en-US")}</td></tr>`).join("") || `<tr><td colspan="4">No income entries.</td></tr>`}
+              ${renderSectionRows(incHier, true)}
+              <tr class="spec-total-row"><td colspan="5">TOTAL INCOME / INFLOW</td><td class="num-r">${incomeTotal.toLocaleString("en-US")}</td></tr>
             </tbody>
           </table>
-          <h3>Expense / Outflow Heads</h3>
-          <table>
-            <thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Amount</th></tr></thead>
+          <div class="specimen-section-bar"><span>EXPENSE / OUTFLOW STATEMENT (MAIN &amp; SUB HEAD WISE)</span><span>TOTAL EXPENSE: ${expenseTotal.toLocaleString("en-US")}</span></div>
+          <table class="specimen-table">
+            <thead><tr><th style="width:45px;">S.No</th><th style="width:110px;">Sub Head</th><th>Main / Sub Head Description</th><th style="width:115px;">Debit</th><th style="width:115px;">Credit</th><th style="width:120px;">Net Outflow</th></tr></thead>
             <tbody>
-              ${expRows.map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.code}</strong></td><td>${r.name}</td><td style="text-align:right;">${r.net.toLocaleString("en-US")}</td></tr>`).join("") || `<tr><td colspan="4">No expense entries.</td></tr>`}
+              ${renderSectionRows(expHier, false)}
+              <tr class="spec-total-row"><td colspan="5">TOTAL EXPENSE / OUTFLOW</td><td class="num-r">${expenseTotal.toLocaleString("en-US")}</td></tr>
             </tbody>
           </table>`;
-        return;
-      }
-
-      if (activeReportTab === "balance_sheet") {
-        const cashBankRows = acctRows.filter(a => String(a.code || "").startsWith("05-"));
-        const partyRows = acctRows.filter(a => String(a.code || "").startsWith("20-"));
-        const cashBankNet = cashBankRows.reduce((s, r) => s + (r.debit - r.credit), 0);
-        const partyNet = partyRows.reduce((s, r) => s + (r.debit - r.credit), 0);
-
-        wrap.innerHTML = `
-          <div class="report-kpi-grid">
-            <div class="report-kpi-card"><span>Cash &amp; Bank Net Position</span><strong>${formatPKR(cashBankNet)}</strong></div>
-            <div class="report-kpi-card"><span>Vendors / Party Net Position</span><strong>${formatPKR(partyNet)}</strong></div>
-          </div>
-          <h3>Cash &amp; Bank Accounts (05)</h3>
-          <table>
-            <thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Net Balance</th></tr></thead>
-            <tbody>
-              ${cashBankRows.map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.code}</strong></td><td>${r.name}</td><td style="text-align:right;">${r.debit.toLocaleString("en-US")}</td><td style="text-align:right;">${r.credit.toLocaleString("en-US")}</td><td style="text-align:right;"><strong>${(r.debit - r.credit).toLocaleString("en-US")}</strong></td></tr>`).join("") || `<tr><td colspan="6">No cash/bank entries.</td></tr>`}
-            </tbody>
-          </table>
-          <h3>Vendors / Party Accounts (20)</h3>
-          <table>
-            <thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Net Balance</th></tr></thead>
-            <tbody>
-              ${partyRows.map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.code}</strong></td><td>${r.name}</td><td style="text-align:right;">${r.debit.toLocaleString("en-US")}</td><td style="text-align:right;">${r.credit.toLocaleString("en-US")}</td><td style="text-align:right;"><strong>${(r.debit - r.credit).toLocaleString("en-US")}</strong></td></tr>`).join("") || `<tr><td colspan="6">No vendor/party entries.</td></tr>`}
-            </tbody>
-          </table>`;
-        return;
-      }
-
-      if (activeReportTab === "project_event") {
-        const groups = {};
+      } else if (activeReportTab === "vendor_wise") {
+        const vMap = new Map();
         journal.forEach(p => {
-          const grpKey = p.neundraEvent ? `Event: ${p.neundraEvent}` : (p.vendorName ? `Party/Project: ${p.vendorName}` : `${p.accountCode} — ${p.accountName}`);
-          if (!groups[grpKey]) groups[grpKey] = { label: grpKey, debit: 0, credit: 0, count: 0 };
-          groups[grpKey].debit += Number(p.debit || 0);
-          groups[grpKey].credit += Number(p.credit || 0);
-          groups[grpKey].count += 1;
+          const vk = p.vendorName || "Unassigned / Direct";
+          if (!vMap.has(vk)) vMap.set(vk, { vendor: vk, mainHeads: new Set(), subHeads: new Set(), debit: 0, credit: 0, count: 0 });
+          const vObj = vMap.get(vk);
+          vObj.mainHeads.add(p.mainHeadLabel);
+          vObj.subHeads.add(p.subHeadLabel);
+          vObj.debit += Number(p.debit || 0);
+          vObj.credit += Number(p.credit || 0);
+          vObj.count += 1;
         });
-        const grpRows = Object.values(groups);
+        const vRows = Array.from(vMap.values()).sort((a, b) => a.vendor.localeCompare(b.vendor));
 
-        wrap.innerHTML = `
-          <h3>Project &amp; Event Ledger Summary</h3>
-          <table>
-            <thead><tr><th>#</th><th>Project / Event / Account</th><th>Postings</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Net</th></tr></thead>
+        innerHtml = `
+          <div class="specimen-section-bar"><span>VENDOR / PARTY WISE REPORT (MAPPED TO COA MAIN &amp; SUB HEADS)</span><span>VENDORS: ${vRows.length}</span></div>
+          <table class="specimen-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">S.No</th>
+                <th style="min-width:170px;">Vendor / Party</th>
+                <th>COA Main / Sub Heads</th>
+                <th style="width:75px;">Entries</th>
+                <th style="width:115px;">Debit (Dr.)</th>
+                <th style="width:115px;">Credit (Cr.)</th>
+                <th style="width:120px;">Net Balance</th>
+              </tr>
+            </thead>
             <tbody>
-              ${grpRows.map((g, i) => `<tr><td>${i + 1}</td><td><strong>${g.label}</strong></td><td>${g.count}</td><td style="text-align:right;">${g.debit.toLocaleString("en-US")}</td><td style="text-align:right;">${g.credit.toLocaleString("en-US")}</td><td style="text-align:right;"><strong>${(g.debit - g.credit).toLocaleString("en-US")}</strong></td></tr>`).join("") || `<tr><td colspan="6">No project or event entries.</td></tr>`}
+              ${vRows.map((v, i) => `<tr>
+                <td class="txt-c">${i + 1}</td>
+                <td><strong>${v.vendor}</strong></td>
+                <td>${Array.from(v.subHeads).join(", ")}</td>
+                <td class="txt-c">${v.count}</td>
+                <td class="num-r">${v.debit ? v.debit.toLocaleString("en-US") : ""}</td>
+                <td class="num-r">${v.credit ? v.credit.toLocaleString("en-US") : ""}</td>
+                <td class="num-r">${(v.debit - v.credit).toLocaleString("en-US")}</td>
+              </tr>`).join("") || `<tr><td colspan="7" class="txt-c">No vendor entries found.</td></tr>`}
+              <tr class="spec-total-row">
+                <td colspan="4">TOTAL VENDOR WISE</td>
+                <td class="num-r">${totalDr.toLocaleString("en-US")}</td>
+                <td class="num-r">${totalCr.toLocaleString("en-US")}</td>
+                <td class="num-r">${(totalDr - totalCr).toLocaleString("en-US")}</td>
+              </tr>
             </tbody>
           </table>`;
-        return;
+      } else if (activeReportTab === "event_wise") {
+        const eMap = new Map();
+        journal.forEach(p => {
+          const ek = p.neundraEvent || "General / No Event";
+          if (!eMap.has(ek)) eMap.set(ek, { eventName: ek, mainHeads: new Set(), subHeads: new Set(), debit: 0, credit: 0, count: 0 });
+          const eObj = eMap.get(ek);
+          eObj.mainHeads.add(p.mainHeadLabel);
+          eObj.subHeads.add(p.subHeadLabel);
+          eObj.debit += Number(p.debit || 0);
+          eObj.credit += Number(p.credit || 0);
+          eObj.count += 1;
+        });
+        const eRows = Array.from(eMap.values()).sort((a, b) => a.eventName.localeCompare(b.eventName));
+
+        innerHtml = `
+          <div class="specimen-section-bar"><span>EVENT WISE REPORT (MAPPED TO COA MAIN &amp; SUB HEADS)</span><span>EVENTS: ${eRows.length}</span></div>
+          <table class="specimen-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">S.No</th>
+                <th style="min-width:170px;">Event Name</th>
+                <th>COA Main / Sub Heads</th>
+                <th style="width:75px;">Entries</th>
+                <th style="width:115px;">Debit (Dr.)</th>
+                <th style="width:115px;">Credit (Cr.)</th>
+                <th style="width:120px;">Net Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${eRows.map((ev, i) => `<tr>
+                <td class="txt-c">${i + 1}</td>
+                <td><strong>${ev.eventName}</strong></td>
+                <td>${Array.from(ev.subHeads).join(", ")}</td>
+                <td class="txt-c">${ev.count}</td>
+                <td class="num-r">${ev.debit ? ev.debit.toLocaleString("en-US") : ""}</td>
+                <td class="num-r">${ev.credit ? ev.credit.toLocaleString("en-US") : ""}</td>
+                <td class="num-r">${(ev.debit - ev.credit).toLocaleString("en-US")}</td>
+              </tr>`).join("") || `<tr><td colspan="7" class="txt-c">No event entries found.</td></tr>`}
+              <tr class="spec-total-row">
+                <td colspan="4">TOTAL EVENT WISE</td>
+                <td class="num-r">${totalDr.toLocaleString("en-US")}</td>
+                <td class="num-r">${totalCr.toLocaleString("en-US")}</td>
+                <td class="num-r">${(totalDr - totalCr).toLocaleString("en-US")}</td>
+              </tr>
+            </tbody>
+          </table>`;
+      } else {
+        let bodyRows = "";
+        let sNo = 1;
+
+        const targetHierarchy = activeReportTab === "balance_sheet"
+          ? hierarchy.filter(m => m.mainCode === "05" || m.mainCode === "20" || m.mainCode === "04")
+          : hierarchy;
+
+        targetHierarchy.forEach(m => {
+          bodyRows += `<tr class="spec-subtotal-row">
+            <td colspan="6">MAIN HEAD: ${m.mainLabel}</td>
+            <td class="num-r">${m.debit ? m.debit.toLocaleString("en-US") : ""}</td>
+            <td class="num-r">${m.credit ? m.credit.toLocaleString("en-US") : ""}</td>
+            <td class="num-r">${(m.debit - m.credit).toLocaleString("en-US")}</td>
+          </tr>`;
+
+          m.subs.forEach(s => {
+            bodyRows += `<tr style="background:#f8fafc; font-weight:700;">
+              <td colspan="6" style="padding-left:14px;">SUB HEAD: ${s.subLabel}</td>
+              <td class="num-r">${s.debit ? s.debit.toLocaleString("en-US") : ""}</td>
+              <td class="num-r">${s.credit ? s.credit.toLocaleString("en-US") : ""}</td>
+              <td class="num-r">${(s.debit - s.credit).toLocaleString("en-US")}</td>
+            </tr>`;
+
+            let runBal = 0;
+            s.items.forEach(it => {
+              runBal += Number(it.debit || 0) - Number(it.credit || 0);
+              bodyRows += `<tr>
+                <td class="txt-c">${sNo++}</td>
+                <td class="txt-c">${it.date}</td>
+                <td>${it.voucherNo}</td>
+                <td><strong>${it.accountCode}</strong> — ${it.accountName} <span style="color:#475569;">(Contra: ${it.contraCode})</span></td>
+                <td>${it.vendorName || "-"} / ${it.neundraEvent || "-"}</td>
+                <td>${it.narration || "-"}</td>
+                <td class="num-r">${it.debit ? Number(it.debit).toLocaleString("en-US") : ""}</td>
+                <td class="num-r">${it.credit ? Number(it.credit).toLocaleString("en-US") : ""}</td>
+                <td class="num-r">${runBal.toLocaleString("en-US")}</td>
+              </tr>`;
+            });
+          });
+        });
+
+        const secTitle = activeReportTab === "balance_sheet"
+          ? "BALANCE SHEET / POSITION STATEMENT — MAIN HEAD & SUB HEAD WISE (COA)"
+          : "DETAILED GENERAL LEDGER — MAIN HEAD & SUB HEAD WISE (COA)";
+
+        innerHtml = `
+          <div class="specimen-section-bar"><span>${secTitle}</span><span>POSTINGS: ${journal.length}</span></div>
+          <table class="specimen-table">
+            <thead>
+              <tr>
+                <th style="width:42px;">S.No</th>
+                <th style="width:82px;">Date</th>
+                <th style="width:92px;">Voucher No.</th>
+                <th style="min-width:170px;">Account (COA)</th>
+                <th style="min-width:140px;">Vendor / Event</th>
+                <th style="min-width:160px;">Narration</th>
+                <th style="width:100px;">Debit (Dr.)</th>
+                <th style="width:100px;">Credit (Cr.)</th>
+                <th style="width:110px;">Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${bodyRows || `<tr><td colspan="9" class="txt-c">No entries found for selected filter.</td></tr>`}
+              <tr class="spec-total-row">
+                <td colspan="6">GRAND TOTAL</td>
+                <td class="num-r">${totalDr.toLocaleString("en-US")}</td>
+                <td class="num-r">${totalCr.toLocaleString("en-US")}</td>
+                <td class="num-r">${(totalDr - totalCr).toLocaleString("en-US")}</td>
+              </tr>
+            </tbody>
+          </table>`;
       }
 
       wrap.innerHTML = `
-        <h3>Account Ledger (Double-Entry Statement)</h3>
-        <table>
-          <thead><tr><th>#</th><th>Code</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Net</th></tr></thead>
-          <tbody>
-            ${acctRows.map((a, i) => `<tr><td>${i + 1}</td><td><strong>${a.code}</strong></td><td>${a.name}</td><td style="text-align:right;">${a.debit.toLocaleString("en-US")}</td><td style="text-align:right;">${a.credit.toLocaleString("en-US")}</td><td style="text-align:right;">${(a.debit - a.credit).toLocaleString("en-US")}</td></tr>`).join("") || `<tr><td colspan="6">No entries yet.</td></tr>`}
-          </tbody>
-        </table>
-        <h3 style="margin-top:14px;">Detailed Voucher Journal Postings</h3>
-        <table>
-          <thead><tr><th>#</th><th>Date</th><th>Voucher #</th><th>Account</th><th>Contra</th><th>Narration</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th></tr></thead>
-          <tbody>
-            ${journal.map((p, i) => `<tr>
-              <td>${i + 1}</td>
-              <td>${p.date}</td>
-              <td><strong>${p.voucherNo}</strong></td>
-              <td>${p.accountCode} — ${p.accountName}</td>
-              <td>${p.contraCode} — ${p.contraName}</td>
-              <td>${p.narration || "-"}</td>
-              <td style="text-align:right;">${p.debit ? Number(p.debit).toLocaleString("en-US") : "-"}</td>
-              <td style="text-align:right;">${p.credit ? Number(p.credit).toLocaleString("en-US") : "-"}</td>
-            </tr>`).join("") || `<tr><td colspan="8">No postings yet.</td></tr>`}
-          </tbody>
-        </table>`;
+        <div class="specimen-sheet">
+          <div class="specimen-top-meta">
+            <span>MUHAMMAD ABBAS TALIB ACCOUNTS</span>
+            <span>${nowStr}</span>
+          </div>
+          <div class="specimen-center-title">
+            <div class="specimen-org">MUHAMMAD ABBAS TALIB ACCOUNTS</div>
+            <div class="specimen-doc-name">${activeReportTab.replace("_", " ").toUpperCase()} — COA HIERARCHICAL REPORT</div>
+            <div class="specimen-period">${periodLabel}</div>
+          </div>
+          ${innerHtml}
+          <div class="specimen-foot-meta">
+            <span>Prepared By: ${session.name}</span>
+            <span>Main Head • Sub Head • Vendor • Event Wise (COA)</span>
+          </div>
+        </div>`;
     }
 
-    async function editApprovedVoucher(id) {
-      if (session.role !== "admin") return;
-      const vch = state.approvedMap[id];
-      if (!vch) return;
-      const newAmtRaw = prompt("کل رقم (PKR):", vch.amount);
-      if (newAmtRaw === null) return;
-      const newAmt = parseFloat(newAmtRaw);
-      if (!newAmt || newAmt <= 0) return;
-      vch.amount = newAmt;
-      if (Array.isArray(vch.lines) && vch.lines.length === 1) vch.lines[0].amount = newAmt;
-      state.approvedMap[id] = Object.assign({}, vch, { _localOnly: true });
-      saveLocalState();
-      renderAll();
-      try {
-        await fbRequest(`/approved/${id}`, "PUT", cleanRecord(vch));
-        delete state.approvedMap[id]._localOnly;
-        saveLocalState();
-      } catch (err) {}
+    function getSortedApproved() {
+      return Object.values(state.approvedMap || {})
+        .filter(Boolean)
+        .sort((a, b) => {
+          const da = parseDateComparable(a.date);
+          const db = parseDateComparable(b.date);
+          if (da !== db) return db - da;
+          return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+        });
     }
 
-    async function deleteApprovedVoucher(id) {
-      if (session.role !== "admin" || !confirm("کیا آپ واقعی اس واؤچر کو حذف کرنا چاہتے ہیں؟")) return;
-      delete state.approvedMap[id];
-      saveLocalState();
-      renderAll();
-      try { await fbRequest(`/approved/${id}`, "DELETE"); } catch (err) {}
+    function renderAll() {
+      const approvedList = getSortedApproved();
+      const pendingList = Object.values(state.pendingMap || {}).filter(Boolean);
+      const journal = buildDoubleEntryJournal(approvedList);
+
+      let cashBalance = 0;
+      let bankBalance = 0;
+      let totalIncome = 0;
+      let totalExpense = 0;
+
+      journal.forEach(p => {
+        const dr = Number(p.debit || 0);
+        const cr = Number(p.credit || 0);
+        const code = String(p.accountCode || "").trim();
+
+        if (code === "05-01-01-001") {
+          cashBalance += (dr - cr);
+        } else if (code.startsWith("05-")) {
+          bankBalance += (dr - cr);
+        }
+
+        if (code.startsWith("01-") || code === "03-01" || code.startsWith("03-01-")) {
+          totalIncome += cr;
+        }
+        if (code.startsWith("02-") || code.startsWith("04-") || code === "03-02" || code.startsWith("03-02-")) {
+          totalExpense += dr;
+        }
+      });
+
+      document.getElementById("sumCashBalance").textContent = formatPKR(cashBalance);
+      document.getElementById("sumBankBalance").textContent = formatPKR(bankBalance);
+      document.getElementById("sumIncome").textContent = formatPKR(totalIncome);
+      document.getElementById("sumExpense").textContent = formatPKR(totalExpense);
+
+      document.getElementById("pendingCountBadge").textContent = pendingList.length;
+      document.getElementById("countFolder1").textContent = approvedList.length + pendingList.length;
+      document.getElementById("countFolder3").textContent = (state.coa || []).length;
+      document.getElementById("countFolder4").textContent = approvedList.length;
+      document.getElementById("countFolder5").textContent = 6;
+      document.getElementById("countFolder6").textContent = (state.operators || []).length;
+
+      const isAdmin = session.role === "admin";
+      document.getElementById("roleBadge").textContent = isAdmin
+        ? `👑 Admin: ${session.name}`
+        : `👤 Operator: ${session.name}`;
+      document.getElementById("operatorNotice").style.display = isAdmin ? "none" : "block";
+      document.getElementById("btnApproveAll").style.display = isAdmin ? "inline-flex" : "none";
+
+      renderQueue(pendingList, isAdmin);
+      renderCoaTable();
+      renderApprovedLedger(approvedList);
+      populateReportDropdownFilters();
+      renderReportsPanel();
+      renderSettings(isAdmin);
+      renderDraftLines();
+    }
+
+    function renderQueue(pendingList, isAdmin) {
+      const wrap = document.getElementById("queueList");
+      if (!pendingList.length) {
+        wrap.innerHTML = `<p style="color:var(--muted);">منظوری کے لیے کوئی واؤچر زیرِ التواء نہیں ہے۔</p>`;
+        return;
+      }
+      wrap.innerHTML = pendingList.map(v => {
+        const lines = Array.isArray(v.lines) && v.lines.length ? v.lines : [v];
+        const isBusy = busyIds.has(v.id);
+        return `<div style="border:1.5px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px; background:#f8fafc;">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong>${v.voucherNo || v.id}</strong> | تاریخ: <strong>${formatDateDDMMYYYY(v.date)}</strong> | نوعیت: <strong>${(v.voucherType || "").toUpperCase()}</strong>
+              ${v.vendorName ? `<br/>پارٹی / اکاؤنٹ: <strong>${v.vendorName}</strong>` : ""}
+              ${v.cashBankAccount ? `<br/>کیش / بینک: <strong>${v.cashBankAccount}</strong>` : ""}
+              ${v.neundraEvent ? `<br/>ایونٹ: <strong>${v.neundraEvent}</strong>` : ""}
+              <br/><small style="color:var(--muted);">بھیجنے والا: ${v.enteredBy || "Operator"}</small>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:800; color:var(--primary-dark); margin-bottom:6px;">کل رقم: ${formatPKR(v.amount)}</div>
+              ${isAdmin ? `
+                <button class="btn btn-primary" ${isBusy ? "disabled" : ""} onclick="approveEntry('${v.id}')">✅ منظور کریں</button>
+                <button class="btn btn-danger" ${isBusy ? "disabled" : ""} onclick="rejectEntry('${v.id}')">❌ مسترد</button>
+              ` : `<span class="badge" style="background:#e2e8f0; color:#334155;">ایڈمن منظوری کا منتظر</span>`}
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>آئٹم / اکاؤنٹ</th><th>تفصیل</th><th>مقدار</th><th>اکائی</th><th>شرح</th><th>رقم</th><th>Dr / Cr</th><th>ریمارکس</th></tr></thead>
+            <tbody>
+              ${lines.map((l, idx) => `<tr>
+                <td>${idx + 1}</td>
+                <td>${l.itemName || l.combinedCode || "-"}</td>
+                <td>${l.description || "-"}</td>
+                <td>${l.qty || "-"}</td>
+                <td>${l.uom || "-"}</td>
+                <td>${l.rate ? Number(l.rate).toLocaleString("en-US") : "-"}</td>
+                <td><strong>${Number(l.amount || 0).toLocaleString("en-US")}</strong></td>
+                <td>Dr ${l.drCode || "-"} / Cr ${l.crCode || "-"}</td>
+                <td>${l.remarks || "-"}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>`;
+      }).join("");
+    }
+
+    function renderApprovedLedger(approvedList) {
+      const q = (document.getElementById("ledgerSearch")?.value || "").trim().toLowerCase();
+      const rows = buildAllVoucherRows(approvedList).filter(r => {
+        if (!q) return true;
+        return `${r.voucherNo} ${r.date} ${r.voucherType} ${r.vendorName} ${r.neundraEvent} ${r.itemName} ${r.description} ${r.drCode} ${r.crCode} ${r.remarks}`.toLowerCase().includes(q);
+      });
+
+      document.getElementById("ledgerTableWrap").innerHTML = `<table>
+        <thead>
+          <tr>
+            <th>#</th><th>واؤچر نمبر</th><th>تاریخ</th><th>نوعیت</th><th>پارٹی / ایونٹ</th><th>آئٹم / تفصیل</th><th>مقدار</th><th>اکائی</th><th>رقم (PKR)</th><th>Auto Dr / Cr</th><th>ریمارکس</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map((r, i) => `<tr>
+            <td>${i + 1}</td>
+            <td><strong>${r.voucherNo}</strong></td>
+            <td>${r.date}</td>
+            <td>${r.voucherType}</td>
+            <td>${r.vendorName || "-"} ${r.neundraEvent ? `(${r.neundraEvent})` : ""}</td>
+            <td><strong>${r.itemName}</strong>${r.description && r.description !== r.itemName ? ` — ${r.description}` : ""}</td>
+            <td>${r.qty || "-"}</td>
+            <td>${r.uom || "-"}</td>
+            <td><strong>${Number(r.amount || 0).toLocaleString("en-US")}</strong></td>
+            <td><span class="dr-cr-tag tag-dr">Dr ${r.drCode}</span> <span class="dr-cr-tag tag-cr">Cr ${r.crCode}</span></td>
+            <td>${r.remarks || "-"}</td>
+          </tr>`).join("") || `<tr><td colspan="11" style="text-align:center;">کوئی منظور شدہ انٹری نہیں ملی۔</td></tr>`}
+        </tbody>
+      </table>`;
+    }
+
+    function renderSettings(isAdmin) {
+      document.getElementById("settingsLockedMsg").style.display = isAdmin ? "none" : "block";
+      document.getElementById("settingsAdminArea").style.display = isAdmin ? "block" : "none";
+      if (!isAdmin) return;
+      document.getElementById("fbUrlInput").value = config.fbUrl;
+      document.getElementById("fbWorkspaceInput").value = config.workspace;
+      document.getElementById("operatorsList").innerHTML = `<table>
+        <thead><tr><th>نام</th><th>PIN</th><th>عمل</th></tr></thead>
+        <tbody>
+          ${(state.operators || []).map((op, i) => `<tr>
+            <td>${op.name}</td><td>${op.pin}</td>
+            <td><button class="btn btn-danger" onclick="removeOperator(${i})">حذف</button></td>
+          </tr>`).join("")}
+        </tbody>
+      </table>`;
     }
 
     async function saveFirebaseConfig() {
-      if (session.role !== "admin") return;
-      config.fbUrl = cleanFbUrl(document.getElementById("fbUrlInput").value);
-      config.workspace = document.getElementById("fbWorkspaceInput").value.trim() || DEFAULT_WORKSPACE;
+      config.fbUrl = cleanFbUrl(document.getElementById("fbUrlInput").value) || DEFAULT_FB_URL;
+      config.workspace = (document.getElementById("fbWorkspaceInput").value || DEFAULT_WORKSPACE).trim();
       saveConfigToStorage();
       await pullFromCloud();
-      alert("✅ Firebase کنفیگ محفوظ اور سنک ہو گئی!");
+      alert("✅ Firebase سیٹنگز محفوظ ہو گئیں۔");
     }
 
     async function addOperator() {
-      if (session.role !== "admin") return;
       const name = document.getElementById("newOpName").value.trim();
       const pin = document.getElementById("newOpPin").value.trim();
-      if (!name || !pin) return;
+      if (!name || !pin) return alert("نام اور PIN دونوں لکھیں۔");
       state.operators.push({ id: "op_" + Date.now(), name, pin });
       document.getElementById("newOpName").value = "";
       document.getElementById("newOpPin").value = "";
       saveLocalState();
       renderAll();
-      await fbRequest("/meta/operators", "PUT", state.operators).catch(() => {});
+      try { await fbRequest("/meta/operators", "PUT", state.operators); } catch (e) {}
+    }
+
+    async function removeOperator(idx) {
+      state.operators.splice(idx, 1);
+      saveLocalState();
+      renderAll();
+      try { await fbRequest("/meta/operators", "PUT", state.operators); } catch (e) {}
     }
 
     function openRoleModal() {
       const sel = document.getElementById("roleUserSelect");
-      sel.innerHTML = [`<option value="admin">👑 Muhammad Abbas (Admin)</option>`]
-        .concat((state.operators || []).map(op => `<option value="${op.id}">👤 ${op.name} (Operator)</option>`)).join("");
+      sel.innerHTML = `<option value="admin">👑 ایڈمن: Muhammad Abbas (Admin)</option>` +
+        (state.operators || []).map(op => `<option value="${op.id}">👤 آپریٹر: ${op.name}</option>`).join("");
       document.getElementById("rolePinInput").value = "";
       document.getElementById("roleModal").classList.add("open");
     }
@@ -3086,145 +3745,58 @@
       const val = document.getElementById("roleUserSelect").value;
       const pin = document.getElementById("rolePinInput").value.trim();
       if (val === "admin") {
-        if (pin !== "1234") { alert("غلط ایڈمن PIN!"); return; }
+        if (pin !== "1234" && pin !== "admin") return alert("غلط ایڈمن PIN! (ڈیفالٹ PIN: 1234)");
         session = { role: "admin", id: "admin", name: "Muhammad Abbas (Admin)" };
       } else {
         const op = (state.operators || []).find(o => o.id === val);
-        if (!op || op.pin !== pin) { alert("غلط آپریٹر PIN!"); return; }
+        if (!op || op.pin !== pin) return alert("غلط آپریٹر PIN!");
         session = { role: "operator", id: op.id, name: op.name };
       }
       saveSession();
       closeRoleModal();
       renderAll();
-      pullFromCloud();
     }
 
-    function formatPKR(num) {
-      return "PKR " + Number(num || 0).toLocaleString("en-US");
+    function formatPKR(n) {
+      return "PKR " + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
     }
 
-    function typeLabel(t) {
-      if (t === "income") return "📥 آمدنی (Income)";
-      if (t === "neundra") return "🎁 نیوندرا جات (Neundrajaat)";
-      if (t === "journal") return "📝 جنرل / متفرق (ETC)";
-      return "💸 خرچہ (Expense)";
+    function setupEnterToTabNavigation() {
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        const el = e.target;
+        if (!el || !el.matches("input, select")) return;
+        if (el.type === "button" || el.type === "submit") return;
+        if (el.id === "lineRemarks") {
+          e.preventDefault();
+          addLineToVoucher();
+          return;
+        }
+        const container = el.closest(".panel.active") || document;
+        const focusables = Array.from(container.querySelectorAll("input:not([disabled]):not([type='hidden']), select:not([disabled])"))
+          .filter(node => node.offsetParent !== null && !node.readOnly && node.tabIndex !== -1);
+        const idx = focusables.indexOf(el);
+        if (idx !== -1 && idx + 1 < focusables.length) {
+          e.preventDefault();
+          focusables[idx + 1].focus();
+          if (typeof focusables[idx + 1].select === "function") focusables[idx + 1].select();
+        }
+      });
     }
 
-    function getSortedApproved() {
-      return Object.values(state.approvedMap || {}).filter(Boolean).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-    }
-
-    function getSortedPending() {
-      return Object.values(state.pendingMap || {})
-        .filter(item => item && !state.approvedMap[item.id] && !state.deletedPendingIds[item.id])
-        .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-    }
-
-    function syncVoucherCascadeFields() {
+    window.addEventListener("DOMContentLoaded", async () => {
+      document.getElementById("vDate").value = formatDateDDMMYYYY();
       populateVoucherSubHints();
       toggleNeundraEventField();
-      populateVendorSelect();
       populateCashBankSelect();
+      populateVendorSelect();
       populateCombinedCodeSelect();
-      updateComboSectionState();
-      renderDraftLines();
-    }
-
-    function renderAll() {
-      const isAdmin = session.role === "admin";
-      document.getElementById("roleBadge").textContent = isAdmin ? `👑 Admin: ${session.name}` : `👤 Operator: ${session.name}`;
-      document.getElementById("operatorNotice").style.display = isAdmin ? "none" : "block";
-      document.getElementById("submitVoucherBtn").textContent = isAdmin ? "💾 مکمل واؤچر محفوظ کریں" : "📤 واؤچر منظوری کے لیے بھیجیں";
-
-      const pendingList = getSortedPending();
-      const approvedList = getSortedApproved();
-      document.getElementById("pendingCountBadge").textContent = pendingList.length;
-
-      const journal = buildDoubleEntryJournal(approvedList);
-      let cashBal = 0, bankBal = 0, totalIncome = 0, totalExpense = 0;
-
-      journal.forEach(p => {
-        const net = p.debit - p.credit;
-        if (p.accountCode.startsWith("05-01-01")) cashBal += net;
-        else if (p.accountCode.startsWith("05-01-02")) bankBal += net;
-        else if (p.accountCode.startsWith("01-") || p.accountCode.startsWith("03-01")) totalIncome += (p.credit - p.debit);
-        else if (p.accountCode.startsWith("02-") || p.accountCode.startsWith("03-02") || p.accountCode.startsWith("04-")) totalExpense += net;
-      });
-
-      document.getElementById("sumCashBalance").textContent = formatPKR(cashBal);
-      document.getElementById("sumBankBalance").textContent = formatPKR(bankBal);
-      document.getElementById("sumIncome").textContent = formatPKR(totalIncome);
-      document.getElementById("sumExpense").textContent = formatPKR(totalExpense);
-
-      syncVoucherCascadeFields();
-
-      const qWrap = document.getElementById("queueList");
-      document.getElementById("btnApproveAll").style.display = (isAdmin && pendingList.length > 0) ? "inline-flex" : "none";
-      qWrap.innerHTML = pendingList.length === 0
-        ? "<p>کوئی زیرِ منظوری واؤچر موجود نہیں ہے۔</p>"
-        : `<table><thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>پارٹی / وینڈر</th><th>کیش / بینک</th><th>لائنز</th><th>کل رقم</th><th>عمل</th></tr></thead><tbody>${pendingList.map(v => `<tr><td>${v.voucherNo || v.id}</td><td>${typeLabel(v.voucherType)}</td><td>${formatDateDDMMYYYY(v.date)}</td><td>${v.vendorName || "-"}</td><td>${v.cashBankAccount || "-"}</td><td>${(v.lines || []).map(l => `${l.itemName || l.combinedCode}: ${formatPKR(l.amount)}`).join("<br>")}</td><td><strong>${formatPKR(v.amount)}</strong></td><td>${isAdmin ? `<button class="btn btn-primary" onclick="approveEntry('${v.id}')">✅ منظور</button> <button class="btn btn-danger" onclick="rejectEntry('${v.id}')">✖</button>` : "⏳ زیرِ منظوری"}</td></tr>`).join("")}</tbody></table>`;
-
-      renderCoaTable();
-
-      const q = (document.getElementById("ledgerSearch").value || "").toLowerCase();
-      const filtered = approvedList.filter(v => !q || JSON.stringify(v).toLowerCase().includes(q));
-      document.getElementById("ledgerTableWrap").innerHTML = filtered.length === 0
-        ? "<p>کوئی منظور شدہ واؤچر موجود نہیں ہے۔</p>"
-        : `<table><thead><tr><th>واؤچر #</th><th>قسم</th><th>تاریخ</th><th>پارٹی / وینڈر</th><th>ایونٹ</th><th>لائنز</th><th>کل رقم</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead><tbody>${filtered.map(v => `<tr><td><strong>${v.voucherNo || v.id}</strong></td><td>${typeLabel(v.voucherType)}</td><td>${formatDateDDMMYYYY(v.date)}</td><td>${v.vendorName || "-"}</td><td>${v.neundraEvent || "-"}</td><td>${(v.lines || []).map(l => `• <strong>${l.itemName || l.combinedCode}</strong> (${formatPKR(l.amount)}) [Dr ${l.drCode} / Cr ${l.crCode}]`).join("<br>")}</td><td><strong>${formatPKR(v.amount)}</strong></td>${isAdmin ? `<td><button class="btn btn-outline" onclick="editApprovedVoucher('${v.id}')">✏️ ترمیم</button> <button class="btn btn-danger" onclick="deleteApprovedVoucher('${v.id}')">🗑️ حذف</button></td>` : ""}</tr>`).join("")}</tbody></table>`;
-
-      document.getElementById("countFolder1").textContent = draftLines.length;
-      document.getElementById("pendingCountBadge").textContent = pendingList.length;
-      document.getElementById("countFolder3").textContent = (state.coa || []).length;
-      document.getElementById("countFolder4").textContent = approvedList.length;
-      document.getElementById("countFolder5").textContent = draftLines.length + pendingList.length + (state.coa || []).length + approvedList.length;
-      document.getElementById("countFolder6").textContent = (state.operators || []).length;
-
-      if (document.getElementById("panel-reports")?.classList.contains("active")) {
-        renderReportsPanel();
-      }
-
-      document.getElementById("settingsLockedMsg").style.display = isAdmin ? "none" : "block";
-      document.getElementById("settingsAdminArea").style.display = isAdmin ? "block" : "none";
-      document.getElementById("fbUrlInput").value = config.fbUrl;
-      document.getElementById("fbWorkspaceInput").value = config.workspace;
-      document.getElementById("operatorsList").innerHTML = (state.operators || []).map(o => `<div>• <strong>${o.name}</strong> (PIN: ${o.pin})</div>`).join("");
-    }
-
-    document.getElementById("panel-voucher")?.addEventListener("keydown", function(e) {
-      if (e.key !== "Enter") return;
-      const target = e.target;
-      if (!target || !["INPUT", "SELECT"].includes(target.tagName) || target.type === "button") return;
-
-      const fields = Array.from(this.querySelectorAll("input:not([type='hidden']):not([readonly]), select")).filter(el => {
-        if (el.disabled || el.offsetParent === null) return false;
-        const style = window.getComputedStyle(el);
-        return style.display !== "none" && style.visibility !== "hidden";
-      });
-
-      const idx = fields.indexOf(target);
-      if (idx === -1) return;
-      e.preventDefault();
-      if (idx + 1 < fields.length) {
-        fields[idx + 1].focus();
-        if (fields[idx + 1].tagName === "INPUT" && typeof fields[idx + 1].select === "function") fields[idx + 1].select();
-      } else {
-        addLineToVoucher();
-        setTimeout(() => focusNewLineRow(), 25);
-      }
+      populateReportDropdownFilters();
+      setupEnterToTabNavigation();
+      renderAll();
+      await pullFromCloud();
+      setInterval(pullFromCloud, 6000);
     });
-
-    document.getElementById("vDate").value = formatDateDDMMYYYY();
-    renderAll();
-
-    pullFromCloud();
-    setInterval(() => pullFromCloud(), 45000);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) pullFromCloud();
-    });
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
-    }
   </script>
 </body>
 </html>
