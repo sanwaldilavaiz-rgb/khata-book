@@ -1,9 +1,10 @@
 /**
- * construction_and_coa.js
- * Clean Strict Cascade for Voucher Entry (Expense -> Utility Bills shows ONLY relevant accounts,
- * no Income/unrelated accounts leaking), Conditional Vendor/Event, Neundrajaat (03-01-00)
- * Vendors with Parentage/Address/Phone, Edit/Delete on Saved Neundrajaat Vouchers,
- * and Always-Visible COA Sub/Detail Descriptions.
+ * construction_and_coa.js (Final Verified Build)
+ * Strict Cascade for Voucher Entry (Expense / Neundrajaat / Income / Construction),
+ * Auto-Merge of New DEFAULT_COA Entries into Existing localStorage,
+ * Neundrajaat (03-01-00) Vendors with Parentage/Address/Phone, Combo Items 1-10
+ * with UOM, Qty, Amount & Remarks, Edit/Delete on Saved Neundrajaat Vouchers,
+ * and COA Manager with Live Sync.
  */
 (function () {
   "use strict";
@@ -26,7 +27,7 @@
   ];
 
   const DEFAULT_COA = [
-    // 02 - Expenses -> Utility Bills (ONLY utility bills; NO external vendor column)
+    // 02 - Expenses -> Utility Bills (ONLY utility bills; NO external vendor column by default)
     {
       id: "coa-02-01-01",
       mainHead: "02 - Expenses",
@@ -90,6 +91,18 @@
       branchType: "vendor_purchase"
     },
     {
+      id: "coa-02-03-02",
+      mainHead: "02 - Expenses",
+      subHeadCode: "02-03",
+      subHeadName: "Building Material",
+      subHeadDescription: "تعمیراتی سامان کی خریداری",
+      detailCode: "02-03-02",
+      detailName: "qadri Brick",
+      description: "قادری برک — اینٹ و تعمیراتی سپلائی",
+      requiresVendor: true,
+      branchType: "vendor_purchase"
+    },
+    {
       id: "coa-02-04-01",
       mainHead: "02 - Expenses",
       subHeadCode: "02-04",
@@ -101,22 +114,7 @@
       requiresVendor: true,
       branchType: "vendor_purchase"
     },
-    // 02 - Expenses -> 02-07 Kameete chain
-    {
-      id: "coa-02-07-01-001",
-      mainHead: "02 - Expenses",
-      subHeadCode: "02-07",
-      subHeadName: "Kameete",
-      subHeadDescription: "02-07 Kameete Sub Head",
-      detailCode: "02-07-01",
-      detailName: "Kameete 200000",
-      description: "02-07-01-001 Zoya Qazi",
-      accountCode: "02-07-01-001",
-      accountName: "Zoya Qazi",
-      requiresVendor: false,
-      branchType: "standard"
-    },
-    // 03 - Neundrajaat Vendors under 03-01-00
+    // 03 - Neundrajaat Vendors under 03-01-00 & Wedding Inflow/Outflow
     {
       id: "coa-03-01-00-001",
       mainHead: "03 - Neundrajaat",
@@ -129,6 +127,19 @@
       address: "مقامی پتہ درج کریں",
       phone: "0300-0000000",
       description: "برکت علی ولد امام دین — نیوندراجات وینڈر",
+      requiresVendor: true,
+      requiresEvent: true,
+      branchType: "neundrajaat"
+    },
+    {
+      id: "coa-03-02-01",
+      mainHead: "03 - Neundrajaat",
+      subHeadCode: "03-02",
+      subHeadName: "Wedding Events",
+      subHeadDescription: "شادی بیاہ نیوندراجات (Inflow / Outflow)",
+      detailCode: "03-02-01",
+      detailName: "Wedding Inflow & Outflow",
+      description: "شادی کی تقریبات کے نیوندراجات ان فلو اور آؤٹ فلو",
       requiresVendor: true,
       requiresEvent: true,
       branchType: "neundrajaat"
@@ -158,6 +169,18 @@
       description: "پروجیکٹ وینڈر و تفصیل",
       requiresVendor: true,
       branchType: "construction"
+    },
+    {
+      id: "coa-04-01-02",
+      mainHead: "04 - Construction",
+      subHeadCode: "04-01",
+      subHeadName: "Construction Works",
+      subHeadDescription: "تعمیراتی کھاتے",
+      detailCode: "04-01-02",
+      detailName: "qadri Brick — Construction Supply",
+      description: "تعمیراتی پروجیکٹ کے لیے قادری برک سپلائی",
+      requiresVendor: true,
+      branchType: "construction"
     }
   ];
 
@@ -177,18 +200,48 @@
       .replace(/"/g, "&quot;");
   }
 
+  function mergeDefaultCoaIntoState(existingList) {
+    const mapById = new Map();
+    const existingCodes = new Set();
+
+    (Array.isArray(existingList) ? existingList : []).forEach((item) => {
+      if (!item) return;
+      const copy = { ...item };
+      if (copy.id) mapById.set(copy.id, copy);
+      const codeKey = `${String(copy.mainHead || "").toLowerCase()}|${String(copy.detailCode || "").toLowerCase()}|${String(copy.detailName || "").toLowerCase()}`;
+      existingCodes.add(codeKey);
+    });
+
+    let added = false;
+    DEFAULT_COA.forEach((def) => {
+      const codeKey = `${String(def.mainHead || "").toLowerCase()}|${String(def.detailCode || "").toLowerCase()}|${String(def.detailName || "").toLowerCase()}`;
+      if (!mapById.has(def.id) && !existingCodes.has(codeKey)) {
+        mapById.set(def.id, { ...def });
+        existingCodes.add(codeKey);
+        added = true;
+      }
+    });
+
+    return { list: Array.from(mapById.values()), added };
+  }
+
   function loadData() {
     try {
       const rawCoa = localStorage.getItem(COA_STORAGE_KEY);
       if (rawCoa) {
         const parsed = JSON.parse(rawCoa);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          state.coa = parsed;
+          const merged = mergeDefaultCoaIntoState(parsed);
+          state.coa = merged.list;
+          if (merged.added) {
+            saveCOA();
+          }
         }
       }
     } catch (e) {
       console.error("COA load failed:", e);
     }
+
     if (!state.coa.length) {
       state.coa = DEFAULT_COA.map((x) => ({ ...x }));
       saveCOA();
@@ -273,13 +326,14 @@
     );
   }
 
-  // Also keep any external page dropdowns in sync with strictly filtered accounts (no appending unrelated items)
-  function syncExternalVoucherDropdowns(strictAccounts) {
+  // Sync external voucher dropdowns without clobbering an already chosen external value
+  function syncExternalVoucherDropdowns(strictAccounts, preserveExisting = true) {
     const externalSelects = document.querySelectorAll(
       "select[data-strict-coa='true'], #partyAccountSelect, #voucherAccountSelect"
     );
     externalSelects.forEach((sel) => {
       if (sel.closest(`#${ROOT_CONTAINER_ID}`)) return;
+      const prevVal = preserveExisting ? sel.value : "";
       sel.innerHTML = `<option value="">-- منتخب کھاتہ --</option>`;
       strictAccounts.forEach((acc) => {
         const code = acc.accountCode || acc.detailCode || acc.subHeadCode || acc.id;
@@ -289,6 +343,9 @@
         opt.textContent = `${code} — ${name}`;
         sel.appendChild(opt);
       });
+      if (prevVal && Array.from(sel.options).some((o) => o.value === prevVal)) {
+        sel.value = prevVal;
+      }
     });
   }
 
@@ -378,7 +435,7 @@
               </div>
 
               <div id="neundrajaatComboWrap" style="display:none;grid-column:1 / -1;">
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
                   <div>
                     <label for="comboItemSelect" style="display:block;font-weight:600;margin-bottom:4px;">Voucher Detail / Combo (1–10)</label>
                     <select id="comboItemSelect" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#fff;">
@@ -387,20 +444,28 @@
                     </select>
                   </div>
                   <div>
-                    <label for="comboItemDesc" style="display:block;font-weight:600;margin-bottom:4px;">دی گئی / لی گئی چیز کی تفصیل</label>
-                    <input type="text" id="comboItemDesc" placeholder="مثال: رقم، کپڑے یا کومبو تفصیل" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#fff;box-sizing:border-box;" />
+                    <label for="comboItemDesc" style="display:block;font-weight:600;margin-bottom:4px;">چیز کی تفصیل (Item Detail)</label>
+                    <input type="text" id="comboItemDesc" placeholder="مثال: سوٹ، سونا یا کومبو تفصیل" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#fff;box-sizing:border-box;" />
+                  </div>
+                  <div>
+                    <label for="comboUomInput" style="display:block;font-weight:600;margin-bottom:4px;">UOM (یونٹ)</label>
+                    <input type="text" id="comboUomInput" placeholder="مثال: عدد، تولہ، جوڑا، کلو" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#fff;box-sizing:border-box;" />
+                  </div>
+                  <div>
+                    <label for="comboQtyInput" style="display:block;font-weight:600;margin-bottom:4px;">Qty (مقدار)</label>
+                    <input type="number" step="any" id="comboQtyInput" placeholder="1" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#fff;box-sizing:border-box;" />
                   </div>
                 </div>
               </div>
 
               <div>
                 <label for="voucherAmountInput" style="display:block;font-weight:600;margin-bottom:4px;">Amount (رقم)</label>
-                <input type="number" id="voucherAmountInput" placeholder="0" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#fff;box-sizing:border-box;" />
+                <input type="number" step="any" id="voucherAmountInput" placeholder="0" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#fff;box-sizing:border-box;" />
               </div>
 
               <div style="grid-column:1 / -1;">
-                <label for="voucherRemarksInput" style="display:block;font-weight:600;margin-bottom:4px;">Remarks (ریمارکس / تفصیل)</label>
-                <input type="text" id="voucherRemarksInput" placeholder="مزید تفصیل لکھیں" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#fff;box-sizing:border-box;" />
+                <label for="voucherRemarksInput" style="display:block;font-weight:600;margin-bottom:4px;">Remarks (ریمارکس — ہمیشہ کھلا)</label>
+                <input type="text" id="voucherRemarksInput" placeholder="مزید تفصیل یا کومبو ریمارکس لکھیں" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#fff;box-sizing:border-box;" />
               </div>
             </div>
 
@@ -520,14 +585,14 @@
     `;
 
     bindAllEvents();
-    syncStepCascade();
+    syncStepCascade(false);
     refreshCoaSubHeads();
     refreshCoaDetails();
     toggleNdVendorExtraFields();
     renderNeundrajaatVouchers();
   }
 
-  function syncStepCascade() {
+  function syncStepCascade(forceExternalSync = false) {
     const vType = document.getElementById("step1VoucherType")?.value || "Expense";
     const ndWrap = document.getElementById("ndDirectionWrap");
     if (ndWrap) {
@@ -535,7 +600,9 @@
     }
 
     const typeAccounts = getAccountsForVoucherType(vType);
-    syncExternalVoucherDropdowns(typeAccounts);
+    if (forceExternalSync) {
+      syncExternalVoucherDropdowns(typeAccounts, true);
+    }
 
     const subSelect = document.getElementById("step2SubHead");
     if (!subSelect) return;
@@ -563,10 +630,10 @@
       subSelect.selectedIndex = 1;
     }
 
-    syncStep3AndStep4();
+    syncStep3AndStep4(forceExternalSync);
   }
 
-  function syncStep3AndStep4() {
+  function syncStep3AndStep4(forceExternalSync = false) {
     const vType = document.getElementById("step1VoucherType")?.value || "Expense";
     const subKey = document.getElementById("step2SubHead")?.value || "";
     const [subCode, subName] = subKey.split("||");
@@ -575,7 +642,6 @@
     const step4 = document.getElementById("step4Account");
     if (!step3 || !step4) return;
 
-    // Strictly match ONLY selected Voucher Type AND selected Sub Head
     const filtered = getAccountsForVoucherType(vType).filter((acc) => {
       if (!subKey) return false;
       return (acc.subHeadCode || "") === (subCode || "") && (acc.subHeadName || "") === (subName || "");
@@ -608,7 +674,9 @@
       step4.value = selectedAcc.id;
     }
 
-    syncExternalVoucherDropdowns(filtered);
+    if (forceExternalSync) {
+      syncExternalVoucherDropdowns(filtered, true);
+    }
     updateConditionalColumnsAndFullForm(vType, selectedAcc);
   }
 
@@ -674,7 +742,9 @@
           vendorSelect.appendChild(opt);
         }
       }
-      if (prevV) vendorSelect.value = prevV;
+      if (prevV && Array.from(vendorSelect.options).some((o) => o.value === prevV)) {
+        vendorSelect.value = prevV;
+      }
     }
 
     if (eventCol) {
@@ -688,7 +758,7 @@
     if (formTitle) {
       if (isNeundrajaat) {
         const flow = document.getElementById("ndFlowDirection")?.value || "Outflow";
-        formTitle.textContent = `نیوندراجات (${flow}) — Vendor، Event اور Combo/Voucher Detail فل فارم`;
+        formTitle.textContent = `نیوندراجات (${flow}) — Vendor، Event اور Combo (UOM، Qty، Amount، Remarks) فل فارم`;
       } else if (isUtility) {
         formTitle.textContent = `${selectedAcc?.detailName || "یوٹیلیٹی بل"} — فل فارم (گھر / جگہ / کنکشن نمبر و تفصیل)`;
       } else if (isInstallment) {
@@ -711,6 +781,8 @@
     const installmentItem = (document.getElementById("installmentItemInput")?.value || "").trim();
     const comboItem = document.getElementById("comboItemSelect")?.value || "";
     const comboDesc = (document.getElementById("comboItemDesc")?.value || "").trim();
+    const comboUom = (document.getElementById("comboUomInput")?.value || "").trim();
+    const comboQty = (document.getElementById("comboQtyInput")?.value || "").trim();
     const amount = Number(document.getElementById("voucherAmountInput")?.value || 0);
     const remarks = (document.getElementById("voucherRemarksInput")?.value || "").trim();
 
@@ -731,6 +803,8 @@
       installmentItem,
       comboItem,
       comboDesc,
+      comboUom,
+      comboQty,
       amount,
       remarks,
       updatedAt: new Date().toISOString()
@@ -764,20 +838,20 @@
     if (v.direction) {
       document.getElementById("ndFlowDirection").value = v.direction;
     }
-    syncStepCascade();
+    syncStepCascade(false);
 
     if (v.subHead) {
       const subSel = document.getElementById("step2SubHead");
       if (Array.from(subSel.options).some((o) => o.value === v.subHead)) {
         subSel.value = v.subHead;
-        syncStep3AndStep4();
+        syncStep3AndStep4(false);
       }
     }
     if (v.accountId) {
       const detSel = document.getElementById("step3DetailHead");
       if (Array.from(detSel.options).some((o) => o.value === v.accountId)) {
         detSel.value = v.accountId;
-        syncStep3AndStep4();
+        syncStep3AndStep4(false);
       }
     }
 
@@ -787,6 +861,8 @@
     document.getElementById("installmentItemInput").value = v.installmentItem || "";
     document.getElementById("comboItemSelect").value = v.comboItem || "";
     document.getElementById("comboItemDesc").value = v.comboDesc || "";
+    document.getElementById("comboUomInput").value = v.comboUom || "";
+    document.getElementById("comboQtyInput").value = v.comboQty || "";
     document.getElementById("voucherAmountInput").value = v.amount || "";
     document.getElementById("voucherRemarksInput").value = v.remarks || "";
   }
@@ -812,6 +888,8 @@
     document.getElementById("installmentItemInput").value = "";
     document.getElementById("comboItemSelect").value = "";
     document.getElementById("comboItemDesc").value = "";
+    document.getElementById("comboUomInput").value = "";
+    document.getElementById("comboQtyInput").value = "";
     document.getElementById("voucherAmountInput").value = "";
     document.getElementById("voucherRemarksInput").value = "";
   }
@@ -835,10 +913,12 @@
             <span>Vendor: <strong>${escapeHtml(v.vendor || "-")}</strong></span>
             ${v.eventName ? ` | Event: <strong>${escapeHtml(v.eventName)}</strong>` : ""}
             <div style="font-size:12px;color:#475569;">
-              Amount: ${escapeHtml(String(v.amount || 0))}
+              Amount: <strong>${escapeHtml(String(v.amount || 0))}</strong>
               ${v.comboItem ? ` | Combo #${escapeHtml(v.comboItem)}` : ""}
               ${v.comboDesc ? ` (${escapeHtml(v.comboDesc)})` : ""}
-              ${v.remarks ? ` | ${escapeHtml(v.remarks)}` : ""}
+              ${v.comboQty ? ` | Qty: ${escapeHtml(String(v.comboQty))}` : ""}
+              ${v.comboUom ? ` ${escapeHtml(v.comboUom)}` : ""}
+              ${v.remarks ? ` | Remarks: ${escapeHtml(v.remarks)}` : ""}
             </div>
           </div>
           <div style="display:flex;gap:6px;">
@@ -1011,15 +1091,15 @@
     saveCOA();
     refreshCoaSubHeads();
     refreshCoaDetails();
-    syncStepCascade();
+    syncStepCascade(true);
     setCoaMode("new");
   }
 
   function bindAllEvents() {
-    document.getElementById("step1VoucherType")?.addEventListener("change", syncStepCascade);
-    document.getElementById("ndFlowDirection")?.addEventListener("change", syncStep3AndStep4);
-    document.getElementById("step2SubHead")?.addEventListener("change", syncStep3AndStep4);
-    document.getElementById("step3DetailHead")?.addEventListener("change", syncStep3AndStep4);
+    document.getElementById("step1VoucherType")?.addEventListener("change", () => syncStepCascade(true));
+    document.getElementById("ndFlowDirection")?.addEventListener("change", () => syncStep3AndStep4(false));
+    document.getElementById("step2SubHead")?.addEventListener("change", () => syncStep3AndStep4(false));
+    document.getElementById("step3DetailHead")?.addEventListener("change", () => syncStep3AndStep4(false));
 
     document.getElementById("saveVoucherBtn")?.addEventListener("click", handleSaveVoucher);
     document.getElementById("resetVoucherBtn")?.addEventListener("click", resetVoucherForm);
@@ -1109,6 +1189,6 @@
   window.ConstructionCOA = {
     getCOA: () => [...state.coa],
     getVouchers: () => [...state.vouchers],
-    refresh: syncStepCascade
+    refresh: () => syncStepCascade(true)
   };
 })();
