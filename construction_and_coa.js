@@ -37,9 +37,9 @@
     { code: "01-05-01-003", name: "Mirza Zain", type: "income" },
 
     { code: "02-10-01-001", name: "Ch.Muhammad Younas", type: "expense" },
-    { code: "02-10-01-003", name: "Cricut City Mobile", type: "expense" },
+    { code: "20-01-03-003", name: "Cricut City Mobile", type: "expense" },
     { code: "20-01-03-001", name: "Makkah Electronic Pattoki", type: "expense" },
-    { code: "02-10-01-005", name: "Naeem Electronics", type: "expense" },
+    { code: "20-01-03-002", name: "Naeem Electronics", type: "expense" },
     { code: "02-11-01-001", name: "Zoya Qazi", type: "expense" },
     { code: "02-11-01-002", name: "Hani Riaz", type: "expense" },
     { code: "02-12-01-001", name: "Peer Asif Raza", type: "expense" },
