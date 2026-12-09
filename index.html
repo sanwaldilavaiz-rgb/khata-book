@@ -1282,36 +1282,25 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
-    const COA_SCHEMA_VERSION = 27;
-
-    function isObsoleteVendorCode(code) {
-      const c = String(code || "").trim();
-      if (/^02-07(?:-\d{2,3})?$/.test(c)) return true;
-      if (/^20-02-01-\d{3}$/.test(c)) {
-        const n = parseInt(c.split("-").pop(), 10);
-        if (n >= 1 && n <= 141) return true;
-      }
-      if (/^20-02-02-\d{3}$/.test(c)) {
-        const n = parseInt(c.split("-").pop(), 10);
-        if (n >= 1 && n <= 75) return true;
-      }
-      return false;
-    }
+    const COA_SCHEMA_VERSION = 28;
 
     function mergeDefaultCoa(existingCoa) {
-      const defMap = new Map(DEFAULT_COA.map(d => [d.code, Object.assign({}, d)]));
+      const defMap = new Map(DEFAULT_COA.map(d => [`${d.code}|||${d.name}`, Object.assign({}, d)]));
       const list = [];
       const seen = new Set();
       (Array.isArray(existingCoa) ? existingCoa : []).forEach(x => {
         const code = String(x.code || "").trim();
-        if (!code || isObsoleteVendorCode(code)) return;
-        list.push(defMap.has(code) ? defMap.get(code) : Object.assign({}, x));
-        seen.add(code);
+        const name = String(x.name || "").trim();
+        if (!code || !name) return;
+        const key = `${code}|||${name}`;
+        list.push(defMap.has(key) ? defMap.get(key) : Object.assign({}, x, { code, name }));
+        seen.add(key);
       });
       DEFAULT_COA.forEach(def => {
-        if (!seen.has(def.code)) {
+        const key = `${def.code}|||${def.name}`;
+        if (!seen.has(key)) {
           list.push(Object.assign({}, def));
-          seen.add(def.code);
+          seen.add(key);
         }
       });
       list.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
@@ -1412,57 +1401,22 @@
       return deduped;
     }
 
-    function getAccountsForType(vType) {
+    function getAccountsForType() {
       const coaAll = Array.isArray(state.coa) ? state.coa : [];
-      if (vType === "income") {
-        return coaAll.filter(c => c.type === "income" || String(c.code || "").startsWith("01-"));
-      }
-      if (vType === "neundra") {
-        return coaAll.filter(c =>
-          c.type === "neundra" ||
-          String(c.code || "").startsWith("03-") ||
-          String(c.code || "").startsWith("20-02")
-        );
-      }
-      if (vType === "journal") {
-        return coaAll.filter(c =>
-          c.type === "journal" ||
-          String(c.code || "").startsWith("20-") ||
-          String(c.code || "").startsWith("04-")
-        );
-      }
-      return coaAll.filter(c =>
-        c.type === "expense" ||
-        String(c.code || "").startsWith("02-") ||
-        String(c.code || "").startsWith("04-") ||
-        String(c.code || "").startsWith("20-03")
-      );
+      return coaAll.filter(c => {
+        const codeStr = String(c.code || "").trim();
+        return codeStr && !codeStr.startsWith("05-") && !codeStr.endsWith("-000");
+      });
     }
 
-    function refreshVoucherFromNewCoa(newCode, newName, newType) {
+    function refreshVoucherFromNewCoa(newCode, newName) {
       const cleanCode = String(newCode || "").trim();
-      if (!cleanCode) return;
-
-      const typeSel = document.getElementById("vType");
-      if (typeSel && newType) {
-        if (newType === "income") typeSel.value = "income";
-        else if (newType === "neundra" || cleanCode.startsWith("03-")) typeSel.value = "neundra";
-        else if (newType === "journal" || cleanCode.startsWith("20-")) typeSel.value = "journal";
-        else typeSel.value = "expense";
-      }
+      const cleanName = String(newName || "").trim();
+      if (!cleanCode && !cleanName) return;
 
       populateVoucherSubHints();
       toggleNeundraEventField();
       populateCashBankSelect();
-
-      const subSel = document.getElementById("vSubHint");
-      if (subSel) {
-        const matchedHint = Array.from(subSel.options).find(o => o.value && cleanCode.startsWith(o.value));
-        if (matchedHint) {
-          subSel.value = matchedHint.value;
-          updateAutoVoucherNumber();
-        }
-      }
 
       const vSearch = document.getElementById("vVendorSearch");
       if (vSearch) vSearch.value = "";
@@ -1470,7 +1424,10 @@
 
       const vVendorSel = document.getElementById("vVendor");
       if (vVendorSel) {
-        const matchedVendor = Array.from(vVendorSel.options).find(o => o.value.startsWith(cleanCode + " —") || o.value.includes(cleanCode));
+        const matchedVendor = Array.from(vVendorSel.options).find(o =>
+          (cleanCode && o.value.startsWith(cleanCode + " —")) ||
+          (cleanName && o.value.toLowerCase().includes(cleanName.toLowerCase()))
+        );
         if (matchedVendor) {
           vVendorSel.value = matchedVendor.value;
           onVendorCodeChange();
@@ -1480,7 +1437,7 @@
       populateCombinedCodeSelect();
       renderDraftLines();
       const lineSel = document.getElementById("lineCombinedCode");
-      if (lineSel && Array.from(lineSel.options).some(o => o.value === cleanCode)) {
+      if (lineSel && cleanCode && Array.from(lineSel.options).some(o => o.value === cleanCode)) {
         lineSel.value = cleanCode;
         onCombinedCodeChange();
       }
@@ -1657,7 +1614,7 @@
     }
 
     async function pullFromCloud() {
-      if (!config.fbUrl || isPulling) return;
+      if (!config.fbUrl || isPulling || isSavingCoa) return;
       isPulling = true;
       try {
         const remote = await fbRequest("", "GET");
@@ -1674,14 +1631,27 @@
         }
 
         if (remote.meta && !isSavingCoa) {
-          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length && Number(remote.meta.coaVersion || 0) >= COA_SCHEMA_VERSION) {
-            state.coa = remote.meta.coa;
-            state.coaVersion = Number(remote.meta.coaVersion);
-          } else {
-            state.coa = mergeDefaultCoa(remote.meta.coa);
+          if (Array.isArray(remote.meta.coa) && remote.meta.coa.length) {
+            const merged = mergeDefaultCoa(remote.meta.coa);
+            const localKeys = new Set((state.coa || []).map(c => `${c.code}|||${c.name}`));
+            const mergedKeys = new Set(merged.map(c => `${c.code}|||${c.name}`));
+            (state.coa || []).forEach(localItem => {
+              const k = `${localItem.code}|||${localItem.name}`;
+              if (!mergedKeys.has(k)) {
+                merged.push(localItem);
+                mergedKeys.add(k);
+              }
+            });
+            merged.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
+            state.coa = merged;
             state.coaVersion = COA_SCHEMA_VERSION;
-            fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
-            fbRequest("/meta/coaVersion", "PUT", COA_SCHEMA_VERSION).catch(() => {});
+            if (merged.length > remote.meta.coa.length && Array.from(localKeys).some(k => !new Set(remote.meta.coa.map(c => `${c.code}|||${c.name}`)).has(k))) {
+              fbRequest("/meta/coa", "PUT", state.coa).catch(() => {});
+              fbRequest("/meta/coaVersion", "PUT", COA_SCHEMA_VERSION).catch(() => {});
+            }
+          } else {
+            state.coa = mergeDefaultCoa(state.coa);
+            state.coaVersion = COA_SCHEMA_VERSION;
           }
           if (Array.isArray(remote.meta.customComboItems)) {
             state.customComboItems = remote.meta.customComboItems;
@@ -1854,10 +1824,7 @@
       const q = (document.getElementById("vVendorSearch")?.value || "").trim().toLowerCase();
       const vType = getVoucherType();
 
-      let list = getAccountsForType(vType).filter(c => {
-        const codeStr = String(c.code || "").trim();
-        return codeStr && !codeStr.startsWith("05-") && !codeStr.endsWith("-000");
-      });
+      let list = getAccountsForType(vType);
 
       if (q) {
         list = list.filter(c =>
@@ -2023,7 +1990,7 @@
         setFieldMutedState(uomInp, false);
         setFieldMutedState(rateInp, false);
         if (descInp) descInp.placeholder = "Description / Detail";
-        if (ruleText) ruleText.textContent = `Universal COA active for ${vType.toUpperCase()} — all matching COA codes & editable steps available.`;
+        if (ruleText) ruleText.textContent = `Universal COA active for ${vType.toUpperCase()} — all COA codes & new accounts available.`;
         updateAutoAccountingPreview();
         return;
       }
@@ -2084,7 +2051,6 @@
         return getAllComboItems();
       }
       return getAccountsForType(vType)
-        .filter(c => c.code && !c.code.startsWith("05-") && !c.code.endsWith("-000"))
         .map(c => ({ code: c.code, name: `${c.code} — ${c.name}`, pattern: "qty_uom_remarks" }));
     }
 
@@ -2791,27 +2757,27 @@
 
       const editOrigKey = (document.getElementById("editingCoaOriginalKey")?.value || "").trim();
 
-      if (editOrigKey) {
-        const [origCode, ...origNameParts] = editOrigKey.split("|||");
-        const origName = origNameParts.join("|||");
-        const idx = (state.coa || []).findIndex(c => c.code === origCode && c.name === origName);
-        if (idx !== -1) state.coa[idx] = { code, name: description, type };
-        else state.coa.push({ code, name: description, type });
-        resetCoaWizardMode();
-      } else {
-        state.coa.push({ code, name: description, type });
-      }
-
-      state.coa.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
-      state.coaVersion = COA_SCHEMA_VERSION;
-      document.getElementById("newCoaName").value = "";
-      updateGeneratedCoaCode();
-      saveLocalState();
-      renderAll();
-      refreshVoucherFromNewCoa(code, description, type);
-
       isSavingCoa = true;
       try {
+        if (editOrigKey) {
+          const [origCode, ...origNameParts] = editOrigKey.split("|||");
+          const origName = origNameParts.join("|||");
+          const idx = (state.coa || []).findIndex(c => c.code === origCode && c.name === origName);
+          if (idx !== -1) state.coa[idx] = { code, name: description, type };
+          else state.coa.push({ code, name: description, type });
+          resetCoaWizardMode();
+        } else {
+          state.coa.push({ code, name: description, type });
+        }
+
+        state.coa.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
+        state.coaVersion = COA_SCHEMA_VERSION;
+        document.getElementById("newCoaName").value = "";
+        updateGeneratedCoaCode();
+        saveLocalState();
+        renderAll();
+        refreshVoucherFromNewCoa(code, description, type);
+
         await fbRequest("/meta/coa", "PUT", state.coa);
         await fbRequest("/meta/coaVersion", "PUT", COA_SCHEMA_VERSION);
         setSyncStatus("☁️ Firebase Auto-Synced", true, "");
