@@ -962,7 +962,7 @@
       <div class="form-group">
         <label>Select Active / Muted Field Pattern *</label>
         <select id="newComboItemPattern">
-          <option value="amount_only">1. Amount Only (Qty, UOM, Description, Rate, Remarks muted — 1–6 pattern)</option>
+          <option value="amount_only">1. Amount Only + Remarks (Qty, UOM, Description, Rate muted — 1–6 pattern)</option>
           <option value="qty_uom_remarks">2. Qty + UOM + Remarks + Amount (Description, Rate muted — 7–8 pattern)</option>
           <option value="detail_remarks">3. Detail / Description + Remarks + Amount (Qty, UOM, Rate muted — 9–10 pattern)</option>
           <option value="desc_uom_qty">4. Description + Qty + UOM + Remarks + Amount</option>
@@ -1147,7 +1147,7 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
-    const COA_SCHEMA_VERSION = 19;
+    const COA_SCHEMA_VERSION = 20;
 
     function isObsoleteVendorCode(code) {
       const c = String(code || "").trim();
@@ -1573,7 +1573,7 @@
           (c.code && (c.code.startsWith("03-") || c.code.startsWith("20-02-02-")))
         )
         .map(c => (c.name || "").trim())
-        .filter(n => n && !/^neudra\s*(inflow|out\s*flow)$/i.test(n) && !/^[0-9]+\s*-\s*/i.test(n) && !/^other$/i.test(n));
+        .filter(n => n && !/^neudra\s*(inflow|out\s*flow)$/i.test(n) && !/^wedding\s*inflow$/i.test(n) && !/^[0-9]+\s*-\s*/i.test(n) && !/^other$/i.test(n));
 
       const unique = Array.from(new Set(fromCoa));
       dl.innerHTML = unique.map(ev => `<option value="${ev.replace(/"/g, "&quot;")}"></option>`).join("");
@@ -1594,7 +1594,7 @@
       const prev = sel.value;
       const cashAccounts = (state.coa || []).filter(c => {
         const code = String(c.code || "").trim();
-        return code.startsWith("05-") && code.split("-").length >= 3;
+        return code.startsWith("05-") && code.split("-").length >= 4;
       });
       const fallback = [
         { code: "05-01-01-001", name: "Cash in Hand" },
@@ -1609,6 +1609,8 @@
 
       if (prev && Array.from(sel.options).some(o => o.value === prev)) {
         sel.value = prev;
+      } else if (list.length > 0) {
+        sel.value = `${list[0].code} — ${list[0].name}`;
       }
       onCashBankAccountChange();
     }
@@ -1730,15 +1732,16 @@
     function resolveDoubleEntryAccounts(voucherType, subHint, lineCode, lineName, headerParty, cashBankStr) {
       const hint = String(subHint || "").trim().toUpperCase();
       const cbParts = String(cashBankStr || "").split(" — ");
-      const cbCode = cbParts[0] && cbParts[0] !== "NONE" ? cbParts[0].trim() : "05-01-01-001";
+      const rawCbCode = cbParts[0] ? cbParts[0].trim() : "05-01-01-001";
+      const cbCode = rawCbCode.startsWith("05-") && rawCbCode !== "NONE" ? rawCbCode : "05-01-01-001";
       const cbName = cbParts[1] ? cbParts[1].trim() : "Cash in Hand";
 
       const partyParts = String(headerParty || "").split(" — ");
       const partyCode = partyParts[0] ? partyParts[0].trim() : "";
       const partyName = partyParts[1] ? partyParts[1].trim() : partyCode;
 
-      const targetCode = lineCode || partyCode || "02-01-01";
-      const targetName = lineName || partyName || "General Account";
+      const targetCode = lineCode || partyCode || (voucherType === "neundra" ? "03" : "02-01-01");
+      const targetName = lineName || partyName || (voucherType === "neundra" ? "Neundrajaat" : "General Account");
 
       let isInflow = false;
       if (voucherType === "income") {
@@ -1858,16 +1861,16 @@
       const ruleText = document.getElementById("patternRuleText");
 
       setFieldMutedState(comboSel, false);
+      setFieldMutedState(amtInp, false);
+      setFieldMutedState(remInp, false);
 
       if (!isNdi) {
         setFieldMutedState(descInp, false);
         setFieldMutedState(qtyInp, false);
         setFieldMutedState(uomInp, false);
         setFieldMutedState(rateInp, false);
-        setFieldMutedState(amtInp, false);
-        setFieldMutedState(remInp, false);
         if (descInp) descInp.placeholder = "Description / Detail";
-        if (ruleText) ruleText.textContent = "COA Account / Item Mode: Select any COA Head, enter Amount & Remarks.";
+        if (ruleText) ruleText.textContent = "COA Account / Item Mode: Select COA Head, enter Amount & Remarks.";
         updateAutoAccountingPreview();
         return;
       }
@@ -1878,26 +1881,20 @@
         setFieldMutedState(qtyInp, true);
         setFieldMutedState(uomInp, true);
         setFieldMutedState(rateInp, true);
-        setFieldMutedState(amtInp, false);
-        setFieldMutedState(remInp, true);
         if (descInp) descInp.placeholder = "Description / Detail";
-        if (ruleText) ruleText.textContent = "NDI Combo: Select item (1–10) to activate its fields.";
+        if (ruleText) ruleText.textContent = "NDI Combo: Select item (1–10) | Remarks & Amount open.";
       } else if (pattern === "amount_only") {
         setFieldMutedState(descInp, true);
         setFieldMutedState(qtyInp, true);
         setFieldMutedState(uomInp, true);
         setFieldMutedState(rateInp, true);
-        setFieldMutedState(amtInp, false);
-        setFieldMutedState(remInp, true);
         if (descInp) descInp.placeholder = "Description / Detail";
-        if (ruleText) ruleText.textContent = "Active: Amount | Muted: Description, Qty, UOM, Rate, Remarks.";
+        if (ruleText) ruleText.textContent = "Active: Amount, Remarks | Muted: Description, Qty, UOM, Rate.";
       } else if (pattern === "qty_uom_remarks") {
         setFieldMutedState(descInp, true);
         setFieldMutedState(qtyInp, false);
         setFieldMutedState(uomInp, false);
         setFieldMutedState(rateInp, true);
-        setFieldMutedState(amtInp, false);
-        setFieldMutedState(remInp, false);
         if (descInp) descInp.placeholder = "Description / Detail";
         if (ruleText) ruleText.textContent = "Active: Qty, UOM, Remarks, Amount | Muted: Description, Rate.";
       } else if (pattern === "gift_detail_remarks") {
@@ -1905,8 +1902,6 @@
         setFieldMutedState(qtyInp, true);
         setFieldMutedState(uomInp, true);
         setFieldMutedState(rateInp, true);
-        setFieldMutedState(amtInp, false);
-        setFieldMutedState(remInp, false);
         if (descInp) descInp.placeholder = "Gift ke detail...";
         if (ruleText) ruleText.textContent = "Active: Gift Detail, Remarks, Amount | Muted: Qty, UOM, Rate.";
       } else if (pattern === "other_detail_remarks") {
@@ -1914,8 +1909,6 @@
         setFieldMutedState(qtyInp, true);
         setFieldMutedState(uomInp, true);
         setFieldMutedState(rateInp, true);
-        setFieldMutedState(amtInp, false);
-        setFieldMutedState(remInp, false);
         if (descInp) descInp.placeholder = "Items ke detail...";
         if (ruleText) ruleText.textContent = "Active: Items Detail, Remarks, Amount | Muted: Qty, UOM, Rate.";
       } else if (pattern === "detail_remarks") {
@@ -1923,8 +1916,6 @@
         setFieldMutedState(qtyInp, true);
         setFieldMutedState(uomInp, true);
         setFieldMutedState(rateInp, true);
-        setFieldMutedState(amtInp, false);
-        setFieldMutedState(remInp, false);
         if (descInp) descInp.placeholder = "Detail...";
         if (ruleText) ruleText.textContent = "Active: Detail, Remarks, Amount | Muted: Qty, UOM, Rate.";
       } else {
@@ -1932,8 +1923,6 @@
         setFieldMutedState(qtyInp, false);
         setFieldMutedState(uomInp, false);
         setFieldMutedState(rateInp, true);
-        setFieldMutedState(amtInp, false);
-        setFieldMutedState(remInp, false);
         if (descInp) descInp.placeholder = "Description / Detail";
       }
       updateAutoAccountingPreview();
