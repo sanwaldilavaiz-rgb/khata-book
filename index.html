@@ -4489,5 +4489,158 @@
   });
 })();
 </script>
+  <script>
+(function addStepCodeAndDescriptionFields() {
+  const STEP_CONFIG = [
+    {
+      stepId: "step1",
+      title: "Step 1: Main Head (Digit & Description)",
+      codePlaceholder: "2-digit e.g. 20 or 04",
+      descPlaceholder: "Main Head Description (e.g. Vendors / Construction)"
+    },
+    {
+      stepId: "step2",
+      title: "Step 2: Sub Head (Digit & Description)",
+      codePlaceholder: "2-digit e.g. 01 or 50",
+      descPlaceholder: "Sub Head Description (e.g. Instalment / Bait ul Mussa)"
+    },
+    {
+      stepId: "step3",
+      title: "Step 3: Detail Head (Digit & Description)",
+      codePlaceholder: "2-digit e.g. 03 or 02",
+      descPlaceholder: "Detail Head Description (e.g. Electronics / Phase 2)"
+    },
+    {
+      stepId: "step4",
+      title: "Step 4: Account / Party (Code & Description)",
+      codePlaceholder: "3-digit e.g. 004",
+      descPlaceholder: "Account / Vendor Description & Name"
+    }
+  ];
+
+  function findStepContainer(stepNum) {
+    const allEls = Array.from(document.querySelectorAll("label, div, p, span, strong"));
+    const target = allEls.find(el => {
+      const txt = (el.textContent || "").trim();
+      return txt.startsWith(`Step ${stepNum}:`) && txt.length < 140;
+    });
+    if (!target) return null;
+    // قریبی کنٹینر تلاش کریں جس میں اسٹیپ کی فیلڈ ہو
+    return target.closest("div.mb-2, div.mb-3, div.form-group, div") || target.parentElement;
+  }
+
+  function parseExistingCodeParts() {
+    const codeInput =
+      document.querySelector('input[placeholder*="xx-xx-xx-xxx"]') ||
+      document.querySelector('input[id*="Code"][id*="acc"], input[id*="coaCode"], input[name*="code"]');
+    const raw = String(codeInput?.value || "").trim();
+    const parts = raw.split("-").map(s => s.trim());
+    return {
+      s1: parts[0] || "",
+      s2: parts[1] || "",
+      s3: parts[2] || "",
+      s4: parts[3] || "",
+      codeInput
+    };
+  }
+
+  function getAccountNameInput() {
+    const inputs = Array.from(document.querySelectorAll('input[type="text"]'));
+    return inputs.find(inp => {
+      if (inp.id && inp.id.startsWith("coaStep")) return false;
+      const ph = (inp.placeholder || "").toLowerCase();
+      const prevTxt = (inp.previousElementSibling?.textContent || "").toLowerCase();
+      return ph.includes("name") || ph.includes("description") || prevTxt.includes("account description");
+    }) || null;
+  }
+
+  function syncCombinedCodeAndName() {
+    const { codeInput } = parseExistingCodeParts();
+    const nameInput = getAccountNameInput();
+
+    const c1 = (document.getElementById("coaStep1Code")?.value || "").trim();
+    const d1 = (document.getElementById("coaStep1Desc")?.value || "").trim();
+    const c2 = (document.getElementById("coaStep2Code")?.value || "").trim();
+    const d2 = (document.getElementById("coaStep2Desc")?.value || "").trim();
+    const c3 = (document.getElementById("coaStep3Code")?.value || "").trim();
+    const d3 = (document.getElementById("coaStep3Desc")?.value || "").trim();
+    const c4 = (document.getElementById("coaStep4Code")?.value || "").trim();
+    const d4 = (document.getElementById("coaStep4Desc")?.value || "").trim();
+
+    const activeParts = [c1, c2, c3, c4].filter(Boolean);
+    if (codeInput && activeParts.length) {
+      codeInput.value = activeParts.join("-");
+      codeInput.dispatchEvent(new Event("input", { bubbles: true }));
+      codeInput.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    const activeDescs = [d1, d2, d3, d4].filter(Boolean);
+    if (nameInput && activeDescs.length) {
+      // آخری یا مکمل تفصیل سیٹ کریں
+      nameInput.value = activeDescs.join(" — ");
+      nameInput.dispatchEvent(new Event("input", { bubbles: true }));
+      nameInput.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
+
+  function injectStepDigitAndDescriptionRows() {
+    const existing = parseExistingCodeParts();
+    const existingName = (getAccountNameInput()?.value || "").trim();
+    const existingDescParts = existingName ? existingName.split("—").map(s => s.trim()) : [];
+
+    STEP_CONFIG.forEach((cfg, idx) => {
+      const boxId = `coaStepRow_${idx + 1}`;
+      if (document.getElementById(boxId)) return;
+
+      const host = findStepContainer(idx + 1);
+      if (!host) return;
+
+      const row = document.createElement("div");
+      row.id = boxId;
+      row.style.cssText =
+        "display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;padding:6px 8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;align-items:center;";
+
+      const initialCode =
+        idx === 0 ? existing.s1 :
+        idx === 1 ? existing.s2 :
+        idx === 2 ? existing.s3 : existing.s4;
+
+      const initialDesc = existingDescParts[idx] || "";
+
+      row.innerHTML = `
+        <span style="font-size:11px;font-weight:700;color:#0f172a;min-width:120px;">${cfg.title}</span>
+        <input
+          type="text"
+          id="coaStep${idx + 1}Code"
+          value="${initialCode.replace(/"/g, "&quot;")}"
+          placeholder="${cfg.codePlaceholder}"
+          style="width:135px;padding:5px 8px;font-size:12px;border:1px solid #94a3b8;border-radius:4px;background:#fff;"
+        />
+        <input
+          type="text"
+          id="coaStep${idx + 1}Desc"
+          value="${initialDesc.replace(/"/g, "&quot;")}"
+          placeholder="${cfg.descPlaceholder}"
+          style="flex:1;min-width:210px;padding:5px 8px;font-size:12px;border:1px solid #94a3b8;border-radius:4px;background:#fff;"
+        />
+      `;
+
+      host.appendChild(row);
+
+      document.getElementById(`coaStep${idx + 1}Code`)?.addEventListener("input", syncCombinedCodeAndName);
+      document.getElementById(`coaStep${idx + 1}Desc`)?.addEventListener("input", syncCombinedCodeAndName);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    injectStepDigitAndDescriptionRows();
+    setInterval(injectStepDigitAndDescriptionRows, 1500);
+  });
+
+  document.addEventListener("click", () => {
+    setTimeout(injectStepDigitAndDescriptionRows, 80);
+  });
+})();
+</script>
 </body>
 </html>
