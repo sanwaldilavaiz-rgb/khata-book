@@ -784,7 +784,7 @@
               <div class="zee-hdr-row">
                 <label>Party / Account *</label>
                 <div class="zee-vendor-stack">
-                  <input type="text" id="vVendorSearch" class="mini-search" style="margin-top:0;" placeholder="Search Any COA Code or Account Name..." oninput="populateVendorSelect()" />
+                  <input type="text" id="vVendorSearch" class="mini-search" style="margin-top:0;" placeholder="Search COA Code or Account Name..." oninput="populateVendorSelect()" />
                   <select id="vVendor" onchange="onVendorCodeChange()"></select>
                 </div>
               </div>
@@ -816,7 +816,7 @@
           </div>
 
           <div id="comboPatternIndicator" class="pattern-hint-bar no-print">
-            <span id="patternRuleText">All COA accounts &amp; step descriptions are synced universally.</span>
+            <span id="patternRuleText">Filtered COA accounts &amp; step descriptions are active.</span>
             <span id="autoAccountingPreview">Auto Accounting: System will balance Debit &amp; Credit automatically.</span>
           </div>
 
@@ -1283,7 +1283,7 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
-    const COA_SCHEMA_VERSION = 28;
+    const COA_SCHEMA_VERSION = 29;
 
     function mergeDefaultCoa(existingCoa) {
       const defMap = new Map(DEFAULT_COA.map(d => [`${d.code}|||${d.name}`, Object.assign({}, d)]));
@@ -1402,11 +1402,67 @@
       return deduped;
     }
 
-    function getAccountsForType() {
+    function getAccountsForType(vTypeInput) {
+      const vType = String(vTypeInput || getVoucherType()).trim().toLowerCase();
+      const subHint = String(document.getElementById("vSubHint")?.value || "").trim().toUpperCase();
       const coaAll = Array.isArray(state.coa) ? state.coa : [];
+
       return coaAll.filter(c => {
         const codeStr = String(c.code || "").trim();
-        return codeStr && !codeStr.startsWith("05-") && !codeStr.endsWith("-000");
+        if (!codeStr || codeStr.startsWith("05-") || codeStr === "05" || codeStr.endsWith("-000")) {
+          return false;
+        }
+
+        if (vType === "expense") {
+          if (codeStr.startsWith("01") || codeStr.startsWith("03")) return false;
+          if (subHint && subHint.startsWith("04-")) {
+            return codeStr === subHint || codeStr.startsWith(subHint + "-");
+          }
+          if (subHint && subHint !== "02" && subHint.includes("-")) {
+            return codeStr === subHint || codeStr.startsWith(subHint + "-");
+          }
+          return (
+            codeStr === "02" ||
+            codeStr.startsWith("02-") ||
+            codeStr === "04" ||
+            codeStr.startsWith("04-") ||
+            codeStr === "20-03" ||
+            codeStr.startsWith("20-03-") ||
+            codeStr === "20-02-02"
+          );
+        }
+
+        if (vType === "income") {
+          if (subHint && subHint !== "01" && subHint.includes("-")) {
+            return codeStr === subHint || codeStr.startsWith(subHint + "-");
+          }
+          return codeStr === "01" || codeStr.startsWith("01-") || codeStr === "20-02-01";
+        }
+
+        if (vType === "neundra") {
+          return (
+            codeStr === "03" ||
+            codeStr.startsWith("03-") ||
+            codeStr === "20-02" ||
+            codeStr.startsWith("20-02-") ||
+            codeStr === "20-12-01-095" ||
+            c.type === "neundra"
+          );
+        }
+
+        if (vType === "journal") {
+          if (subHint && subHint !== "20" && subHint.includes("-")) {
+            return codeStr === subHint || codeStr.startsWith(subHint + "-");
+          }
+          return (
+            codeStr === "20" ||
+            codeStr.startsWith("20-") ||
+            codeStr === "04" ||
+            codeStr.startsWith("04-")
+          );
+        }
+
+        return !codeStr.startsWith("01");
       });
     }
 
@@ -1991,7 +2047,7 @@
         setFieldMutedState(uomInp, false);
         setFieldMutedState(rateInp, false);
         if (descInp) descInp.placeholder = "Description / Detail";
-        if (ruleText) ruleText.textContent = `Universal COA active for ${vType.toUpperCase()} — all COA codes & new accounts available.`;
+        if (ruleText) ruleText.textContent = `Filtered COA active for ${vType.toUpperCase()} — only matching COA accounts shown.`;
         updateAutoAccountingPreview();
         return;
       }
@@ -3774,5 +3830,6 @@
       setInterval(pullFromCloud, 6000);
     });
   </script>
+  <script src="construction_and_coa.js"></script>
 </body>
 </html>
