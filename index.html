@@ -4299,5 +4299,195 @@
   });
 })();
 </script>
+  <script>
+(function fullVendorDropdownSearchAndQuickAdd() {
+  const V20_LIST = [
+    "20-01-03-001 — Makkah Electronic Pattoki",
+    "20-01-03-002 — Naeem Electronics Lahore",
+    "20-01-03-003 — Cricut City Mobile (Essa Mobil's) Lahore",
+    "20-12-01-095 — Peer Asif Raza"
+  ];
+
+  const V04_LIST = [
+    "04-50-01-001 — Butt Bricks Pattoki",
+    "04-50-01-002 — Liaquat Ali Contractor",
+    "04-50-01-003 — Daily wage Laboure",
+    "04-50-01-004 — Lateef Building Material store",
+    "04-50-01-006 — Local Markete",
+    "04-50-01-007 — Razaqiya Bricks Sher Nagar",
+    "04-50-01-008 — Rikshaw Driver",
+    "04-50-02-001 — Arif Building Material Store Habibabaad",
+    "04-50-02-002 — Daily wage Laboure",
+    "04-50-02-003 — Farman Sons Lahore",
+    "04-50-02-004 — Hafiz Plumber Habibabad",
+    "04-50-02-005 — Iqbal Contractor",
+    "04-50-02-006 — Irfan Manzoor",
+    "04-50-02-007 — Local Markete",
+    "04-50-02-008 — M.J Tiles (Set 1)",
+    "04-50-02-009 — M.J Tiles (Set 2)",
+    "04-50-02-011 — Mustafai Building material",
+    "04-50-02-012 — Pakistan Electric Store Pattoki",
+    "04-50-02-013 — Qadri Brick Company Habibabad",
+    "04-50-02-014 — Rana Maqsood Hotel",
+    "04-50-02-015 — Shahid karyana Store Habibabad",
+    "04-50-02-016 — Usman Marble Habibabad",
+    "04-50-02-017 — Anwar Electretion",
+    "04-50-02-018 — Majid Welder Haibabad"
+  ];
+
+  function unfixSearchInput() {
+    const searchEl = document.getElementById("vVendorSearch");
+    if (!searchEl) return;
+    if (searchEl.value === "Electric Bill") {
+      searchEl.value = "";
+    }
+    searchEl.readOnly = false;
+    searchEl.disabled = false;
+    searchEl.placeholder = "Search Vendor Code or Name...";
+  }
+
+  function getMergedVendors() {
+    const coa = Array.isArray(window.state?.coa) ? window.state.coa : [];
+    const from20 = [];
+    const from04 = [];
+
+    coa.forEach(acc => {
+      if (!acc) return;
+      const code = String(acc.code || acc.accCode || acc.id || "").trim();
+      const name = String(acc.name || acc.accName || acc.title || "").trim();
+      if (!code || !name || code.endsWith("-000")) return;
+      const label = `${code} — ${name}`;
+      if (code.startsWith("20-")) from20.push(label);
+      else if (code.startsWith("04-50-")) from04.push(label);
+    });
+
+    const merged20 = Array.from(new Set([...V20_LIST, ...from20]));
+    const merged04 = Array.from(new Set([...V04_LIST, ...from04]));
+    return [...merged20, ...merged04];
+  }
+
+  function ensureQuickAddVendorUI() {
+    const vendorSel = document.getElementById("vVendor");
+    if (!vendorSel || document.getElementById("quickVendorAddWrap")) return;
+
+    const wrap = document.createElement("div");
+    wrap.id = "quickVendorAddWrap";
+    wrap.style.cssText = "margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;";
+    wrap.innerHTML = `
+      <button type="button" id="btnToggleQuickVendor" style="padding:4px 8px;font-size:12px;cursor:pointer;border:1px solid #1e6f5c;background:#e9f7f3;color:#12483b;border-radius:4px;">
+        + New Vendor
+      </button>
+      <span id="quickVendorFields" style="display:none;gap:6px;align-items:center;flex-wrap:wrap;">
+        <input type="text" id="newVendorCodeInput" placeholder="Code e.g. 20-01-03-004" style="padding:4px 6px;font-size:12px;width:155px;border:1px solid #999;border-radius:4px;">
+        <input type="text" id="newVendorNameInput" placeholder="Vendor Name" style="padding:4px 6px;font-size:12px;width:180px;border:1px solid #999;border-radius:4px;">
+        <button type="button" id="btnSaveQuickVendor" style="padding:4px 10px;font-size:12px;cursor:pointer;border:none;background:#1e6f5c;color:#fff;border-radius:4px;">
+          Save
+        </button>
+      </span>
+    `;
+
+    vendorSel.parentNode.appendChild(wrap);
+
+    document.getElementById("btnToggleQuickVendor").addEventListener("click", () => {
+      const box = document.getElementById("quickVendorFields");
+      const isOpen = box.style.display === "inline-flex";
+      box.style.display = isOpen ? "none" : "inline-flex";
+      if (!isOpen) {
+        const qVal = String(document.getElementById("vVendorSearch")?.value || "").trim();
+        const nameInp = document.getElementById("newVendorNameInput");
+        if (nameInp && !nameInp.value && qVal) nameInp.value = qVal;
+        nameInp?.focus();
+      }
+    });
+
+    document.getElementById("btnSaveQuickVendor").addEventListener("click", () => {
+      const codeInp = document.getElementById("newVendorCodeInput");
+      const nameInp = document.getElementById("newVendorNameInput");
+      const code = String(codeInp?.value || "").trim();
+      const name = String(nameInp?.value || "").trim();
+      if (!code || !name) return;
+
+      const fullLabel = `${code} — ${name}`;
+      if (window.state && Array.isArray(window.state.coa)) {
+        const exists = window.state.coa.some(x => String(x?.code || "").trim() === code);
+        if (!exists) {
+          window.state.coa.push({
+            code,
+            name,
+            type: code.startsWith("04-50-") ? "construction_vendor" : "journal"
+          });
+        }
+      }
+      if (!V20_LIST.includes(fullLabel) && code.startsWith("20-")) {
+        V20_LIST.unshift(fullLabel);
+      } else if (!V04_LIST.includes(fullLabel) && code.startsWith("04-50-")) {
+        V04_LIST.unshift(fullLabel);
+      }
+
+      if (typeof window.saveState === "function") {
+        try { window.saveState(); } catch (_) {}
+      }
+
+      refreshVendorOptions(fullLabel);
+      codeInp.value = "";
+      nameInp.value = "";
+      document.getElementById("quickVendorFields").style.display = "none";
+    });
+  }
+
+  function refreshVendorOptions(forceSelectValue) {
+    unfixSearchInput();
+    ensureQuickAddVendorUI();
+
+    const sel = document.getElementById("vVendor");
+    if (!sel) return;
+
+    const searchQ = String(document.getElementById("vVendorSearch")?.value || "").trim().toLowerCase();
+    const keepVal = forceSelectValue || sel.value;
+
+    let list = getMergedVendors();
+    if (searchQ) {
+      list = list.filter(item => item.toLowerCase().includes(searchQ));
+    }
+    if (keepVal && !list.includes(keepVal)) {
+      list = [keepVal, ...list];
+    }
+
+    const desiredOpts = ["", ...list];
+    const currentOpts = Array.from(sel.options).map(o => o.value);
+
+    if (JSON.stringify(desiredOpts) !== JSON.stringify(currentOpts)) {
+      sel.innerHTML =
+        `<option value="">-- Select Vendor / Party --</option>` +
+        list.map(v => {
+          const esc = v.replace(/"/g, "&quot;");
+          return `<option value="${esc}">${v}</option>`;
+        }).join("");
+    }
+
+    if (keepVal && Array.from(sel.options).some(o => o.value === keepVal)) {
+      sel.value = keepVal;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    unfixSearchInput();
+    refreshVendorOptions();
+    setInterval(() => refreshVendorOptions(), 1500);
+  });
+
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.id === "vVendorSearch") {
+      refreshVendorOptions();
+    }
+  });
+
+  document.addEventListener("change", (e) => {
+    if (e.target && (e.target.id === "vType" || e.target.id === "vSubHint")) {
+      setTimeout(() => refreshVendorOptions(), 50);
+    }
+  });
+})();
+</script>
 </body>
 </html>
