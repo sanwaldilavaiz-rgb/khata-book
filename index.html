@@ -4642,5 +4642,421 @@
   });
 })();
 </script>
+  <script>
+(function completeUnifiedCoaAndVendorWorkflow() {
+  const DEFAULT_V20 = [
+    "20-01-03-001 — Makkah Electronic Pattoki",
+    "20-01-03-002 — Naeem Electronics Lahore",
+    "20-01-03-003 — Cricut City Mobile (Essa Mobil's) Lahore",
+    "20-12-01-095 — Peer Asif Raza"
+  ];
+
+  const DEFAULT_V04_50 = [
+    "04-50-01-001 — Butt Bricks Pattoki",
+    "04-50-01-002 — Liaquat Ali Contractor",
+    "04-50-01-003 — Daily wage Laboure",
+    "04-50-01-004 — Lateef Building Material store",
+    "04-50-01-006 — Local Markete",
+    "04-50-01-007 — Razaqiya Bricks Sher Nagar",
+    "04-50-01-008 — Rikshaw Driver",
+    "04-50-02-001 — Arif Building Material Store Habibabaad",
+    "04-50-02-002 — Daily wage Laboure",
+    "04-50-02-003 — Farman Sons Lahore",
+    "04-50-02-004 — Hafiz Plumber Habibabad",
+    "04-50-02-005 — Iqbal Contractor",
+    "04-50-02-006 — Irfan Manzoor",
+    "04-50-02-007 — Local Markete",
+    "04-50-02-008 — M.J Tiles (Set 1)",
+    "04-50-02-009 — M.J Tiles (Set 2)",
+    "04-50-02-011 — Mustafai Building material",
+    "04-50-02-012 — Pakistan Electric Store Pattoki",
+    "04-50-02-013 — Qadri Brick Company Habibabad",
+    "04-50-02-014 — Rana Maqsood Hotel",
+    "04-50-02-015 — Shahid karyana Store Habibabad",
+    "04-50-02-016 — Usman Marble Habibabad",
+    "04-50-02-017 — Anwar Electretion",
+    "04-50-02-018 — Majid Welder Haibabad"
+  ];
+
+  function ensureCoaStore() {
+    if (!window.state) window.state = {};
+    if (!Array.isArray(window.state.coa)) window.state.coa = [];
+    return window.state.coa;
+  }
+
+  function unfixVendorSearch() {
+    const el = document.getElementById("vVendorSearch");
+    if (!el) return;
+    if (el.value === "Electric Bill") el.value = "";
+    el.readOnly = false;
+    el.disabled = false;
+    el.placeholder = "Search Vendor Code or Name...";
+  }
+
+  function findSelectMatch(selectEl, codeOrPrefix) {
+    if (!selectEl || !codeOrPrefix) return null;
+    const t = String(codeOrPrefix).trim().toLowerCase();
+    return Array.from(selectEl.options || []).find(opt => {
+      const v = String(opt.value || "").trim().toLowerCase();
+      const txt = String(opt.textContent || "").trim().toLowerCase();
+      return v === t || txt.startsWith(t + " ") || txt.startsWith(t + "—") || txt.startsWith(t + "-") || v.startsWith(t + "-");
+    }) || null;
+  }
+
+  function findCoaSelects() {
+    const selects = Array.from(document.querySelectorAll("select"));
+    const findByText = (terms) => selects.find(s => {
+      const ctx = `${s.id || ""} ${s.name || ""} ${s.previousElementSibling?.textContent || ""} ${s.parentElement?.textContent || ""}`.toLowerCase();
+      return terms.some(k => ctx.includes(k));
+    }) || null;
+
+    return {
+      mainSel: findByText(["step 1", "main head"]),
+      subSel: findByText(["step 2", "sub head"]),
+      detailSel: findByText(["step 3", "detail head"])
+    };
+  }
+
+  function findCoaInputs() {
+    const inputs = Array.from(document.querySelectorAll('input[type="text"]')).filter(
+      inp => !(inp.id && inp.id.startsWith("uwf_"))
+    );
+    const findByText = (terms) => inputs.find(inp => {
+      const ctx = `${inp.id || ""} ${inp.name || ""} ${inp.placeholder || ""} ${inp.previousElementSibling?.textContent || ""}`.toLowerCase();
+      return terms.some(k => ctx.includes(k));
+    }) || null;
+
+    return {
+      codeInput: findByText(["xx-xx-xx-xxx", "account code", "coacode"]),
+      nameInput: findByText(["account description", "account name", "description / name"])
+    };
+  }
+
+  function upsertCoaRecord(code, name, type = "journal") {
+    const cleanCode = String(code || "").trim();
+    const cleanName = String(name || "").trim();
+    if (!cleanCode || !cleanName) return;
+
+    const coa = ensureCoaStore();
+    const idx = coa.findIndex(item => String(item?.code || "").trim() === cleanCode);
+    const rec = {
+      code: cleanCode,
+      name: cleanName,
+      type: cleanCode.startsWith("04-50-") ? "construction_vendor" : type
+    };
+    if (idx >= 0) coa[idx] = { ...coa[idx], ...rec };
+    else coa.push(rec);
+
+    if (typeof window.saveState === "function") {
+      try { window.saveState(); } catch (_) {}
+    }
+    if (typeof window.renderAll === "function") {
+      try { window.renderAll(); } catch (_) {}
+    }
+  }
+
+  function getAllVendorsList() {
+    const coa = ensureCoaStore();
+    const dyn20 = [];
+    const dyn04 = [];
+
+    coa.forEach(item => {
+      if (!item) return;
+      const code = String(item.code || item.accCode || item.id || "").trim();
+      const name = String(item.name || item.accName || item.title || "").trim();
+      if (!code || !name || code.endsWith("-000")) return;
+      const label = `${code} — ${name}`;
+      if (code.startsWith("20-")) dyn20.push(label);
+      else if (code.startsWith("04-50-")) dyn04.push(label);
+    });
+
+    const m20 = Array.from(new Set([...DEFAULT_V20, ...dyn20]));
+    const m04 = Array.from(new Set([...DEFAULT_V04_50, ...dyn04]));
+    return [...m20, ...m04];
+  }
+
+  function syncPartyDropdown(selectValueToForce) {
+    unfixVendorSearch();
+    const sel = document.getElementById("vVendor");
+    if (!sel) return;
+
+    const q = String(document.getElementById("vVendorSearch")?.value || "").trim().toLowerCase();
+    const targetVal = selectValueToForce || sel.value;
+
+    let list = getAllVendorsList();
+    if (q) list = list.filter(v => v.toLowerCase().includes(q));
+    if (targetVal && !list.includes(targetVal)) list = [targetVal, ...list];
+
+    const desired = ["", ...list];
+    const current = Array.from(sel.options).map(o => o.value);
+    if (JSON.stringify(desired) !== JSON.stringify(current)) {
+      sel.innerHTML =
+        `<option value="">-- Select Vendor / Party --</option>` +
+        list.map(v => `<option value="${v.replace(/"/g, "&quot;")}">${v}</option>`).join("");
+    }
+
+    if (targetVal && Array.from(sel.options).some(o => o.value === targetVal)) {
+      sel.value = targetVal;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
+
+  function jumpToCoaNewAccountSection() {
+    const trigger = Array.from(document.querySelectorAll("button, a, div, span")).find(el => {
+      const t = (el.textContent || "").trim().toLowerCase();
+      return t.includes("+ open new account") || t === "open new account" || t.includes("chart of accounts") || t.includes("چارٹ آف اکاؤنٹس");
+    });
+    if (trigger && trigger.tagName === "BUTTON") {
+      trigger.click();
+    }
+    const panel = document.getElementById("uwf_stepBuilderPanel") || document.getElementById("smartCoa_panel");
+    if (panel) {
+      panel.style.display = "block";
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function evaluateStepStates() {
+    const s1Code = (document.getElementById("uwf_s1Code")?.value || "20").trim();
+    const s1Desc = (document.getElementById("uwf_s1Desc")?.value || "Vendors").trim();
+
+    const s2Code = (document.getElementById("uwf_s2Code")?.value || "").trim();
+    const s2Desc = (document.getElementById("uwf_s2Desc")?.value || "").trim();
+
+    const s3Code = (document.getElementById("uwf_s3Code")?.value || "").trim();
+    const s3Desc = (document.getElementById("uwf_s3Desc")?.value || "").trim();
+
+    const s4Code = (document.getElementById("uwf_s4Code")?.value || "").trim();
+    const s4Desc = (document.getElementById("uwf_s4Desc")?.value || "").trim();
+
+    const { mainSel, subSel, detailSel } = findCoaSelects();
+    const { codeInput, nameInput } = findCoaInputs();
+
+    // Step 1
+    if (mainSel && s1Code) {
+      const m1 = findSelectMatch(mainSel, s1Code);
+      if (m1 && mainSel.value !== m1.value) {
+        mainSel.value = m1.value;
+        mainSel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+
+    // Step 2
+    const fullS2 = s2Code ? (s2Code.includes("-") ? s2Code : `${s1Code}-${s2Code}`) : "";
+    const s2NewRow = document.getElementById("uwf_s2NewRow");
+    const s2Badge = document.getElementById("uwf_s2Status");
+    let s2Exists = false;
+    if (fullS2 && subSel) {
+      const m2 = findSelectMatch(subSel, fullS2);
+      if (m2) {
+        s2Exists = true;
+        if (subSel.value !== m2.value) {
+          subSel.value = m2.value;
+          subSel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
+    }
+    if (s2NewRow) s2NewRow.style.display = (fullS2 && !s2Exists) ? "flex" : "none";
+    if (s2Badge) {
+      s2Badge.textContent = !fullS2 ? "" : (s2Exists ? "Matched in Dropdown" : "New Sub Head — Enter Description");
+      s2Badge.style.color = s2Exists ? "#15803d" : "#b45309";
+    }
+
+    // Step 3
+    const fullS3 = s3Code ? (s3Code.includes("-") && s3Code.split("-").length >= 3 ? s3Code : (fullS2 ? `${fullS2}-${s3Code}` : s3Code)) : "";
+    const s3NewRow = document.getElementById("uwf_s3NewRow");
+    const s3Badge = document.getElementById("uwf_s3Status");
+    let s3Exists = false;
+    if (fullS3 && detailSel) {
+      const m3 = findSelectMatch(detailSel, fullS3);
+      if (m3) {
+        s3Exists = true;
+        if (detailSel.value !== m3.value) {
+          detailSel.value = m3.value;
+          detailSel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
+    }
+    if (s3NewRow) s3NewRow.style.display = (fullS3 && !s3Exists) ? "flex" : "none";
+    if (s3Badge) {
+      s3Badge.textContent = !fullS3 ? "" : (s3Exists ? "Matched in Dropdown" : "New Detail Head — Enter Description");
+      s3Badge.style.color = s3Exists ? "#15803d" : "#b45309";
+    }
+
+    // Step 4 full code
+    const fullCode = s4Code
+      ? (s4Code.includes("-") && s4Code.split("-").length >= 4 ? s4Code : (fullS3 ? `${fullS3}-${s4Code}` : s4Code))
+      : fullS3;
+
+    const previewEl = document.getElementById("uwf_fullCodePreview");
+    if (previewEl) previewEl.textContent = fullCode || "—";
+
+    if (codeInput && fullCode && codeInput.value !== fullCode) {
+      codeInput.value = fullCode;
+      codeInput.dispatchEvent(new Event("input", { bubbles: true }));
+      codeInput.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (nameInput && s4Desc && nameInput.value !== s4Desc) {
+      nameInput.value = s4Desc;
+      nameInput.dispatchEvent(new Event("input", { bubbles: true }));
+      nameInput.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    return { s1Code, s1Desc, fullS2, s2Desc, fullS3, s3Desc, fullCode, s4Desc };
+  }
+
+  function completeAndSaveVendorAccount() {
+    const data = evaluateStepStates();
+    if (!data.fullCode || !data.s4Desc) {
+      const msg = document.getElementById("uwf_saveMsg");
+      if (msg) {
+        msg.textContent = "Please complete Step 4 Code & Vendor Name.";
+        msg.style.color = "#b91c1c";
+      }
+      return;
+    }
+
+    if (data.s1Code && data.s1Desc) upsertCoaRecord(data.s1Code, data.s1Desc, "main_head");
+    if (data.fullS2 && data.s2Desc) upsertCoaRecord(data.fullS2, data.s2Desc, "sub_head");
+    if (data.fullS3 && data.s3Desc) upsertCoaRecord(data.fullS3, data.s3Desc, "detail_head");
+    upsertCoaRecord(data.fullCode, data.s4Desc, "journal");
+
+    const label = `${data.fullCode} — ${data.s4Desc}`;
+    syncPartyDropdown(label);
+
+    const msg = document.getElementById("uwf_saveMsg");
+    if (msg) {
+      msg.textContent = `Saved & Selected: ${label}`;
+      msg.style.color = "#15803d";
+    }
+  }
+
+  function mountStepBuilderModalOrPanel() {
+    if (document.getElementById("uwf_stepBuilderPanel")) return;
+
+    const panel = document.createElement("div");
+    panel.id = "uwf_stepBuilderPanel";
+    panel.style.cssText =
+      "display:none;position:fixed;right:18px;bottom:18px;z-index:9999;width:440px;max-width:95vw;background:#ffffff;border:2px solid #0f766e;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,0.22);padding:12px;font-size:12px;";
+
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:8px;">
+        <strong style="color:#0f766e;font-size:13px;">Step-by-Step COA & Vendor Entry</strong>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" id="uwf_goToCoaBtn" style="padding:3px 8px;font-size:11px;background:#e6fffa;color:#0f766e;border:1px solid #0f766e;border-radius:4px;cursor:pointer;">
+            Open COA Section
+          </button>
+          <button type="button" id="uwf_closePanelBtn" style="padding:2px 7px;font-size:12px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:4px;cursor:pointer;">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:7px;">
+        <div style="font-weight:700;margin-bottom:3px;">Step 1: Main Head (20)</div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="uwf_s1Code" value="20" placeholder="20" style="width:70px;padding:4px 6px;border:1px solid #94a3b8;border-radius:4px;">
+          <input type="text" id="uwf_s1Desc" value="Vendors" placeholder="Main Head Description" style="flex:1;padding:4px 6px;border:1px solid #94a3b8;border-radius:4px;">
+        </div>
+      </div>
+
+      <div style="margin-bottom:7px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+          <strong>Step 2: Sub Head (20-01)</strong>
+          <span id="uwf_s2Status" style="font-size:11px;font-weight:600;"></span>
+        </div>
+        <input type="text" id="uwf_s2Code" placeholder="20-01 or 01" style="width:100%;padding:4px 6px;border:1px solid #94a3b8;border-radius:4px;">
+        <div id="uwf_s2NewRow" style="display:none;margin-top:4px;gap:6px;">
+          <input type="text" id="uwf_s2Desc" placeholder="New Sub Head Name / Description" style="flex:1;padding:4px 6px;border:1px solid #d97706;background:#fffbeb;border-radius:4px;">
+        </div>
+      </div>
+
+      <div style="margin-bottom:7px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+          <strong>Step 3: Detail Head (20-01-07)</strong>
+          <span id="uwf_s3Status" style="font-size:11px;font-weight:600;"></span>
+        </div>
+        <input type="text" id="uwf_s3Code" placeholder="20-01-07 or 07" style="width:100%;padding:4px 6px;border:1px solid #94a3b8;border-radius:4px;">
+        <div id="uwf_s3NewRow" style="display:none;margin-top:4px;gap:6px;">
+          <input type="text" id="uwf_s3Desc" placeholder="New Detail Head Name / Description" style="flex:1;padding:4px 6px;border:1px solid #d97706;background:#fffbeb;border-radius:4px;">
+        </div>
+      </div>
+
+      <div style="margin-bottom:8px;">
+        <div style="font-weight:700;margin-bottom:3px;">Step 4: Vendor Code & Name</div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="uwf_s4Code" placeholder="20-01-07-0001 or 0001" style="width:155px;padding:4px 6px;border:1px solid #94a3b8;border-radius:4px;">
+          <input type="text" id="uwf_s4Desc" placeholder="Vendor Name (xyz)" style="flex:1;padding:4px 6px;border:1px solid #94a3b8;border-radius:4px;">
+        </div>
+        <div style="margin-top:4px;color:#475569;">
+          Full Code: <strong id="uwf_fullCodePreview">—</strong>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <button type="button" id="uwf_completeBtn" style="padding:6px 12px;background:#0f766e;color:#fff;border:none;border-radius:4px;cursor:pointer;font-weight:700;">
+          Save & Use in Voucher
+        </button>
+        <span id="uwf_saveMsg" style="font-size:11px;font-weight:600;"></span>
+      </div>
+    `;
+
+    document.body.appendChild(panel);
+
+    document.getElementById("uwf_closePanelBtn")?.addEventListener("click", () => {
+      panel.style.display = "none";
+    });
+    document.getElementById("uwf_goToCoaBtn")?.addEventListener("click", () => {
+      jumpToCoaNewAccountSection();
+    });
+    document.getElementById("uwf_completeBtn")?.addEventListener("click", () => {
+      completeAndSaveVendorAccount();
+    });
+
+    ["uwf_s1Code", "uwf_s1Desc", "uwf_s2Code", "uwf_s2Desc", "uwf_s3Code", "uwf_s3Desc", "uwf_s4Code", "uwf_s4Desc"]
+      .forEach(id => {
+        document.getElementById(id)?.addEventListener("input", evaluateStepStates);
+        document.getElementById(id)?.addEventListener("change", evaluateStepStates);
+      });
+  }
+
+  function wireNewVendorButton() {
+    const quickBtn = document.getElementById("btnToggleQuickVendor");
+    if (quickBtn && !quickBtn.dataset.uwfBound) {
+      quickBtn.dataset.uwfBound = "1";
+      quickBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        mountStepBuilderModalOrPanel();
+        const panel = document.getElementById("uwf_stepBuilderPanel");
+        if (panel) {
+          panel.style.display = "block";
+          const q = String(document.getElementById("vVendorSearch")?.value || "").trim();
+          const s4Name = document.getElementById("uwf_s4Desc");
+          if (s4Name && q && !s4Name.value) s4Name.value = q;
+          evaluateStepStates();
+          document.getElementById("uwf_s2Code")?.focus();
+        }
+      }, true);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    mountStepBuilderModalOrPanel();
+    wireNewVendorButton();
+    syncPartyDropdown();
+    setInterval(() => {
+      wireNewVendorButton();
+      syncPartyDropdown();
+    }, 1500);
+  });
+
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.id === "vVendorSearch") {
+      syncPartyDropdown();
+    }
+  });
+})();
+</script>
 </body>
 </html>
