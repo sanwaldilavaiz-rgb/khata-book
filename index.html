@@ -5058,5 +5058,414 @@
   });
 })();
 </script>
+  <script>
+(function finalUnifiedCoaVoucherAndNoPasswordPrompt() {
+  // 1. کروم کو پاسورڈ سیو پرامپٹ سے روکنے کے لیے غیر حساس ایٹریبیوٹس
+  function suppressPasswordManagerPrompts() {
+    document.querySelectorAll("form").forEach(f => {
+      f.setAttribute("autocomplete", "off");
+    });
+    document.querySelectorAll('input[type="date"], input[type="number"], input[type="text"]').forEach(inp => {
+      if (inp.type === "date" || (inp.placeholder && /date|yyyy|mm-dd/i.test(inp.placeholder))) {
+        inp.setAttribute("autocomplete", "one-time-code");
+        inp.setAttribute("data-lpignore", "true");
+        inp.setAttribute("data-form-type", "other");
+      }
+    });
+  }
+
+  // 2. لازمی وینڈرز (20- اور 04-50-)
+  const V20_DEFAULT = [
+    "20-01-03-001 — Makkah Electronic Pattoki",
+    "20-01-03-002 — Naeem Electronics Lahore",
+    "20-01-03-003 — Cricut City Mobile (Essa Mobil's) Lahore",
+    "20-12-01-095 — Peer Asif Raza"
+  ];
+
+  const V04_DEFAULT = [
+    "04-50-01-001 — Butt Bricks Pattoki",
+    "04-50-01-002 — Liaquat Ali Contractor",
+    "04-50-01-003 — Daily wage Laboure",
+    "04-50-01-004 — Lateef Building Material store",
+    "04-50-01-006 — Local Markete",
+    "04-50-01-007 — Razaqiya Bricks Sher Nagar",
+    "04-50-01-008 — Rikshaw Driver",
+    "04-50-02-001 — Arif Building Material Store Habibabaad",
+    "04-50-02-002 — Daily wage Laboure",
+    "04-50-02-003 — Farman Sons Lahore",
+    "04-50-02-004 — Hafiz Plumber Habibabad",
+    "04-50-02-005 — Iqbal Contractor",
+    "04-50-02-006 — Irfan Manzoor",
+    "04-50-02-007 — Local Markete",
+    "04-50-02-008 — M.J Tiles (Set 1)",
+    "04-50-02-009 — M.J Tiles (Set 2)",
+    "04-50-02-011 — Mustafai Building material",
+    "04-50-02-012 — Pakistan Electric Store Pattoki",
+    "04-50-02-013 — Qadri Brick Company Habibabad",
+    "04-50-02-014 — Rana Maqsood Hotel",
+    "04-50-02-015 — Shahid karyana Store Habibabad",
+    "04-50-02-016 — Usman Marble Habibabad",
+    "04-50-02-017 — Anwar Electretion",
+    "04-50-02-018 — Majid Welder Haibabad"
+  ];
+
+  function ensureCoaList() {
+    if (!window.state) window.state = {};
+    if (!Array.isArray(window.state.coa)) window.state.coa = [];
+    return window.state.coa;
+  }
+
+  function saveAndRefreshApp() {
+    if (typeof window.saveState === "function") {
+      try { window.saveState(); } catch (_) {}
+    }
+    if (typeof window.renderAll === "function") {
+      try { window.renderAll(); } catch (_) {}
+    }
+  }
+
+  function upsertCoaItem(code, name, type = "journal") {
+    const c = String(code || "").trim();
+    const n = String(name || "").trim();
+    if (!c || !n) return;
+    const coa = ensureCoaList();
+    const idx = coa.findIndex(item => String(item?.code || "").trim() === c);
+    const entry = {
+      code: c,
+      name: n,
+      type: c.startsWith("04-50-") ? "construction_vendor" : type
+    };
+    if (idx >= 0) coa[idx] = { ...coa[idx], ...entry };
+    else coa.push(entry);
+  }
+
+  function releaseVendorSearch() {
+    const s = document.getElementById("vVendorSearch");
+    if (!s) return;
+    if (s.value === "Electric Bill") s.value = "";
+    s.readOnly = false;
+    s.disabled = false;
+    if (!s.placeholder) s.placeholder = "Search Vendor Code or Name...";
+  }
+
+  function getMergedVendorOptions() {
+    const coa = ensureCoaList();
+    const dyn20 = [];
+    const dyn04 = [];
+
+    coa.forEach(item => {
+      if (!item) return;
+      const code = String(item.code || item.accCode || item.id || "").trim();
+      const name = String(item.name || item.accName || item.title || "").trim();
+      if (!code || !name || code.endsWith("-000")) return;
+      const label = `${code} — ${name}`;
+      if (code.startsWith("20-")) dyn20.push(label);
+      else if (code.startsWith("04-50-")) dyn04.push(label);
+    });
+
+    const merged20 = Array.from(new Set([...V20_DEFAULT, ...dyn20]));
+    const merged04 = Array.from(new Set([...V04_DEFAULT, ...dyn04]));
+    return [...merged20, ...merged04];
+  }
+
+  function syncPartySelect(forceSelected) {
+    releaseVendorSearch();
+    const sel = document.getElementById("vVendor");
+    if (!sel) return;
+
+    const q = String(document.getElementById("vVendorSearch")?.value || "").trim().toLowerCase();
+    const desiredSel = forceSelected || sel.value;
+
+    let list = getMergedVendorOptions();
+    if (q) list = list.filter(item => item.toLowerCase().includes(q));
+    if (desiredSel && !list.includes(desiredSel)) list = [desiredSel, ...list];
+
+    const targetVals = ["", ...list];
+    const curVals = Array.from(sel.options).map(o => o.value);
+    if (JSON.stringify(targetVals) !== JSON.stringify(curVals)) {
+      sel.innerHTML =
+        `<option value="">-- Select Vendor / Party --</option>` +
+        list.map(v => `<option value="${v.replace(/"/g, "&quot;")}">${v}</option>`).join("");
+    }
+
+    if (desiredSel && Array.from(sel.options).some(o => o.value === desiredSel)) {
+      sel.value = desiredSel;
+    }
+  }
+
+  // 3. سٹیپ 1 تا 4 بلڈر (COA اور واؤچر دونوں میں استعمال کے لیے)
+  function matchOptionByCode(selectEl, prefix) {
+    if (!selectEl || !prefix) return null;
+    const p = String(prefix).trim().toLowerCase();
+    return Array.from(selectEl.options || []).find(opt => {
+      const v = String(opt.value || "").trim().toLowerCase();
+      const t = String(opt.textContent || "").trim().toLowerCase();
+      return v === p || t.startsWith(p + " ") || t.startsWith(p + "—") || t.startsWith(p + "-") || v.startsWith(p + "-");
+    }) || null;
+  }
+
+  function locateNativeCoaFields() {
+    const selects = Array.from(document.querySelectorAll("select"));
+    const byKw = (kws) => selects.find(s => {
+      const blob = `${s.id || ""} ${s.name || ""} ${s.previousElementSibling?.textContent || ""} ${s.parentElement?.textContent || ""}`.toLowerCase();
+      return kws.some(k => blob.includes(k));
+    }) || null;
+
+    const inputs = Array.from(document.querySelectorAll('input[type="text"]')).filter(
+      i => !(i.id && i.id.startsWith("fuv_"))
+    );
+    const byInpKw = (kws) => inputs.find(i => {
+      const blob = `${i.id || ""} ${i.name || ""} ${i.placeholder || ""} ${i.previousElementSibling?.textContent || ""}`.toLowerCase();
+      return kws.some(k => blob.includes(k));
+    }) || null;
+
+    return {
+      mainSel: byKw(["step 1", "main head"]),
+      subSel: byKw(["step 2", "sub head"]),
+      detailSel: byKw(["step 3", "detail head"]),
+      codeInp: byInpKw(["xx-xx-xx-xxx", "account code", "coacode"]),
+      nameInp: byInpKw(["account description", "account name", "description / name"])
+    };
+  }
+
+  function syncStepBuilderValues() {
+    const s1Code = (document.getElementById("fuv_s1Code")?.value || "20").trim();
+    const s1Desc = (document.getElementById("fuv_s1Desc")?.value || "Vendors").trim();
+    const s2Code = (document.getElementById("fuv_s2Code")?.value || "").trim();
+    const s2Desc = (document.getElementById("fuv_s2Desc")?.value || "").trim();
+    const s3Code = (document.getElementById("fuv_s3Code")?.value || "").trim();
+    const s3Desc = (document.getElementById("fuv_s3Desc")?.value || "").trim();
+    const s4Code = (document.getElementById("fuv_s4Code")?.value || "").trim();
+    const s4Desc = (document.getElementById("fuv_s4Desc")?.value || "").trim();
+
+    const { mainSel, subSel, detailSel, codeInp, nameInp } = locateNativeCoaFields();
+
+    if (mainSel && s1Code) {
+      const m1 = matchOptionByCode(mainSel, s1Code);
+      if (m1 && mainSel.value !== m1.value) {
+        mainSel.value = m1.value;
+        mainSel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+
+    const fullS2 = s2Code ? (s2Code.includes("-") ? s2Code : `${s1Code}-${s2Code}`) : "";
+    const s2NewBox = document.getElementById("fuv_s2NewBox");
+    const s2Hint = document.getElementById("fuv_s2Hint");
+    let found2 = false;
+    if (fullS2 && subSel) {
+      const m2 = matchOptionByCode(subSel, fullS2);
+      if (m2) {
+        found2 = true;
+        if (subSel.value !== m2.value) {
+          subSel.value = m2.value;
+          subSel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
+    }
+    if (s2NewBox) s2NewBox.style.display = (fullS2 && !found2) ? "flex" : "none";
+    if (s2Hint) {
+      s2Hint.textContent = !fullS2 ? "" : (found2 ? "Existing Sub Head Selected" : "Not Found — Enter New Sub Head Description");
+      s2Hint.style.color = found2 ? "#15803d" : "#b45309";
+    }
+
+    const fullS3 = s3Code ? (s3Code.split("-").length >= 3 ? s3Code : (fullS2 ? `${fullS2}-${s3Code}` : s3Code)) : "";
+    const s3NewBox = document.getElementById("fuv_s3NewBox");
+    const s3Hint = document.getElementById("fuv_s3Hint");
+    let found3 = false;
+    if (fullS3 && detailSel) {
+      const m3 = matchOptionByCode(detailSel, fullS3);
+      if (m3) {
+        found3 = true;
+        if (detailSel.value !== m3.value) {
+          detailSel.value = m3.value;
+          detailSel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
+    }
+    if (s3NewBox) s3NewBox.style.display = (fullS3 && !found3) ? "flex" : "none";
+    if (s3Hint) {
+      s3Hint.textContent = !fullS3 ? "" : (found3 ? "Existing Detail Head Selected" : "Not Found — Enter New Detail Description");
+      s3Hint.style.color = found3 ? "#15803d" : "#b45309";
+    }
+
+    const fullCode = s4Code
+      ? (s4Code.split("-").length >= 4 ? s4Code : (fullS3 ? `${fullS3}-${s4Code}` : s4Code))
+      : fullS3;
+
+    const preview = document.getElementById("fuv_previewCode");
+    if (preview) preview.textContent = fullCode || "—";
+
+    if (codeInp && fullCode && codeInp.value !== fullCode) {
+      codeInp.value = fullCode;
+      codeInp.dispatchEvent(new Event("input", { bubbles: true }));
+      codeInp.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (nameInp && s4Desc && nameInp.value !== s4Desc) {
+      nameInp.value = s4Desc;
+      nameInp.dispatchEvent(new Event("input", { bubbles: true }));
+      nameInp.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    return { s1Code, s1Desc, fullS2, s2Desc, fullS3, s3Desc, fullCode, s4Desc };
+  }
+
+  function saveStepAccountAndUse() {
+    const d = syncStepBuilderValues();
+    const msgEl = document.getElementById("fuv_msg");
+    if (!d.fullCode || !d.s4Desc) {
+      if (msgEl) {
+        msgEl.textContent = "Please enter Step 4 code & vendor/account name.";
+        msgEl.style.color = "#b91c1c";
+      }
+      return;
+    }
+
+    if (d.s1Code && d.s1Desc) upsertCoaItem(d.s1Code, d.s1Desc, "main_head");
+    if (d.fullS2 && d.s2Desc) upsertCoaItem(d.fullS2, d.s2Desc, "sub_head");
+    if (d.fullS3 && d.s3Desc) upsertCoaItem(d.fullS3, d.s3Desc, "detail_head");
+    upsertCoaItem(d.fullCode, d.s4Desc, "journal");
+
+    saveAndRefreshApp();
+
+    const label = `${d.fullCode} — ${d.s4Desc}`;
+    syncPartySelect(label);
+
+    if (msgEl) {
+      msgEl.textContent = `Saved & Selected: ${label}`;
+      msgEl.style.color = "#15803d";
+    }
+  }
+
+  function openCoaTabOrSection() {
+    const coaNav = Array.from(document.querySelectorAll("button, a, div, span, li")).find(el => {
+      const t = (el.textContent || "").trim().toLowerCase();
+      return t.includes("chart of accounts") || t.includes("چارٹ آف اکاؤنٹس") || t.includes("+ open new account");
+    });
+    if (coaNav) coaNav.click();
+  }
+
+  function createStepModal() {
+    if (document.getElementById("fuv_modal")) return;
+    const modal = document.createElement("div");
+    modal.id = "fuv_modal";
+    modal.style.cssText =
+      "display:none;position:fixed;right:18px;bottom:18px;z-index:10000;width:440px;max-width:95vw;background:#fff;border:2px solid #0f766e;border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,0.25);padding:12px;font-size:12px;";
+
+    modal.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:8px;">
+        <strong style="color:#0f766e;font-size:13px;">Step-by-Step COA & Vendor Entry</strong>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="fuv_openCoaBtn" style="padding:3px 8px;font-size:11px;background:#ecfdf5;color:#0f766e;border:1px solid #0f766e;border-radius:4px;cursor:pointer;">
+            Go to COA
+          </button>
+          <button type="button" id="fuv_closeBtn" style="padding:2px 7px;font-size:12px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:4px;cursor:pointer;">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:7px;">
+        <div style="font-weight:700;margin-bottom:3px;">Step 1: Main Head (20)</div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="fuv_s1Code" value="20" style="width:70px;padding:4px 6px;border:1px solid #94a3b8;border-radius:4px;">
+          <input type="text" id="fuv_s1Desc" value="Vendors" placeholder="Main Head Description" style="flex:1;padding:4px 6px;border:1px solid #94a3b8;border-radius:4px;">
+        </div>
+      </div>
+
+      <div style="margin-bottom:7px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+          <strong>Step 2: Sub Head (20-01)</strong>
+          <span id="fuv_s2Hint" style="font-size:11px;font-weight:600;"></span>
+        </div>
+        <input type="text" id="fuv_s2Code" placeholder="20-01 or 01" style="width:100%;padding:4px 6px;border:1px solid #94a3b8;border-radius:4px;">
+        <div id="fuv_s2NewBox" style="display:none;margin-top:4px;gap:6px;">
+          <input type="text" id="fuv_s2Desc" placeholder="New Sub Head Name / Description" style="flex:1;padding:4px 6px;border:1px solid #d97706;background:#fffbeb;border-radius:4px;">
+        </div>
+      </div>
+
+      <div style="margin-bottom:7px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+          <strong>Step 3: Detail Head (20-01-07)</strong>
+          <span id="fuv_s3Hint" style="font-size:11px;font-weight:600;"></span>
+        </div>
+        <input type="text" id="fuv_s3Code" placeholder="20-01-07 or 07" style="width:100%;padding:4px 6px;border:1px solid #94a3b8;border-radius:4px;">
+        <div id="fuv_s3NewBox" style="display:none;margin-top:4px;gap:6px;">
+          <input type="text" id="fuv_s3Desc" placeholder="New Detail Head Name / Description" style="flex:1;padding:4px 6px;border:1px solid #d97706;background:#fffbeb;border-radius:4px;">
+        </div>
+      </div>
+
+      <div style="margin-bottom:8px;">
+        <div style="font-weight:700;margin-bottom:3px;">Step 4: Vendor Code & Name</div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="fuv_s4Code" placeholder="20-01-07-0001 or 0001" style="width:155px;padding:4px 6px;border:1px solid #94a3b8;border-radius:4px;">
+          <input type="text" id="fuv_s4Desc" placeholder="Vendor Name (xyz)" style="flex:1;padding:4px 6px;border:1px solid #94a3b8;border-radius:4px;">
+        </div>
+        <div style="margin-top:4px;color:#475569;">
+          Full Code: <strong id="fuv_previewCode">—</strong>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <button type="button" id="fuv_saveBtn" style="padding:6px 12px;background:#0f766e;color:#fff;border:none;border-radius:4px;cursor:pointer;font-weight:700;">
+          Save & Use in Voucher
+        </button>
+        <span id="fuv_msg" style="font-size:11px;font-weight:600;"></span>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    document.getElementById("fuv_closeBtn")?.addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+    document.getElementById("fuv_openCoaBtn")?.addEventListener("click", openCoaTabOrSection);
+    document.getElementById("fuv_saveBtn")?.addEventListener("click", saveStepAccountAndUse);
+
+    ["fuv_s1Code", "fuv_s1Desc", "fuv_s2Code", "fuv_s2Desc", "fuv_s3Code", "fuv_s3Desc", "fuv_s4Code", "fuv_s4Desc"]
+      .forEach(id => {
+        document.getElementById(id)?.addEventListener("input", syncStepBuilderValues);
+        document.getElementById(id)?.addEventListener("change", syncStepBuilderValues);
+      });
+  }
+
+  function bindNewVendorTrigger() {
+    const btn = document.getElementById("btnToggleQuickVendor");
+    if (!btn || btn.dataset.fuvBound) return;
+    btn.dataset.fuvBound = "1";
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      createStepModal();
+      const modal = document.getElementById("fuv_modal");
+      if (modal) {
+        modal.style.display = "block";
+        const searchVal = String(document.getElementById("vVendorSearch")?.value || "").trim();
+        const nameEl = document.getElementById("fuv_s4Desc");
+        if (nameEl && searchVal && !nameEl.value) nameEl.value = searchVal;
+        syncStepBuilderValues();
+        document.getElementById("fuv_s2Code")?.focus();
+      }
+    }, true);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    suppressPasswordManagerPrompts();
+    createStepModal();
+    bindNewVendorTrigger();
+    syncPartySelect();
+    setInterval(() => {
+      suppressPasswordManagerPrompts();
+      bindNewVendorTrigger();
+      syncPartySelect();
+    }, 1800);
+  });
+
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.id === "vVendorSearch") {
+      syncPartySelect();
+    }
+  });
+})();
+</script>
 </body>
 </html>
