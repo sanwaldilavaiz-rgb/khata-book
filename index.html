@@ -5688,5 +5688,119 @@
   });
 })();
 </script>
+  <script>
+(function addCoaExcelTabGuaranteed() {
+  function collectCoaRecords() {
+    const list = Array.isArray(window.state?.coa) ? window.state.coa : [];
+    const rows = [];
+
+    list.forEach((item, index) => {
+      if (!item) return;
+      const code = String(item.code || item.accCode || item.id || "").trim();
+      const name = String(item.name || item.accName || item.title || "").trim();
+      const cat = String(item.type || item.category || item.group || "").trim();
+      if (!code && !name) return;
+      rows.push([index + 1, code, name, cat]);
+    });
+
+    if (!rows.length) {
+      document.querySelectorAll("table tbody tr").forEach((tr, idx) => {
+        const tds = Array.from(tr.querySelectorAll("td")).map(td => (td.textContent || "").trim());
+        if (tds.length >= 2) {
+          rows.push([idx + 1, tds[1] || tds[0] || "", tds[2] || tds[1] || "", tds[3] || ""]);
+        }
+      });
+    }
+
+    return rows;
+  }
+
+  function downloadCoaExcelFile() {
+    const rows = collectCoaRecords();
+    const esc = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const header = ["#", "کوڈ / Code", "تفصیل / نام / Name", "زمرہ / Category"];
+    const lines = [
+      header.map(esc).join(","),
+      ...rows.map(r => r.map(esc).join(","))
+    ];
+
+    const csvText = "\uFEFF" + lines.join("\r\n");
+    const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `Chart_of_Accounts_${dateStamp}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function isCoaTabOpen() {
+    const els = Array.from(document.querySelectorAll("h1, h2, h3, h4, div, span, button, label"));
+    return els.some(el => {
+      const text = (el.textContent || "").trim();
+      const rect = el.getBoundingClientRect();
+      return (text.includes("چارٹ آف اکاؤنٹس") || text.toLowerCase().includes("chart of accounts")) &&
+        rect.width > 0 && rect.height > 0;
+    });
+  }
+
+  function renderCoaExcelTabButton() {
+    let btn = document.getElementById("coaUrduExcelTabBtn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "coaUrduExcelTabBtn";
+      btn.textContent = "ایکسل (Excel)";
+      btn.style.cssText =
+        "margin:0 6px;padding:6px 12px;background:#15803d;color:#ffffff;border:1px solid #166534;border-radius:5px;cursor:pointer;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px;";
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        downloadCoaExcelFile();
+      });
+    }
+
+    if (!isCoaTabOpen()) {
+      btn.style.display = "none";
+      return;
+    }
+
+    const nearbyBtn = Array.from(document.querySelectorAll("button, a")).find(el => {
+      if (el.id === "coaUrduExcelTabBtn") return false;
+      const t = (el.textContent || "").trim().toLowerCase();
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && (t.includes("whatsapp") || t.includes("pdf") || t.includes("save") || t.includes("پرنٹ"));
+    });
+
+    if (nearbyBtn && nearbyBtn.parentNode) {
+      if (btn.parentNode !== nearbyBtn.parentNode || btn.previousElementSibling !== nearbyBtn) {
+        nearbyBtn.parentNode.insertBefore(btn, nearbyBtn.nextSibling);
+      }
+      btn.style.display = "inline-flex";
+    } else {
+      btn.style.position = "fixed";
+      btn.style.right = "18px";
+      btn.style.top = "115px";
+      btn.style.zIndex = "9999";
+      btn.style.display = "inline-flex";
+      if (!document.body.contains(btn)) {
+        document.body.appendChild(btn);
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderCoaExcelTabButton();
+    setInterval(renderCoaExcelTabButton, 1000);
+  });
+
+  document.addEventListener("click", () => {
+    setTimeout(renderCoaExcelTabButton, 60);
+  });
+})();
+</script>
 </body>
 </html>
