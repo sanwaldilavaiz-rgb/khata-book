@@ -4193,5 +4193,111 @@
   });
 })();
 </script>
+  <script>
+(function showAll20And04VendorsInPartyDropdown() {
+  const PRIORITY_20_VENDORS = [
+    "20-01-03-001 — Makkah Electronic Pattoki",
+    "20-01-03-002 — Naeem Electronics Lahore",
+    "20-01-03-003 — Cricut City Mobile (Essa Mobil's) Lahore",
+    "20-12-01-095 — Peer Asif Raza"
+  ];
+
+  const ALL_04_50_VENDORS = [
+    "04-50-01-001 — Butt Bricks Pattoki",
+    "04-50-01-002 — Liaquat Ali Contractor",
+    "04-50-01-003 — Daily wage Laboure",
+    "04-50-01-004 — Lateef Building Material store",
+    "04-50-01-006 — Local Markete",
+    "04-50-01-007 — Razaqiya Bricks Sher Nagar",
+    "04-50-01-008 — Rikshaw Driver",
+    "04-50-02-001 — Arif Building Material Store Habibabaad",
+    "04-50-02-002 — Daily wage Laboure",
+    "04-50-02-003 — Farman Sons Lahore",
+    "04-50-02-004 — Hafiz Plumber Habibabad",
+    "04-50-02-005 — Iqbal Contractor",
+    "04-50-02-006 — Irfan Manzoor",
+    "04-50-02-007 — Local Markete",
+    "04-50-02-008 — M.J Tiles (Set 1)",
+    "04-50-02-009 — M.J Tiles (Set 2)",
+    "04-50-02-011 — Mustafai Building material",
+    "04-50-02-012 — Pakistan Electric Store Pattoki",
+    "04-50-02-013 — Qadri Brick Company Habibabad",
+    "04-50-02-014 — Rana Maqsood Hotel",
+    "04-50-02-015 — Shahid karyana Store Habibabad",
+    "04-50-02-016 — Usman Marble Habibabad",
+    "04-50-02-017 — Anwar Electretion",
+    "04-50-02-018 — Majid Welder Haibabad"
+  ];
+
+  function collectAllVendorsFromState() {
+    const coa = Array.isArray(window.state?.coa) ? window.state.coa : [];
+    const list20 = [];
+    const list04 = [];
+
+    coa.forEach(item => {
+      if (!item) return;
+      const code = String(item.code || item.accCode || item.id || "").trim();
+      const name = String(item.name || item.accName || item.title || "").trim();
+      if (!code || !name || code.endsWith("-000")) return;
+      if (code.startsWith("20-")) {
+        list20.push(`${code} — ${name}`);
+      } else if (code.startsWith("04-50-")) {
+        list04.push(`${code} — ${name}`);
+      }
+    });
+
+    const merged20 = Array.from(new Set([...PRIORITY_20_VENDORS, ...list20]));
+    const merged04 = Array.from(new Set([...ALL_04_50_VENDORS, ...list04]));
+    return [...merged20, ...merged04];
+  }
+
+  function inject20And04IntoSelect() {
+    const sel = document.getElementById("vVendor");
+    if (!sel) return;
+
+    const prevVal = sel.value;
+    const searchQ = String(document.getElementById("vVendorSearch")?.value || "").trim().toLowerCase();
+
+    let items = collectAllVendorsFromState();
+    if (searchQ) {
+      items = items.filter(x => x.toLowerCase().includes(searchQ));
+    }
+
+    const existingValues = Array.from(sel.options).map(o => o.value);
+    const desiredValues = ["", ...items];
+
+    if (JSON.stringify(existingValues) !== JSON.stringify(desiredValues)) {
+      sel.innerHTML =
+        `<option value="">-- Select Vendor / Party --</option>` +
+        items.map(v => {
+          const safe = v.replace(/"/g, "&quot;");
+          return `<option value="${safe}">${v}</option>`;
+        }).join("");
+
+      if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      }
+    }
+  }
+
+  // پرانے گارڈ کو بھی اپڈیٹ کریں تاکہ 20- کوڈز کو بلاک نہ کرے
+  window.addEventListener("load", () => {
+    inject20And04IntoSelect();
+    setInterval(inject20And04IntoSelect, 1500);
+  });
+
+  document.addEventListener("DOMContentLoaded", inject20And04IntoSelect);
+  document.addEventListener("change", (e) => {
+    if (e.target && (e.target.id === "vType" || e.target.id === "vSubHint")) {
+      setTimeout(inject20And04IntoSelect, 40);
+    }
+  });
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.id === "vVendorSearch") {
+      inject20And04IntoSelect();
+    }
+  });
+})();
+</script>
 </body>
 </html>
