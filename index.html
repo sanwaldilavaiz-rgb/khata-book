@@ -5334,6 +5334,13 @@
       msgEl.textContent = `Saved & Selected: ${label}`;
       msgEl.style.color = "#15803d";
     }
+
+    setTimeout(() => {
+      const modalEl = document.getElementById("fuv_modal");
+      if (modalEl) modalEl.style.display = "none";
+      if (msgEl) msgEl.textContent = "";
+    }, 1000);
+  }
   }
 
   function openCoaTabOrSection() {
