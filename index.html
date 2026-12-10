@@ -208,7 +208,7 @@
       margin: 10px 0;
     }
     .mini-search {
-      margin-top: 5px;
+      margin-top: 0;
       padding: 6px 10px !important;
       font-size: 14px !important;
       background: #f0f9ff !important;
@@ -336,6 +336,12 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+    }
+    .zee-party-top-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px;
+      align-items: center;
     }
     .zee-nav-panel {
       display: flex;
@@ -795,7 +801,10 @@
               <div class="zee-hdr-row">
                 <label>Party / Account *</label>
                 <div class="zee-vendor-stack">
-                  <input type="text" id="vVendorSearch" class="mini-search" style="margin-top:0;" placeholder="Search COA Code or Account Name..." oninput="populateVendorSelect()" />
+                  <div class="zee-party-top-row">
+                    <input type="text" id="vVendorSearch" class="mini-search" placeholder="Search COA Code (xx-xx-xx-xxx) or Name..." oninput="populateVendorSelect(true)" />
+                    <button type="button" class="btn btn-primary no-print" style="padding:4px 8px; font-size:12px; white-space:nowrap;" onclick="openQuickNewCodeFromVoucher()">+ New Code / Vendor</button>
+                  </div>
                   <select id="vVendor" onchange="onVendorCodeChange()"></select>
                 </div>
               </div>
@@ -879,8 +888,8 @@
 
         <div class="coa-search-stack no-print">
           <div class="form-group">
-            <label>🔢 سرچ بذریعہ کوڈ نمبر (By Code No.)</label>
-            <input type="text" id="coaSearchCode" placeholder="کوئی بھی کوڈ لکھیں (مثلاً 01, 02, 03, 04, 05, 20)..." oninput="renderCoaTable()" />
+            <label>🔢 سرچ بذریعہ کوڈ نمبر (By Code No. — xx-xx-xx-xxx)</label>
+            <input type="text" id="coaSearchCode" placeholder="کوئی بھی کوڈ لکھیں (مثلاً 01, 02, 03, 04, 05, 20 یا 02-01-01)..." oninput="renderCoaTable()" />
           </div>
           <div class="form-group">
             <label>🔤 سرچ بذریعہ نام / کسی بھی حصہ سے (By Any Part of Name)</label>
@@ -908,7 +917,7 @@
         </div>
 
         <div id="coaAdminForm" style="display:none; background:#f0fdf4; border:1.5px solid #16a34a; border-radius:10px; padding:12px; margin-bottom:12px;">
-          <h3 id="coaWizardHeading" style="margin-top:0; margin-bottom:8px; color:#14532d;">Universal COA Step Editor (Custom Code + Description Pair on Each New Step)</h3>
+          <h3 id="coaWizardHeading" style="margin-top:0; margin-bottom:8px; color:#14532d;">COA Step Editor (xx-xx-xx-xxx — Custom Code + Description Pair on Each New Step)</h3>
           <input type="hidden" id="editingCoaOriginalKey" value="" />
           <div class="voucher-header-box" style="background:#ffffff;">
             <div class="form-group">
@@ -925,11 +934,11 @@
             </div>
 
             <div class="form-group">
-              <label>Step 2: Sub Head *</label>
+              <label>Step 2: Sub Head (xx-xx) *</label>
               <select id="newCoaSubHead" onchange="onNewCoaSubHeadChange()"></select>
               <div id="newCoaSubHeadCustomPair" class="coa-custom-pair" style="display:none;">
                 <div>
-                  <label style="font-size:12px; color:#14532d;">New Sub Head Code *</label>
+                  <label style="font-size:12px; color:#14532d;">New Sub Head Code (xx-xx) *</label>
                   <input type="text" id="newCoaSubHeadCode" placeholder="e.g. 20-05" oninput="updateGeneratedCoaCode()" />
                 </div>
                 <div>
@@ -940,11 +949,11 @@
             </div>
 
             <div class="form-group">
-              <label>Step 3: Detail Head *</label>
+              <label>Step 3: Detail Head (xx-xx-xx) *</label>
               <select id="newCoaDetail" onchange="onNewCoaDetailChange()"></select>
               <div id="newCoaDetailCustomPair" class="coa-custom-pair" style="display:none;">
                 <div>
-                  <label style="font-size:12px; color:#14532d;">New Detail Code *</label>
+                  <label style="font-size:12px; color:#14532d;">New Detail Code (xx-xx-xx) *</label>
                   <input type="text" id="newCoaDetailCode" placeholder="e.g. 20-05-01" oninput="updateGeneratedCoaCode()" />
                 </div>
                 <div>
@@ -955,10 +964,10 @@
             </div>
 
             <div class="form-group">
-              <label>Step 4: Final Account (Code + Description) *</label>
+              <label>Step 4: Final Account (xx-xx-xx-xxx — Code + Description) *</label>
               <div class="coa-custom-pair" style="display:grid; margin-top:0; background:#eff6ff; border-color:#3b82f6;">
                 <div>
-                  <label style="font-size:12px; color:#1e3a8a;">Account Code *</label>
+                  <label style="font-size:12px; color:#1e3a8a;">Account Code (xx-xx-xx-xxx) *</label>
                   <input type="text" id="newCoaCode" placeholder="e.g. 20-05-01-001" />
                 </div>
                 <div>
@@ -1322,7 +1331,7 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
-    const COA_SCHEMA_VERSION = 30;
+    const COA_SCHEMA_VERSION = 31;
 
     function mergeDefaultCoa(existingCoa) {
       const defMap = new Map(DEFAULT_COA.map(d => [`${d.code}|||${d.name}`, Object.assign({}, d)]));
@@ -1506,6 +1515,19 @@
       });
     }
 
+    function openQuickNewCodeFromVoucher() {
+      switchTab("coa");
+      if (session.role === "admin") {
+        toggleNewAccountWizard(true);
+        const vType = getVoucherType();
+        const mainSel = document.getElementById("newCoaMainHead");
+        if (mainSel) {
+          mainSel.value = vType === "income" ? "01" : vType === "neundra" ? "03" : vType === "journal" ? "20" : "02";
+          onNewCoaMainHeadChange();
+        }
+      }
+    }
+
     function refreshVoucherFromNewCoa(newCode, newName) {
       const cleanCode = String(newCode || "").trim();
       const cleanName = String(newName || "").trim();
@@ -1517,7 +1539,7 @@
 
       const vSearch = document.getElementById("vVendorSearch");
       if (vSearch) vSearch.value = "";
-      populateVendorSelect();
+      populateVendorSelect(false);
 
       const vVendorSel = document.getElementById("vVendor");
       if (vVendorSel) {
@@ -1820,7 +1842,7 @@
         populateReportDropdownFilters();
         renderReportsPanel();
       } else if (tab === "voucher") {
-        populateVendorSelect();
+        populateVendorSelect(false);
         populateCombinedCodeSelect();
         populateNeundraEventOptions();
         renderDraftLines();
@@ -1915,7 +1937,7 @@
       renderCoaTable();
     }
 
-    function populateVendorSelect() {
+    function populateVendorSelect(autoSelectFirstMatch = false) {
       const sel = document.getElementById("vVendor");
       if (!sel) return;
       const prevVal = sel.value;
@@ -1937,10 +1959,12 @@
           return `<option value="${label.replace(/"/g, "&quot;")}">${label}</option>`;
         }).join("");
 
-      if (prevVal && list.some(v => `${v.code} — ${v.name}` === prevVal)) {
-        sel.value = prevVal;
-      } else if (q && list.length > 0) {
+      if (autoSelectFirstMatch && q && list.length > 0) {
         sel.selectedIndex = 1;
+        onVendorCodeChange();
+      } else if (prevVal && list.some(v => `${v.code} — ${v.name}` === prevVal)) {
+        sel.value = prevVal;
+      } else {
         onVendorCodeChange();
       }
     }
@@ -1999,8 +2023,8 @@
           : { drCode: cbCode, drName: cbName, crCode: inflowCode, crName: inflowName };
       }
 
-      const targetCode = lineCode || partyCode || (voucherType === "income" ? "01-01-01" : "02-01-01");
-      const targetName = lineName || partyName || "General Account";
+      const targetCode = partyCode || lineCode || (voucherType === "income" ? "01-01-01" : "02-01-01");
+      const targetName = partyName || lineName || "General Account";
       const isInflow = voucherType === "income" || (voucherType === "journal" && targetCode.startsWith("01-"));
 
       if (cashBankStr === "NONE" && partyCode && lineCode && partyCode !== lineCode) {
@@ -2088,7 +2112,7 @@
         setFieldMutedState(uomInp, false);
         setFieldMutedState(rateInp, false);
         if (descInp) descInp.placeholder = "Description / Detail";
-        if (ruleText) ruleText.textContent = `Filtered COA active for ${vType.toUpperCase()} — only matching COA accounts shown.`;
+        if (ruleText) ruleText.textContent = `Filtered COA active for ${vType.toUpperCase()} — xx-xx-xx-xxx pattern.`;
         updateAutoAccountingPreview();
         return;
       }
@@ -2126,7 +2150,7 @@
     function onSubHintChange() {
       updateAutoVoucherNumber();
       populateCashBankSelect();
-      populateVendorSelect();
+      populateVendorSelect(false);
       populateCombinedCodeSelect();
       renderDraftLines();
       updateComboSectionState();
@@ -2136,7 +2160,7 @@
       populateVoucherSubHints();
       toggleNeundraEventField();
       populateCashBankSelect();
-      populateVendorSelect();
+      populateVendorSelect(false);
       populateCombinedCodeSelect();
       renderDraftLines();
       onCombinedCodeChange();
@@ -2358,7 +2382,7 @@
         populateVoucherSubHints();
         toggleNeundraEventField();
         populateCashBankSelect();
-        populateVendorSelect();
+        populateVendorSelect(false);
         populateCombinedCodeSelect();
       }
 
@@ -2366,7 +2390,7 @@
       if (subEl && v.subHint) {
         subEl.value = v.subHint;
         populateCashBankSelect();
-        populateVendorSelect();
+        populateVendorSelect(false);
         populateCombinedCodeSelect();
       }
 
@@ -2802,7 +2826,7 @@
       const editKeyEl = document.getElementById("editingCoaOriginalKey");
       if (editKeyEl) editKeyEl.value = "";
       const heading = document.getElementById("coaWizardHeading");
-      if (heading) heading.textContent = "Universal COA Step Editor (Custom Code + Description Pair on Each New Step)";
+      if (heading) heading.textContent = "COA Step Editor (xx-xx-xx-xxx — Custom Code + Description Pair on Each New Step)";
       const saveBtn = document.getElementById("saveCoaWizardBtn");
       if (saveBtn) saveBtn.textContent = "Save to Chart of Accounts";
     }
@@ -3067,7 +3091,7 @@
       if (summaryEl) summaryEl.textContent = `دکھائے گئے ریکارڈز: ${list.length} از کل ${totalAll} کوڈز`;
 
       document.getElementById("coaTableWrap").innerHTML = `<table>
-        <thead><tr><th>#</th><th>کوڈ</th><th>تفصیل / نام</th><th>زمرہ</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
+        <thead><tr><th>#</th><th>کوڈ (xx-xx-xx-xxx)</th><th>تفصیل / نام</th><th>زمرہ</th>${isAdmin ? "<th>عمل</th>" : ""}</tr></thead>
         <tbody>
           ${list.map((c, idx) => {
             const safeCode = String(c.code || "").replace(/'/g, "\\'");
@@ -3087,13 +3111,18 @@
       </table>`;
     }
 
+    function excelTextCode(val) {
+      const clean = String(val ?? "").replace(/"/g, '""');
+      return `="${clean}"`;
+    }
+
     function exportCoaExcel() {
       const list = getFilteredCoa();
       const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const header = ["#", "کوڈ", "تفصیل / نام", "زمرہ"];
+      const header = ["#", "Code", "Description / Name", "Category"];
       const lines = [
         header.map(esc).join(","),
-        ...list.map((c, i) => [i + 1, c.code, c.name, c.type].map(esc).join(","))
+        ...list.map((c, i) => [i + 1, excelTextCode(c.code), c.name, c.type].map(esc).join(","))
       ];
       const csv = "\uFEFF" + lines.join("\r\n");
       triggerDownloadBlob(`Chart_of_Accounts_${new Date().toISOString().slice(0, 10)}.csv`, csv, "text/csv;charset=utf-8;");
@@ -4008,7 +4037,7 @@
       populateVoucherSubHints();
       toggleNeundraEventField();
       populateCashBankSelect();
-      populateVendorSelect();
+      populateVendorSelect(false);
       populateCombinedCodeSelect();
       populateReportDropdownFilters();
       setupEnterToTabNavigation();
@@ -4017,6 +4046,5 @@
       setInterval(pullFromCloud, 6000);
     });
   </script>
-  <script src="construction_and_coa.js"></script>
 </body>
 </html>
