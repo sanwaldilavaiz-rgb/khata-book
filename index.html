@@ -5312,10 +5312,19 @@
   function saveStepAccountAndUse() {
     const d = syncStepBuilderValues();
     const msgEl = document.getElementById("fuv_msg");
+    const modalEl = document.getElementById("fuv_modal");
+
+    if (modalEl) {
+      modalEl.style.borderColor = "#15803d";
+    }
+
     if (!d.fullCode || !d.s4Desc) {
       if (msgEl) {
-        msgEl.textContent = "Please enter Step 4 code & vendor/account name.";
+        msgEl.textContent = "مرحلہ 4 کا کوڈ اور نام درکار ہے — اندراج مکمل نہیں ہوا";
         msgEl.style.color = "#b91c1c";
+      }
+      if (modalEl) {
+        modalEl.style.borderColor = "#b91c1c";
       }
       return;
     }
@@ -5331,18 +5340,21 @@
     syncPartySelect(label);
 
     if (msgEl) {
-      msgEl.textContent = `Saved & Selected: ${label}`;
+      msgEl.textContent = `محفوظ ہو گیا: ${label} (ونڈو 1 سیکنڈ میں بند ہوگی)`;
       msgEl.style.color = "#15803d";
     }
 
     setTimeout(() => {
-      const modalEl = document.getElementById("fuv_modal");
-      if (modalEl) modalEl.style.display = "none";
-      if (msgEl) msgEl.textContent = "";
+      if (modalEl) {
+        modalEl.style.display = "none";
+        modalEl.style.visibility = "hidden";
+        modalEl.style.borderColor = "#0f766e";
+      }
+      if (msgEl) {
+        msgEl.textContent = "";
+      }
     }, 1000);
   }
-  }
-
   function openCoaTabOrSection() {
     const coaNav = Array.from(document.querySelectorAll("button, a, div, span, li")).find(el => {
       const t = (el.textContent || "").trim().toLowerCase();
