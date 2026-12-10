@@ -6030,5 +6030,101 @@
   });
 })();
 </script>
+  <script>
+(function directCoaExcelOnly() {
+  function getCoaRows() {
+    const rows = [];
+    if (Array.isArray(window.state?.coa) && window.state.coa.length) {
+      window.state.coa.forEach((item, idx) => {
+        if (!item) return;
+        const code = String(item.code || item.accCode || item.id || "").trim();
+        const name = String(item.name || item.accName || item.title || "").trim();
+        const cat = String(item.type || item.category || item.group || "").trim();
+        if (code || name) rows.push([idx + 1, code, name, cat]);
+      });
+    }
+    if (!rows.length) {
+      document.querySelectorAll("table tbody tr").forEach((tr, idx) => {
+        const tds = Array.from(tr.querySelectorAll("td")).map(td => (td.textContent || "").trim());
+        if (tds.length >= 2) {
+          rows.push([idx + 1, tds[1] || tds[0] || "", tds[2] || tds[1] || "", tds[3] || ""]);
+        }
+      });
+    }
+    return rows;
+  }
+
+  function exportCoaExcel() {
+    const rows = getCoaRows();
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const header = ["#", "Code", "Description / Name", "Category"];
+    const lines = [header.map(esc).join(","), ...rows.map(r => r.map(esc).join(","))];
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Chart_of_Accounts_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function placeExcelBtn() {
+    let btn = document.getElementById("coaDirectExcelBtn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "coaDirectExcelBtn";
+      btn.textContent = "ایکسل (Excel)";
+      btn.style.cssText =
+        "margin:0 6px;padding:6px 12px;background:#15803d;color:#fff;border:1px solid #166534;border-radius:5px;cursor:pointer;font-size:12px;font-weight:700;display:inline-flex;align-items:center;";
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        exportCoaExcel();
+      });
+    }
+
+    const visibleHeading = Array.from(document.querySelectorAll("h1, h2, h3, h4, div, span, button")).find(el => {
+      const t = (el.textContent || "").trim();
+      const r = el.getBoundingClientRect();
+      return (t.includes("چارٹ آف اکاؤنٹس") || t.toLowerCase().includes("chart of accounts")) && r.width > 0 && r.height > 0;
+    });
+
+    if (!visibleHeading) {
+      btn.style.display = "none";
+      return;
+    }
+
+    const anchor = Array.from(document.querySelectorAll("button, a")).find(el => {
+      if (el.id === "coaDirectExcelBtn") return false;
+      const t = (el.textContent || "").trim().toLowerCase();
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && (t.includes("whatsapp") || t.includes("pdf") || t.includes("save") || t.includes("پرنٹ"));
+    });
+
+    if (anchor && anchor.parentNode) {
+      if (btn.parentNode !== anchor.parentNode || btn.previousElementSibling !== anchor) {
+        anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+      }
+      btn.style.display = "inline-flex";
+    } else {
+      btn.style.position = "fixed";
+      btn.style.right = "18px";
+      btn.style.top = "115px";
+      btn.style.zIndex = "9999";
+      btn.style.display = "inline-flex";
+      if (!document.body.contains(btn)) document.body.appendChild(btn);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    placeExcelBtn();
+    setInterval(placeExcelBtn, 1000);
+  });
+  document.addEventListener("click", () => setTimeout(placeExcelBtn, 50));
+})();
+</script>
 </body>
 </html>
