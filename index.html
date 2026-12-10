@@ -263,7 +263,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 440px;
+      background: #fff; border-radius: 12px; padding: 16px; width: 100%; max-width: 480px;
     }
 
     @media (max-width: 900px) {
@@ -802,8 +802,8 @@
                 <label>Party / Account *</label>
                 <div class="zee-vendor-stack">
                   <div class="zee-party-top-row">
-                    <input type="text" id="vVendorSearch" class="mini-search" placeholder="Search COA Code (xx-xx-xx-xxx) or Name..." oninput="populateVendorSelect(true)" />
-                    <button type="button" class="btn btn-primary no-print" style="padding:4px 8px; font-size:12px; white-space:nowrap;" onclick="openQuickNewCodeFromVoucher()">+ New Code / Vendor</button>
+                    <input type="text" id="vVendorSearch" class="mini-search" autocomplete="off" value="" placeholder="Search code (xx-xx-xx-xxx) or vendor name..." oninput="populateVendorSelect(true)" />
+                    <button type="button" class="btn btn-primary no-print" style="padding:4px 8px; font-size:12px; white-space:nowrap;" onclick="openQuickVendorModal()">+ New Vendor / Code</button>
                   </div>
                   <select id="vVendor" onchange="onVendorCodeChange()"></select>
                 </div>
@@ -1123,6 +1123,65 @@
     </main>
   </div>
 
+  <!-- Quick Add Vendor / Code Modal (Auto-Syncs with COA & Voucher Entry Form) -->
+  <div class="modal-backdrop" id="quickVendorModal">
+    <div class="modal">
+      <h3 style="margin-top:0;">➕ Add New Vendor / Account Code (Auto-Syncs COA)</h3>
+      <div class="form-group">
+        <label>Main Head *</label>
+        <select id="qvMainHead" onchange="onQvMainHeadChange()">
+          <option value="20">20 — Vendors</option>
+          <option value="02">02 — Expenses</option>
+          <option value="04">04 — Construction Project</option>
+          <option value="01">01 — Income</option>
+          <option value="03">03 — Neundrajaat</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-top:8px;">
+        <label>Sub Head (xx-xx) *</label>
+        <select id="qvSubHead" onchange="onQvSubHeadChange()"></select>
+        <div id="qvSubCustomPair" class="coa-custom-pair" style="display:none;">
+          <div>
+            <label style="font-size:12px;">New Sub Code (xx-xx) *</label>
+            <input type="text" id="qvSubCustomCode" placeholder="e.g. 20-05" oninput="updateQvGeneratedCode()" />
+          </div>
+          <div>
+            <label style="font-size:12px;">New Sub Description *</label>
+            <input type="text" id="qvSubCustomDesc" placeholder="e.g. Building Vendors" oninput="updateQvGeneratedCode()" />
+          </div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:8px;">
+        <label>Detail Head (xx-xx-xx) *</label>
+        <select id="qvDetailHead" onchange="onQvDetailHeadChange()"></select>
+        <div id="qvDetCustomPair" class="coa-custom-pair" style="display:none;">
+          <div>
+            <label style="font-size:12px;">New Detail Code (xx-xx-xx) *</label>
+            <input type="text" id="qvDetCustomCode" placeholder="e.g. 20-05-01" oninput="updateQvGeneratedCode()" />
+          </div>
+          <div>
+            <label style="font-size:12px;">New Detail Description *</label>
+            <input type="text" id="qvDetCustomDesc" placeholder="e.g. Brick Suppliers" oninput="updateQvGeneratedCode()" />
+          </div>
+        </div>
+      </div>
+      <div class="coa-custom-pair" style="display:grid; margin-top:8px; background:#eff6ff; border-color:#3b82f6;">
+        <div>
+          <label style="font-size:12px; color:#1e3a8a;">Vendor / Account Code *</label>
+          <input type="text" id="qvCode" placeholder="xx-xx-xx-xxx" />
+        </div>
+        <div>
+          <label style="font-size:12px; color:#1e3a8a;">Vendor / Account Name *</label>
+          <input type="text" id="qvName" placeholder="Enter vendor or account name..." />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn btn-outline" onclick="closeQuickVendorModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="saveQuickVendorAccount()">💾 Save &amp; Select in Voucher</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Add New Combo Item Modal -->
   <div class="modal-backdrop" id="addComboItemModal">
     <div class="modal">
@@ -1331,7 +1390,7 @@
       { id: "op_1", name: "Third-Party Operator 1", pin: "2222" }
     ];
 
-    const COA_SCHEMA_VERSION = 31;
+    const COA_SCHEMA_VERSION = 32;
 
     function mergeDefaultCoa(existingCoa) {
       const defMap = new Map(DEFAULT_COA.map(d => [`${d.code}|||${d.name}`, Object.assign({}, d)]));
@@ -1475,9 +1534,8 @@
             codeStr.startsWith("02-") ||
             codeStr === "04" ||
             codeStr.startsWith("04-") ||
-            codeStr === "20-03" ||
-            codeStr.startsWith("20-03-") ||
-            codeStr === "20-02-02"
+            codeStr === "20" ||
+            codeStr.startsWith("20-")
           );
         }
 
@@ -1515,16 +1573,152 @@
       });
     }
 
-    function openQuickNewCodeFromVoucher() {
-      switchTab("coa");
-      if (session.role === "admin") {
-        toggleNewAccountWizard(true);
-        const vType = getVoucherType();
-        const mainSel = document.getElementById("newCoaMainHead");
-        if (mainSel) {
-          mainSel.value = vType === "income" ? "01" : vType === "neundra" ? "03" : vType === "journal" ? "20" : "02";
-          onNewCoaMainHeadChange();
+    function openQuickVendorModal() {
+      const vType = getVoucherType();
+      const mainSel = document.getElementById("qvMainHead");
+      if (mainSel) {
+        mainSel.value = vType === "income" ? "01" : vType === "neundra" ? "03" : vType === "expense" ? "02" : "20";
+        onQvMainHeadChange();
+      }
+      if (document.getElementById("qvName")) document.getElementById("qvName").value = "";
+      document.getElementById("quickVendorModal").classList.add("open");
+      setTimeout(() => document.getElementById("qvName")?.focus(), 20);
+    }
+
+    function closeQuickVendorModal() {
+      document.getElementById("quickVendorModal").classList.remove("open");
+    }
+
+    function onQvMainHeadChange() {
+      const mainCode = (document.getElementById("qvMainHead")?.value || "20").trim();
+      const subSel = document.getElementById("qvSubHead");
+      const subPair = document.getElementById("qvSubCustomPair");
+      if (subPair) subPair.style.display = "none";
+      if (document.getElementById("qvSubCustomCode")) document.getElementById("qvSubCustomCode").value = "";
+      if (document.getElementById("qvSubCustomDesc")) document.getElementById("qvSubCustomDesc").value = "";
+
+      const subs = (state.coa || []).filter(c => String(c.code || "").startsWith(mainCode + "-") && String(c.code || "").split("-").length === 2);
+      if (subSel) {
+        subSel.innerHTML = subs.map(s => `<option value="${s.code}">${s.code} — ${s.name}</option>`).join("") +
+          `<option value="__CUSTOM__">+ Custom Sub Head (Code + Description)</option>`;
+      }
+      onQvSubHeadChange();
+    }
+
+    function onQvSubHeadChange() {
+      const mainCode = (document.getElementById("qvMainHead")?.value || "20").trim();
+      const subSel = document.getElementById("qvSubHead");
+      const subPair = document.getElementById("qvSubCustomPair");
+      const detSel = document.getElementById("qvDetailHead");
+      const detPair = document.getElementById("qvDetCustomPair");
+      const subVal = subSel ? subSel.value : "";
+
+      if (subPair) {
+        subPair.style.display = subVal === "__CUSTOM__" ? "grid" : "none";
+        if (subVal === "__CUSTOM__") {
+          const existingSubs = (state.coa || []).filter(c => String(c.code || "").startsWith(mainCode + "-") && String(c.code || "").split("-").length === 2);
+          const inp = document.getElementById("qvSubCustomCode");
+          if (inp && !inp.value.trim()) inp.value = `${mainCode}-${String(existingSubs.length + 1).padStart(2, "0")}`;
         }
+      }
+      if (detPair) detPair.style.display = "none";
+      if (document.getElementById("qvDetCustomCode")) document.getElementById("qvDetCustomCode").value = "";
+      if (document.getElementById("qvDetCustomDesc")) document.getElementById("qvDetCustomDesc").value = "";
+
+      const prefix = subVal && subVal !== "__CUSTOM__" ? subVal + "-" : "";
+      const details = prefix
+        ? (state.coa || []).filter(c => String(c.code || "").startsWith(prefix) && String(c.code || "").split("-").length === 3)
+        : [];
+      if (detSel) {
+        detSel.innerHTML = details.map(d => `<option value="${d.code}">${d.code} — ${d.name}</option>`).join("") +
+          `<option value="__CUSTOM__">+ Custom Detail (Code + Description)</option>`;
+      }
+      onQvDetailHeadChange();
+    }
+
+    function onQvDetailHeadChange() {
+      const detSel = document.getElementById("qvDetailHead");
+      const detPair = document.getElementById("qvDetCustomPair");
+      const detVal = detSel ? detSel.value : "";
+      if (detPair) {
+        detPair.style.display = detVal === "__CUSTOM__" ? "grid" : "none";
+        if (detVal === "__CUSTOM__") {
+          const subCode = getQvEffectiveSubCode();
+          const existingDets = (state.coa || []).filter(c => String(c.code || "").startsWith(subCode + "-") && String(c.code || "").split("-").length === 3);
+          const inp = document.getElementById("qvDetCustomCode");
+          if (inp && !inp.value.trim()) inp.value = `${subCode}-${String(existingDets.length + 1).padStart(2, "0")}`;
+        }
+      }
+      updateQvGeneratedCode();
+    }
+
+    function getQvEffectiveSubCode() {
+      const mainCode = (document.getElementById("qvMainHead")?.value || "20").trim();
+      const subVal = document.getElementById("qvSubHead")?.value || "";
+      if (subVal && subVal !== "__CUSTOM__") return subVal;
+      const custom = (document.getElementById("qvSubCustomCode")?.value || "").trim();
+      return custom || `${mainCode}-01`;
+    }
+
+    function getQvEffectiveDetCode(subCode) {
+      const detVal = document.getElementById("qvDetailHead")?.value || "";
+      if (detVal && detVal !== "__CUSTOM__") return detVal;
+      const custom = (document.getElementById("qvDetCustomCode")?.value || "").trim();
+      return custom || `${subCode}-01`;
+    }
+
+    function updateQvGeneratedCode() {
+      const subCode = getQvEffectiveSubCode();
+      const detCode = getQvEffectiveDetCode(subCode);
+      const existingLeafs = (state.coa || []).filter(c => String(c.code || "").startsWith(detCode + "-"));
+      const codeInp = document.getElementById("qvCode");
+      if (codeInp) codeInp.value = `${detCode}-${String(existingLeafs.length + 1).padStart(3, "0")}`;
+    }
+
+    async function saveQuickVendorAccount() {
+      const mainHead = (document.getElementById("qvMainHead")?.value || "20").trim();
+      const subVal = document.getElementById("qvSubHead")?.value || "";
+      const subCustomCode = (document.getElementById("qvSubCustomCode")?.value || "").trim();
+      const subCustomDesc = (document.getElementById("qvSubCustomDesc")?.value || "").trim();
+      const detVal = document.getElementById("qvDetailHead")?.value || "";
+      const detCustomCode = (document.getElementById("qvDetCustomCode")?.value || "").trim();
+      const detCustomDesc = (document.getElementById("qvDetCustomDesc")?.value || "").trim();
+      const code = (document.getElementById("qvCode")?.value || "").trim();
+      const name = (document.getElementById("qvName")?.value || "").trim();
+
+      if (!code || !name || (subVal === "__CUSTOM__" && (!subCustomCode || !subCustomDesc)) || (detVal === "__CUSTOM__" && (!detCustomCode || !detCustomDesc))) {
+        alert("براہ کرم کوڈ اور نام مکمل لکھیں۔");
+        return;
+      }
+
+      const accType = mainHead === "01" ? "income" : mainHead === "03" ? "neundra" : (mainHead === "02" || mainHead === "04") ? "expense" : "journal";
+      const upsert = (cCode, cName) => {
+        if (!cCode || !cName) return;
+        if (!(state.coa || []).some(item => item.code === cCode && item.name === cName)) {
+          state.coa.push({ code: cCode, name: cName, type: accType });
+        }
+      };
+
+      isSavingCoa = true;
+      try {
+        if (subVal === "__CUSTOM__") upsert(subCustomCode, subCustomDesc);
+        if (detVal === "__CUSTOM__") upsert(detCustomCode, detCustomDesc);
+        upsert(code, name);
+
+        state.coa.sort((a, b) => String(a.code || "").localeCompare(String(b.code || ""), undefined, { numeric: true }));
+        state.coaVersion = COA_SCHEMA_VERSION;
+        saveLocalState();
+        closeQuickVendorModal();
+        renderAll();
+        refreshVoucherFromNewCoa(code, name);
+
+        await fbRequest("/meta/coa", "PUT", state.coa);
+        await fbRequest("/meta/coaVersion", "PUT", COA_SCHEMA_VERSION);
+        setSyncStatus("☁️ Firebase Auto-Synced", true, "");
+      } catch (err) {
+        setSyncStatus("⚠️ سنک خرابی", false, err.message);
+      } finally {
+        isSavingCoa = false;
       }
     }
 
@@ -1534,6 +1728,15 @@
       if (!cleanCode && !cleanName) return;
 
       populateVoucherSubHints();
+      const subSel = document.getElementById("vSubHint");
+      const vType = getVoucherType();
+      if (subSel && vType !== "neundra") {
+        const allCode = vType === "income" ? "01" : vType === "journal" ? "20" : "02";
+        if (Array.from(subSel.options).some(o => o.value === allCode)) {
+          subSel.value = allCode;
+        }
+      }
+
       toggleNeundraEventField();
       populateCashBankSelect();
 
@@ -3030,7 +3233,7 @@
         updateGeneratedCoaCode();
         saveLocalState();
         renderAll();
-        refreshVoucherFromNewCoa(code, description, type);
+        refreshVoucherFromNewCoa(code, description);
 
         await fbRequest("/meta/coa", "PUT", state.coa);
         await fbRequest("/meta/coaVersion", "PUT", COA_SCHEMA_VERSION);
@@ -3111,21 +3314,42 @@
       </table>`;
     }
 
-    function excelTextCode(val) {
-      const clean = String(val ?? "").replace(/"/g, '""');
-      return `="${clean}"`;
+    function escapeHtmlText(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function exportCoaExcel() {
       const list = getFilteredCoa();
-      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const header = ["#", "Code", "Description / Name", "Category"];
-      const lines = [
-        header.map(esc).join(","),
-        ...list.map((c, i) => [i + 1, excelTextCode(c.code), c.name, c.type].map(esc).join(","))
-      ];
-      const csv = "\uFEFF" + lines.join("\r\n");
-      triggerDownloadBlob(`Chart_of_Accounts_${new Date().toISOString().slice(0, 10)}.csv`, csv, "text/csv;charset=utf-8;");
+      const rowsHtml = list.map((c, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td style="mso-number-format:'\\@'; font-weight:bold;">${escapeHtmlText(c.code)}</td>
+          <td style="mso-number-format:'\\@';">${escapeHtmlText(c.name)}</td>
+          <td style="mso-number-format:'\\@';">${escapeHtmlText(c.type)}</td>
+        </tr>`).join("");
+
+      const excelDoc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8" /></head>
+        <body>
+          <table border="1" cellspacing="0" cellpadding="4">
+            <thead>
+              <tr style="background:#e2e8f0; font-weight:bold;">
+                <th>#</th>
+                <th>Code (xx-xx-xx-xxx)</th>
+                <th>Description / Name</th>
+                <th>Category</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </body>
+      </html>`;
+
+      triggerDownloadBlob(`Chart_of_Accounts_${new Date().toISOString().slice(0, 10)}.xls`, "\ufeff" + excelDoc, "application/vnd.ms-excel;charset=utf-8;");
     }
 
     function buildAllVoucherRows(approvedList) {
@@ -3429,7 +3653,15 @@
 
     function exportActiveAccountingExcel() {
       const wrap = document.getElementById("reportSummaryWrap");
-      const tables = wrap ? Array.from(wrap.querySelectorAll("table")).map(t => t.outerHTML).join("<br/>") : "";
+      if (!wrap) return;
+      const clone = wrap.cloneNode(true);
+      clone.querySelectorAll("td").forEach(td => {
+        const txt = (td.textContent || "").trim();
+        if (/^\d{2}(?:-\d{2,3})+/.test(txt) || /^\d{2}-\d{2}-\d{4}$/.test(txt)) {
+          td.style.msoNumberFormat = "'\\@'";
+        }
+      });
+      const tables = Array.from(clone.querySelectorAll("table")).map(t => t.outerHTML).join("<br/>");
       if (!tables) return;
       const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>${tables}</body></html>`;
       triggerDownloadBlob(`Accounting_${activeReportTab}.xls`, "\ufeff" + excelHtml, "application/vnd.ms-excel;charset=utf-8;");
@@ -4034,6 +4266,7 @@
 
     window.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("vDate").value = formatDateDDMMYYYY();
+      if (document.getElementById("vVendorSearch")) document.getElementById("vVendorSearch").value = "";
       populateVoucherSubHints();
       toggleNeundraEventField();
       populateCashBankSelect();
