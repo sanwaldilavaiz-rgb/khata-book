@@ -3828,8 +3828,82 @@
       renderAll();
       await pullFromCloud();
       setInterval(pullFromCloud, 6000);
-    });
+   });
   </script>
   <script src="construction_and_coa.js"></script>
+  <script>
+    (function enforceStrictExpenseFilter() {
+      const EXPENSE_BAD_PREFIXES = ["01"];
+
+      function isAllowedForVoucherType(vType, rawTextOrCode) {
+        const clean = String(rawTextOrCode || "").trim();
+        const codePart = clean.split("—")[0].split("-")[0].trim();
+        const fullCode = clean.split("—")[0].trim();
+
+        if (vType === "expense") {
+          if (EXPENSE_BAD_PREFIXES.includes(codePart)) return false;
+          return (
+            codePart === "02" ||
+            codePart === "04" ||
+            fullCode.startsWith("20-03") ||
+            fullCode === "20-02-02"
+          );
+        }
+        if (vType === "income") {
+          return codePart === "01" || fullCode === "20-02-01";
+        }
+        if (vType === "neundra") {
+          return codePart === "03" || fullCode.startsWith("20-02") || fullCode === "20-12-01-095";
+        }
+        return true;
+      }
+
+      function scrubSelectOptions(selectEl, vType) {
+        if (!selectEl || !selectEl.options) return;
+        Array.from(selectEl.options).forEach(opt => {
+          if (!opt.value) return;
+          if (!isAllowedForVoucherType(vType, opt.value)) {
+            opt.remove();
+          }
+        });
+      }
+
+      function applyStrictVoucherGuard() {
+        const vType = String(document.getElementById("vType")?.value || "expense").trim().toLowerCase();
+        scrubSelectOptions(document.getElementById("vVendor"), vType);
+        scrubSelectOptions(document.getElementById("lineCombinedCode"), vType);
+
+        const ruleText = document.getElementById("patternRuleText");
+        if (ruleText && vType === "expense") {
+          ruleText.textContent = "Strict EXPENSE filter active: showing 02, 04 (Construction) & 20-03 accounts only (01 Income hidden).";
+        }
+      }
+
+      const origRenderAll = window.renderAll;
+      if (typeof origRenderAll === "function") {
+        window.renderAll = function (...args) {
+          const res = origRenderAll.apply(this, args);
+          applyStrictVoucherGuard();
+          return res;
+        };
+      }
+
+      const origPopulateVendor = window.populateVendorSelect;
+      if (typeof origPopulateVendor === "function") {
+        window.populateVendorSelect = function (...args) {
+          const res = origPopulateVendor.apply(this, args);
+          applyStrictVoucherGuard();
+          return res;
+        };
+      }
+
+      document.addEventListener("click", () => setTimeout(applyStrictVoucherGuard, 30));
+      document.addEventListener("change", () => setTimeout(applyStrictVoucherGuard, 30));
+      document.addEventListener("DOMContentLoaded", () => {
+        applyStrictVoucherGuard();
+        setInterval(applyStrictVoucherGuard, 1500);
+      });
+    })();
+  </script>
 </body>
 </html>
