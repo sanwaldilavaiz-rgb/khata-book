@@ -4006,5 +4006,80 @@
   });
 })();
 </script>
+  <script>
+(function forceVendorsIntoPartyDropdown() {
+  const FALLBACK_VENDORS = [
+    "04-50-01-001 — Butt Bricks Pattoki",
+    "04-50-01-002 — Liaquat Ali Contractor",
+    "04-50-01-003 — Daily wage Laboure",
+    "04-50-01-004 — Lateef Building Material store",
+    "04-50-01-006 — Local Markete",
+    "04-50-01-007 — Razaqiya Bricks Sher Nagar",
+    "04-50-01-008 — Rikshaw Driver",
+    "04-50-02-001 — Arif Building Material Store Habibabaad",
+    "04-50-02-002 — Daily wage Laboure",
+    "04-50-02-003 — Farman Sons Lahore",
+    "04-50-02-004 — Hafiz Plumber Habibabad",
+    "04-50-02-005 — Iqbal Contractor",
+    "04-50-02-006 — Irfan Manzoor",
+    "04-50-02-007 — Local Markete",
+    "04-50-02-008 — M.J Tiles (Set 1)",
+    "04-50-02-009 — M.J Tiles (Set 2)",
+    "04-50-02-011 — Mustafai Building material",
+    "04-50-02-012 — Pakistan Electric Store Pattoki",
+    "04-50-02-013 — Qadri Brick Company Habibabad",
+    "04-50-02-014 — Rana Maqsood Hotel",
+    "04-50-02-015 — Shahid karyana Store Habibabad",
+    "04-50-02-016 — Usman Marble Habibabad",
+    "04-50-02-017 — Anwar Electretion",
+    "04-50-02-018 — Majid Welder Haibabad",
+    "20-12-01-095 — Peer Asif Raza"
+  ];
+
+  function fillVendorsNow() {
+    const sel = document.getElementById("vVendor");
+    if (!sel) return;
+    const prev = sel.value;
+    const q = String(document.getElementById("vVendorSearch")?.value || "").trim().toLowerCase();
+
+    const coaItems = (Array.isArray(window.state?.coa) ? window.state.coa : [])
+      .filter(c => {
+        const code = String(c?.code || "").trim();
+        const name = String(c?.name || "").trim();
+        if (!code || !name || code.startsWith("01") || code.startsWith("05") || code.endsWith("-000")) return false;
+        return (
+          code.startsWith("20-") ||
+          code.startsWith("04-50-") ||
+          c?.type === "journal" ||
+          /vendor|contractor|store|bricks|material|plumber|electric|marble|welder|hotel|karyana|brothers|company|sons|market|driver|labour|peer|m\.j/i.test(name)
+        );
+      })
+      .map(c => `${c.code} — ${c.name}`);
+
+    let list = Array.from(new Set([...coaItems, ...FALLBACK_VENDORS]));
+    if (q) {
+      list = list.filter(x => x.toLowerCase().includes(q));
+    }
+
+    sel.innerHTML =
+      `<option value="">-- Select Vendor / Party --</option>` +
+      list.map(v => `<option value="${v.replace(/"/g, "&quot;")}">${v}</option>`).join("");
+
+    if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+      sel.value = prev;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    fillVendorsNow();
+    setInterval(fillVendorsNow, 1500);
+  });
+  document.addEventListener("click", () => setTimeout(fillVendorsNow, 30));
+  document.addEventListener("change", () => setTimeout(fillVendorsNow, 30));
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.id === "vVendorSearch") fillVendorsNow();
+  });
+})();
+</script>
 </body>
 </html>
