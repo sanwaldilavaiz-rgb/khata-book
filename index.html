@@ -3905,5 +3905,106 @@
       });
     })();
   </script>
+  <script>
+(function populateVendorDropdownCleanly() {
+  function isVendorLikeAccount(acc) {
+    const code = String(acc?.code || "").trim();
+    const name = String(acc?.name || "").trim();
+    const type = String(acc?.type || "").trim().toLowerCase();
+    if (!code || !name) return false;
+    if (code.startsWith("01-") || code === "01" || code.startsWith("05-") || code === "05") return false;
+    if (code.endsWith("-000")) return false;
+
+    const lowerName = name.toLowerCase();
+    const looksLikeVendor =
+      code.startsWith("20-") ||
+      code.startsWith("04-50-") ||
+      type === "journal" ||
+      /vendor|contractor|store|bricks|material|plumber|electric|marble|welder|hotel|karyana|brothers|company|sons|market|driver|labour|peer|m\.j/i.test(lowerName);
+
+    return looksLikeVendor;
+  }
+
+  function syncPartyAccountDropdown() {
+    const vendorSel = document.getElementById("vVendor");
+    if (!vendorSel) return;
+
+    const vType = String(document.getElementById("vType")?.value || "expense").trim().toLowerCase();
+    const searchQ = String(document.getElementById("vVendorSearch")?.value || "").trim().toLowerCase();
+    const prevVal = vendorSel.value;
+
+    const coaList = Array.isArray(window.state?.coa) ? window.state.coa : [];
+    let candidates = coaList.filter(acc => {
+      if (!isVendorLikeAccount(acc)) return false;
+      const code = String(acc.code || "").trim();
+      if (vType === "expense") {
+        return code.startsWith("20-03") || code.startsWith("04-50-") || code.startsWith("20-01") || code.startsWith("20-04") || code === "20-02-02";
+      }
+      if (vType === "neundra") {
+        return code.startsWith("20-02") || code === "20-12-01-095";
+      }
+      if (vType === "income") {
+        return code.startsWith("01-") || code === "20-02-01";
+      }
+      return true;
+    });
+
+    // اگر فلٹر کے بعد کوئی وینڈر نہ ملے تو تمام وینڈرز (01 اور 05 کے علاوہ) دکھائیں تاکہ ڈراپ ڈاؤن خالی یا غلط نہ ہو
+    if (!candidates.length) {
+      candidates = coaList.filter(isVendorLikeAccount);
+    }
+
+    if (searchQ) {
+      candidates = candidates.filter(acc =>
+        String(acc.code || "").toLowerCase().includes(searchQ) ||
+        String(acc.name || "").toLowerCase().includes(searchQ)
+      );
+    }
+
+    const seen = new Set();
+    const uniqueVendors = candidates.filter(acc => {
+      const key = `${acc.code} — ${acc.name}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+    vendorSel.innerHTML =
+      `<option value="">-- Select Vendor / Party --</option>` +
+      uniqueVendors.map(v => {
+        const label = `${v.code} — ${v.name}`;
+        return `<option value="${label.replace(/"/g, "&quot;")}">${label}</option>`;
+      }).join("");
+
+    if (prevVal && Array.from(vendorSel.options).some(o => o.value === prevVal)) {
+      vendorSel.value = prevVal;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    syncPartyAccountDropdown();
+    setTimeout(syncPartyAccountDropdown, 400);
+    setTimeout(syncPartyAccountDropdown, 1400);
+  });
+
+  document.addEventListener("change", (e) => {
+    if (e.target && (e.target.id === "vType" || e.target.id === "vSubHint")) {
+      setTimeout(syncPartyAccountDropdown, 40);
+    }
+  });
+
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.id === "vVendorSearch") {
+      syncPartyAccountDropdown();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.id === "vVendor") {
+      syncPartyAccountDropdown();
+    }
+  });
+})();
+</script>
 </body>
 </html>
