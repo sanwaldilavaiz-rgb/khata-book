@@ -5486,5 +5486,207 @@
   });
 })();
 </script>
+  <script>
+(function fixFullCoaPdfAndAddExcelExport() {
+  function getFullCoaRows() {
+    const rawCoa = Array.isArray(window.state?.coa) ? window.state.coa : [];
+    const rows = [];
+
+    rawCoa.forEach((item, idx) => {
+      if (!item) return;
+      const code = String(item.code || item.accCode || item.id || "").trim();
+      const name = String(item.name || item.accName || item.title || "").trim();
+      const category = String(item.type || item.category || item.group || "").trim();
+      if (!code && !name) return;
+      rows.push({
+        sr: idx + 1,
+        code: code,
+        name: name,
+        category: category
+      });
+    });
+
+    // اگر state.coa خالی ہو تو صفحے کے ٹیبل سے ڈیٹا نکالیں تاکہ رپورٹ خالی نہ رہے
+    if (!rows.length) {
+      document.querySelectorAll("table tbody tr").forEach((tr, idx) => {
+        const cells = Array.from(tr.querySelectorAll("td")).map(td => (td.textContent || "").trim());
+        if (cells.length >= 2) {
+          rows.push({
+            sr: idx + 1,
+            code: cells[1] || cells[0] || "",
+            name: cells[2] || cells[1] || "",
+            category: cells[3] || ""
+          });
+        }
+      });
+    }
+
+    return rows;
+  }
+
+  function exportFullCoaToExcelCsv() {
+    const rows = getFullCoaRows();
+    if (!rows.length) return;
+
+    const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const header = ["#", "Code", "Description / Name", "Category"];
+    const lines = [
+      header.map(escapeCsv).join(","),
+      ...rows.map((r, i) => [i + 1, r.code, r.name, r.category].map(escapeCsv).join(","))
+    ];
+
+    // UTF-8 BOM شامل تاکہ اردو اور انگریزی دونوں ایکسل میں بالکل درست کھلیں
+    const csvContent = "\uFEFF" + lines.join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const today = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `Full_Chart_of_Accounts_${today}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function printFullCoaPdfReport() {
+    const rows = getFullCoaRows();
+    const accountTitle = (document.querySelector('[id*="accountTitle"], input[value*="Accounts"]')?.value || "Muhammad Abbas Talib Accounts").trim();
+    const nowText = new Date().toLocaleString("en-PK");
+
+    const tableRowsHtml = rows.length
+      ? rows.map((r, idx) => `
+          <tr>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;text-align:center;">${idx + 1}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;font-weight:600;white-space:nowrap;">${escapeHtml(r.code)}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${escapeHtml(r.name)}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${escapeHtml(r.category)}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="4" style="border:1px solid #cbd5e1;padding:12px;text-align:center;">کوئی ریکارڈ دستیاب نہیں ہے</td></tr>`;
+
+    const printWin = window.open("", "_blank", "width=950,height=700");
+    if (!printWin) return;
+
+    printWin.document.open();
+    printWin.document.write(`
+      <!DOCTYPE html>
+      <html lang="ur" dir="rtl">
+      <head>
+        <meta charset="UTF-8">
+        <title>مکمل چارٹ آف اکاؤنٹس رپورٹ</title>
+        <style>
+          body { font-family: Arial, Tahoma, sans-serif; margin: 20px; color: #0f172a; }
+          .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f766e; padding-bottom: 10px; margin-bottom: 14px; }
+          .hdr h2 { margin: 0; color: #0f766e; font-size: 20px; }
+          .meta { font-size: 12px; color: #475569; margin-bottom: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+          table { width: 100%; border-collapse: collapse; font-size: 12px; }
+          th { background: #0f766e; color: #fff; border: 1px solid #0f766e; padding: 7px 8px; text-align: right; }
+          th:first-child { text-align: center; width: 48px; }
+          @media print { .no-print { display: none; } }
+        </style>
+      </head>
+      <body>
+        <div class="hdr">
+          <div>
+            <h2>مکمل چارٹ آف اکاؤنٹس (Full Chart of Accounts)</h2>
+            <div style="font-size:13px;margin-top:3px;">${escapeHtml(accountTitle)}</div>
+          </div>
+          <button class="no-print" onclick="window.print()" style="padding:6px 14px;background:#0f766e;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:13px;">
+            پرنٹ / پی ڈی ایف محفوظ کریں
+          </button>
+        </div>
+        <div class="meta">
+          <span>کل کھاتے / ریکارڈز: <strong>${rows.length}</strong></span>
+          <span>تیاری کا وقت: <strong>${escapeHtml(nowText)}</strong></span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>کوڈ (Code)</th>
+              <th>تفصیل / نام (Description / Name)</th>
+              <th>زمرہ (Category)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tableRowsHtml}
+          </tbody>
+        </table>
+        <script>
+          setTimeout(function () {
+            try { window.print(); } catch (e) {}
+          }, 350);
+        <\/script>
+      </body>
+      </html>
+    `);
+    printWin.document.close();
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function injectExcelButtonAndFixPdf() {
+    // COA رپورٹ یا ہیڈر میں موجود پرنٹ/پی ڈی ایف یا سیو بٹن کے پاس ایکسل بٹن لگائیں
+    const allBtns = Array.from(document.querySelectorAll("button, a"));
+    const pdfOrSaveBtn = allBtns.find(el => {
+      const txt = (el.textContent || "").trim().toLowerCase();
+      const inCoaArea = Boolean(el.closest('[id*="coa"], [class*="coa"], .card, .panel, main, section'));
+      return inCoaArea && (txt.includes("pdf") || txt.includes("print") || txt.includes("پرنٹ") || txt.includes("save") || txt.includes("whatsapp"));
+    });
+
+    if (pdfOrSaveBtn && !document.getElementById("coaFullExcelExportBtn")) {
+      const excelBtn = document.createElement("button");
+      excelBtn.type = "button";
+      excelBtn.id = "coaFullExcelExportBtn";
+      excelBtn.textContent = "ایکسل (Excel)";
+      excelBtn.style.cssText =
+        "margin-inline-start:6px;padding:6px 12px;background:#15803d;color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:12px;font-weight:700;";
+      excelBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        exportFullCoaToExcelCsv();
+      });
+      pdfOrSaveBtn.parentNode.insertBefore(excelBtn, pdfOrSaveBtn.nextSibling);
+    }
+
+    // COA سیکشن کے اندر موجود پی ڈی ایف / پرنٹ بٹن کو درست رپورٹ فنکشن سے جوڑیں تاکہ خالی پی ڈی ایف نہ آئے
+    allBtns.forEach(btn => {
+      if (btn.id === "coaFullExcelExportBtn" || btn.dataset.coaPdfFixed) return;
+      const txt = (btn.textContent || "").trim().toLowerCase();
+      const inCoaContext = Boolean(
+        btn.closest('[id*="coa"], [class*="coa"]') ||
+        Array.from(document.querySelectorAll("h1, h2, h3, h4, div, span")).some(
+          el => (el.textContent || "").includes("چارٹ آف اکاؤنٹس") && el.offsetParent !== null
+        )
+      );
+
+      if (inCoaContext && (txt.includes("pdf") || txt.includes("print") || txt.includes("پرنٹ"))) {
+        btn.dataset.coaPdfFixed = "1";
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          printFullCoaPdfReport();
+        }, true);
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    injectExcelButtonAndFixPdf();
+    setInterval(injectExcelButtonAndFixPdf, 1500);
+  });
+
+  document.addEventListener("click", () => {
+    setTimeout(injectExcelButtonAndFixPdf, 80);
+  });
+})();
+</script>
 </body>
 </html>
