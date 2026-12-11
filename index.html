@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>9-Digit Khata &amp; COA Suite v7.8</title>
+  <title>9-Digit Khata &amp; COA Suite v7.9</title>
   <style>
     :root {
       --navy: #0f172a;
@@ -259,6 +259,12 @@
     }
     th { background: #e2e8f0; color: var(--navy); font-weight: 700; text-align: left; }
     .entry-input-row td { background: #eff6ff; }
+    .coa-code-hint {
+      margin-top: 3px;
+      font-size: 8.5pt;
+      color: var(--blue);
+      font-weight: 600;
+    }
     .inst-inline-bar {
       margin-top: 4px;
       padding: 4px 6px;
@@ -395,7 +401,7 @@
 <body>
   <header class="topbar">
     <div class="brand-row">
-      <span class="brand-title">KHATA BOOK SUITE v7.8</span>
+      <span class="brand-title">KHATA BOOK SUITE v7.9</span>
       <span class="pill" id="rolePill">Admin: Muhammad Abbas (Admin)</span>
       <span class="pill pill-ok" id="syncPill">Local Saved</span>
       <span class="pill mono" id="timePill">--:--:--</span>
@@ -967,7 +973,7 @@
 
     const DEFAULT_FB_URL = "https://khata-book-81506-default-rtdb.firebaseio.com";
     const DEFAULT_WORKSPACE = "abbas_khata_v7_5";
-    const STATE_KEY = "khata_v7_8_state";
+    const STATE_KEY = "khata_v7_9_state";
     const VAULT_KEY = "khata_persistent_vault_v1";
 
     const HEAD_META = {
@@ -977,7 +983,7 @@
       "04": { code: "04", title: "Construction Project", branchLabel: "2. Site / Sub-Head", vendorLabel: "3. Material / Vendor / Labour", hasEvent: false }
     };
 
-    const NEUNDRA_COMBO_ITEMS = [
+    const DEFAULT_NEUNDRA_COMBO_ITEMS = [
       { name: "Salami", mode: "amount_only" },
       { name: "Neudra", mode: "amount_only" },
       { name: "Mala", mode: "amount_only" },
@@ -1440,8 +1446,9 @@
       const coaMap = new Map();
       DEFAULT_COA.forEach(c => coaMap.set(c.code, c));
       let mergedOperators = JSON.parse(JSON.stringify(DEFAULT_OPERATORS));
+      let mergedComboItems = JSON.parse(JSON.stringify(DEFAULT_NEUNDRA_COMBO_ITEMS));
 
-      const candidateKeys = [VAULT_KEY, STATE_KEY, "khata_v7_7_state", "khata_v7_6_state", "khata_v7_5_state", "khata_v7_4_state"];
+      const candidateKeys = [VAULT_KEY, STATE_KEY, "khata_v7_8_state", "khata_v7_7_state", "khata_v7_6_state", "khata_v7_5_state", "khata_v7_4_state"];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && k.startsWith("khata_") && (k.includes("state") || k.includes("vault")) && !candidateKeys.includes(k)) {
@@ -1482,6 +1489,9 @@
           if (Array.isArray(raw.operators) && raw.operators.length) {
             mergedOperators = raw.operators;
           }
+          if (Array.isArray(raw.comboItems) && raw.comboItems.length) {
+            mergedComboItems = raw.comboItems;
+          }
         } catch (_) {}
       });
 
@@ -1492,6 +1502,7 @@
         instalments: mergedInstalments,
         vouchers: mergedVouchers,
         operators: mergedOperators,
+        comboItems: mergedComboItems,
         deletedEntryIds: Array.from(deletedEntryIds)
       };
     }
@@ -1512,12 +1523,14 @@
         instalments: state.instalments,
         vouchers: state.vouchers,
         operators: state.operators,
+        comboItems: state.comboItems,
         deletedEntryIds: state.deletedEntryIds,
         lastSaved: new Date().toISOString()
       };
       const payload = JSON.stringify(payloadObj);
 
       localStorage.setItem(STATE_KEY, payload);
+      localStorage.setItem("khata_v7_8_state", payload);
       localStorage.setItem("khata_v7_7_state", payload);
       localStorage.setItem("khata_v7_6_state", payload);
       localStorage.setItem("khata_v7_5_state", payload);
@@ -1534,6 +1547,7 @@
         instalments: {},
         vouchers: {},
         operators: JSON.parse(JSON.stringify(DEFAULT_OPERATORS)),
+        comboItems: JSON.parse(JSON.stringify(DEFAULT_NEUNDRA_COMBO_ITEMS)),
         deletedEntryIds: []
       };
       selectedHwIds.clear();
@@ -1669,6 +1683,7 @@
           state.pending = nextPend;
           state.instalments = Object.assign({}, remote.instalments || {}, state.instalments || {});
           if (Array.isArray(remote.operators) && remote.operators.length) state.operators = remote.operators;
+          if (Array.isArray(remote.comboItems) && remote.comboItems.length) state.comboItems = remote.comboItems;
 
           saveState();
           await fbCall("", "PUT", state);
@@ -1859,45 +1874,71 @@
       renderHwEntrySheet();
     }
 
-    function getConstructionWorkTypeOptions() {
-      const branchSelVal = document.getElementById("hwBranchSelect")?.value;
-      const sitePrefix = (branchSelVal && branchSelVal !== "ALL" && branchSelVal.startsWith("04-"))
-        ? branchSelVal
-        : "04-01";
+    // Determines if Neundra uses Combo (Wedding Inflow 03-01 / Outflow 03-02) vs COA Item-Code mode (Jaheez / Management / 03-10 / etc.)
+    function isNeundraComboMode(branchCode, vendorCode) {
+      if (currentHeadCode !== "03") return false;
+      const b = branchCode || "";
+      const v = vendorCode || "";
+      if (b === "03-01" || b === "03-02") return true;
+      if (b === "ALL" && (v.startsWith("03-01") || v.startsWith("03-02"))) return true;
+      return false;
+    }
 
-      const items = [];
-      const seen = new Set();
-
-      const subs = state.coa.filter(c => c.code.startsWith(sitePrefix + "-") && c.code.split("-").length === 3);
-      subs.forEach(s => {
-        const labelSub = `${s.name} (${s.code})`;
-        if (!seen.has(labelSub)) {
-          seen.add(labelSub);
-          items.push({ value: labelSub, label: `[Sub] ${s.name} (${s.code})` });
+    // Reads Main Head + Sub Head + Detail Head and finds next available COA code
+    function getItemCoaContext(headCode, branchCode, vendorCode) {
+      let parentPrefix = "";
+      if (vendorCode && vendorCode.startsWith(headCode + "-")) {
+        const parts = vendorCode.split("-");
+        if (parts.length === 3) {
+          parentPrefix = vendorCode;
+        } else if (parts.length >= 4) {
+          parentPrefix = parts.slice(0, 3).join("-");
         }
-        const details = state.coa.filter(d => d.code.startsWith(s.code + "-") && d.code.split("-").length >= 4);
-        details.forEach(d => {
-          const labelDet = `${s.name} / ${d.name} (${d.code})`;
-          if (!seen.has(labelDet)) {
-            seen.add(labelDet);
-            items.push({ value: labelDet, label: `↳ ${s.name} — ${d.name} (${d.code})` });
-          }
-        });
+      }
+      if (!parentPrefix && branchCode && branchCode !== "ALL" && branchCode.startsWith(headCode + "-")) {
+        parentPrefix = `${branchCode}-01`;
+      }
+      if (!parentPrefix) {
+        parentPrefix = `${headCode}-01-01`;
+      }
+
+      const existingItems = state.coa
+        .filter(c => c.code.startsWith(parentPrefix + "-") && c.code.split("-").length === 4)
+        .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
+
+      let maxNum = 0;
+      existingItems.forEach(item => {
+        const lastSeg = parseInt(item.code.split("-").pop(), 10);
+        if (!isNaN(lastSeg) && lastSeg > maxNum) maxNum = lastSeg;
       });
+      const nextCode = `${parentPrefix}-${String(maxNum + 1).padStart(3, "0")}`;
 
-      state.coa
-        .filter(c => c.code.startsWith(sitePrefix + "-") && c.code.split("-").length >= 4)
-        .forEach(d => {
-          const parent3 = d.code.split("-").slice(0, 3).join("-");
-          const parentObj = state.coa.find(p => p.code === parent3);
-          const lbl = parentObj ? `${parentObj.name} / ${d.name} (${d.code})` : `${d.name} (${d.code})`;
-          if (!seen.has(lbl)) {
-            seen.add(lbl);
-            items.push({ value: lbl, label: `↳ ${d.name} (${d.code})` });
-          }
-        });
+      return { parentPrefix, existingItems, nextCode };
+    }
 
-      return items;
+    function onCoaDescInput() {
+      const inp = document.getElementById("lineDescInp");
+      const hint = document.getElementById("coaNextCodeHint");
+      if (!inp || !hint) return;
+      const val = inp.value.trim();
+      const branchCode = document.getElementById("hwBranchSelect")?.value || "ALL";
+      const vendorCode = document.getElementById("hwVendorSelect")?.value || "";
+      const ctx = getItemCoaContext(currentHeadCode, branchCode, vendorCode);
+
+      if (!val) {
+        hint.innerHTML = `COA Next Code: <span class="mono">${esc(ctx.nextCode)}</span>`;
+        return;
+      }
+
+      const matched = ctx.existingItems.find(x =>
+        x.name.toLowerCase() === val.toLowerCase() ||
+        `${x.name} (${x.code})`.toLowerCase() === val.toLowerCase()
+      );
+      if (matched) {
+        hint.innerHTML = `Existing COA: <span class="mono">${esc(matched.code)}</span> — ${esc(matched.name)}`;
+      } else {
+        hint.innerHTML = `New COA Code will auto-save: <span class="mono"><strong>${esc(ctx.nextCode)}</strong></span>`;
+      }
     }
 
     function toggleHwRowSelection(id, checked) {
@@ -2001,6 +2042,7 @@
       const meta = HEAD_META[currentHeadCode] || HEAD_META["02"];
       const flow = document.getElementById("hwFlowSelect")?.value || "outflow";
       const branchSel = document.getElementById("hwBranchSelect");
+      const branchCode = branchSel?.value || "ALL";
       const branchLabel = branchSel?.options[branchSel.selectedIndex]?.text || meta.title;
       const vendorCode = document.getElementById("hwVendorSelect")?.value || "";
       const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
@@ -2047,15 +2089,18 @@
         setHtml("ctxNetLabel", `Balance: <strong style="color:#86efac;">0 (Settled)</strong>`);
       }
 
-      const isNeundra = currentHeadCode === "03";
-      const isConstruction = currentHeadCode === "04";
+      const useCombo = isNeundraComboMode(branchCode, vendorObj.code);
+      const comboList = Array.isArray(state.comboItems) && state.comboItems.length ? state.comboItems : DEFAULT_NEUNDRA_COMBO_ITEMS;
 
-      const comboOptions = isNeundra
-        ? `<option value="">-- Select 10 Items --</option>` + NEUNDRA_COMBO_ITEMS.map((i, idx) => `<option value="${esc(i.name)}" data-mode="${i.mode}">${idx + 1}- ${esc(i.name)}</option>`).join("")
+      const comboOptions = useCombo
+        ? `<option value="">-- Select Combo Item --</option>` +
+          comboList.map((i, idx) => `<option value="${esc(i.name)}" data-mode="${i.mode || "other_detail_remarks"}">${idx + 1}- ${esc(i.name)}</option>`).join("") +
+          `<option value="__ADD_NEW_COMBO__">+ Add New Combo Item...</option>`
         : "";
 
-      const workTypeOptions = isConstruction
-        ? `<option value="">-- COA Sub / Detail Head --</option>` + getConstructionWorkTypeOptions().map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")
+      const coaCtx = !useCombo ? getItemCoaContext(currentHeadCode, branchCode, vendorObj.code) : null;
+      const coaDataListHtml = !useCombo
+        ? `<datalist id="coaDescDatalist">${coaCtx.existingItems.map(x => `<option value="${esc(x.name)}">${esc(x.code)} — ${esc(x.name)}</option>`).join("")}</datalist>`
         : "";
 
       const rowsHtml = vendorEntries.map((e, idx) => {
@@ -2074,12 +2119,13 @@
         const planLinkHtml = linkedPlan
           ? ` <button type="button" onclick="openView('instalments')" style="padding:1px 5px; font-size:8.5pt;">🗓️ ${linkedPlan.schedule.filter(s => s.paid).length}/${linkedPlan.count} Paid</button>`
           : "";
+        const itemCodeTag = e.itemCode ? `<span class="mono" style="color:var(--muted);">[${esc(e.itemCode)}]</span> ` : "";
 
         return `<tr>
           <td class="ctr no-print"><input type="checkbox" class="hw-row-chk" ${isChecked} onchange="toggleHwRowSelection('${e.id}', this.checked)" /></td>
           <td class="ctr">${idx + 1}</td>
           <td class="ctr mono">${esc(e.date)}</td>
-          <td>${flowBadge} <strong>${esc(e.itemDescription)}</strong>${planLinkHtml}${showEvent ? ` <span style="color:var(--muted);">[${esc(e.eventName)}]</span>` : ""}</td>
+          <td>${flowBadge} ${itemCodeTag}<strong>${esc(e.itemDescription)}</strong>${planLinkHtml}${showEvent ? ` <span style="color:var(--muted);">[${esc(e.eventName)}]</span>` : ""}</td>
           <td class="num">${e.qty ? fmtNum(e.qty) : "-"}</td>
           <td class="ctr">${esc(e.uom || "-")}</td>
           <td class="num">${e.rate ? fmtNum(e.rate) : "-"}</td>
@@ -2097,14 +2143,18 @@
 
       const savedVch = state.vouchers && state.vouchers[vchNo];
 
-      let descCellHtml = `<input type="text" id="lineDescInp" placeholder="Item / Work description..." />`;
-      if (isNeundra) {
+      let descCellHtml = "";
+      if (useCombo) {
         descCellHtml = `<div style="display:flex; gap:3px;">
           <select id="lineComboSel" onchange="onNeundraComboSelect()" style="width:48%;">${comboOptions}</select>
           <input type="text" id="lineDescInp" placeholder="Detail..." style="width:52%;" />
         </div>`;
-      } else if (isConstruction) {
-        descCellHtml = `<select id="lineWorkTypeSel" onchange="onConstructionWorkTypeChange()">${workTypeOptions}</select>`;
+      } else {
+        descCellHtml = `
+          <input type="text" id="lineDescInp" list="coaDescDatalist" placeholder="Select or type item description..." oninput="onCoaDescInput()" onchange="onCoaDescInput()" />
+          ${coaDataListHtml}
+          <div id="coaNextCodeHint" class="coa-code-hint">COA Next Code: <span class="mono">${esc(coaCtx.nextCode)}</span></div>
+        `;
       }
 
       wrap.innerHTML = `
@@ -2124,7 +2174,7 @@
               <th class="ctr no-print" style="width:26px;"><input type="checkbox" onchange="toggleAllHwRows(this.checked)" /></th>
               <th style="width:28px;">#</th>
               <th style="width:82px;">Date *</th>
-              <th style="min-width:190px;">${isNeundra ? "Neundra Combo (1–10) *" : isConstruction ? "Item / Work Description (COA Sub/Detail) *" : "Item / Work Description *"}</th>
+              <th style="min-width:205px;">${useCombo ? "Neundra Combo *" : "Item / Work Description (COA) *"}</th>
               <th style="width:52px;">Qty</th>
               <th style="width:52px;">UOM</th>
               <th style="width:65px;">Rate</th>
@@ -2183,19 +2233,9 @@
       updateHwBulkUi();
     }
 
-    function onConstructionWorkTypeChange() {
-      const sel = document.getElementById("lineWorkTypeSel");
-      const qty = document.getElementById("lineQtyInp");
-      if (sel && sel.value) {
-        if (qty) qty.focus();
-      }
-    }
-
     function clearEntryLineInputs(focusDateColumn = false) {
       const sel = document.getElementById("lineComboSel");
       if (sel) sel.value = "";
-      const wtSel = document.getElementById("lineWorkTypeSel");
-      if (wtSel) wtSel.value = "";
       const instChk = document.getElementById("lineInstChk");
       if (instChk) instChk.checked = false;
       const instFields = document.getElementById("lineInstFields");
@@ -2211,9 +2251,10 @@
       if (instCnt) instCnt.value = "10";
 
       const desc = document.getElementById("lineDescInp");
-      if (desc) desc.placeholder = "Detail...";
+      if (desc) desc.placeholder = document.getElementById("lineComboSel") ? "Detail..." : "Select or type item description...";
       const rem = document.getElementById("lineRemInp");
       if (rem) rem.placeholder = "Remarks / Detail...";
+      onCoaDescInput();
 
       if (focusDateColumn) {
         const dInp = document.getElementById("lineDateInp");
@@ -2222,7 +2263,7 @@
           try { dInp.select(); } catch (_) {}
         }
       } else {
-        (document.getElementById("lineComboSel") || document.getElementById("lineWorkTypeSel") || document.getElementById("lineDescInp"))?.focus();
+        (document.getElementById("lineComboSel") || document.getElementById("lineDescInp"))?.focus();
       }
     }
 
@@ -2242,9 +2283,8 @@
       const pendingAmt = parseFloat(document.getElementById("lineAmtInp")?.value || "0") || 0;
       const pendingPaid = parseFloat(document.getElementById("linePaidInp")?.value || "0") || 0;
       const pendingCombo = document.getElementById("lineComboSel")?.value || "";
-      const pendingWorkType = document.getElementById("lineWorkTypeSel")?.value || "";
       const pendingDesc = (document.getElementById("lineDescInp")?.value || "").trim();
-      if ((pendingAmt > 0 || pendingPaid > 0) && (pendingCombo || pendingWorkType || pendingDesc)) {
+      if ((pendingAmt > 0 || pendingPaid > 0) && (pendingCombo || pendingDesc)) {
         await saveVendorLine();
       }
 
@@ -2277,8 +2317,36 @@
       showActionNotice(`✓ Voucher ${vchNo} saved (${finalLines.length} lines, ${fmtPKR(vchTotal)}). Cursor moved to Date.`);
     }
 
+    function addNewComboItem() {
+      const name = (prompt("Enter new Combo Item name (for Wedding Inflow / Outflow):") || "").trim();
+      if (!name) {
+        const sel = document.getElementById("lineComboSel");
+        if (sel) sel.value = "";
+        return;
+      }
+      if (!Array.isArray(state.comboItems)) {
+        state.comboItems = JSON.parse(JSON.stringify(DEFAULT_NEUNDRA_COMBO_ITEMS));
+      }
+      if (!state.comboItems.some(x => x.name.toLowerCase() === name.toLowerCase())) {
+        state.comboItems.push({ name, mode: "other_detail_remarks" });
+        saveState();
+        fbCall("/comboItems", "PUT", state.comboItems).catch(() => {});
+      }
+      renderHwEntrySheet();
+      const sel = document.getElementById("lineComboSel");
+      if (sel) {
+        sel.value = name;
+        onNeundraComboSelect();
+      }
+      showActionNotice(`✓ Combo item "${name}" added.`);
+    }
+
     function onNeundraComboSelect() {
       const sel = document.getElementById("lineComboSel");
+      if (sel && sel.value === "__ADD_NEW_COMBO__") {
+        addNewComboItem();
+        return;
+      }
       const opt = sel?.options[sel.selectedIndex];
       const mode = opt?.dataset?.mode || "other_detail_remarks";
       const desc = document.getElementById("lineDescInp");
@@ -2300,20 +2368,20 @@
         if (desc) { desc.value = ""; desc.disabled = true; desc.placeholder = "Qty, UOM, Remarks"; }
         if (rate) { rate.value = ""; rate.disabled = true; }
         if (qty) { qty.disabled = false; qty.focus(); }
-        if (uom) uom.disabled = false;
-        if (amt) amt.disabled = false;
+        if (uom) { uom.disabled = false; }
+        if (amt) { amt.disabled = false; }
       } else if (mode === "gift_detail_remarks") {
         if (qty) { qty.value = ""; qty.disabled = true; }
         if (uom) { uom.value = ""; uom.disabled = true; }
         if (rate) { rate.value = ""; rate.disabled = true; }
         if (desc) { desc.disabled = false; desc.placeholder = "Gift detail..."; desc.focus(); }
-        if (amt) amt.disabled = false;
+        if (amt) { amt.disabled = false; }
       } else {
         if (qty) { qty.value = ""; qty.disabled = true; }
         if (uom) { uom.value = ""; uom.disabled = true; }
         if (rate) { rate.value = ""; rate.disabled = true; }
         if (desc) { desc.disabled = false; desc.placeholder = "Item detail..."; desc.focus(); }
-        if (amt) amt.disabled = false;
+        if (amt) { amt.disabled = false; }
       }
     }
 
@@ -2356,6 +2424,8 @@
     async function saveVendorLine() {
       const meta = HEAD_META[currentHeadCode] || HEAD_META["02"];
       const flow = document.getElementById("hwFlowSelect")?.value || "outflow";
+      const branchSel = document.getElementById("hwBranchSelect");
+      const branchCodeSel = branchSel?.value || "ALL";
       const vendorCode = document.getElementById("hwVendorSelect")?.value || "";
       const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
       if (!vendorObj) {
@@ -2366,15 +2436,37 @@
       const evInfo = currentHeadCode === "03" ? resolveEventQuery(document.getElementById("hwEventInput")?.value || "") : { matchedName: "", raw: "" };
       const eventName = currentHeadCode === "03" ? (evInfo.matchedName || evInfo.raw) : "";
       const dateVal = normalizeDate(document.getElementById("lineDateInp")?.value);
-      const comboVal = document.getElementById("lineComboSel")?.value || "";
-      const workTypeVal = document.getElementById("lineWorkTypeSel")?.value || "";
+      const useCombo = isNeundraComboMode(branchCodeSel, vendorObj.code);
+      const comboVal = useCombo ? (document.getElementById("lineComboSel")?.value || "") : "";
       const descRaw = (document.getElementById("lineDescInp")?.value || "").trim();
 
       let itemDescription = descRaw;
-      if (currentHeadCode === "03" && comboVal) {
-        itemDescription = descRaw ? `${comboVal} — ${descRaw}` : comboVal;
-      } else if (currentHeadCode === "04") {
-        itemDescription = workTypeVal || descRaw;
+      let itemCode = "";
+      let coaAdded = false;
+
+      if (useCombo) {
+        itemDescription = comboVal ? (descRaw ? `${comboVal} — ${descRaw}` : comboVal) : descRaw;
+      } else if (descRaw) {
+        const ctx = getItemCoaContext(currentHeadCode, branchCodeSel, vendorObj.code);
+        const existingItem = ctx.existingItems.find(x =>
+          x.name.toLowerCase() === descRaw.toLowerCase() ||
+          `${x.name} (${x.code})`.toLowerCase() === descRaw.toLowerCase()
+        );
+        if (existingItem) {
+          itemDescription = existingItem.name;
+          itemCode = existingItem.code;
+        } else {
+          itemDescription = descRaw;
+          itemCode = ctx.nextCode;
+          const typeMap = { "01": "income", "02": "expense", "03": "neundra", "04": "expense", "05": "cash" };
+          state.coa.push({
+            code: itemCode,
+            name: itemDescription,
+            type: typeMap[currentHeadCode] || "expense"
+          });
+          state.coa.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
+          coaAdded = true;
+        }
       }
 
       const qty = parseFloat(document.getElementById("lineQtyInp")?.value || "0") || 0;
@@ -2391,9 +2483,9 @@
       const isInstMarked = Boolean(document.getElementById("lineInstChk")?.checked);
 
       if (!itemDescription) {
-        (document.getElementById("lineComboSel") || document.getElementById("lineWorkTypeSel") || document.getElementById("lineDescInp"))?.focus();
-        showActionNotice(currentHeadCode === "04" ? "Please select Item / Work Description from COA Sub/Detail Head." : "Please select an item or enter description.", true);
-        return alert(currentHeadCode === "04" ? "Please select Item / Work Description from COA Sub/Detail Head." : "Please select an item or enter item/work description.");
+        (document.getElementById("lineComboSel") || document.getElementById("lineDescInp"))?.focus();
+        showActionNotice("Please select or enter Item / Work Description.", true);
+        return alert("Please select or enter Item / Work Description.");
       }
       if (amount <= 0 && paidAmount <= 0 && !qty && !remarks) {
         document.getElementById("lineAmtInp")?.focus();
@@ -2401,7 +2493,6 @@
         return alert("Please enter Amount, Paid Amount, Qty, or Remarks.");
       }
 
-      const branchSel = document.getElementById("hwBranchSelect");
       const branchCode = branchSel && branchSel.value !== "ALL" ? branchSel.value : vendorCode.split("-").slice(0, 2).join("-");
       const branchObj = state.coa.find(c => c.code === branchCode);
 
@@ -2446,6 +2537,7 @@
         eventName,
         vendorCode: vendorObj.code,
         vendorName: vendorObj.name,
+        itemCode,
         date: dateVal,
         itemDescription,
         qty,
@@ -2466,10 +2558,12 @@
         renderAll();
         renderHwEntrySheet();
         clearEntryLineInputs(true);
+        const coaMsg = coaAdded ? ` & saved new COA code ${itemCode}` : "";
         showActionNotice(instalmentPlanId
-          ? `✓ Line saved with Instalment Checklist (${itemDescription} — ${fmtPKR(amount)}). Tick instalments in Instalments & BC tab.`
-          : `✓ Line saved (${itemDescription} — ${fmtPKR(amount)}) in Voucher ${vchNo}. Cursor moved to Date.`);
+          ? `✓ Line saved${coaMsg} with Instalment Checklist (${itemDescription} — ${fmtPKR(amount)}).`
+          : `✓ Line saved${coaMsg} (${itemDescription} — ${fmtPKR(amount)}) in Voucher ${vchNo}.`);
         fbCall(`/entries/${id}`, "PUT", record).catch(() => {});
+        if (coaAdded) fbCall("/coa", "PUT", state.coa).catch(() => {});
         if (instalmentPlanId) {
           fbCall(`/instalments/${instalmentPlanId}`, "PUT", state.instalments[instalmentPlanId]).catch(() => {});
         }
@@ -2480,6 +2574,7 @@
         clearEntryLineInputs(true);
         showActionNotice("✓ Entry sent to Admin Approval Queue.");
         fbCall(`/pending/${id}`, "PUT", record).catch(() => {});
+        if (coaAdded) fbCall("/coa", "PUT", state.coa).catch(() => {});
       }
     }
 
