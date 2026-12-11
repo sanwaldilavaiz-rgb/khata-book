@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>9-Digit Khata &amp; COA Suite v7.4</title>
+  <title>9-Digit Khata &amp; COA Suite v7.5</title>
   <style>
     :root {
       --navy: #0f172a;
@@ -343,7 +343,7 @@
 <body>
   <header class="topbar">
     <div class="brand-row">
-      <span class="brand-title">KHATA BOOK SUITE v7.4</span>
+      <span class="brand-title">KHATA BOOK SUITE v7.5</span>
       <span class="pill" id="rolePill">Admin: Muhammad Abbas (Admin)</span>
       <span class="pill pill-ok" id="syncPill">Local Saved</span>
       <span class="pill mono" id="timePill">--:--:--</span>
@@ -480,7 +480,7 @@
               <select id="hwBranchSelect" onchange="onHwBranchChange()"></select>
             </div>
             <div class="field-group" id="hwEventBox" style="display:none;">
-              <label>Event / Occasion</label>
+              <label>Event / Occasion (03 Only)</label>
               <input type="text" id="hwEventInput" list="hwEventList" placeholder="Type name or code..." oninput="onHwEventType()" onchange="onHwEventType()" />
               <datalist id="hwEventList"></datalist>
             </div>
@@ -656,7 +656,7 @@
               </select>
             </div>
             <div class="field-group">
-              <label>Search Vendor / Item / Event</label>
+              <label>Search Vendor / Item</label>
               <input type="text" id="repSearch" placeholder="Search..." oninput="renderReportsView()" />
             </div>
             <div class="field-group">
@@ -795,7 +795,7 @@
           <input type="text" id="editLineDate" class="mono" />
         </div>
         <div class="field-group">
-          <label>Description</label>
+          <label>Description / Work Type</label>
           <input type="text" id="editLineDesc" />
         </div>
         <div class="field-group">
@@ -819,7 +819,7 @@
           <input type="number" id="editLinePaid" step="any" />
         </div>
         <div class="field-group">
-          <label>Remarks</label>
+          <label>Remarks (Detail)</label>
           <input type="text" id="editLineRem" />
         </div>
       </div>
@@ -900,7 +900,7 @@
     });
 
     const DEFAULT_FB_URL = "https://khata-book-81506-default-rtdb.firebaseio.com";
-    const DEFAULT_WORKSPACE = "abbas_khata_v7_4";
+    const DEFAULT_WORKSPACE = "abbas_khata_v7_5";
 
     const HEAD_META = {
       "01": { code: "01", title: "Income", branchLabel: "2. Income Category", vendorLabel: "3. Income Account / Payer", hasEvent: false },
@@ -1340,7 +1340,7 @@
 
     function loadConfig() {
       try {
-        const c = JSON.parse(localStorage.getItem("khata_v7_4_cfg") || "{}");
+        const c = JSON.parse(localStorage.getItem("khata_v7_5_cfg") || "{}");
         return {
           fbUrl: (c.fbUrl || DEFAULT_FB_URL).trim().replace(/\/+$/, ""),
           workspace: (c.workspace || DEFAULT_WORKSPACE).trim()
@@ -1349,20 +1349,20 @@
         return { fbUrl: DEFAULT_FB_URL, workspace: DEFAULT_WORKSPACE };
       }
     }
-    function saveConfig() { localStorage.setItem("khata_v7_4_cfg", JSON.stringify(config)); }
+    function saveConfig() { localStorage.setItem("khata_v7_5_cfg", JSON.stringify(config)); }
 
     function loadSession() {
       try {
-        const s = JSON.parse(localStorage.getItem("khata_v7_4_sess") || "null");
+        const s = JSON.parse(localStorage.getItem("khata_v7_5_sess") || "null");
         if (s && s.role) return s;
       } catch (e) {}
       return { role: "admin", id: "admin", name: "Muhammad Abbas (Admin)" };
     }
-    function saveSession() { localStorage.setItem("khata_v7_4_sess", JSON.stringify(session)); }
+    function saveSession() { localStorage.setItem("khata_v7_5_sess", JSON.stringify(session)); }
 
     function loadState() {
       try {
-        const raw = JSON.parse(localStorage.getItem("khata_v7_4_state") || "null");
+        const raw = JSON.parse(localStorage.getItem("khata_v7_5_state") || "null");
         if (raw) {
           return {
             coa: Array.isArray(raw.coa) && raw.coa.length ? raw.coa : JSON.parse(JSON.stringify(DEFAULT_COA)),
@@ -1383,7 +1383,7 @@
         operators: JSON.parse(JSON.stringify(DEFAULT_OPERATORS))
       };
     }
-    function saveState() { localStorage.setItem("khata_v7_4_state", JSON.stringify(state)); }
+    function saveState() { localStorage.setItem("khata_v7_5_state", JSON.stringify(state)); }
 
     async function resetToFreshCoaWorkspace() {
       if (session.role !== "admin") return alert("Admin access required.");
@@ -1461,7 +1461,7 @@
 
     function wsUrl(path = "") {
       const ws = (config.workspace || DEFAULT_WORKSPACE).replace(/[^a-zA-Z0-9_-]/g, "_");
-      return `${config.fbUrl}/workspaces_v7_4/${ws}${path}.json`;
+      return `${config.fbUrl}/workspaces_v7_5/${ws}${path}.json`;
     }
 
     async function fbCall(path, method = "GET", body = null) {
@@ -1555,8 +1555,12 @@
       setText("hwHeading", `${meta.code} — ${meta.title} (Head-Isolated Entry Sheet)`);
       setText("hwStep2Label", meta.branchLabel);
       setText("hwVendorLabel", `${meta.vendorLabel} (All Head ${meta.code})`);
+
       const evBox = document.getElementById("hwEventBox");
+      const evInp = document.getElementById("hwEventInput");
       if (evBox) evBox.style.display = meta.hasEvent ? "flex" : "none";
+      // Event belongs strictly to Head 03 (Neundrajaat); clear it when opening any other head.
+      if (!meta.hasEvent && evInp) evInp.value = "";
 
       const flowSel = document.getElementById("hwFlowSelect");
       if (flowSel) {
@@ -1575,7 +1579,7 @@
 
       populateHwCashBank();
       populateHwBranches();
-      populateHwEvents();
+      if (meta.hasEvent) populateHwEvents();
       populateHwVendors();
       renderHwEntrySheet();
     }
@@ -1601,6 +1605,8 @@
         sel.value = prev;
       } else if (currentHeadCode === "03" && branches.some(b => b.code === "03-01")) {
         sel.value = "03-01";
+      } else if (currentHeadCode === "04" && branches.some(b => b.code === "04-01")) {
+        sel.value = "04-01";
       }
     }
 
@@ -1622,12 +1628,13 @@
           eventItems.add(c.name);
         });
       Object.values(state.entries || {}).forEach(e => {
-        if (e && e.eventName) eventItems.add(e.eventName);
+        if (e && e.headCode === "03" && e.eventName) eventItems.add(e.eventName);
       });
       dl.innerHTML = Array.from(eventItems).map(ev => `<option value="${esc(ev)}"></option>`).join("");
     }
 
     function resolveEventQuery(rawVal) {
+      if (currentHeadCode !== "03") return { raw: "", matchedCode: "", matchedName: "" };
       const q = String(rawVal || "").trim().toLowerCase();
       if (!q) return { raw: "", matchedCode: "", matchedName: "" };
       const cleanQ = q.replace(/\s*\([^)]*\)\s*$/, "").trim();
@@ -1645,6 +1652,7 @@
     }
 
     function onHwEventType() {
+      if (currentHeadCode !== "03") return;
       renderHwEntrySheet();
     }
 
@@ -1690,6 +1698,49 @@
 
     function onHwVendorOrEventChange() { renderHwEntrySheet(); }
 
+    // Builds COA Sub-Head and Detail Head work-type options for Construction (04).
+    function getConstructionWorkTypeOptions() {
+      const branchSelVal = document.getElementById("hwBranchSelect")?.value;
+      const sitePrefix = (branchSelVal && branchSelVal !== "ALL" && branchSelVal.startsWith("04-"))
+        ? branchSelVal
+        : "04-01";
+
+      const items = [];
+      const seen = new Set();
+
+      const subs = state.coa.filter(c => c.code.startsWith(sitePrefix + "-") && c.code.split("-").length === 3);
+      subs.forEach(s => {
+        const labelSub = `${s.name} (${s.code})`;
+        if (!seen.has(labelSub)) {
+          seen.add(labelSub);
+          items.push({ value: labelSub, label: `[Sub] ${s.name} (${s.code})` });
+        }
+        const details = state.coa.filter(d => d.code.startsWith(s.code + "-") && d.code.split("-").length >= 4);
+        details.forEach(d => {
+          const labelDet = `${s.name} / ${d.name} (${d.code})`;
+          if (!seen.has(labelDet)) {
+            seen.add(labelDet);
+            items.push({ value: labelDet, label: `↳ ${s.name} — ${d.name} (${d.code})` });
+          }
+        });
+      });
+
+      // Include any direct 04-XX-YY codes without 3-level intermediate
+      state.coa
+        .filter(c => c.code.startsWith(sitePrefix + "-") && c.code.split("-").length >= 4)
+        .forEach(d => {
+          const parent3 = d.code.split("-").slice(0, 3).join("-");
+          const parentObj = state.coa.find(p => p.code === parent3);
+          const lbl = parentObj ? `${parentObj.name} / ${d.name} (${d.code})` : `${d.name} (${d.code})`;
+          if (!seen.has(lbl)) {
+            seen.add(lbl);
+            items.push({ value: lbl, label: `↳ ${d.name} (${d.code})` });
+          }
+        });
+
+      return items;
+    }
+
     function renderHwEntrySheet() {
       const wrap = document.getElementById("hwEntrySheetWrap");
       if (!wrap) return;
@@ -1699,8 +1750,8 @@
       const branchLabel = branchSel?.options[branchSel.selectedIndex]?.text || meta.title;
       const vendorCode = document.getElementById("hwVendorSelect")?.value || "";
       const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
-      const evInfo = resolveEventQuery(document.getElementById("hwEventInput")?.value || "");
-      const eventName = evInfo.matchedName || evInfo.raw;
+      const evInfo = currentHeadCode === "03" ? resolveEventQuery(document.getElementById("hwEventInput")?.value || "") : { matchedName: "", raw: "" };
+      const eventName = currentHeadCode === "03" ? (evInfo.matchedName || evInfo.raw) : "";
       const vchNo = ensureVoucherNo();
 
       setText("ctxHeadText", `Head: ${meta.code} ${meta.title} (${flow.toUpperCase()})`);
@@ -1740,8 +1791,14 @@
       }
 
       const isNeundra = currentHeadCode === "03";
+      const isConstruction = currentHeadCode === "04";
+
       const comboOptions = isNeundra
         ? `<option value="">-- Select 10 Items --</option>` + NEUNDRA_COMBO_ITEMS.map((i, idx) => `<option value="${esc(i.name)}" data-mode="${i.mode}">${idx + 1}- ${esc(i.name)}</option>`).join("")
+        : "";
+
+      const workTypeOptions = isConstruction
+        ? `<option value="">-- COA Sub / Detail Head --</option>` + getConstructionWorkTypeOptions().map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")
         : "";
 
       const rowsHtml = vendorEntries.map((e, idx) => {
@@ -1754,11 +1811,12 @@
         let statusTag = `<span class="status-pill st-paid">Paid</span>`;
         if (bal > 0) statusTag = `<span class="status-pill st-due">To Pay: ${fmtNum(bal)}</span>`;
         else if (bal < 0) statusTag = `<span class="status-pill st-adv">Advance: ${fmtNum(Math.abs(bal))}</span>`;
+        const showEvent = e.headCode === "03" && e.eventName;
 
         return `<tr>
           <td class="ctr">${idx + 1}</td>
           <td class="ctr mono">${esc(e.date)}</td>
-          <td>${flowBadge} <strong>${esc(e.itemDescription)}</strong>${e.eventName ? ` <span style="color:var(--muted);">[${esc(e.eventName)}]</span>` : ""}</td>
+          <td>${flowBadge} <strong>${esc(e.itemDescription)}</strong>${showEvent ? ` <span style="color:var(--muted);">[${esc(e.eventName)}]</span>` : ""}</td>
           <td class="num">${e.qty ? fmtNum(e.qty) : "-"}</td>
           <td class="ctr">${esc(e.uom || "-")}</td>
           <td class="num">${e.rate ? fmtNum(e.rate) : "-"}</td>
@@ -1776,20 +1834,30 @@
 
       const savedVch = state.vouchers && state.vouchers[vchNo];
 
+      let descCellHtml = `<input type="text" id="lineDescInp" placeholder="Item / Work description..." />`;
+      if (isNeundra) {
+        descCellHtml = `<div style="display:flex; gap:3px;">
+          <select id="lineComboSel" onchange="onNeundraComboSelect()" style="width:48%;">${comboOptions}</select>
+          <input type="text" id="lineDescInp" placeholder="Detail..." style="width:52%;" />
+        </div>`;
+      } else if (isConstruction) {
+        descCellHtml = `<select id="lineWorkTypeSel" onchange="onConstructionWorkTypeChange()">${workTypeOptions}</select>`;
+      }
+
       wrap.innerHTML = `
         <table>
           <thead>
             <tr>
               <th style="width:28px;">#</th>
               <th style="width:82px;">Date *</th>
-              <th style="min-width:175px;">${isNeundra ? "Neundra Combo (1–10) / Detail *" : "Item / Work Description *"}</th>
+              <th style="min-width:190px;">${isNeundra ? "Neundra Combo (1–10) *" : isConstruction ? "Item / Work Description (COA Sub/Detail) *" : "Item / Work Description *"}</th>
               <th style="width:52px;">Qty</th>
               <th style="width:52px;">UOM</th>
               <th style="width:65px;">Rate</th>
               <th style="width:82px;">Total Amt *</th>
               <th style="width:82px;">Paid Now</th>
               <th style="width:92px;">Status</th>
-              <th style="min-width:105px;">Remarks</th>
+              <th style="min-width:115px;">Remarks (Detail)</th>
               <th class="no-print" style="width:105px;">Action</th>
             </tr>
           </thead>
@@ -1798,22 +1866,14 @@
             <tr class="entry-input-row no-print">
               <td class="ctr"><strong>+</strong></td>
               <td><input type="text" id="lineDateInp" class="mono" value="${todayDDMMYYYY()}" placeholder="DD-MM-YYYY" /></td>
-              <td>
-                ${isNeundra
-                  ? `<div style="display:flex; gap:3px;">
-                      <select id="lineComboSel" onchange="onNeundraComboSelect()" style="width:46%;">${comboOptions}</select>
-                      <input type="text" id="lineDescInp" placeholder="Detail / Note..." style="width:54%;" />
-                    </div>`
-                  : `<input type="text" id="lineDescInp" placeholder="e.g. Cement 10 Bags / Work detail..." />`
-                }
-              </td>
+              <td>${descCellHtml}</td>
               <td><input type="number" id="lineQtyInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
               <td><input type="text" id="lineUomInp" placeholder="Bag/Pc" /></td>
               <td><input type="number" id="lineRateInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
               <td><input type="number" id="lineAmtInp" step="any" placeholder="Amount" /></td>
               <td><input type="number" id="linePaidInp" step="any" placeholder="Paid amt" /></td>
               <td class="ctr"><span style="color:var(--muted);">Auto</span></td>
-              <td><input type="text" id="lineRemInp" placeholder="Remarks..." /></td>
+              <td><input type="text" id="lineRemInp" placeholder="Remarks / Detail..." /></td>
               <td class="ctr"><button class="btn-primary" id="btnSaveLine" onclick="saveVendorLine()">💾 Save Line</button></td>
             </tr>
           </tbody>
@@ -1833,9 +1893,20 @@
         </div>`;
     }
 
-    function clearEntryLineInputs() {
+    function onConstructionWorkTypeChange() {
+      const sel = document.getElementById("lineWorkTypeSel");
+      const qty = document.getElementById("lineQtyInp");
+      if (sel && sel.value) {
+        if (qty) qty.focus();
+      }
+    }
+
+    // Resets only per-line fields and keeps top header selections (Flow, Branch, Event, Vendor, Cash/Bank) fixed until manually changed.
+    function clearEntryLineInputs(focusDateColumn = false) {
       const sel = document.getElementById("lineComboSel");
       if (sel) sel.value = "";
+      const wtSel = document.getElementById("lineWorkTypeSel");
+      if (wtSel) wtSel.value = "";
       ["lineDescInp", "lineQtyInp", "lineUomInp", "lineRateInp", "lineAmtInp", "linePaidInp", "lineRemInp"].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
@@ -1844,8 +1915,19 @@
         }
       });
       const desc = document.getElementById("lineDescInp");
-      if (desc) desc.placeholder = "Detail / Note...";
-      (document.getElementById("lineComboSel") || document.getElementById("lineDescInp"))?.focus();
+      if (desc) desc.placeholder = "Detail...";
+      const rem = document.getElementById("lineRemInp");
+      if (rem) rem.placeholder = "Remarks / Detail...";
+
+      if (focusDateColumn) {
+        const dInp = document.getElementById("lineDateInp");
+        if (dInp) {
+          dInp.focus();
+          try { dInp.select(); } catch (_) {}
+        }
+      } else {
+        (document.getElementById("lineComboSel") || document.getElementById("lineWorkTypeSel") || document.getElementById("lineDescInp"))?.focus();
+      }
     }
 
     async function saveFullVoucher() {
@@ -1854,14 +1936,15 @@
       const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
       if (!vendorObj) return alert("Please select a vendor/account first.");
 
-      const evInfo = resolveEventQuery(document.getElementById("hwEventInput")?.value || "");
-      const eventName = evInfo.matchedName || evInfo.raw;
+      const evInfo = currentHeadCode === "03" ? resolveEventQuery(document.getElementById("hwEventInput")?.value || "") : { matchedName: "", raw: "" };
+      const eventName = currentHeadCode === "03" ? (evInfo.matchedName || evInfo.raw) : "";
       const vchNo = ensureVoucherNo();
 
       const pendingAmt = parseFloat(document.getElementById("lineAmtInp")?.value || "0") || 0;
       const pendingCombo = document.getElementById("lineComboSel")?.value || "";
+      const pendingWorkType = document.getElementById("lineWorkTypeSel")?.value || "";
       const pendingDesc = (document.getElementById("lineDescInp")?.value || "").trim();
-      if (pendingAmt > 0 && (pendingCombo || pendingDesc)) {
+      if (pendingAmt > 0 && (pendingCombo || pendingWorkType || pendingDesc)) {
         await saveVendorLine();
       }
 
@@ -1890,10 +1973,11 @@
       activeVoucherNo = "";
       ensureVoucherNo();
       renderHwEntrySheet();
-      clearEntryLineInputs();
-      alert(`Voucher ${vchNo} saved (${finalLines.length} lines, ${fmtPKR(vchTotal)}). Ready for next entry/voucher.`);
+      clearEntryLineInputs(true);
+      alert(`Voucher ${vchNo} saved (${finalLines.length} lines, ${fmtPKR(vchTotal)}). Ready for next voucher.`);
     }
 
+    // Remarks stays enabled across all Neundra combo selections so notes/details can always be entered.
     function onNeundraComboSelect() {
       const sel = document.getElementById("lineComboSel");
       const opt = sel?.options[sel.selectedIndex];
@@ -1905,12 +1989,13 @@
       const amt = document.getElementById("lineAmtInp");
       const rem = document.getElementById("lineRemInp");
 
+      if (rem) { rem.disabled = false; rem.placeholder = "Remarks / Detail..."; }
+
       if (mode === "amount_only") {
-        if (desc) { desc.value = ""; desc.disabled = true; desc.placeholder = "Amount only"; }
+        if (desc) { desc.value = ""; desc.disabled = true; desc.placeholder = "Use Remarks"; }
         if (qty) { qty.value = ""; qty.disabled = true; }
         if (uom) { uom.value = ""; uom.disabled = true; }
         if (rate) { rate.value = ""; rate.disabled = true; }
-        if (rem) { rem.value = ""; rem.disabled = true; }
         if (amt) { amt.disabled = false; amt.focus(); }
       } else if (mode === "qty_uom_remarks") {
         if (desc) { desc.value = ""; desc.disabled = true; desc.placeholder = "Qty, UOM, Remarks"; }
@@ -1918,21 +2003,18 @@
         if (qty) { qty.disabled = false; qty.focus(); }
         if (uom) uom.disabled = false;
         if (amt) amt.disabled = false;
-        if (rem) rem.disabled = false;
       } else if (mode === "gift_detail_remarks") {
         if (qty) { qty.value = ""; qty.disabled = true; }
         if (uom) { uom.value = ""; uom.disabled = true; }
         if (rate) { rate.value = ""; rate.disabled = true; }
-        if (desc) { desc.disabled = false; desc.placeholder = "Gift ke detail..."; desc.focus(); }
+        if (desc) { desc.disabled = false; desc.placeholder = "Gift detail..."; desc.focus(); }
         if (amt) amt.disabled = false;
-        if (rem) rem.disabled = false;
       } else {
         if (qty) { qty.value = ""; qty.disabled = true; }
         if (uom) { uom.value = ""; uom.disabled = true; }
         if (rate) { rate.value = ""; rate.disabled = true; }
-        if (desc) { desc.disabled = false; desc.placeholder = "Items ke detail..."; desc.focus(); }
+        if (desc) { desc.disabled = false; desc.placeholder = "Item detail..."; desc.focus(); }
         if (amt) amt.disabled = false;
-        if (rem) rem.disabled = false;
       }
     }
 
@@ -1952,12 +2034,20 @@
       const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
       if (!vendorObj) return alert("Please select a vendor/account from this head first.");
 
-      const evInfo = resolveEventQuery(document.getElementById("hwEventInput")?.value || "");
-      const eventName = evInfo.matchedName || evInfo.raw;
+      const evInfo = currentHeadCode === "03" ? resolveEventQuery(document.getElementById("hwEventInput")?.value || "") : { matchedName: "", raw: "" };
+      const eventName = currentHeadCode === "03" ? (evInfo.matchedName || evInfo.raw) : "";
       const dateVal = normalizeDate(document.getElementById("lineDateInp")?.value);
       const comboVal = document.getElementById("lineComboSel")?.value || "";
+      const workTypeVal = document.getElementById("lineWorkTypeSel")?.value || "";
       const descRaw = (document.getElementById("lineDescInp")?.value || "").trim();
-      const itemDescription = comboVal ? (descRaw ? `${comboVal} — ${descRaw}` : comboVal) : descRaw;
+
+      let itemDescription = descRaw;
+      if (currentHeadCode === "03" && comboVal) {
+        itemDescription = descRaw ? `${comboVal} — ${descRaw}` : comboVal;
+      } else if (currentHeadCode === "04") {
+        itemDescription = workTypeVal || descRaw;
+      }
+
       const qty = parseFloat(document.getElementById("lineQtyInp")?.value || "0") || 0;
       const uom = (document.getElementById("lineUomInp")?.value || "").trim();
       const rate = parseFloat(document.getElementById("lineRateInp")?.value || "0") || 0;
@@ -1971,8 +2061,8 @@
       const vchNo = ensureVoucherNo();
 
       if (!itemDescription) {
-        (document.getElementById("lineComboSel") || document.getElementById("lineDescInp"))?.focus();
-        return alert("Please select an item or enter item/work description.");
+        (document.getElementById("lineComboSel") || document.getElementById("lineWorkTypeSel") || document.getElementById("lineDescInp"))?.focus();
+        return alert(currentHeadCode === "04" ? "Please select Item / Work Description from COA Sub/Detail Head." : "Please select an item or enter item/work description.");
       }
       if (amount <= 0 && paidAmount <= 0 && !qty && !remarks) {
         document.getElementById("lineAmtInp")?.focus();
@@ -2013,13 +2103,13 @@
         saveState();
         renderAll();
         renderHwEntrySheet();
-        clearEntryLineInputs();
+        clearEntryLineInputs(true);
         fbCall(`/entries/${id}`, "PUT", record).catch(() => {});
       } else {
         state.pending[id] = record;
         saveState();
         renderAll();
-        clearEntryLineInputs();
+        clearEntryLineInputs(true);
         fbCall(`/pending/${id}`, "PUT", record).catch(() => {});
         alert("Entry sent to Admin Approval Queue.");
       }
@@ -2466,6 +2556,7 @@
           e.headCode = newHead;
           e.headTitle = newMeta.title;
           if (newHead !== "01") e.flow = "outflow";
+          if (newHead !== "03") e.eventName = "";
           e.branchCode = newBranch;
           e.branchName = branchObj ? branchObj.name : newMeta.title;
           e.vendorCode = tgtObj.code;
@@ -2586,7 +2677,7 @@
 
       if (document.getElementById("panel-head-workspace")?.classList.contains("active") && main === currentHeadCode) {
         populateHwBranches();
-        populateHwEvents();
+        if (currentHeadCode === "03") populateHwEvents();
         populateHwVendors();
         const vSel = document.getElementById("hwVendorSelect");
         if (vSel) vSel.value = code;
@@ -2687,7 +2778,9 @@
       const filtered = entries.filter(e => e.headCode === h);
       const map = new Map();
       filtered.forEach(e => {
-        const key = h === "03" && e.eventName ? `${e.branchName || meta.title} (${e.eventName})` : (e.branchName || e.branchCode || meta.title);
+        const key = (h === "03" && e.eventName)
+          ? `${e.branchName || meta.title} (${e.eventName})`
+          : (e.branchName || e.branchCode || meta.title);
         if (!map.has(key)) map.set(key, { label: key, billed: 0 });
         map.get(key).billed += Number(e.amount || 0);
       });
@@ -2882,7 +2975,8 @@
           if (st === "paid" && bal !== 0) return false;
           if (st === "topay" && bal <= 0) return false;
           if (st === "advance" && bal >= 0) return false;
-          if (q && !`${e.vendorCode} ${e.vendorName} ${e.itemDescription} ${e.eventName || ""} ${e.remarks || ""} ${e.voucherNo || ""}`.toLowerCase().includes(q)) return false;
+          const evSearch = e.headCode === "03" ? (e.eventName || "") : "";
+          if (q && !`${e.vendorCode} ${e.vendorName} ${e.itemDescription} ${evSearch} ${e.remarks || ""} ${e.voucherNo || ""}`.toLowerCase().includes(q)) return false;
           return true;
         })
         .sort((a, b) => dateToSortNum(a.date) - dateToSortNum(b.date));
@@ -2913,7 +3007,7 @@
                 <th class="ctr">${isUrdu ? "تاریخ" : "Date"}</th>
                 <th>${isUrdu ? "واؤچر" : "Voucher"}</th>
                 <th>${isUrdu ? "مین ہیڈ / شاخ" : "Head / Branch"}</th>
-                <th>${isUrdu ? "وینڈر / ایونٹ" : "Vendor / Event"}</th>
+                <th>${isUrdu ? "وینڈر / اکاؤنٹ" : "Vendor / Account"}</th>
                 <th>${isUrdu ? "تفصیل اشیاء / کام" : "Description"}</th>
                 <th class="num">${isUrdu ? "مقدار" : "Qty"}</th>
                 <th class="num">${isUrdu ? "کل رقم" : "Total Amt"}</th>
@@ -2930,6 +3024,7 @@
                 const vendTxt = isUrdu ? toUrduText(r.vendorName) : r.vendorName;
                 const descTxt = isUrdu ? toUrduText(r.itemDescription) : r.itemDescription;
                 const remTxt = isUrdu ? toUrduText(r.remarks || "-") : (r.remarks || "-");
+                const showEvent = r.headCode === "03" && r.eventName;
                 const balCell = bal > 0
                   ? `<span class="status-pill st-due">${isUrdu ? "بقایا " : "Due "}<span class="mono">${fmtNum(bal)}</span></span>`
                   : bal < 0
@@ -2940,7 +3035,7 @@
                   <td class="mono ctr">${esc(r.date)}</td>
                   <td class="mono">${esc(r.voucherNo || "-")}</td>
                   <td><span class="mono">[${esc(r.headCode)}]</span> ${esc(headTxt)}</td>
-                  <td><strong>${esc(vendTxt)}</strong>${r.eventName ? ` (${esc(isUrdu ? toUrduText(r.eventName) : r.eventName)})` : ""}</td>
+                  <td><strong>${esc(vendTxt)}</strong>${showEvent ? ` (${esc(isUrdu ? toUrduText(r.eventName) : r.eventName)})` : ""}</td>
                   <td>${esc(descTxt)}</td>
                   <td class="num">${r.qty ? fmtNum(r.qty) : "-"}</td>
                   <td class="num"><strong>${fmtNum(r.amount)}</strong></td>
