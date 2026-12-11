@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Khata Book Suite v7.2 — COA, Head-Isolated Vouchers & Reports</title>
+  <title>Khata Book Suite v7.3 — COA, Head-Isolated Vouchers & Reports</title>
   <style>
     :root {
       --bg: #eef2f6;
@@ -267,6 +267,19 @@
     }
     .ctx-meta { color: #cbd5e1; font-size: 9.5px; }
 
+    .voucher-footer-bar {
+      margin-top: 7px;
+      padding: 6px 8px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     /* Tables */
     table { width: 100%; border-collapse: collapse; background: #fff; }
     th, td {
@@ -353,7 +366,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="brand-title">KHATA BOOK SUITE v7.2</span>
+      <span class="brand-title">KHATA BOOK SUITE v7.3</span>
       <span class="pill" id="rolePill">Admin: Muhammad Abbas</span>
       <span class="pill" id="syncPill">Syncing...</span>
       <span class="pill mono" id="timePill">--:--:--</span>
@@ -446,7 +459,7 @@
         <div class="card">
           <div class="card-header">
             <span class="card-title">Main Head Summary &amp; Visual Bars (Click a Head to Inspect Sub-Breakdown)</span>
-            <span style="color:var(--muted);">Press Enter to move across entry fields • Explicit Save Line button</span>
+            <span style="color:var(--muted);">Press Enter to move across entry fields • Save Line &amp; Save Voucher</span>
           </div>
           <div id="mainHeadGraphs" class="graph-grid"></div>
         </div>
@@ -899,7 +912,7 @@
     });
 
     const DEFAULT_FB_URL = "https://khata-book-81506-default-rtdb.firebaseio.com";
-    const DEFAULT_WORKSPACE = "abbas_khata_v7_2";
+    const DEFAULT_WORKSPACE = "abbas_khata_v7_3";
 
     const HEAD_META = {
       "01": { code: "01", title: "Income", branchLabel: "2. Income Category", vendorLabel: "3. Income Account / Payer", hasEvent: false },
@@ -1329,10 +1342,18 @@
     let currentHeadCode = "04";
     let selectedDashboardHead = "04";
     let isSyncing = false;
+    let activeVoucherNo = "";
+
+    function ensureVoucherNo() {
+      if (!activeVoucherNo) {
+        activeVoucherNo = "VCH-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + String(Math.floor(100 + Math.random() * 900));
+      }
+      return activeVoucherNo;
+    }
 
     function loadConfig() {
       try {
-        const c = JSON.parse(localStorage.getItem("khata_v7_2_cfg") || "{}");
+        const c = JSON.parse(localStorage.getItem("khata_v7_3_cfg") || "{}");
         return {
           fbUrl: (c.fbUrl || DEFAULT_FB_URL).trim().replace(/\/+$/, ""),
           workspace: (c.workspace || DEFAULT_WORKSPACE).trim()
@@ -1341,26 +1362,27 @@
         return { fbUrl: DEFAULT_FB_URL, workspace: DEFAULT_WORKSPACE };
       }
     }
-    function saveConfig() { localStorage.setItem("khata_v7_2_cfg", JSON.stringify(config)); }
+    function saveConfig() { localStorage.setItem("khata_v7_3_cfg", JSON.stringify(config)); }
 
     function loadSession() {
       try {
-        const s = JSON.parse(localStorage.getItem("khata_v7_2_sess") || "null");
+        const s = JSON.parse(localStorage.getItem("khata_v7_3_sess") || "null");
         if (s && s.role) return s;
       } catch (e) {}
       return { role: "admin", id: "admin", name: "Muhammad Abbas (Admin)" };
     }
-    function saveSession() { localStorage.setItem("khata_v7_2_sess", JSON.stringify(session)); }
+    function saveSession() { localStorage.setItem("khata_v7_3_sess", JSON.stringify(session)); }
 
     function loadState() {
       try {
-        const raw = JSON.parse(localStorage.getItem("khata_v7_2_state") || "null");
+        const raw = JSON.parse(localStorage.getItem("khata_v7_3_state") || "null");
         if (raw) {
           return {
             coa: Array.isArray(raw.coa) && raw.coa.length ? raw.coa : JSON.parse(JSON.stringify(DEFAULT_COA)),
             entries: raw.entries || {},
             pending: raw.pending || {},
             instalments: raw.instalments || {},
+            vouchers: raw.vouchers || {},
             operators: Array.isArray(raw.operators) && raw.operators.length ? raw.operators : JSON.parse(JSON.stringify(DEFAULT_OPERATORS))
           };
         }
@@ -1370,10 +1392,11 @@
         entries: {},
         pending: {},
         instalments: {},
+        vouchers: {},
         operators: JSON.parse(JSON.stringify(DEFAULT_OPERATORS))
       };
     }
-    function saveState() { localStorage.setItem("khata_v7_2_state", JSON.stringify(state)); }
+    function saveState() { localStorage.setItem("khata_v7_3_state", JSON.stringify(state)); }
 
     async function resetToFreshCoaWorkspace() {
       if (session.role !== "admin") return alert("Admin access required.");
@@ -1383,8 +1406,10 @@
         entries: {},
         pending: {},
         instalments: {},
+        vouchers: {},
         operators: JSON.parse(JSON.stringify(DEFAULT_OPERATORS))
       };
+      activeVoucherNo = "";
       saveState();
       renderAll();
       await fbCall("", "PUT", state).catch(() => {});
@@ -1450,7 +1475,7 @@
 
     function wsUrl(path = "") {
       const ws = (config.workspace || DEFAULT_WORKSPACE).replace(/[^a-zA-Z0-9_-]/g, "_");
-      return `${config.fbUrl}/workspaces_v7_2/${ws}${path}.json`;
+      return `${config.fbUrl}/workspaces_v7_3/${ws}${path}.json`;
     }
 
     async function fbCall(path, method = "GET", body = null) {
@@ -1478,6 +1503,7 @@
             state.coa = Array.from(map.values()).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
           }
           state.entries = Object.assign({}, remote.entries || {}, state.entries || {});
+          state.vouchers = Object.assign({}, remote.vouchers || {}, state.vouchers || {});
           const remPend = remote.pending || {};
           const nextPend = {};
           Object.entries(remPend).forEach(([id, item]) => {
@@ -1540,8 +1566,8 @@
       const flowSel = document.getElementById("hwFlowSelect");
       if (headCode === "03") {
         flowSel.innerHTML = `
-          <option value="outflow">Outflow — Given on Event</option>
-          <option value="inflow">Inflow — Received on My Event</option>`;
+          <option value="inflow">Inflow — Received on My Event</option>
+          <option value="outflow">Outflow — Given on Event</option>`;
       } else if (headCode === "01") {
         flowSel.innerHTML = `<option value="inflow">Inflow — Income / Receipt</option>`;
       } else {
@@ -1571,6 +1597,9 @@
       const branches = state.coa.filter(c => c.code.startsWith(currentHeadCode + "-") && c.code.split("-").length === 2);
       sel.innerHTML = `<option value="ALL">-- All ${meta ? meta.branchLabel : "Sub-Heads"} --</option>` +
         branches.map(b => `<option value="${esc(b.code)}">${esc(b.code)} — ${esc(b.name)}</option>`).join("");
+      if (currentHeadCode === "03" && branches.some(b => b.code === "03-01")) {
+        sel.value = "03-01";
+      }
     }
 
     /* Dynamic Event Lookup across all Head 03 event/person COA items & saved entries */
@@ -1578,9 +1607,17 @@
       const dl = document.getElementById("hwEventList");
       const eventItems = new Set();
       state.coa
-        .filter(c => c.code.startsWith("03-01-01") || c.code.startsWith("03-01-02") || c.code.startsWith("03-01-03") || c.code.startsWith("03-01-04") || c.code.startsWith("03-02-01-"))
+        .filter(c =>
+          c.code.startsWith("03-01-01") ||
+          c.code.startsWith("03-01-02") ||
+          c.code.startsWith("03-01-03") ||
+          c.code.startsWith("03-01-04") ||
+          c.code.startsWith("03-02-01-") ||
+          c.name.toLowerCase().includes("nazia")
+        )
         .forEach(c => {
           eventItems.add(`${c.name} (${c.code})`);
+          eventItems.add(c.name);
         });
       Object.values(state.entries || {}).forEach(e => {
         if (e && e.eventName) eventItems.add(e.eventName);
@@ -1591,10 +1628,12 @@
     function resolveEventQuery(rawVal) {
       const q = String(rawVal || "").trim().toLowerCase();
       if (!q) return { raw: "", matchedCode: "", matchedName: "" };
+      const cleanQ = q.replace(/\s*\([^)]*\)\s*$/, "").trim();
       const match = state.coa.find(c =>
         c.code.startsWith("03-") &&
-        (c.code.toLowerCase() === q ||
-         c.name.toLowerCase().includes(q) ||
+        (c.code.toLowerCase() === cleanQ ||
+         c.name.toLowerCase() === cleanQ ||
+         c.name.toLowerCase().includes(cleanQ) ||
          `${c.name} (${c.code})`.toLowerCase() === q)
       );
       if (match) {
@@ -1609,7 +1648,7 @@
       const ev = resolveEventQuery(evInp.value);
       if (ev.matchedCode) {
         const vSel = document.getElementById("hwVendorSelect");
-        if (vSel && Array.from(vSel.options).some(o => o.value === ev.matchedCode)) {
+        if (vSel && !vSel.value && Array.from(vSel.options).some(o => o.value === ev.matchedCode)) {
           vSel.value = ev.matchedCode;
         }
       }
@@ -1619,7 +1658,7 @@
     function onHwFlowChange() { populateHwVendors(); renderHwEntrySheet(); }
     function onHwBranchChange() { populateHwVendors(); renderHwEntrySheet(); }
 
-    /* Strictly returns vendors/accounts belonging to currentHeadCode ONLY */
+    /* Strictly returns vendors/accounts belonging to currentHeadCode ONLY, keeping both persons & events in 03-01 */
     function populateHwVendors() {
       const sel = document.getElementById("hwVendorSelect");
       const prev = sel.value;
@@ -1629,7 +1668,12 @@
       let list = state.coa.filter(c => {
         if (!c.code.startsWith(currentHeadCode + "-")) return false;
         if (c.code.split("-").length < 3) return false;
-        if (branchCode && branchCode !== "ALL" && !c.code.startsWith(branchCode + "-")) return false;
+        if (branchCode && branchCode !== "ALL") {
+          if (currentHeadCode === "03" && branchCode === "03-01") {
+            return c.code.startsWith("03-01-00-") || c.code.startsWith("03-01-01-");
+          }
+          if (!c.code.startsWith(branchCode + "-")) return false;
+        }
         return true;
       });
 
@@ -1645,8 +1689,11 @@
       sel.innerHTML = `<option value="">-- Select Vendor / Account (Head ${currentHeadCode}) --</option>` +
         list.map(v => `<option value="${esc(v.code)}">${esc(v.code)} — ${esc(v.name)}</option>`).join("");
 
-      if (prev && list.some(v => v.code === prev)) sel.value = prev;
-      else if (q && list.length === 1) sel.value = list[0].code;
+      if (prev && list.some(v => v.code === prev)) {
+        sel.value = prev;
+      } else if (q && list.length === 1) {
+        sel.value = list[0].code;
+      }
     }
 
     function onHwVendorOrEventChange() { renderHwEntrySheet(); }
@@ -1660,13 +1707,14 @@
       const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
       const evInfo = resolveEventQuery(document.getElementById("hwEventInput")?.value || "");
       const eventName = evInfo.matchedName || evInfo.raw;
+      const vchNo = ensureVoucherNo();
 
       document.getElementById("ctxHeadText").textContent = `Head: ${meta.code} ${meta.title} (${flow.toUpperCase()})`;
       document.getElementById("ctxBranchText").textContent = `Branch: ${branchLabel}`;
       document.getElementById("ctxVendorText").textContent = vendorObj ? `Vendor: ${vendorObj.code} — ${vendorObj.name}` : "Vendor: Select from This Head";
       document.getElementById("ctxVendorMeta").textContent = vendorObj
-        ? `Phone: ${vendorObj.phone || "N/A"} | Addr: ${vendorObj.address || "N/A"}`
-        : "Phone/Addr: -";
+        ? `Voucher: ${vchNo} | Phone: ${vendorObj.phone || "N/A"} | Addr: ${vendorObj.address || "N/A"}`
+        : `Voucher: ${vchNo} | Phone/Addr: -`;
 
       const wrap = document.getElementById("hwEntrySheetWrap");
       if (!vendorObj) {
@@ -1677,8 +1725,15 @@
         return;
       }
 
+      /* Filter by vendorCode; only narrow by eventName if user explicitly typed an event AND vendor isn't a person/account */
       const vendorEntries = Object.values(state.entries || {})
-        .filter(e => e && e.headCode === currentHeadCode && e.vendorCode === vendorObj.code && (!meta.hasEvent || !eventName || (e.eventName || "").toLowerCase().includes(eventName.toLowerCase())))
+        .filter(e => {
+          if (!e || e.headCode !== currentHeadCode || e.vendorCode !== vendorObj.code) return false;
+          if (!meta.hasEvent || !eventName) return true;
+          const evMatch = (e.eventName || "").toLowerCase().includes(eventName.toLowerCase()) ||
+            eventName.toLowerCase().includes((e.eventName || "").toLowerCase());
+          return evMatch || !e.eventName;
+        })
         .sort((a, b) => dateToSortNum(a.date) - dateToSortNum(b.date));
 
       let totBilled = 0;
@@ -1730,6 +1785,8 @@
         </tr>`;
       }).join("");
 
+      const savedVch = state.vouchers && state.vouchers[vchNo];
+
       wrap.innerHTML = `
         <table>
           <thead>
@@ -1748,7 +1805,7 @@
             </tr>
           </thead>
           <tbody>
-            ${rowsHtml || `<tr><td colspan="11" class="ctr" style="color:var(--muted);">No lines yet for ${esc(vendorObj.name)}. Enter below and press Enter to move across fields, then click Save Line.</td></tr>`}
+            ${rowsHtml || `<tr><td colspan="11" class="ctr" style="color:var(--muted);">No lines yet for ${esc(vendorObj.name)}. Enter below, click Save Line for each item, then click Save Voucher at the bottom.</td></tr>`}
             <tr class="entry-input-row no-print">
               <td class="ctr"><strong>+</strong></td>
               <td><input type="text" id="lineDateInp" class="mono" value="${todayDDMMYYYY()}" placeholder="DD-MM-YYYY" /></td>
@@ -1771,7 +1828,87 @@
               <td class="ctr"><button class="btn-primary" id="btnSaveLine" onclick="saveVendorLine()">💾 Save Line</button></td>
             </tr>
           </tbody>
-        </table>`;
+        </table>
+
+        <div class="voucher-footer-bar no-print">
+          <div>
+            <strong>Voucher No:</strong> <span class="mono">${esc(vchNo)}</span>
+            ${savedVch ? ` <span class="status-pill st-paid">Saved (${esc(savedVch.savedAt)})</span>` : ` <span class="status-pill st-due">Draft / Open</span>`}
+            | <strong>Lines Shown:</strong> <span class="mono">${vendorEntries.length}</span>
+            | <strong>Total Amount:</strong> <span class="mono"><strong>${fmtPKR(totBilled)}</strong></span>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button onclick="clearEntryLineInputs()">Clear Line</button>
+            <button class="btn-success" id="btnSaveVoucher" onclick="saveFullVoucher()">💾 Save Voucher</button>
+          </div>
+        </div>`;
+    }
+
+    function clearEntryLineInputs() {
+      const sel = document.getElementById("lineComboSel");
+      if (sel) sel.value = "";
+      ["lineDescInp", "lineQtyInp", "lineUomInp", "lineRateInp", "lineAmtInp", "linePaidInp", "lineRemInp"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.value = "";
+          el.disabled = false;
+        }
+      });
+      const desc = document.getElementById("lineDescInp");
+      if (desc) desc.placeholder = "Detail / Note...";
+      (document.getElementById("lineComboSel") || document.getElementById("lineDescInp"))?.focus();
+    }
+
+    async function saveFullVoucher() {
+      const meta = HEAD_META[currentHeadCode];
+      const vendorCode = document.getElementById("hwVendorSelect").value;
+      const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
+      if (!vendorObj) return alert("Please select a vendor/account first.");
+
+      const evInfo = resolveEventQuery(document.getElementById("hwEventInput")?.value || "");
+      const eventName = evInfo.matchedName || evInfo.raw;
+      const vchNo = ensureVoucherNo();
+
+      const lines = Object.values(state.entries || {}).filter(e =>
+        e && e.headCode === currentHeadCode && e.vendorCode === vendorObj.code && e.voucherNo === vchNo
+      );
+
+      /* If user still has an unsaved line in the input row with an amount/item, save it too */
+      const pendingAmt = parseFloat(document.getElementById("lineAmtInp")?.value || "0") || 0;
+      const pendingCombo = document.getElementById("lineComboSel")?.value || "";
+      const pendingDesc = (document.getElementById("lineDescInp")?.value || "").trim();
+      if (pendingAmt > 0 && (pendingCombo || pendingDesc)) {
+        await saveVendorLine();
+      }
+
+      const finalLines = Object.values(state.entries || {}).filter(e =>
+        e && e.headCode === currentHeadCode && e.vendorCode === vendorObj.code && e.voucherNo === vchNo
+      );
+      const vchTotal = finalLines.reduce((sum, x) => sum + Number(x.amount || 0), 0);
+
+      state.vouchers = state.vouchers || {};
+      state.vouchers[vchNo] = {
+        voucherNo: vchNo,
+        headCode: currentHeadCode,
+        headTitle: meta.title,
+        vendorCode: vendorObj.code,
+        vendorName: vendorObj.name,
+        eventName,
+        lineCount: finalLines.length,
+        totalAmount: vchTotal,
+        savedBy: session.name,
+        savedAt: new Date().toLocaleString()
+      };
+
+      saveState();
+      fbCall(`/vouchers/${vchNo}`, "PUT", state.vouchers[vchNo]).catch(() => {});
+
+      /* Start a fresh voucher number for the next voucher while keeping vendor & event intact for 2nd/next entries */
+      activeVoucherNo = "";
+      ensureVoucherNo();
+      renderHwEntrySheet();
+      clearEntryLineInputs();
+      alert(`Voucher ${vchNo} saved (${finalLines.length} lines, ${fmtPKR(vchTotal)}). Ready for next entry/voucher.`);
     }
 
     /* Applies exact field rules for all 10 Neundrajaat combo items */
@@ -1848,6 +1985,7 @@
       const paidAmount = paidRaw === "" || paidRaw === null ? 0 : (parseFloat(paidRaw) || 0);
       const remarks = (document.getElementById("lineRemInp")?.value || "").trim();
       const cashBankCode = document.getElementById("hwCashBankSelect")?.value || "05-01-01-001";
+      const vchNo = ensureVoucherNo();
 
       if (!itemDescription) {
         (document.getElementById("lineComboSel") || document.getElementById("lineDescInp"))?.focus();
@@ -1865,6 +2003,7 @@
       const id = "ent_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       const record = {
         id,
+        voucherNo: vchNo,
         headCode: currentHeadCode,
         headTitle: meta.title,
         flow,
@@ -1890,12 +2029,15 @@
         state.entries[id] = record;
         saveState();
         renderAll();
+        populateHwVendors();
         renderHwEntrySheet();
+        clearEntryLineInputs();
         fbCall(`/entries/${id}`, "PUT", record).catch(() => {});
       } else {
         state.pending[id] = record;
         saveState();
         renderAll();
+        clearEntryLineInputs();
         fbCall(`/pending/${id}`, "PUT", record).catch(() => {});
         alert("Entry sent to Admin Approval Queue.");
       }
@@ -2737,7 +2879,7 @@
           if (st === "paid" && bal !== 0) return false;
           if (st === "topay" && bal <= 0) return false;
           if (st === "advance" && bal >= 0) return false;
-          if (q && !`${e.vendorCode} ${e.vendorName} ${e.itemDescription} ${e.eventName || ""} ${e.remarks || ""}`.toLowerCase().includes(q)) return false;
+          if (q && !`${e.vendorCode} ${e.vendorName} ${e.itemDescription} ${e.eventName || ""} ${e.remarks || ""} ${e.voucherNo || ""}`.toLowerCase().includes(q)) return false;
           return true;
         })
         .sort((a, b) => dateToSortNum(a.date) - dateToSortNum(b.date));
@@ -2764,11 +2906,11 @@
             <thead>
               <tr>
                 <th class="ctr">${isUrdu ? "تاریخ" : "Date"}</th>
+                <th>${isUrdu ? "واؤچر" : "Voucher"}</th>
                 <th>${isUrdu ? "مین ہیڈ / شاخ" : "Head / Branch"}</th>
                 <th>${isUrdu ? "وینڈر / ایونٹ" : "Vendor / Event"}</th>
                 <th>${isUrdu ? "تفصیل اشیاء / کام" : "Description"}</th>
                 <th class="num">${isUrdu ? "مقدار" : "Qty"}</th>
-                <th class="num">${isUrdu ? "نرخ" : "Rate"}</th>
                 <th class="num">${isUrdu ? "کل رقم" : "Total Amt"}</th>
                 <th class="num">${isUrdu ? "ادا شدہ" : "Paid"}</th>
                 <th class="num">${isUrdu ? "بقایا / ایڈوانس" : "Balance / Adv"}</th>
@@ -2791,11 +2933,11 @@
 
                 return `<tr>
                   <td class="mono ctr">${esc(r.date)}</td>
+                  <td class="mono">${esc(r.voucherNo || "-")}</td>
                   <td><span class="mono">[${esc(r.headCode)}]</span> ${esc(headTxt)}</td>
                   <td><strong>${esc(vendTxt)}</strong>${r.eventName ? ` (${esc(isUrdu ? toUrduText(r.eventName) : r.eventName)})` : ""}</td>
                   <td>${esc(descTxt)}</td>
                   <td class="num">${r.qty ? fmtNum(r.qty) : "-"}</td>
-                  <td class="num">${r.rate ? fmtNum(r.rate) : "-"}</td>
                   <td class="num"><strong>${fmtNum(r.amount)}</strong></td>
                   <td class="num">${fmtNum(r.paidAmount)}</td>
                   <td class="num">${balCell}</td>
@@ -2822,6 +2964,7 @@
       const rows = getFilteredReportRows();
       const body = rows.map(r => `<tr>
         <td style="mso-number-format:'\\@';">${esc(r.date)}</td>
+        <td style="mso-number-format:'\\@';">${esc(r.voucherNo || "")}</td>
         <td style="mso-number-format:'\\@';">${esc(r.headCode)} - ${esc(r.branchName || r.headTitle)}</td>
         <td style="mso-number-format:'\\@';">${esc(r.vendorCode)} - ${esc(r.vendorName)}</td>
         <td style="mso-number-format:'\\@';">${esc(r.itemDescription)}</td>
@@ -2831,7 +2974,7 @@
         <td style="mso-number-format:'\\@';">${esc(r.remarks || "")}</td>
       </tr>`).join("");
       const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>
-        <table border="1"><thead><tr><th>Date</th><th>Head</th><th>Vendor</th><th>Description</th><th>Total</th><th>Paid</th><th>Balance</th><th>Remarks</th></tr></thead><tbody>${body}</tbody></table>
+        <table border="1"><thead><tr><th>Date</th><th>Voucher</th><th>Head</th><th>Vendor</th><th>Description</th><th>Total</th><th>Paid</th><th>Balance</th><th>Remarks</th></tr></thead><tbody>${body}</tbody></table>
       </body></html>`;
       downloadFile(`Ledger_Statement_${todayDDMMYYYY()}.xls`, "\ufeff" + html, "application/vnd.ms-excel;charset=utf-8;");
     }
@@ -2998,6 +3141,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
+      ensureVoucherNo();
       renderAll();
       await syncNow();
       setInterval(syncNow, 15000);
