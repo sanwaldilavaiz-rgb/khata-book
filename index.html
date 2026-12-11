@@ -485,7 +485,7 @@
               <datalist id="hwEventList"></datalist>
             </div>
             <div class="field-group">
-              <label>Search Vendor / Account</label>
+              <label>Search Vendor / Account (All Head)</label>
               <input type="text" id="hwVendorSearch" placeholder="Code, name, phone, city..." oninput="populateHwVendors()" />
             </div>
             <div class="field-group">
@@ -1554,7 +1554,7 @@
       const meta = HEAD_META[headCode] || HEAD_META["02"];
       setText("hwHeading", `${meta.code} — ${meta.title} (Head-Isolated Entry Sheet)`);
       setText("hwStep2Label", meta.branchLabel);
-      setText("hwVendorLabel", `${meta.vendorLabel} (Head ${meta.code})`);
+      setText("hwVendorLabel", `${meta.vendorLabel} (All Head ${meta.code})`);
       const evBox = document.getElementById("hwEventBox");
       if (evBox) evBox.style.display = meta.hasEvent ? "flex" : "none";
 
@@ -1645,39 +1645,29 @@
     }
 
     function onHwEventType() {
-      const evInp = document.getElementById("hwEventInput");
-      if (!evInp) return;
-      const ev = resolveEventQuery(evInp.value);
-      if (ev.matchedCode) {
-        const vSel = document.getElementById("hwVendorSelect");
-        if (vSel && !vSel.value && Array.from(vSel.options).some(o => o.value === ev.matchedCode)) {
-          vSel.value = ev.matchedCode;
-        }
-      }
       renderHwEntrySheet();
     }
 
-    function onHwFlowChange() { populateHwVendors(); renderHwEntrySheet(); }
-    function onHwBranchChange() { populateHwVendors(); renderHwEntrySheet(); }
+    function onHwFlowChange() {
+      populateHwVendors();
+      renderHwEntrySheet();
+    }
 
+    function onHwBranchChange() {
+      populateHwVendors();
+      renderHwEntrySheet();
+    }
+
+    // Shared head-wide vendor list: every vendor/account inside currentHeadCode is available for both Inflow and Outflow across all sub-heads and events in that head.
     function populateHwVendors() {
       const sel = document.getElementById("hwVendorSelect");
       if (!sel) return;
       const prev = sel.value;
       const q = (document.getElementById("hwVendorSearch")?.value || "").trim().toLowerCase();
-      const branchCode = document.getElementById("hwBranchSelect")?.value || "ALL";
 
-      let list = state.coa.filter(c => {
-        if (!c.code.startsWith(currentHeadCode + "-")) return false;
-        if (c.code.split("-").length < 3) return false;
-        if (!q && branchCode && branchCode !== "ALL") {
-          if (currentHeadCode === "03" && branchCode === "03-01") {
-            return c.code.startsWith("03-01-00-") || c.code.startsWith("03-01-01-");
-          }
-          if (!c.code.startsWith(branchCode + "-")) return false;
-        }
-        return true;
-      });
+      let list = state.coa.filter(c =>
+        c.code.startsWith(currentHeadCode + "-") && c.code.split("-").length >= 3
+      );
 
       if (q) {
         const terms = q.split(/\s+/).filter(Boolean);
@@ -1687,12 +1677,12 @@
         });
       }
 
-      sel.innerHTML = `<option value="">-- ${list.length ? `Select from ${list.length} matching account(s)` : "No matching account in Head " + currentHeadCode} --</option>` +
+      sel.innerHTML = `<option value="">-- ${list.length ? `Select from ${list.length} account(s) in Head ${currentHeadCode}` : "No matching account in Head " + currentHeadCode} --</option>` +
         list.map(v => `<option value="${esc(v.code)}">${esc(v.code)} — ${esc(v.name)}</option>`).join("");
 
       if (prev && list.some(v => v.code === prev)) {
         sel.value = prev;
-      } else if (list.length === 1) {
+      } else if (q && list.length === 1) {
         sel.value = list[0].code;
       }
       renderHwEntrySheet();
@@ -1724,18 +1714,12 @@
         setText("ctxTotalBilled", "0");
         setText("ctxTotalPaid", "0");
         setHtml("ctxNetVal", "0");
-        wrap.innerHTML = `<div class="notice">Select a vendor/account from <strong>Head ${currentHeadCode}</strong> above (or type a name like <strong>abbas barkat</strong> in Search Vendor / Account, or click <strong>+ New Vendor / Account in This Head</strong>) to enter date-wise lines.</div>`;
+        wrap.innerHTML = `<div class="notice">Select any vendor/account from <strong>Head ${currentHeadCode}</strong> (works for both Inflow and Outflow across all entries and events in this head) to enter date-wise lines.</div>`;
         return;
       }
 
       const vendorEntries = Object.values(state.entries || {})
-        .filter(e => {
-          if (!e || e.headCode !== currentHeadCode || e.vendorCode !== vendorObj.code) return false;
-          if (!meta.hasEvent || !eventName) return true;
-          const evMatch = (e.eventName || "").toLowerCase().includes(eventName.toLowerCase()) ||
-            eventName.toLowerCase().includes((e.eventName || "").toLowerCase());
-          return evMatch || !e.eventName;
-        })
+        .filter(e => e && e.headCode === currentHeadCode && e.vendorCode === vendorObj.code)
         .sort((a, b) => dateToSortNum(a.date) - dateToSortNum(b.date));
 
       let totBilled = 0;
@@ -1764,6 +1748,9 @@
         const amt = Number(e.amount || 0);
         const paid = Number(e.paidAmount || 0);
         const bal = amt - paid;
+        const flowBadge = e.flow === "inflow"
+          ? `<span class="status-pill st-paid">INFLOW</span>`
+          : `<span class="status-pill st-adv">OUTFLOW</span>`;
         let statusTag = `<span class="status-pill st-paid">Paid</span>`;
         if (bal > 0) statusTag = `<span class="status-pill st-due">To Pay: ${fmtNum(bal)}</span>`;
         else if (bal < 0) statusTag = `<span class="status-pill st-adv">Advance: ${fmtNum(Math.abs(bal))}</span>`;
@@ -1771,7 +1758,7 @@
         return `<tr>
           <td class="ctr">${idx + 1}</td>
           <td class="ctr mono">${esc(e.date)}</td>
-          <td><strong>${esc(e.itemDescription)}</strong>${e.eventName ? ` <span style="color:var(--muted);">[${esc(e.eventName)}]</span>` : ""}</td>
+          <td>${flowBadge} <strong>${esc(e.itemDescription)}</strong>${e.eventName ? ` <span style="color:var(--muted);">[${esc(e.eventName)}]</span>` : ""}</td>
           <td class="num">${e.qty ? fmtNum(e.qty) : "-"}</td>
           <td class="ctr">${esc(e.uom || "-")}</td>
           <td class="num">${e.rate ? fmtNum(e.rate) : "-"}</td>
