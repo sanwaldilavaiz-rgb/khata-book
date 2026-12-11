@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>9-Digit Khata &amp; COA Suite v7.5</title>
+  <title>9-Digit Khata &amp; COA Suite v7.6</title>
   <style>
     :root {
       --navy: #0f172a;
@@ -141,6 +141,7 @@
     }
     .banner-err { background: var(--err-bg); color: var(--err); border: 1px solid #fca5a5; }
     .banner-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fcd34d; }
+    .banner-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #86efac; }
 
     .kpi-grid {
       display: grid;
@@ -343,7 +344,7 @@
 <body>
   <header class="topbar">
     <div class="brand-row">
-      <span class="brand-title">KHATA BOOK SUITE v7.5</span>
+      <span class="brand-title">KHATA BOOK SUITE v7.6</span>
       <span class="pill" id="rolePill">Admin: Muhammad Abbas (Admin)</span>
       <span class="pill pill-ok" id="syncPill">Local Saved</span>
       <span class="pill mono" id="timePill">--:--:--</span>
@@ -357,6 +358,7 @@
   </header>
 
   <div id="globalErrBanner" class="banner banner-err"></div>
+  <div id="actionStatusBanner" class="banner banner-ok"></div>
 
   <div class="app-shell">
     <aside class="sidebar no-print">
@@ -891,6 +893,19 @@
       if (el) el.innerHTML = val;
     }
 
+    let actionToastTimer = null;
+    function showActionNotice(msg, isErr = false) {
+      const b = document.getElementById("actionStatusBanner");
+      if (!b) return;
+      b.className = "banner " + (isErr ? "banner-err" : "banner-ok");
+      b.style.display = "block";
+      b.textContent = msg;
+      clearTimeout(actionToastTimer);
+      actionToastTimer = setTimeout(() => {
+        b.style.display = "none";
+      }, 4500);
+    }
+
     window.addEventListener("error", function (ev) {
       const b = document.getElementById("globalErrBanner");
       if (b) {
@@ -901,6 +916,8 @@
 
     const DEFAULT_FB_URL = "https://khata-book-81506-default-rtdb.firebaseio.com";
     const DEFAULT_WORKSPACE = "abbas_khata_v7_5";
+    const STATE_KEY = "khata_v7_6_state";
+    const VAULT_KEY = "khata_persistent_vault_v1";
 
     const HEAD_META = {
       "01": { code: "01", title: "Income", branchLabel: "2. Income Category", vendorLabel: "3. Income Account / Payer", hasEvent: false },
@@ -1360,30 +1377,81 @@
     }
     function saveSession() { localStorage.setItem("khata_v7_5_sess", JSON.stringify(session)); }
 
+    // Collects entries/vouchers/instalments/COA across all previous local keys and vault so updating HTML never drops existing entries.
     function loadState() {
-      try {
-        const raw = JSON.parse(localStorage.getItem("khata_v7_5_state") || "null");
-        if (raw) {
-          return {
-            coa: Array.isArray(raw.coa) && raw.coa.length ? raw.coa : JSON.parse(JSON.stringify(DEFAULT_COA)),
-            entries: raw.entries || {},
-            pending: raw.pending || {},
-            instalments: raw.instalments || {},
-            vouchers: raw.vouchers || {},
-            operators: Array.isArray(raw.operators) && raw.operators.length ? raw.operators : JSON.parse(JSON.stringify(DEFAULT_OPERATORS))
-          };
+      const mergedEntries = {};
+      const mergedPending = {};
+      const mergedVouchers = {};
+      const mergedInstalments = {};
+      const coaMap = new Map();
+      DEFAULT_COA.forEach(c => coaMap.set(c.code, c));
+      let mergedOperators = JSON.parse(JSON.stringify(DEFAULT_OPERATORS));
+
+      const candidateKeys = [VAULT_KEY, STATE_KEY, "khata_v7_5_state", "khata_v7_4_state"];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("khata_") && (k.includes("state") || k.includes("vault")) && !candidateKeys.includes(k)) {
+          candidateKeys.push(k);
         }
-      } catch (e) {}
+      }
+
+      candidateKeys.forEach(k => {
+        try {
+          const raw = JSON.parse(localStorage.getItem(k) || "null");
+          if (!raw || typeof raw !== "object") return;
+          if (Array.isArray(raw.coa)) {
+            raw.coa.forEach(c => { if (c && c.code) coaMap.set(c.code, Object.assign({}, coaMap.get(c.code) || {}, c)); });
+          }
+          if (raw.entries && typeof raw.entries === "object") {
+            Object.entries(raw.entries).forEach(([id, rec]) => {
+              if (rec && typeof rec === "object") mergedEntries[id] = rec;
+            });
+          }
+          if (raw.pending && typeof raw.pending === "object") {
+            Object.entries(raw.pending).forEach(([id, rec]) => {
+              if (rec && typeof rec === "object" && !mergedEntries[id]) mergedPending[id] = rec;
+            });
+          }
+          if (raw.vouchers && typeof raw.vouchers === "object") {
+            Object.entries(raw.vouchers).forEach(([vNo, vObj]) => {
+              if (vObj && typeof vObj === "object") mergedVouchers[vNo] = vObj;
+            });
+          }
+          if (raw.instalments && typeof raw.instalments === "object") {
+            Object.entries(raw.instalments).forEach(([pId, pObj]) => {
+              if (pObj && typeof pObj === "object") mergedInstalments[pId] = pObj;
+            });
+          }
+          if (Array.isArray(raw.operators) && raw.operators.length) {
+            mergedOperators = raw.operators;
+          }
+        } catch (_) {}
+      });
+
       return {
-        coa: JSON.parse(JSON.stringify(DEFAULT_COA)),
-        entries: {},
-        pending: {},
-        instalments: {},
-        vouchers: {},
-        operators: JSON.parse(JSON.stringify(DEFAULT_OPERATORS))
+        coa: Array.from(coaMap.values()).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true })),
+        entries: mergedEntries,
+        pending: mergedPending,
+        instalments: mergedInstalments,
+        vouchers: mergedVouchers,
+        operators: mergedOperators
       };
     }
-    function saveState() { localStorage.setItem("khata_v7_5_state", JSON.stringify(state)); }
+
+    function saveState() {
+      const payload = JSON.stringify(state);
+      localStorage.setItem(STATE_KEY, payload);
+      localStorage.setItem("khata_v7_5_state", payload);
+      localStorage.setItem(VAULT_KEY, JSON.stringify({
+        coa: state.coa,
+        entries: state.entries,
+        pending: state.pending,
+        instalments: state.instalments,
+        vouchers: state.vouchers,
+        operators: state.operators,
+        lastSaved: new Date().toISOString()
+      }));
+    }
 
     async function resetToFreshCoaWorkspace() {
       if (session.role !== "admin") return alert("Admin access required.");
@@ -1400,7 +1468,7 @@
       saveState();
       renderAll();
       await fbCall("", "PUT", state).catch(() => {});
-      alert("Workspace reset to clean new COA.");
+      showActionNotice("Workspace reset to clean new COA.");
     }
 
     document.addEventListener("keydown", function (e) {
@@ -1559,7 +1627,6 @@
       const evBox = document.getElementById("hwEventBox");
       const evInp = document.getElementById("hwEventInput");
       if (evBox) evBox.style.display = meta.hasEvent ? "flex" : "none";
-      // Event belongs strictly to Head 03 (Neundrajaat); clear it when opening any other head.
       if (!meta.hasEvent && evInp) evInp.value = "";
 
       const flowSel = document.getElementById("hwFlowSelect");
@@ -1666,7 +1733,6 @@
       renderHwEntrySheet();
     }
 
-    // Shared head-wide vendor list: every vendor/account inside currentHeadCode is available for both Inflow and Outflow across all sub-heads and events in that head.
     function populateHwVendors() {
       const sel = document.getElementById("hwVendorSelect");
       if (!sel) return;
@@ -1698,7 +1764,6 @@
 
     function onHwVendorOrEventChange() { renderHwEntrySheet(); }
 
-    // Builds COA Sub-Head and Detail Head work-type options for Construction (04).
     function getConstructionWorkTypeOptions() {
       const branchSelVal = document.getElementById("hwBranchSelect")?.value;
       const sitePrefix = (branchSelVal && branchSelVal !== "ALL" && branchSelVal.startsWith("04-"))
@@ -1725,7 +1790,6 @@
         });
       });
 
-      // Include any direct 04-XX-YY codes without 3-level intermediate
       state.coa
         .filter(c => c.code.startsWith(sitePrefix + "-") && c.code.split("-").length >= 4)
         .forEach(d => {
@@ -1750,8 +1814,6 @@
       const branchLabel = branchSel?.options[branchSel.selectedIndex]?.text || meta.title;
       const vendorCode = document.getElementById("hwVendorSelect")?.value || "";
       const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
-      const evInfo = currentHeadCode === "03" ? resolveEventQuery(document.getElementById("hwEventInput")?.value || "") : { matchedName: "", raw: "" };
-      const eventName = currentHeadCode === "03" ? (evInfo.matchedName || evInfo.raw) : "";
       const vchNo = ensureVoucherNo();
 
       setText("ctxHeadText", `Head: ${meta.code} ${meta.title} (${flow.toUpperCase()})`);
@@ -1874,7 +1936,7 @@
               <td><input type="number" id="linePaidInp" step="any" placeholder="Paid amt" /></td>
               <td class="ctr"><span style="color:var(--muted);">Auto</span></td>
               <td><input type="text" id="lineRemInp" placeholder="Remarks / Detail..." /></td>
-              <td class="ctr"><button class="btn-primary" id="btnSaveLine" onclick="saveVendorLine()">💾 Save Line</button></td>
+              <td class="ctr"><button type="button" class="btn-primary" id="btnSaveLine" onclick="saveVendorLine()">💾 Save Line</button></td>
             </tr>
           </tbody>
         </table>
@@ -1887,8 +1949,8 @@
             | <strong>Total Amount:</strong> <span class="mono"><strong>${fmtPKR(totBilled)}</strong></span>
           </div>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
-            <button onclick="clearEntryLineInputs()">Clear Line</button>
-            <button class="btn-success" id="btnSaveVoucher" onclick="saveFullVoucher()">💾 Save Voucher</button>
+            <button type="button" onclick="clearEntryLineInputs()">Clear Line</button>
+            <button type="button" class="btn-success" id="btnSaveVoucher" onclick="saveFullVoucher()">💾 Save Voucher</button>
           </div>
         </div>`;
     }
@@ -1901,7 +1963,6 @@
       }
     }
 
-    // Resets only per-line fields and keeps top header selections (Flow, Branch, Event, Vendor, Cash/Bank) fixed until manually changed.
     function clearEntryLineInputs(focusDateColumn = false) {
       const sel = document.getElementById("lineComboSel");
       if (sel) sel.value = "";
@@ -1934,17 +1995,21 @@
       const meta = HEAD_META[currentHeadCode] || HEAD_META["02"];
       const vendorCode = document.getElementById("hwVendorSelect")?.value || "";
       const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
-      if (!vendorObj) return alert("Please select a vendor/account first.");
+      if (!vendorObj) {
+        showActionNotice("Please select a Vendor / Account first before saving voucher.", true);
+        return alert("Please select a vendor/account first.");
+      }
 
       const evInfo = currentHeadCode === "03" ? resolveEventQuery(document.getElementById("hwEventInput")?.value || "") : { matchedName: "", raw: "" };
       const eventName = currentHeadCode === "03" ? (evInfo.matchedName || evInfo.raw) : "";
       const vchNo = ensureVoucherNo();
 
       const pendingAmt = parseFloat(document.getElementById("lineAmtInp")?.value || "0") || 0;
+      const pendingPaid = parseFloat(document.getElementById("linePaidInp")?.value || "0") || 0;
       const pendingCombo = document.getElementById("lineComboSel")?.value || "";
       const pendingWorkType = document.getElementById("lineWorkTypeSel")?.value || "";
       const pendingDesc = (document.getElementById("lineDescInp")?.value || "").trim();
-      if (pendingAmt > 0 && (pendingCombo || pendingWorkType || pendingDesc)) {
+      if ((pendingAmt > 0 || pendingPaid > 0) && (pendingCombo || pendingWorkType || pendingDesc)) {
         await saveVendorLine();
       }
 
@@ -1974,10 +2039,9 @@
       ensureVoucherNo();
       renderHwEntrySheet();
       clearEntryLineInputs(true);
-      alert(`Voucher ${vchNo} saved (${finalLines.length} lines, ${fmtPKR(vchTotal)}). Ready for next voucher.`);
+      showActionNotice(`✓ Voucher ${vchNo} saved (${finalLines.length} lines, ${fmtPKR(vchTotal)}). Cursor moved to Date.`);
     }
 
-    // Remarks stays enabled across all Neundra combo selections so notes/details can always be entered.
     function onNeundraComboSelect() {
       const sel = document.getElementById("lineComboSel");
       const opt = sel?.options[sel.selectedIndex];
@@ -2032,7 +2096,10 @@
       const flow = document.getElementById("hwFlowSelect")?.value || "outflow";
       const vendorCode = document.getElementById("hwVendorSelect")?.value || "";
       const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
-      if (!vendorObj) return alert("Please select a vendor/account from this head first.");
+      if (!vendorObj) {
+        showActionNotice("Please select a Vendor / Account from this head first.", true);
+        return alert("Please select a vendor/account from this head first.");
+      }
 
       const evInfo = currentHeadCode === "03" ? resolveEventQuery(document.getElementById("hwEventInput")?.value || "") : { matchedName: "", raw: "" };
       const eventName = currentHeadCode === "03" ? (evInfo.matchedName || evInfo.raw) : "";
@@ -2062,10 +2129,12 @@
 
       if (!itemDescription) {
         (document.getElementById("lineComboSel") || document.getElementById("lineWorkTypeSel") || document.getElementById("lineDescInp"))?.focus();
+        showActionNotice(currentHeadCode === "04" ? "Please select Item / Work Description from COA Sub/Detail Head." : "Please select an item or enter description.", true);
         return alert(currentHeadCode === "04" ? "Please select Item / Work Description from COA Sub/Detail Head." : "Please select an item or enter item/work description.");
       }
       if (amount <= 0 && paidAmount <= 0 && !qty && !remarks) {
         document.getElementById("lineAmtInp")?.focus();
+        showActionNotice("Please enter Total Amt or Paid Now amount.", true);
         return alert("Please enter Amount, Paid Amount, Qty, or Remarks.");
       }
 
@@ -2104,14 +2173,15 @@
         renderAll();
         renderHwEntrySheet();
         clearEntryLineInputs(true);
+        showActionNotice(`✓ Line saved (${itemDescription} — ${fmtPKR(amount)}) in Voucher ${vchNo}. Cursor moved to Date.`);
         fbCall(`/entries/${id}`, "PUT", record).catch(() => {});
       } else {
         state.pending[id] = record;
         saveState();
         renderAll();
         clearEntryLineInputs(true);
+        showActionNotice("✓ Entry sent to Admin Approval Queue.");
         fbCall(`/pending/${id}`, "PUT", record).catch(() => {});
-        alert("Entry sent to Admin Approval Queue.");
       }
     }
 
@@ -2149,6 +2219,7 @@
       closeEditLineModal();
       renderAll();
       if (document.getElementById("panel-head-workspace")?.classList.contains("active")) renderHwEntrySheet();
+      showActionNotice("✓ Entry line updated.");
       fbCall(`/entries/${id}`, "PUT", e).catch(() => {});
     }
 
@@ -2165,6 +2236,7 @@
       saveState();
       renderAll();
       renderHwEntrySheet();
+      showActionNotice(`✓ Payment of ${fmtPKR(addPay)} recorded.`);
       fbCall(`/entries/${entryId}`, "PUT", e).catch(() => {});
     }
 
@@ -2175,6 +2247,7 @@
       saveState();
       renderAll();
       if (document.getElementById("panel-head-workspace")?.classList.contains("active")) renderHwEntrySheet();
+      showActionNotice("Entry deleted.");
       fbCall(`/entries/${entryId}`, "DELETE").catch(() => {});
     }
 
@@ -2687,6 +2760,7 @@
         renderInstalmentsView();
       }
 
+      showActionNotice(`✓ Account ${code} (${name}) saved.`);
       fbCall("/coa", "PUT", state.coa).catch(() => {});
     }
 
@@ -3252,6 +3326,7 @@
 
     window.addEventListener("DOMContentLoaded", async () => {
       ensureVoucherNo();
+      saveState();
       renderAll();
       await syncNow();
       setInterval(syncNow, 15000);
