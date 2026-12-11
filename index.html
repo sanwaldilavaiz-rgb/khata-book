@@ -1443,6 +1443,7 @@
       const mergedVouchers = {};
       const mergedInstalments = {};
       const deletedEntryIds = new Set();
+      const deletedInstalmentIds = new Set();
       const coaMap = new Map();
       DEFAULT_COA.forEach(c => coaMap.set(c.code, c));
       let mergedOperators = JSON.parse(JSON.stringify(DEFAULT_OPERATORS));
@@ -1456,6 +1457,7 @@
         }
       }
 
+      // First collect all deleted IDs across all stored snapshots
       candidateKeys.forEach(k => {
         try {
           const raw = JSON.parse(localStorage.getItem(k) || "null");
@@ -1463,6 +1465,16 @@
           if (Array.isArray(raw.deletedEntryIds)) {
             raw.deletedEntryIds.forEach(id => { if (id) deletedEntryIds.add(String(id)); });
           }
+          if (Array.isArray(raw.deletedInstalmentIds)) {
+            raw.deletedInstalmentIds.forEach(id => { if (id) deletedInstalmentIds.add(String(id)); });
+          }
+        } catch (_) {}
+      });
+
+      candidateKeys.forEach(k => {
+        try {
+          const raw = JSON.parse(localStorage.getItem(k) || "null");
+          if (!raw || typeof raw !== "object") return;
           if (Array.isArray(raw.coa)) {
             raw.coa.forEach(c => { if (c && c.code) coaMap.set(c.code, Object.assign({}, coaMap.get(c.code) || {}, c)); });
           }
@@ -1483,7 +1495,9 @@
           }
           if (raw.instalments && typeof raw.instalments === "object") {
             Object.entries(raw.instalments).forEach(([pId, pObj]) => {
-              if (pObj && typeof pObj === "object") mergedInstalments[pId] = pObj;
+              if (pObj && typeof pObj === "object" && !deletedInstalmentIds.has(pId)) {
+                mergedInstalments[pId] = pObj;
+              }
             });
           }
           if (Array.isArray(raw.operators) && raw.operators.length) {
@@ -1503,18 +1517,28 @@
         vouchers: mergedVouchers,
         operators: mergedOperators,
         comboItems: mergedComboItems,
-        deletedEntryIds: Array.from(deletedEntryIds)
+        deletedEntryIds: Array.from(deletedEntryIds),
+        deletedInstalmentIds: Array.from(deletedInstalmentIds)
       };
     }
 
     function saveState() {
       const delSet = new Set(Array.isArray(state.deletedEntryIds) ? state.deletedEntryIds : []);
+      const delInstSet = new Set(Array.isArray(state.deletedInstalmentIds) ? state.deletedInstalmentIds : []);
+
       const cleanEntries = {};
       Object.entries(state.entries || {}).forEach(([id, rec]) => {
         if (rec && !delSet.has(id)) cleanEntries[id] = rec;
       });
       state.entries = cleanEntries;
       state.deletedEntryIds = Array.from(delSet);
+
+      const cleanInstalments = {};
+      Object.entries(state.instalments || {}).forEach(([pId, pObj]) => {
+        if (pObj && !delInstSet.has(pId)) cleanInstalments[pId] = pObj;
+      });
+      state.instalments = cleanInstalments;
+      state.deletedInstalmentIds = Array.from(delInstSet);
 
       const payloadObj = {
         coa: state.coa,
@@ -1525,6 +1549,7 @@
         operators: state.operators,
         comboItems: state.comboItems,
         deletedEntryIds: state.deletedEntryIds,
+        deletedInstalmentIds: state.deletedInstalmentIds,
         lastSaved: new Date().toISOString()
       };
       const payload = JSON.stringify(payloadObj);
@@ -1548,7 +1573,8 @@
         vouchers: {},
         operators: JSON.parse(JSON.stringify(DEFAULT_OPERATORS)),
         comboItems: JSON.parse(JSON.stringify(DEFAULT_NEUNDRA_COMBO_ITEMS)),
-        deletedEntryIds: []
+        deletedEntryIds: [],
+        deletedInstalmentIds: []
       };
       selectedHwIds.clear();
       selectedReportIds.clear();
@@ -1654,6 +1680,12 @@
           }
           state.deletedEntryIds = Array.from(delSet);
 
+          const delInstSet = new Set(Array.isArray(state.deletedInstalmentIds) ? state.deletedInstalmentIds : []);
+          if (Array.isArray(remote.deletedInstalmentIds)) {
+            remote.deletedInstalmentIds.forEach(id => { if (id) delInstSet.add(String(id)); });
+          }
+          state.deletedInstalmentIds = Array.from(delInstSet);
+
           if (Array.isArray(remote.coa) && remote.coa.length) {
             const map = new Map();
             [...state.coa, ...remote.coa].forEach(c => {
@@ -1681,7 +1713,16 @@
             if (item && !state.entries[id] && !delSet.has(id)) nextPend[id] = item;
           });
           state.pending = nextPend;
-          state.instalments = Object.assign({}, remote.instalments || {}, state.instalments || {});
+
+          const mergedInstalments = {};
+          Object.entries(remote.instalments || {}).forEach(([pId, pObj]) => {
+            if (pObj && !delInstSet.has(pId)) mergedInstalments[pId] = pObj;
+          });
+          Object.entries(state.instalments || {}).forEach(([pId, pObj]) => {
+            if (pObj && !delInstSet.has(pId)) mergedInstalments[pId] = pObj;
+          });
+          state.instalments = mergedInstalments;
+
           if (Array.isArray(remote.operators) && remote.operators.length) state.operators = remote.operators;
           if (Array.isArray(remote.comboItems) && remote.comboItems.length) state.comboItems = remote.comboItems;
 
@@ -1874,7 +1915,6 @@
       renderHwEntrySheet();
     }
 
-    // Determines if Neundra uses Combo (Wedding Inflow 03-01 / Outflow 03-02) vs COA Item-Code mode (Jaheez / Management / 03-10 / etc.)
     function isNeundraComboMode(branchCode, vendorCode) {
       if (currentHeadCode !== "03") return false;
       const b = branchCode || "";
@@ -1884,7 +1924,6 @@
       return false;
     }
 
-    // Reads Main Head + Sub Head + Detail Head and finds next available COA code
     function getItemCoaContext(headCode, branchCode, vendorCode) {
       let parentPrefix = "";
       if (vendorCode && vendorCode.startsWith(headCode + "-")) {
@@ -2007,6 +2046,15 @@
       }
     }
 
+    // Start first instalment on the entry date itself (e.g. 02-05-2026)
+    function onLineDateChange() {
+      const chk = document.getElementById("lineInstChk");
+      const d1 = document.getElementById("lineInstFirstDate");
+      if (chk && chk.checked && d1) {
+        d1.value = normalizeDate(document.getElementById("lineDateInp")?.value);
+      }
+    }
+
     function toggleLineInstFields() {
       const chk = document.getElementById("lineInstChk");
       const fields = document.getElementById("lineInstFields");
@@ -2015,7 +2063,7 @@
       if (chk.checked) {
         const d1 = document.getElementById("lineInstFirstDate");
         const baseD = normalizeDate(document.getElementById("lineDateInp")?.value);
-        if (d1 && !d1.value) d1.value = addMonthsDDMMYYYY(baseD, 1);
+        if (d1 && !d1.value) d1.value = baseD;
         recalcLineInstalments("count");
       }
     }
@@ -2190,7 +2238,7 @@
             <tr class="entry-input-row no-print">
               <td class="ctr">-</td>
               <td class="ctr"><strong>+</strong></td>
-              <td><input type="text" id="lineDateInp" class="mono" value="${todayDDMMYYYY()}" placeholder="DD-MM-YYYY" /></td>
+              <td><input type="text" id="lineDateInp" class="mono" value="${todayDDMMYYYY()}" placeholder="DD-MM-YYYY" oninput="onLineDateChange()" onchange="onLineDateChange()" /></td>
               <td>
                 ${descCellHtml}
                 <div class="inst-inline-bar">
@@ -2395,7 +2443,7 @@
       }
     }
 
-    function buildInstalmentSchedule(totalAmount, monthlyAmount, count, firstDueDate) {
+    function buildInstalmentSchedule(totalAmount, monthlyAmount, count, firstDueDate, initialPaidAmount = 0, paidOnDate = "") {
       let c = parseInt(count, 10) || 0;
       let m = parseFloat(monthlyAmount) || 0;
       if (!c && m > 0) c = Math.ceil(totalAmount / m);
@@ -2405,16 +2453,26 @@
 
       const schedule = [];
       let remaining = totalAmount;
+      let paidBudget = Number(initialPaidAmount || 0);
+      const effectivePaidDate = paidOnDate || firstDueDate;
+
       for (let i = 0; i < c; i++) {
         const amt = i === c - 1 ? remaining : Math.min(m, remaining);
         remaining -= amt;
+        let isPaid = false;
+        let pDate = "";
+        if (paidBudget >= amt && amt > 0) {
+          isPaid = true;
+          pDate = effectivePaidDate;
+          paidBudget -= amt;
+        }
         schedule.push({
           no: i + 1,
           total: c,
           dueDate: addMonthsDDMMYYYY(firstDueDate, i),
           amount: amt,
-          paid: false,
-          paidDate: "",
+          paid: isPaid,
+          paidDate: pDate,
           postedEntryId: ""
         });
       }
@@ -2504,9 +2562,10 @@
       if (isInstMarked && amount > 0) {
         const rawCnt = parseInt(document.getElementById("lineInstCount")?.value || "10", 10) || 10;
         const rawMon = parseFloat(document.getElementById("lineInstMonthly")?.value || "0") || 0;
-        const firstDue = normalizeDate(document.getElementById("lineInstFirstDate")?.value || addMonthsDDMMYYYY(dateVal, 1));
-        const built = buildInstalmentSchedule(amount, rawMon, rawCnt, firstDue);
+        const firstDue = normalizeDate(document.getElementById("lineInstFirstDate")?.value || dateVal);
+        const built = buildInstalmentSchedule(amount, rawMon, rawCnt, firstDue, paidAmount, dateVal);
         instalmentPlanId = "inst_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+        state.deletedInstalmentIds = (state.deletedInstalmentIds || []).filter(x => x !== instalmentPlanId);
         state.instalments[instalmentPlanId] = {
           id: instalmentPlanId,
           planType: "instalment",
@@ -2560,7 +2619,7 @@
         clearEntryLineInputs(true);
         const coaMsg = coaAdded ? ` & saved new COA code ${itemCode}` : "";
         showActionNotice(instalmentPlanId
-          ? `✓ Line saved${coaMsg} with Instalment Checklist (${itemDescription} — ${fmtPKR(amount)}).`
+          ? `✓ Line saved${coaMsg} with Instalment Checklist starting ${normalizeDate(document.getElementById("lineInstFirstDate")?.value || dateVal)} (${itemDescription} — ${fmtPKR(amount)}).`
           : `✓ Line saved${coaMsg} (${itemDescription} — ${fmtPKR(amount)}) in Voucher ${vchNo}.`);
         fbCall(`/entries/${id}`, "PUT", record).catch(() => {});
         if (coaAdded) fbCall("/coa", "PUT", state.coa).catch(() => {});
@@ -2720,18 +2779,19 @@
       const totalAmount = parseFloat(document.getElementById("instTotalAmt")?.value) || 0;
       let monthlyAmount = parseFloat(document.getElementById("instMonthlyAmt")?.value) || 0;
       let count = parseInt(document.getElementById("instCount")?.value, 10) || 0;
-      const firstDueDate = normalizeDate(document.getElementById("instFirstDueDate")?.value);
+      const firstDueDate = normalizeDate(document.getElementById("instFirstDueDate")?.value || purchaseDate);
       const cashBankCode = document.getElementById("instCashBank")?.value || "05-01-01-001";
 
       if (!vendorObj || !itemName || totalAmount <= 0) {
         return alert("Please select Account, Title, and Total Amount.");
       }
 
-      const built = buildInstalmentSchedule(totalAmount, monthlyAmount, count, firstDueDate);
+      const built = buildInstalmentSchedule(totalAmount, monthlyAmount, count, firstDueDate, 0, purchaseDate);
       count = built.count;
       monthlyAmount = built.monthlyAmount;
 
       const planId = "inst_" + Date.now();
+      state.deletedInstalmentIds = (state.deletedInstalmentIds || []).filter(x => x !== planId);
       const plan = {
         id: planId,
         planType,
@@ -2805,7 +2865,7 @@
         syncLinkedEntryPaidAmount(plan);
         showActionNotice(`✓ Instalment ${row.no}/${row.total} (${fmtPKR(row.amount)}) marked Paid & recorded.`);
       } else {
-        if (!confirm("Uncheck this instalment and remove its posted entry?")) return;
+        if (!confirm("Uncheck this instalment?")) return;
         if (row.postedEntryId) markEntriesDeleted([row.postedEntryId]);
         row.paid = false;
         row.paidDate = "";
@@ -2879,7 +2939,7 @@
     }
 
     async function deleteInstalmentPlan(planId) {
-      if (!confirm("Delete this instalment schedule?")) return;
+      if (!confirm("Delete this instalment schedule permanently?")) return;
       const plan = state.instalments[planId];
       const toDel = [];
       if (plan) {
@@ -2889,12 +2949,24 @@
           delete state.entries[plan.linkedEntryId].instalmentPlanId;
         }
       }
+
+      const delInstSet = new Set(Array.isArray(state.deletedInstalmentIds) ? state.deletedInstalmentIds : []);
+      delInstSet.add(String(planId));
+      state.deletedInstalmentIds = Array.from(delInstSet);
+
       if (toDel.length) markEntriesDeleted(toDel);
       delete state.instalments[planId];
       saveState();
       renderAll();
       renderInstalmentsView();
-      fbCall("", "PUT", state).catch(() => {});
+      showActionNotice("✓ Instalment schedule permanently deleted.");
+
+      await fbCall(`/instalments/${planId}`, "DELETE").catch(() => {});
+      await fbCall("/deletedInstalmentIds", "PUT", state.deletedInstalmentIds).catch(() => {});
+      if (toDel.length) {
+        await Promise.all(toDel.map(id => fbCall(`/entries/${id}`, "DELETE").catch(() => {})));
+        await fbCall("/deletedEntryIds", "PUT", state.deletedEntryIds).catch(() => {});
+      }
     }
 
     function renderInstalmentsView() {
@@ -2910,9 +2982,10 @@
       const pDate = document.getElementById("instPurchaseDate");
       const fDate = document.getElementById("instFirstDueDate");
       if (pDate && !pDate.value) pDate.value = todayDDMMYYYY();
-      if (fDate && !fDate.value) fDate.value = addMonthsDDMMYYYY(todayDDMMYYYY(), 1);
+      if (fDate && !fDate.value) fDate.value = pDate ? pDate.value : todayDDMMYYYY();
 
-      const plans = Object.values(state.instalments || {});
+      const delInstSet = new Set(Array.isArray(state.deletedInstalmentIds) ? state.deletedInstalmentIds : []);
+      const plans = Object.values(state.instalments || {}).filter(p => p && !delInstSet.has(p.id));
       if (!plans.length) {
         wrap.innerHTML = `<div class="notice">No instalment or Committee (BC) plans yet. Either tick <strong>On Instalments?</strong> while entering a voucher line, or create a plan above.</div>`;
         return;
@@ -3688,7 +3761,8 @@
     function renderAll() {
       const entries = Object.values(state.entries || {}).filter(Boolean);
       const pending = Object.values(state.pending || {}).filter(Boolean);
-      const plans = Object.values(state.instalments || {}).filter(Boolean);
+      const delInstSet = new Set(Array.isArray(state.deletedInstalmentIds) ? state.deletedInstalmentIds : []);
+      const plans = Object.values(state.instalments || {}).filter(p => p && !delInstSet.has(p.id));
 
       let cash = 0;
       let bank = 0;
