@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Khata Book Suite v7.1 — COA, Head-Isolated Vouchers & Reports</title>
+  <title>Khata Book Suite v7.2 — COA, Head-Isolated Vouchers & Reports</title>
   <style>
     :root {
       --bg: #eef2f6;
@@ -353,7 +353,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <span class="brand-title">KHATA BOOK SUITE v7.1</span>
+      <span class="brand-title">KHATA BOOK SUITE v7.2</span>
       <span class="pill" id="rolePill">Admin: Muhammad Abbas</span>
       <span class="pill" id="syncPill">Syncing...</span>
       <span class="pill mono" id="timePill">--:--:--</span>
@@ -489,7 +489,7 @@
             </div>
             <div class="field-group" id="hwEventBox" style="display:none;">
               <label>Event / Occasion</label>
-              <input type="text" id="hwEventInput" list="hwEventList" placeholder="e.g. Wedding Sadia Abbas" onchange="onHwVendorOrEventChange()" />
+              <input type="text" id="hwEventInput" list="hwEventList" placeholder="Type name or code..." oninput="onHwEventType()" onchange="onHwEventType()" />
               <datalist id="hwEventList"></datalist>
             </div>
             <div class="field-group">
@@ -899,7 +899,7 @@
     });
 
     const DEFAULT_FB_URL = "https://khata-book-81506-default-rtdb.firebaseio.com";
-    const DEFAULT_WORKSPACE = "abbas_khata_v7_1";
+    const DEFAULT_WORKSPACE = "abbas_khata_v7_2";
 
     const HEAD_META = {
       "01": { code: "01", title: "Income", branchLabel: "2. Income Category", vendorLabel: "3. Income Account / Payer", hasEvent: false },
@@ -908,12 +908,18 @@
       "04": { code: "04", title: "Construction Project", branchLabel: "2. Site / Sub-Head", vendorLabel: "3. Material / Vendor / Labour", hasEvent: false }
     };
 
+    /* 10 Neundrajaat Combo Items with Exact Field Modes */
     const NEUNDRA_COMBO_ITEMS = [
-      { name: "Salami Cash", mode: "amount_only" },
-      { name: "Dress / Suit", mode: "qty_uom" },
-      { name: "Bistar / Bedding", mode: "qty_uom" },
-      { name: "Dinner Set / Crockery", mode: "qty_uom" },
-      { name: "Gift / Household Item", mode: "detail" }
+      { name: "Salami", mode: "amount_only" },
+      { name: "Neudra", mode: "amount_only" },
+      { name: "Mala", mode: "amount_only" },
+      { name: "Gana", mode: "amount_only" },
+      { name: "Sehra", mode: "amount_only" },
+      { name: "Mehndi", mode: "amount_only" },
+      { name: "Cheene", mode: "qty_uom_remarks" },
+      { name: "Dresses", mode: "qty_uom_remarks" },
+      { name: "Gift", mode: "gift_detail_remarks" },
+      { name: "Other", mode: "other_detail_remarks" }
     ];
 
     const URDU_PHRASES = [
@@ -1326,7 +1332,7 @@
 
     function loadConfig() {
       try {
-        const c = JSON.parse(localStorage.getItem("khata_v7_1_cfg") || "{}");
+        const c = JSON.parse(localStorage.getItem("khata_v7_2_cfg") || "{}");
         return {
           fbUrl: (c.fbUrl || DEFAULT_FB_URL).trim().replace(/\/+$/, ""),
           workspace: (c.workspace || DEFAULT_WORKSPACE).trim()
@@ -1335,20 +1341,20 @@
         return { fbUrl: DEFAULT_FB_URL, workspace: DEFAULT_WORKSPACE };
       }
     }
-    function saveConfig() { localStorage.setItem("khata_v7_1_cfg", JSON.stringify(config)); }
+    function saveConfig() { localStorage.setItem("khata_v7_2_cfg", JSON.stringify(config)); }
 
     function loadSession() {
       try {
-        const s = JSON.parse(localStorage.getItem("khata_v7_1_sess") || "null");
+        const s = JSON.parse(localStorage.getItem("khata_v7_2_sess") || "null");
         if (s && s.role) return s;
       } catch (e) {}
       return { role: "admin", id: "admin", name: "Muhammad Abbas (Admin)" };
     }
-    function saveSession() { localStorage.setItem("khata_v7_1_sess", JSON.stringify(session)); }
+    function saveSession() { localStorage.setItem("khata_v7_2_sess", JSON.stringify(session)); }
 
     function loadState() {
       try {
-        const raw = JSON.parse(localStorage.getItem("khata_v7_1_state") || "null");
+        const raw = JSON.parse(localStorage.getItem("khata_v7_2_state") || "null");
         if (raw) {
           return {
             coa: Array.isArray(raw.coa) && raw.coa.length ? raw.coa : JSON.parse(JSON.stringify(DEFAULT_COA)),
@@ -1367,7 +1373,7 @@
         operators: JSON.parse(JSON.stringify(DEFAULT_OPERATORS))
       };
     }
-    function saveState() { localStorage.setItem("khata_v7_1_state", JSON.stringify(state)); }
+    function saveState() { localStorage.setItem("khata_v7_2_state", JSON.stringify(state)); }
 
     async function resetToFreshCoaWorkspace() {
       if (session.role !== "admin") return alert("Admin access required.");
@@ -1444,7 +1450,7 @@
 
     function wsUrl(path = "") {
       const ws = (config.workspace || DEFAULT_WORKSPACE).replace(/[^a-zA-Z0-9_-]/g, "_");
-      return `${config.fbUrl}/workspaces_v7_1/${ws}${path}.json`;
+      return `${config.fbUrl}/workspaces_v7_2/${ws}${path}.json`;
     }
 
     async function fbCall(path, method = "GET", body = null) {
@@ -1567,13 +1573,47 @@
         branches.map(b => `<option value="${esc(b.code)}">${esc(b.code)} — ${esc(b.name)}</option>`).join("");
     }
 
+    /* Dynamic Event Lookup across all Head 03 event/person COA items & saved entries */
     function populateHwEvents() {
       const dl = document.getElementById("hwEventList");
-      const events = new Set(["Wedding Sadia Abbas", "Wedding Samra Abbas", "Wedding Muhammad Aun Usman"]);
+      const eventItems = new Set();
+      state.coa
+        .filter(c => c.code.startsWith("03-01-01") || c.code.startsWith("03-01-02") || c.code.startsWith("03-01-03") || c.code.startsWith("03-01-04") || c.code.startsWith("03-02-01-"))
+        .forEach(c => {
+          eventItems.add(`${c.name} (${c.code})`);
+        });
       Object.values(state.entries || {}).forEach(e => {
-        if (e && e.eventName) events.add(e.eventName);
+        if (e && e.eventName) eventItems.add(e.eventName);
       });
-      dl.innerHTML = Array.from(events).map(ev => `<option value="${esc(ev)}"></option>`).join("");
+      dl.innerHTML = Array.from(eventItems).map(ev => `<option value="${esc(ev)}"></option>`).join("");
+    }
+
+    function resolveEventQuery(rawVal) {
+      const q = String(rawVal || "").trim().toLowerCase();
+      if (!q) return { raw: "", matchedCode: "", matchedName: "" };
+      const match = state.coa.find(c =>
+        c.code.startsWith("03-") &&
+        (c.code.toLowerCase() === q ||
+         c.name.toLowerCase().includes(q) ||
+         `${c.name} (${c.code})`.toLowerCase() === q)
+      );
+      if (match) {
+        return { raw: rawVal.trim(), matchedCode: match.code, matchedName: match.name };
+      }
+      return { raw: rawVal.trim(), matchedCode: "", matchedName: rawVal.trim() };
+    }
+
+    function onHwEventType() {
+      const evInp = document.getElementById("hwEventInput");
+      if (!evInp) return;
+      const ev = resolveEventQuery(evInp.value);
+      if (ev.matchedCode) {
+        const vSel = document.getElementById("hwVendorSelect");
+        if (vSel && Array.from(vSel.options).some(o => o.value === ev.matchedCode)) {
+          vSel.value = ev.matchedCode;
+        }
+      }
+      renderHwEntrySheet();
     }
 
     function onHwFlowChange() { populateHwVendors(); renderHwEntrySheet(); }
@@ -1618,7 +1658,8 @@
       const branchLabel = branchSel.options[branchSel.selectedIndex]?.text || meta.title;
       const vendorCode = document.getElementById("hwVendorSelect").value;
       const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
-      const eventName = (document.getElementById("hwEventInput")?.value || "").trim();
+      const evInfo = resolveEventQuery(document.getElementById("hwEventInput")?.value || "");
+      const eventName = evInfo.matchedName || evInfo.raw;
 
       document.getElementById("ctxHeadText").textContent = `Head: ${meta.code} ${meta.title} (${flow.toUpperCase()})`;
       document.getElementById("ctxBranchText").textContent = `Branch: ${branchLabel}`;
@@ -1632,12 +1673,12 @@
         document.getElementById("ctxTotalBilled").textContent = "0";
         document.getElementById("ctxTotalPaid").textContent = "0";
         document.getElementById("ctxNetVal").textContent = "0";
-        wrap.innerHTML = `<div class="notice">Select a vendor/account from <strong>Head ${currentHeadCode}</strong> above (or click <strong>+ New Vendor / Account in This Head</strong>) to enter date-wise lines.</div>`;
+        wrap.innerHTML = `<div class="notice">Select a vendor/account from <strong>Head ${currentHeadCode}</strong> above (or type an event/person name in Event / Occasion, or click <strong>+ New Vendor / Account in This Head</strong>) to enter date-wise lines.</div>`;
         return;
       }
 
       const vendorEntries = Object.values(state.entries || {})
-        .filter(e => e && e.headCode === currentHeadCode && e.vendorCode === vendorObj.code && (!meta.hasEvent || !eventName || (e.eventName || "").toLowerCase() === eventName.toLowerCase()))
+        .filter(e => e && e.headCode === currentHeadCode && e.vendorCode === vendorObj.code && (!meta.hasEvent || !eventName || (e.eventName || "").toLowerCase().includes(eventName.toLowerCase())))
         .sort((a, b) => dateToSortNum(a.date) - dateToSortNum(b.date));
 
       let totBilled = 0;
@@ -1659,7 +1700,7 @@
 
       const isNeundra = currentHeadCode === "03";
       const comboOptions = isNeundra
-        ? `<option value="">-- Combo Item --</option>` + NEUNDRA_COMBO_ITEMS.map(i => `<option value="${esc(i.name)}" data-mode="${i.mode}">${esc(i.name)}</option>`).join("")
+        ? `<option value="">-- Select 10 Items --</option>` + NEUNDRA_COMBO_ITEMS.map((i, idx) => `<option value="${esc(i.name)}" data-mode="${i.mode}">${idx + 1}- ${esc(i.name)}</option>`).join("")
         : "";
 
       const rowsHtml = vendorEntries.map((e, idx) => {
@@ -1682,7 +1723,7 @@
           <td class="ctr">${statusTag}</td>
           <td>${esc(e.remarks || "-")}</td>
           <td class="ctr no-print">
-            ${bal > 0 ? `<button class="btn btn-success" onclick="settleLineBalance('${e.id}')">Pay</button>` : ""}
+            ${bal > 0 ? `<button class="btn-success" onclick="settleLineBalance('${e.id}')">Pay</button>` : ""}
             <button onclick="openEditLineModal('${e.id}')">Edit</button>
             <button class="btn-danger" onclick="deleteLedgerEntry('${e.id}')">✕</button>
           </td>
@@ -1695,14 +1736,14 @@
             <tr>
               <th style="width:28px;">#</th>
               <th style="width:82px;">Date *</th>
-              <th style="min-width:165px;">${isNeundra ? "Neundra Combo / Item *" : "Item / Work Description *"}</th>
+              <th style="min-width:175px;">${isNeundra ? "Neundra Combo (1–10) / Detail *" : "Item / Work Description *"}</th>
               <th style="width:52px;">Qty</th>
               <th style="width:52px;">UOM</th>
               <th style="width:65px;">Rate</th>
               <th style="width:82px;">Total Amt *</th>
               <th style="width:82px;">Paid Now</th>
               <th style="width:92px;">Status</th>
-              <th style="min-width:100px;">Remarks</th>
+              <th style="min-width:105px;">Remarks</th>
               <th class="no-print" style="width:105px;">Action</th>
             </tr>
           </thead>
@@ -1714,8 +1755,8 @@
               <td>
                 ${isNeundra
                   ? `<div style="display:flex; gap:3px;">
-                      <select id="lineComboSel" onchange="onNeundraComboSelect()" style="width:48%;">${comboOptions}</select>
-                      <input type="text" id="lineDescInp" placeholder="Detail / Note..." style="width:52%;" />
+                      <select id="lineComboSel" onchange="onNeundraComboSelect()" style="width:46%;">${comboOptions}</select>
+                      <input type="text" id="lineDescInp" placeholder="Detail / Note..." style="width:54%;" />
                     </div>`
                   : `<input type="text" id="lineDescInp" placeholder="e.g. Cement 10 Bags / Work detail..." />`
                 }
@@ -1723,40 +1764,56 @@
               <td><input type="number" id="lineQtyInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
               <td><input type="text" id="lineUomInp" placeholder="Bag/Pc" /></td>
               <td><input type="number" id="lineRateInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
-              <td><input type="number" id="lineAmtInp" step="any" placeholder="15000" /></td>
+              <td><input type="number" id="lineAmtInp" step="any" placeholder="Amount" /></td>
               <td><input type="number" id="linePaidInp" step="any" placeholder="Paid amt" /></td>
               <td class="ctr"><span style="color:var(--muted);">Auto</span></td>
-              <td><input type="text" id="lineRemInp" placeholder="Press Enter or Save..." /></td>
+              <td><input type="text" id="lineRemInp" placeholder="Remarks..." /></td>
               <td class="ctr"><button class="btn-primary" id="btnSaveLine" onclick="saveVendorLine()">💾 Save Line</button></td>
             </tr>
           </tbody>
         </table>`;
     }
 
+    /* Applies exact field rules for all 10 Neundrajaat combo items */
     function onNeundraComboSelect() {
       const sel = document.getElementById("lineComboSel");
       const opt = sel?.options[sel.selectedIndex];
-      const mode = opt?.dataset?.mode || "detail";
+      const mode = opt?.dataset?.mode || "other_detail_remarks";
       const desc = document.getElementById("lineDescInp");
       const qty = document.getElementById("lineQtyInp");
       const uom = document.getElementById("lineUomInp");
       const rate = document.getElementById("lineRateInp");
+      const amt = document.getElementById("lineAmtInp");
+      const rem = document.getElementById("lineRemInp");
 
       if (mode === "amount_only") {
+        if (desc) { desc.value = ""; desc.disabled = true; desc.placeholder = "Amount only"; }
         if (qty) { qty.value = ""; qty.disabled = true; }
         if (uom) { uom.value = ""; uom.disabled = true; }
         if (rate) { rate.value = ""; rate.disabled = true; }
-        if (desc) { desc.disabled = false; desc.placeholder = "Optional note..."; }
-      } else if (mode === "qty_uom") {
-        if (qty) qty.disabled = false;
+        if (rem) { rem.value = ""; rem.disabled = true; }
+        if (amt) { amt.disabled = false; amt.focus(); }
+      } else if (mode === "qty_uom_remarks") {
+        if (desc) { desc.value = ""; desc.disabled = true; desc.placeholder = "Qty, UOM, Remarks"; }
+        if (rate) { rate.value = ""; rate.disabled = true; }
+        if (qty) { qty.disabled = false; qty.focus(); }
         if (uom) uom.disabled = false;
-        if (rate) rate.disabled = false;
-        if (desc) desc.disabled = false;
+        if (amt) amt.disabled = false;
+        if (rem) rem.disabled = false;
+      } else if (mode === "gift_detail_remarks") {
+        if (qty) { qty.value = ""; qty.disabled = true; }
+        if (uom) { uom.value = ""; uom.disabled = true; }
+        if (rate) { rate.value = ""; rate.disabled = true; }
+        if (desc) { desc.disabled = false; desc.placeholder = "Gift ke detail..."; desc.focus(); }
+        if (amt) amt.disabled = false;
+        if (rem) rem.disabled = false;
       } else {
         if (qty) { qty.value = ""; qty.disabled = true; }
         if (uom) { uom.value = ""; uom.disabled = true; }
         if (rate) { rate.value = ""; rate.disabled = true; }
-        if (desc) { desc.disabled = false; desc.placeholder = "Gift / Item detail..."; }
+        if (desc) { desc.disabled = false; desc.placeholder = "Items ke detail..."; desc.focus(); }
+        if (amt) amt.disabled = false;
+        if (rem) rem.disabled = false;
       }
     }
 
@@ -1775,7 +1832,8 @@
       const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
       if (!vendorObj) return alert("Please select a vendor/account from this head first.");
 
-      const eventName = (document.getElementById("hwEventInput")?.value || "").trim();
+      const evInfo = resolveEventQuery(document.getElementById("hwEventInput")?.value || "");
+      const eventName = evInfo.matchedName || evInfo.raw;
       const dateVal = normalizeDate(document.getElementById("lineDateInp")?.value);
       const comboVal = document.getElementById("lineComboSel")?.value || "";
       const descRaw = (document.getElementById("lineDescInp")?.value || "").trim();
@@ -1792,12 +1850,12 @@
       const cashBankCode = document.getElementById("hwCashBankSelect")?.value || "05-01-01-001";
 
       if (!itemDescription) {
-        document.getElementById("lineDescInp")?.focus();
-        return alert("Please enter item or work description.");
+        (document.getElementById("lineComboSel") || document.getElementById("lineDescInp"))?.focus();
+        return alert("Please select an item or enter item/work description.");
       }
-      if (amount <= 0 && paidAmount <= 0) {
+      if (amount <= 0 && paidAmount <= 0 && !qty && !remarks) {
         document.getElementById("lineAmtInp")?.focus();
-        return alert("Please enter Total Amount or Paid Amount.");
+        return alert("Please enter Amount, Paid Amount, Qty, or Remarks.");
       }
 
       const branchSel = document.getElementById("hwBranchSelect");
@@ -2393,6 +2451,7 @@
 
       if (document.getElementById("panel-head-workspace").classList.contains("active") && main === currentHeadCode) {
         populateHwBranches();
+        populateHwEvents();
         populateHwVendors();
         document.getElementById("hwVendorSelect").value = code;
         renderHwEntrySheet();
