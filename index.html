@@ -1,565 +1,521 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
-  <title>Khata Book Pro v6 — Muhammad Abbas Talib</title>
-  <meta name="theme-color" content="#0f172a" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet" />
+  <title>Khata Book Suite v7.1 — COA, Head-Isolated Vouchers & Reports</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --border: #cbd5e1;
-      --border-strong: #94a3b8;
-      --text: #0f172a;
+      --bg: #eef2f6;
+      --panel: #ffffff;
+      --ink: #0f172a;
       --muted: #475569;
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --accent: #1d4ed8;
-      --danger: #b91c1c;
+      --line: #cbd5e1;
+      --navy: #0f294a;
+      --navy-2: #1e3a8a;
+      --accent: #0369a1;
+      --ok: #15803d;
       --warn: #b45309;
-      --success: #15803d;
-      --font-sans: 'Inter', 'Noto Nastaliq Urdu', system-ui, -apple-system, sans-serif;
-      --font-mono: 'IBM Plex Mono', monospace;
+      --err: #b91c1c;
+      --font: 10px;
     }
-    *, *::before, *::after {
-      box-sizing: border-box;
-      font-family: var(--font-sans);
-      font-size: 10px;
-      line-height: 1.4;
-    }
+    * { box-sizing: border-box; font-size: var(--font); }
     html, body {
       margin: 0;
       padding: 0;
       background: var(--bg);
-      color: var(--text);
-      font-size: 10px;
+      color: var(--ink);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.35;
     }
-    .mono { font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; }
+    .mono { font-family: Consolas, "Courier New", monospace; font-variant-numeric: tabular-nums; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .ctr { text-align: center; }
 
-    /* Top Official Bar */
+    /* Top Bar */
     .topbar {
-      background: #0f172a;
-      color: #f8fafc;
+      background: var(--navy);
+      color: #fff;
       padding: 5px 10px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 6px;
-      border-bottom: 2px solid #0f766e;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 2px solid #0284c7;
     }
-    .topbar-brand {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .brand-title { font-weight: 700; letter-spacing: 0.2px; color: #ffffff; }
-    .brand-sub { color: #94a3b8; }
-    .topbar-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-
+    .brand { display: flex; align-items: center; gap: 7px; font-weight: 700; }
+    .brand-title { font-size: 11.5px; letter-spacing: 0.2px; }
     .pill {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
       padding: 2px 6px;
       border-radius: 3px;
       font-weight: 600;
-      color: #e2e8f0;
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
     }
-    .pill-ok { background: rgba(21, 128, 61, 0.35); border-color: #22c55e; color: #dcfce7; }
-    .pill-err { background: rgba(185, 28, 28, 0.45); border-color: #f87171; color: #fee2e2; }
+    .pill-ok { background: #dcfce7; color: #14532d; border-color: #86efac; }
+    .pill-err { background: #fee2e2; color: #7f1d1d; border-color: #fca5a5; }
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 
-    /* Buttons */
-    .btn {
-      border: 1px solid var(--border-strong);
-      background: #ffffff;
-      color: var(--text);
+    button, input, select {
+      font-family: inherit;
+      font-size: var(--font);
+      color: var(--ink);
+    }
+    button {
       padding: 3px 7px;
       border-radius: 3px;
-      font-weight: 600;
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
       cursor: pointer;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      white-space: nowrap;
+      gap: 3px;
     }
-    .btn:hover { background: #f1f5f9; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); border-color: var(--primary-dark); color: #ffffff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-accent { background: var(--accent); border-color: #1e40af; color: #ffffff; }
-    .btn-accent:hover { background: #1e40af; }
-    .btn-danger { background: var(--danger); border-color: #991b1b; color: #ffffff; }
-    .btn-danger:hover { background: #991b1b; }
-    .btn-success { background: var(--success); border-color: #166534; color: #ffffff; }
-    .btn-dark { background: #1e293b; border-color: #0f172a; color: #ffffff; }
+    button:hover { background: #e2e8f0; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: #0284c7; }
+    .btn-primary:hover { background: #075985; }
+    .btn-success { background: var(--ok); color: #fff; border-color: #166534; }
+    .btn-success:hover { background: #166534; }
+    .btn-danger { background: #fef2f2; color: var(--err); border-color: #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-light { background: #fff; color: var(--navy); border-color: #cbd5e1; }
 
-    /* Layout Shell */
-    .shell { display: flex; min-height: calc(100vh - 32px); }
+    input, select {
+      padding: 3px 5px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(3,105,161,0.25);
+    }
+
+    /* Main Shell */
+    .shell { display: flex; min-height: calc(100vh - 30px); }
     .sidebar {
-      width: 210px;
-      min-width: 210px;
-      background: #ffffff;
-      border-right: 1px solid var(--border-strong);
+      width: 192px;
+      min-width: 192px;
+      background: #f8fafc;
+      border-right: 1px solid var(--line);
       padding: 6px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
-    .side-sec-label {
+    .nav-sec {
+      font-size: 9px;
       font-weight: 700;
-      color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.3px;
-      padding: 4px 4px 2px;
-      border-bottom: 1px solid var(--border);
-      margin-top: 4px;
+      color: var(--muted);
+      padding: 5px 5px 2px;
+      letter-spacing: 0.4px;
     }
-    .side-sec-label:first-child { margin-top: 0; }
     .nav-item {
       width: 100%;
-      text-align: left;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 5px 6px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      color: var(--text);
+      text-align: left;
+      padding: 4px 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
       font-weight: 600;
     }
-    .nav-item:hover { background: #ecfdf5; border-color: var(--primary); }
-    .nav-item.active { background: #0f172a; border-color: #0f172a; color: #ffffff; }
-    .nav-item .code-chip {
-      font-family: var(--font-mono);
-      background: rgba(15, 23, 42, 0.08);
-      padding: 1px 4px;
-      border-radius: 2px;
-      font-weight: 700;
+    .nav-item:hover { background: #e2e8f0; }
+    .nav-item.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
     }
-    .nav-item.active .code-chip { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
-    .count-tag {
+    .cnt-badge {
       background: #e2e8f0;
       color: #0f172a;
-      padding: 0 5px;
-      border-radius: 99px;
+      padding: 0 4px;
+      border-radius: 8px;
+      font-size: 9px;
       font-weight: 700;
     }
-    .nav-item.active .count-tag { background: #0f766e; color: #ffffff; }
-    .count-warn { background: #dc2626 !important; color: #ffffff !important; }
+    .nav-item.active .cnt-badge { background: rgba(255,255,255,0.22); color: #fff; }
 
-    /* Center Workspace */
-    .workspace { flex: 1; padding: 9px 11px 22px; overflow-x: auto; }
+    .content { flex: 1; padding: 7px 9px; overflow-x: auto; }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
 
     /* KPI Strip */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
       gap: 6px;
-      margin-bottom: 9px;
+      margin-bottom: 7px;
     }
-    .kpi-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--primary);
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--navy);
       border-radius: 3px;
       padding: 5px 7px;
     }
-    .kpi-card.k-bank { border-left-color: #0284c7; }
-    .kpi-card.k-inc { border-left-color: #15803d; }
-    .kpi-card.k-exp { border-left-color: #b91c1c; }
-    .kpi-card.k-due { border-left-color: #d97706; }
-    .kpi-label { color: var(--muted); font-weight: 600; display: block; }
-    .kpi-val { font-family: var(--font-mono); font-weight: 700; color: var(--text); margin-top: 2px; display: block; }
+    .kpi-lbl { font-size: 9px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-val { font-size: 12px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
 
-    .view-panel { display: none; }
-    .view-panel.active { display: block; }
-
+    /* Cards & Banners */
     .card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 9px;
-      margin-bottom: 9px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 7px 8px;
+      margin-bottom: 7px;
     }
     .card-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 6px;
       padding-bottom: 5px;
-      margin-bottom: 7px;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
     }
-    .card-title { font-weight: 700; color: #0f172a; margin: 0; }
+    .card-title { font-weight: 700; font-size: 11px; color: var(--navy); }
+
+    .banner {
+      padding: 5px 8px;
+      border-radius: 3px;
+      margin-bottom: 6px;
+      font-weight: 600;
+      display: none;
+    }
+    .banner-warn { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; }
+    .banner-err { background: #fee2e2; border: 1px solid #ef4444; color: #7f1d1d; }
+    .notice {
+      background: #f1f5f9;
+      border: 1px dashed #94a3b8;
+      padding: 6px 8px;
+      border-radius: 3px;
+      color: var(--muted);
+    }
 
     /* Graphs */
-    .graph-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .graph-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 6px;
+    }
     .head-chart-box {
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 7px;
-      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 6px;
+      background: #f8fafc;
       cursor: pointer;
     }
-    .head-chart-box:hover { border-color: var(--primary); background: #ffffff; }
-    .head-chart-box.selected-chart { border: 1.5px solid #0f172a; background: #ffffff; }
+    .head-chart-box.selected-chart {
+      border-color: var(--accent);
+      background: #f0f9ff;
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
     .bar-track {
-      width: 100%;
-      height: 9px;
+      height: 8px;
       background: #e2e8f0;
       border-radius: 2px;
       overflow: hidden;
-      margin: 4px 0;
       display: flex;
+      margin: 4px 0;
     }
-    .bar-fill-in { background: #15803d; height: 100%; }
-    .bar-fill-out { background: #0f766e; height: 100%; }
-    .bar-fill-due { background: #d97706; height: 100%; }
+    .bar-fill-in { background: #16a34a; height: 100%; }
+    .bar-fill-out { background: #1d4ed8; height: 100%; }
+    .bar-fill-due { background: #f59e0b; height: 100%; }
     .sub-bar-row {
       display: grid;
-      grid-template-columns: 165px 1fr 90px;
+      grid-template-columns: 155px 1fr 82px;
+      gap: 6px;
       align-items: center;
-      gap: 8px;
-      padding: 4px 0;
-      border-bottom: 1px dashed #e2e8f0;
+      margin-bottom: 4px;
     }
 
-    /* Cascade Forms */
+    /* Cascade & Context Bar */
     .cascade-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 6px;
       background: #f8fafc;
-      border: 1px solid var(--border-strong);
-      border-radius: 4px;
-      padding: 7px;
-      margin-bottom: 8px;
-    }
-    .field-box { display: flex; flex-direction: column; gap: 2px; }
-    .field-box label { font-weight: 700; color: #1e293b; }
-    input, select, textarea {
-      width: 100%;
-      padding: 3px 5px;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--line);
+      padding: 6px;
       border-radius: 3px;
-      background: #ffffff;
-      color: var(--text);
-      font-size: 10px;
+      margin-bottom: 6px;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      background: #eff6ff;
-    }
-    input[readonly], input:disabled, select:disabled {
-      background: #e2e8f0;
-      color: #64748b;
-    }
+    .field-group { display: flex; flex-direction: column; gap: 2px; }
+    .field-group label { font-size: 9px; font-weight: 700; color: var(--muted); }
 
-    /* Sticky Context Bar */
-    .sticky-context {
-      position: sticky;
-      top: 0;
-      z-index: 15;
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 5px 9px;
+    .ctx-strip {
+      background: #0f294a;
+      color: #fff;
+      padding: 5px 8px;
       border-radius: 3px;
-      margin-bottom: 7px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
+      margin-bottom: 6px;
     }
-    .ctx-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .ctx-badge { background: rgba(255,255,255,0.14); padding: 2px 6px; border-radius: 2px; font-weight: 600; }
+    .ctx-meta { color: #cbd5e1; font-size: 9.5px; }
 
     /* Tables */
-    table { width: 100%; border-collapse: collapse; margin-top: 4px; }
-    th, td { border: 1px solid var(--border); padding: 4px 6px; text-align: left; vertical-align: middle; }
-    th { background: #e2e8f0; font-weight: 700; color: #0f172a; white-space: nowrap; }
-    tr:nth-child(even) td { background: #fafafa; }
-    tr.entry-input-row td {
-      background: #ecfdf5 !important;
-      border-top: 1.5px solid #0f766e;
-      border-bottom: 1.5px solid #0f766e;
-      padding: 3px 4px;
-    }
-    .num { text-align: right; font-family: var(--font-mono); white-space: nowrap; direction: ltr; }
-    .ctr { text-align: center; }
-
-    /* Urdu Report Mode (Keeps all digits 0-9 in English) */
-    .urdu-report-sheet {
-      direction: rtl;
-      text-align: right;
-    }
-    .urdu-report-sheet th,
-    .urdu-report-sheet td {
-      text-align: right;
-    }
-    .urdu-report-sheet .num {
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 3px 5px;
+      vertical-align: middle;
       text-align: left;
-      direction: ltr;
     }
-    .urdu-report-sheet .ctr {
-      text-align: center;
+    th {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 9.5px;
+      white-space: nowrap;
     }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .entry-input-row td { background: #eff6ff !important; }
+    .entry-input-row input, .entry-input-row select { width: 100%; padding: 2px 4px; }
 
     .status-pill {
       display: inline-block;
       padding: 1px 5px;
-      border-radius: 2px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .st-paid { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .st-due { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .st-adv { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
-
-    .notice {
-      padding: 5px 8px;
       border-radius: 3px;
-      margin-bottom: 7px;
-      border: 1px solid #f59e0b;
-      background: #fffbeb;
-      color: #78350f;
-      font-weight: 600;
+      font-size: 9px;
+      font-weight: 700;
     }
-    .notice-err { border-color: #dc2626; background: #fef2f2; color: #7f1d1d; }
+    .st-paid { background: #dcfce7; color: #166534; }
+    .st-due { background: #fef3c7; color: #92400e; }
+    .st-adv { background: #dbeafe; color: #1e40af; }
+
+    /* Urdu Report Mode (Digits 0-9 Stay Standard English) */
+    .urdu-report-sheet {
+      direction: rtl;
+      text-align: right;
+      font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", Tahoma, Arial, sans-serif;
+    }
+    .urdu-report-sheet th, .urdu-report-sheet td { text-align: right; }
+    .urdu-report-sheet .num { text-align: left; direction: ltr; unicode-bidi: isolate; }
+    .urdu-report-sheet .mono { direction: ltr; unicode-bidi: isolate; display: inline-block; }
 
     /* Modals */
-    .modal-bg {
+    .modal-backdrop {
+      display: none;
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.55);
-      display: none;
+      z-index: 80;
       align-items: center;
       justify-content: center;
-      padding: 12px;
-      z-index: 50;
+      padding: 10px;
     }
-    .modal-bg.open { display: flex; }
+    .modal-backdrop.open { display: flex; }
     .modal-box {
-      background: #ffffff;
-      border: 1px solid var(--border-strong);
+      background: #fff;
+      border: 1px solid #64748b;
       border-radius: 4px;
-      padding: 11px;
       width: 100%;
-      max-width: 480px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      max-width: 470px;
+      padding: 9px 11px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
     }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 7px 0; }
+    .modal-full { grid-column: 1 / -1; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 5px; margin-top: 8px; }
 
-    @media (max-width: 900px) {
-      .shell { flex-direction: column; }
-      .sidebar { width: 100%; min-width: 100%; border-right: none; border-bottom: 1px solid var(--border-strong); }
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .graph-grid { grid-template-columns: 1fr; }
-    }
+    /* Print */
     @media print {
-      .topbar, .sidebar, .no-print { display: none !important; }
-      .workspace { padding: 0; }
-      .card { border: none; padding: 0; }
+      .topbar, .sidebar, .no-print, .kpi-grid, #dueAlertBanner, #globalErrBanner { display: none !important; }
+      body, .content, .card { background: #fff !important; border: none !important; padding: 0 !important; margin: 0 !important; }
+      .view-panel { display: none !important; }
+      .view-panel.active { display: block !important; }
+      th, td { border: 1px solid #334155 !important; padding: 2px 4px !important; }
+    }
+    @media (max-width: 780px) {
+      .shell { flex-direction: column; }
+      .sidebar { width: 100%; min-width: 0; flex-direction: row; flex-wrap: wrap; border-right: none; border-bottom: 1px solid var(--line); }
+      .nav-sec { display: none; }
+      .nav-item { width: auto; }
     }
   </style>
 </head>
 <body>
+  <div id="globalErrBanner" class="banner banner-err"></div>
+
   <header class="topbar">
-    <div class="topbar-brand">
-      <span class="brand-title">KHATA BOOK PRO v6 — MUHAMMAD ABBAS TALIB</span>
-      <span class="brand-sub">| Hierarchical Drill-Down Ledger &amp; Committee Suite</span>
-    </div>
-    <div class="topbar-actions no-print">
+    <div class="brand">
+      <span class="brand-title">KHATA BOOK SUITE v7.1</span>
       <span class="pill" id="rolePill">Admin: Muhammad Abbas</span>
-      <span class="pill pill-ok" id="syncPill">Firebase Auto-Synced</span>
-      <span class="pill" id="timePill">Live</span>
-      <button class="btn" onclick="openRoleModal()">Switch User</button>
-      <button class="btn" onclick="syncNow()">Sync</button>
-      <button class="btn" onclick="window.print()">Print</button>
+      <span class="pill" id="syncPill">Syncing...</span>
+      <span class="pill mono" id="timePill">--:--:--</span>
+    </div>
+    <div class="top-actions no-print">
+      <button class="btn-light" onclick="openQuickVendorModal()">+ New Account / Vendor</button>
+      <button class="btn-light" onclick="openMergeModal()">Merge Legacy 20</button>
+      <button class="btn-light" onclick="openRoleModal()">Switch Role / PIN</button>
+      <button class="btn-primary" onclick="syncNow()">⟳ Sync Now</button>
     </div>
   </header>
 
   <div class="shell">
-    <!-- Left Navigation Rail (Head 20 Removed; Merged via COA Tab) -->
     <aside class="sidebar no-print">
-      <div class="side-sec-label">Main Overview</div>
+      <div class="nav-sec">Overview &amp; Ledgers</div>
       <button class="nav-item active" data-view="dashboard" onclick="openView('dashboard')">
-        <span>📊 Dashboard &amp; Head Graphs</span>
-        <span class="count-tag" id="navTotalEntries">0</span>
+        <span>📊 Dashboard &amp; Graphs</span>
+        <span class="cnt-badge" id="navTotalEntries">0</span>
       </button>
 
-      <div class="side-sec-label">Main Heads (Drill-Down Entry)</div>
+      <div class="nav-sec">Main Heads (Isolated)</div>
       <button class="nav-item" data-view="head-01" onclick="openHeadWorkspace('01')">
-        <span><span class="code-chip">01</span> Income</span>
-        <span class="count-tag" id="cntHead01">0</span>
+        <span>01 — Income</span>
+        <span class="cnt-badge" id="cntHead01">0</span>
       </button>
       <button class="nav-item" data-view="head-02" onclick="openHeadWorkspace('02')">
-        <span><span class="code-chip">02</span> Expenses</span>
-        <span class="count-tag" id="cntHead02">0</span>
+        <span>02 — Expenses</span>
+        <span class="cnt-badge" id="cntHead02">0</span>
       </button>
       <button class="nav-item" data-view="head-03" onclick="openHeadWorkspace('03')">
-        <span><span class="code-chip">03</span> Neundrajaat</span>
-        <span class="count-tag" id="cntHead03">0</span>
+        <span>03 — Neundrajaat</span>
+        <span class="cnt-badge" id="cntHead03">0</span>
       </button>
       <button class="nav-item" data-view="head-04" onclick="openHeadWorkspace('04')">
-        <span><span class="code-chip">04</span> Construction Project</span>
-        <span class="count-tag" id="cntHead04">0</span>
-      </button>
-      <button class="nav-item" data-view="head-06" onclick="openHeadWorkspace('06')">
-        <span><span class="code-chip">06</span> Wedding (Mgmt &amp; Jahez)</span>
-        <span class="count-tag" id="cntHead06">0</span>
+        <span>04 — Construction</span>
+        <span class="cnt-badge" id="cntHead04">0</span>
       </button>
 
-      <div class="side-sec-label">Instalments &amp; Committee (BC)</div>
+      <div class="nav-sec">Plans, COA &amp; Reports</div>
       <button class="nav-item" data-view="instalments" onclick="openView('instalments')">
-        <span>🗓️ Instalments &amp; Committee</span>
-        <span class="count-tag count-warn" id="cntDueInst">0</span>
+        <span>🗓️ Instalments &amp; BC</span>
+        <span class="cnt-badge" id="cntDueInst">0</span>
       </button>
-
-      <div class="side-sec-label">Registers &amp; Administration</div>
       <button class="nav-item" data-view="queue" onclick="openView('queue')">
-        <span>🛡️ Approval Queue</span>
-        <span class="count-tag count-warn" id="cntPending">0</span>
+        <span>📥 Approval Queue</span>
+        <span class="cnt-badge" id="cntPending">0</span>
       </button>
       <button class="nav-item" data-view="coa" onclick="openView('coa')">
-        <span>🗂️ Chart of Accounts (COA)</span>
-        <span class="count-tag" id="cntCoa">0</span>
+        <span>📘 Chart of Accounts</span>
+        <span class="cnt-badge" id="cntCoa">0</span>
       </button>
       <button class="nav-item" data-view="reports" onclick="openView('reports')">
-        <span>📑 Reports (English / اردو)</span>
-        <span class="count-tag">All</span>
+        <span>🖨️ Reports &amp; Ledger</span>
+        <span class="cnt-badge">PDF/XLS</span>
       </button>
       <button class="nav-item" data-view="settings" onclick="openView('settings')">
-        <span>⚙️ Admin &amp; Firebase</span>
-        <span class="count-tag" id="cntOps">0</span>
+        <span>⚙️ Settings &amp; Operators</span>
+        <span class="cnt-badge" id="cntOps">0</span>
       </button>
     </aside>
 
-    <!-- Main Center Workspace -->
-    <main class="workspace">
-      <div id="globalErrBanner" class="notice notice-err no-print" style="display:none;"></div>
-      <div id="dueAlertBanner" class="notice no-print" style="display:none;"></div>
+    <main class="content">
+      <div id="dueAlertBanner" class="banner banner-warn"></div>
 
-      <!-- KPI Strip (No Receivable Distortion) -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-label">Cash in Hand (05-01-01-001)</span>
-          <span class="kpi-val" id="kpiCash">PKR 0</span>
+      <section class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-lbl">Cash in Hand (05-01-01-001)</div>
+          <div class="kpi-val" id="kpiCash">PKR 0</div>
         </div>
-        <div class="kpi-card k-bank">
-          <span class="kpi-label">Bank &amp; Wallets (05-01-02)</span>
-          <span class="kpi-val" id="kpiBank">PKR 0</span>
+        <div class="kpi">
+          <div class="kpi-lbl">Bank &amp; Wallets (05-01-02)</div>
+          <div class="kpi-val" id="kpiBank">PKR 0</div>
         </div>
-        <div class="kpi-card k-inc">
-          <span class="kpi-label">Total Income (Incl. BC Receipts)</span>
-          <span class="kpi-val" id="kpiIncome">PKR 0</span>
+        <div class="kpi">
+          <div class="kpi-lbl">Total Inflow / Income</div>
+          <div class="kpi-val" id="kpiIncome" style="color:var(--ok);">PKR 0</div>
         </div>
-        <div class="kpi-card k-exp">
-          <span class="kpi-label">Total Outflow / Expense</span>
-          <span class="kpi-val" id="kpiExpense">PKR 0</span>
+        <div class="kpi">
+          <div class="kpi-lbl">Total Outflow / Expense</div>
+          <div class="kpi-val" id="kpiExpense" style="color:var(--navy-2);">PKR 0</div>
         </div>
-        <div class="kpi-card k-due">
-          <span class="kpi-label">Vendor Payable (To Pay)</span>
-          <span class="kpi-val" id="kpiPayable">PKR 0</span>
+        <div class="kpi">
+          <div class="kpi-lbl">Total To Pay (Payables)</div>
+          <div class="kpi-val" id="kpiPayable" style="color:var(--warn);">PKR 0</div>
         </div>
-      </div>
+      </section>
 
-      <!-- 1. DASHBOARD & HEAD-WISE GRAPHS -->
-      <section class="view-panel active" id="panel-dashboard">
+      <!-- DASHBOARD -->
+      <section id="panel-dashboard" class="view-panel active">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">📊 Main Head-Wise Graphs (Click any Head to View Sub-Heads or Enter Data)</h2>
-            <div class="no-print" style="display:flex; gap:4px; flex-wrap:wrap;">
-              <button class="btn btn-primary" onclick="openHeadWorkspace('04')">+ Construction</button>
-              <button class="btn btn-accent" onclick="openHeadWorkspace('03')">+ Neundra</button>
-              <button class="btn btn-dark" onclick="openHeadWorkspace('06')">+ Wedding</button>
-              <button class="btn" onclick="openView('instalments')">+ Instalment / BC</button>
-            </div>
+            <span class="card-title">Main Head Summary &amp; Visual Bars (Click a Head to Inspect Sub-Breakdown)</span>
+            <span style="color:var(--muted);">Press Enter to move across entry fields • Explicit Save Line button</span>
           </div>
-          <div class="graph-grid" id="mainHeadGraphs"></div>
+          <div id="mainHeadGraphs" class="graph-grid"></div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title" id="subBreakdownTitle">Sub-Head / Branch Comparison</h2>
-            <button class="btn btn-primary no-print" id="subBreakdownEnterBtn" onclick="openHeadWorkspace('04')">Open Entry Sheet →</button>
+            <span class="card-title" id="subBreakdownTitle">Sub-Head / Branch Breakdown</span>
+            <button class="btn-primary no-print" id="subBreakdownEnterBtn">+ Open Head Entry Sheet</button>
           </div>
           <div id="subBreakdownBars"></div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">📌 Vendor Payable (To Pay) &amp; Advance Summary</h2>
-            <button class="btn no-print" onclick="openView('reports')">Full Ledger Report</button>
+            <span class="card-title">Active Vendor / Account Balances (To Pay &amp; Advance)</span>
           </div>
           <div id="dashboardVendorBalances"></div>
         </div>
       </section>
 
-      <!-- 2. DYNAMIC DRILL-DOWN HEAD WORKSPACE -->
-      <section class="view-panel" id="panel-head-workspace">
+      <!-- HEAD WORKSPACE -->
+      <section id="panel-head-workspace" class="view-panel">
         <div class="card">
           <div class="card-header">
-            <div>
-              <h2 class="card-title" id="hwHeading">Head Workspace</h2>
-              <span style="color:var(--muted);" id="hwSubCaption">Select branch/event, lock vendor, and enter date-wise lines in one sheet.</span>
-            </div>
+            <span class="card-title" id="hwHeading">Head Entry Sheet</span>
             <div class="no-print" style="display:flex; gap:5px; flex-wrap:wrap;">
-              <button class="btn btn-primary" onclick="openQuickVendorModal()">+ New Vendor / Code (Full Profile)</button>
-              <button class="btn" onclick="openView('dashboard')">← Back to Graphs</button>
+              <button class="btn-primary" onclick="openQuickVendorModal(currentHeadCode)">+ New Vendor / Account in This Head</button>
+              <button onclick="openView('reports')">View Full Ledger</button>
             </div>
           </div>
 
           <div class="cascade-bar no-print">
-            <div class="field-box">
-              <label id="hwStep1Label">Step 1: Direction / Flow</label>
+            <div class="field-group">
+              <label>1. Flow / Entry Type</label>
               <select id="hwFlowSelect" onchange="onHwFlowChange()"></select>
             </div>
-            <div class="field-box" id="hwStep2Box">
-              <label id="hwStep2Label">Step 2: Site / Category / Branch</label>
+            <div class="field-group">
+              <label id="hwStep2Label">2. Sub-Head / Branch</label>
               <select id="hwBranchSelect" onchange="onHwBranchChange()"></select>
             </div>
-            <div class="field-box" id="hwEventBox" style="display:none;">
-              <label>Step 3: Event Name (Wedding / Occasion) *</label>
-              <input type="text" id="hwEventInput" list="hwEventList" placeholder="e.g. Wedding Sadia Abbas / Aun Usman" oninput="onHwVendorOrEventChange()" />
+            <div class="field-group" id="hwEventBox" style="display:none;">
+              <label>Event / Occasion</label>
+              <input type="text" id="hwEventInput" list="hwEventList" placeholder="e.g. Wedding Sadia Abbas" onchange="onHwVendorOrEventChange()" />
               <datalist id="hwEventList"></datalist>
             </div>
-            <div class="field-box">
-              <label id="hwVendorLabel">Vendor / Account (Search &amp; Lock)</label>
-              <div style="display:flex; gap:4px;">
-                <input type="text" id="hwVendorSearch" placeholder="Filter..." oninput="populateHwVendors()" style="width:36%;" />
-                <select id="hwVendorSelect" onchange="onHwVendorOrEventChange()" style="width:64%;"></select>
-              </div>
+            <div class="field-group">
+              <label>Search Vendor / Account</label>
+              <input type="text" id="hwVendorSearch" placeholder="Code, name, phone, city..." oninput="populateHwVendors()" />
             </div>
-            <div class="field-box">
+            <div class="field-group">
+              <label id="hwVendorLabel">3. Select Vendor / Account</label>
+              <select id="hwVendorSelect" onchange="onHwVendorOrEventChange()"></select>
+            </div>
+            <div class="field-group">
               <label>Cash / Bank Account</label>
               <select id="hwCashBankSelect"></select>
             </div>
           </div>
 
-          <div class="sticky-context" id="hwStickyContext">
-            <div class="ctx-group">
-              <span class="ctx-badge" id="ctxHeadText">Head: -</span>
-              <span class="ctx-badge" id="ctxBranchText">Branch: -</span>
-              <span class="ctx-badge" id="ctxVendorText">Vendor: Select a Vendor</span>
-              <span class="ctx-badge" id="ctxVendorMeta" style="background:rgba(15,118,110,0.4);">Phone/Addr: -</span>
+          <div class="ctx-strip">
+            <div>
+              <strong id="ctxHeadText">Head: -</strong> |
+              <span id="ctxBranchText">Branch: -</span> |
+              <strong id="ctxVendorText">Vendor: -</strong>
+              <div class="ctx-meta" id="ctxVendorMeta">Phone/Addr: -</div>
             </div>
-            <div class="ctx-group mono">
-              <span>Total Billed: <strong id="ctxTotalBilled">0</strong></span>
-              <span>Paid: <strong id="ctxTotalPaid">0</strong></span>
-              <span id="ctxNetLabel">Balance: <strong id="ctxNetVal">0</strong></span>
+            <div style="text-align:right;">
+              <div>Total Amount: <strong id="ctxTotalBilled">0</strong> | Paid: <strong id="ctxTotalPaid">0</strong></div>
+              <div id="ctxNetLabel">Balance: <strong id="ctxNetVal">0</strong></div>
             </div>
           </div>
 
@@ -567,203 +523,202 @@
         </div>
       </section>
 
-      <!-- 3. INSTALMENTS & COMMITTEE (BC) MODULE -->
-      <section class="view-panel" id="panel-instalments">
-        <div class="card">
+      <!-- INSTALMENTS & COMMITTEE (BC) -->
+      <section id="panel-instalments" class="view-panel">
+        <div class="card no-print">
           <div class="card-header">
-            <h2 class="card-title">🗓️ Instalment Purchases &amp; Committee (BC) Receipt Schedule</h2>
-            <button class="btn" onclick="openView('dashboard')">← Dashboard</button>
+            <span class="card-title">Create Instalment Plan or Committee (BC)</span>
+            <span style="color:var(--muted);">BC receipts post directly to Head 01 Income; instalments post when ticked</span>
           </div>
-
-          <div class="cascade-bar no-print">
-            <div class="field-box">
+          <div class="cascade-bar">
+            <div class="field-group">
               <label>Plan Type *</label>
               <select id="instPlanType" onchange="onInstTypeChange()">
-                <option value="purchase">Instalment Purchase (Outflow / Payable)</option>
-                <option value="committee">Committee / BC (Direct Income on Receipt)</option>
+                <option value="instalment">Vendor / Expense Instalments</option>
+                <option value="committee">Committee / BC (Direct Income)</option>
               </select>
             </div>
-            <div class="field-box">
-              <label id="instVendorLbl">Vendor / Shop / BC Organizer *</label>
-              <div style="display:flex; gap:4px;">
-                <select id="instVendorSelect"></select>
-                <button class="btn btn-primary" onclick="openQuickVendorModal('02')">+</button>
-              </div>
+            <div class="field-group">
+              <label id="instVendorLbl">Vendor / Account *</label>
+              <select id="instVendorSelect"></select>
             </div>
-            <div class="field-box">
+            <div class="field-group">
               <label id="instItemLbl">Item / Committee Title *</label>
-              <input type="text" id="instItemName" placeholder="e.g. Mobile Phone / 1 Lac Monthly BC" />
+              <input type="text" id="instItemName" placeholder="e.g. AC / Committee 2026" />
             </div>
-            <div class="field-box">
-              <label>Start / Purchase Date</label>
-              <input type="text" id="instPurchaseDate" />
+            <div class="field-group">
+              <label>Start Date *</label>
+              <input type="text" id="instPurchaseDate" class="mono" placeholder="DD-MM-YYYY" />
             </div>
-            <div class="field-box">
+            <div class="field-group">
               <label id="instTotLbl">Total Amount (PKR) *</label>
-              <input type="number" id="instTotalAmt" placeholder="100000" oninput="recalcInstalmentPlan('total')" />
+              <input type="number" id="instTotalAmt" step="any" oninput="recalcInstalmentPlan('total')" placeholder="120000" />
             </div>
-            <div class="field-box">
-              <label>Monthly Instalment (PKR)</label>
-              <input type="number" id="instMonthlyAmt" placeholder="5000" oninput="recalcInstalmentPlan('monthly')" />
+            <div class="field-group">
+              <label>Monthly / Instalment Amt</label>
+              <input type="number" id="instMonthlyAmt" step="any" oninput="recalcInstalmentPlan('monthly')" placeholder="10000" />
             </div>
-            <div class="field-box">
-              <label>No. of Instalments (Auto / Edit)</label>
-              <input type="number" id="instCount" placeholder="10" oninput="recalcInstalmentPlan('count')" />
+            <div class="field-group">
+              <label>No. of Instalments</label>
+              <input type="number" id="instCount" step="1" oninput="recalcInstalmentPlan('count')" placeholder="12" />
             </div>
-            <div class="field-box">
-              <label id="instFirstDueLbl">First Due / Payout Date *</label>
-              <input type="text" id="instFirstDueDate" placeholder="DD-MM-YYYY" />
+            <div class="field-group">
+              <label id="instFirstDueLbl">First Due / Receipt Date *</label>
+              <input type="text" id="instFirstDueDate" class="mono" placeholder="DD-MM-YYYY" />
             </div>
-            <div class="field-box">
+            <div class="field-group">
               <label>Cash / Bank Account</label>
               <select id="instCashBank"></select>
             </div>
-            <div class="field-box" style="justify-content:flex-end;">
-              <button class="btn btn-primary" onclick="createInstalmentPlan()">💾 Create Schedule</button>
+            <div class="field-group" style="justify-content:flex-end;">
+              <button class="btn-primary" onclick="createInstalmentPlan()">+ Save Plan</button>
             </div>
           </div>
-
-          <div id="instalmentPlansList"></div>
         </div>
+
+        <div id="instalmentPlansList"></div>
       </section>
 
-      <!-- 4. APPROVAL QUEUE -->
-      <section class="view-panel" id="panel-queue">
+      <!-- APPROVAL QUEUE -->
+      <section id="panel-queue" class="view-panel">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">🛡️ Operator Approval Queue</h2>
-            <button class="btn btn-primary" id="btnApproveAll" onclick="approveAllPending()">Approve All Pending</button>
+            <span class="card-title">Operator Pending Approval Queue</span>
+            <button class="btn-success no-print" id="btnApproveAll" onclick="approveAllPending()">Approve All Pending</button>
           </div>
           <div id="queueContainer"></div>
         </div>
       </section>
 
-      <!-- 5. CHART OF ACCOUNTS (COA) — WITH OLD HEAD 20 MERGE (NO RECEIVABLE) -->
-      <section class="view-panel" id="panel-coa">
+      <!-- CHART OF ACCOUNTS -->
+      <section id="panel-coa" class="view-panel">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">🗂️ Chart of Accounts (COA) — Directory, Merge Tool &amp; Report</h2>
-            <div class="no-print" style="display:flex; gap:4px; flex-wrap:wrap;">
-              <button class="btn btn-primary" id="btnCoaNew" onclick="openQuickVendorModal()">+ Open New Code / Vendor</button>
-              <button class="btn btn-dark" id="btnMerge20" onclick="openMergeModal()">⇄ Merge Old Head 20 Vendors</button>
-              <select id="coaLangSelect" onchange="renderCoaTable()" style="width:auto;">
-                <option value="en">Language: English</option>
-                <option value="ur">زبان: اردو (English Digits 0-9)</option>
-              </select>
-              <button class="btn btn-accent" onclick="exportCoaExcel()">Export Excel</button>
-              <button class="btn" onclick="printCoaReport()">Print COA</button>
+            <span class="card-title">Chart of Accounts (COA 01–05)</span>
+            <div class="no-print" style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button class="btn-primary" id="btnCoaNew" onclick="openQuickVendorModal()">+ Add COA Code</button>
+              <button onclick="exportCoaExcel()">Export XLS</button>
+              <button onclick="printCoaReport()">Print / PDF</button>
             </div>
           </div>
-
           <div class="cascade-bar no-print">
-            <div class="field-box">
-              <label>Search by Code (xx-xx-xx-xxx)</label>
-              <input type="text" id="coaSearchCode" placeholder="e.g. 04-50 or 06-" oninput="renderCoaTable()" />
-            </div>
-            <div class="field-box">
-              <label>Search by Name / Phone / Address</label>
-              <input type="text" id="coaSearchName" placeholder="Type name, city, phone..." oninput="renderCoaTable()" />
-            </div>
-            <div class="field-box">
-              <label>Main Head Filter</label>
+            <div class="field-group">
+              <label>Filter by Code Prefix</label>
               <select id="coaHeadFilter" onchange="renderCoaTable()">
-                <option value="all">All Active Main Heads (01 - 06)</option>
+                <option value="all">All Active Heads (01–05)</option>
                 <option value="01">01 — Income</option>
                 <option value="02">02 — Expenses</option>
                 <option value="03">03 — Neundrajaat</option>
                 <option value="04">04 — Construction Project</option>
                 <option value="05">05 — Cash &amp; Bank</option>
-                <option value="06">06 — Wedding (Mgmt &amp; Jahez)</option>
-                <option value="20">20 — Legacy Head 20 (To Merge)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Search Code</label>
+              <input type="text" id="coaSearchCode" placeholder="e.g. 04-01 or 03-01-00" oninput="renderCoaTable()" />
+            </div>
+            <div class="field-group">
+              <label>Search Name / Phone / City</label>
+              <input type="text" id="coaSearchName" placeholder="Type name, city, phone..." oninput="renderCoaTable()" />
+            </div>
+            <div class="field-group">
+              <label>Display Language</label>
+              <select id="coaLangSelect" onchange="renderCoaTable()">
+                <option value="en">English (Digits 0–9)</option>
+                <option value="ur">اردو (Digits 0–9)</option>
               </select>
             </div>
           </div>
-
           <div id="coaTableContainer"></div>
         </div>
       </section>
 
-      <!-- 6. REPORTS & LEDGER (WITH ENGLISH / URDU PREVIEW & PRINT CONVERTER) -->
-      <section class="view-panel" id="panel-reports">
+      <!-- REPORTS & LEDGER -->
+      <section id="panel-reports" class="view-panel">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">📑 Ledger &amp; Vendor Statements (English / اردو Preview &amp; Print)</h2>
-            <div class="no-print" style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
-              <label style="font-weight:700;">Report Language:</label>
-              <select id="repLangSelect" onchange="renderReportsView()" style="width:auto; background:#fffbeb; border-color:#d97706;">
-                <option value="en">English (Original)</option>
-                <option value="ur">اردو (صرف عبارت اردو، اعداد 0-9 انگریزی)</option>
-              </select>
-              <button class="btn btn-accent" onclick="exportLedgerExcel()">Export Excel</button>
-              <button class="btn btn-primary" onclick="printLedgerReport()">Preview / Print Report</button>
+            <span class="card-title">Ledger &amp; Statement Report</span>
+            <div class="no-print" style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button onclick="exportLedgerExcel()">Export XLS</button>
+              <button class="btn-primary" onclick="printLedgerReport()">Print / Save PDF</button>
             </div>
           </div>
-
           <div class="cascade-bar no-print">
-            <div class="field-box">
+            <div class="field-group">
               <label>Main Head</label>
               <select id="repMainHead" onchange="renderReportsView()">
-                <option value="all">All Main Heads</option>
+                <option value="all">All Heads</option>
                 <option value="01">01 — Income</option>
                 <option value="02">02 — Expenses</option>
                 <option value="03">03 — Neundrajaat</option>
                 <option value="04">04 — Construction Project</option>
-                <option value="06">06 — Wedding (Mgmt &amp; Jahez)</option>
               </select>
             </div>
-            <div class="field-box">
+            <div class="field-group">
               <label>Payment Status</label>
               <select id="repPayStatus" onchange="renderReportsView()">
-                <option value="all">All (Paid, To Pay, Advance)</option>
-                <option value="paid">Fully Paid</option>
-                <option value="topay">To Pay / Unpaid Balance</option>
-                <option value="advance">Advance / Overpaid</option>
+                <option value="all">All Entries</option>
+                <option value="paid">Paid / Settled</option>
+                <option value="topay">To Pay (Balance Due)</option>
+                <option value="advance">Advance Paid</option>
               </select>
             </div>
-            <div class="field-box">
-              <label>Vendor / Event / Keyword</label>
-              <input type="text" id="repSearch" placeholder="Search vendor, item, event..." oninput="renderReportsView()" />
+            <div class="field-group">
+              <label>Search Vendor / Item / Event</label>
+              <input type="text" id="repSearch" placeholder="Search..." oninput="renderReportsView()" />
+            </div>
+            <div class="field-group">
+              <label>Report Language</label>
+              <select id="repLangSelect" onchange="renderReportsView()">
+                <option value="en">English (Digits 0–9)</option>
+                <option value="ur">اردو (Digits 0–9)</option>
+              </select>
             </div>
           </div>
-
           <div id="reportsTableContainer"></div>
         </div>
       </section>
 
-      <!-- 7. SETTINGS -->
-      <section class="view-panel" id="panel-settings">
+      <!-- SETTINGS & OPERATORS -->
+      <section id="panel-settings" class="view-panel">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">⚙️ Admin, Third-Party Operators &amp; Firebase Sync</h2>
+            <span class="card-title">Firebase Workspace &amp; Operators</span>
           </div>
-          <div id="settingsLockedNote" class="notice" style="display:none;">Operator mode active. Admin settings are locked.</div>
-          <div id="settingsBody">
+          <div id="settingsLockedNote" class="notice">Switch to Admin role to edit workspace settings, reset old data, or manage operators.</div>
+          <div id="settingsBody" style="display:none;">
             <div class="cascade-bar">
-              <div class="field-box">
+              <div class="field-group">
                 <label>Firebase Realtime Database URL</label>
                 <input type="text" id="cfgFbUrl" />
               </div>
-              <div class="field-box">
-                <label>Workspace ID</label>
+              <div class="field-group">
+                <label>Workspace Key</label>
                 <input type="text" id="cfgWorkspace" />
               </div>
-              <div class="field-box" style="justify-content:flex-end;">
-                <button class="btn btn-primary" onclick="saveSettings()">Save &amp; Sync</button>
+              <div class="field-group" style="justify-content:flex-end;">
+                <button class="btn-primary" onclick="saveSettings()">Save &amp; Sync</button>
               </div>
             </div>
 
-            <h3 class="card-title" style="margin-top:8px;">Operators / Data Entry Users</h3>
+            <div class="card" style="background:#fef2f2; border-color:#fecaca;">
+              <div class="card-title" style="color:var(--err); margin-bottom:4px;">Clean Start / Remove Legacy 50–55 COA Records</div>
+              <p style="margin:0 0 6px; color:var(--muted);">Use this once if old 50–55 COA items or test entries from an earlier workspace are still cached locally or on Firebase.</p>
+              <button class="btn-danger" onclick="resetToFreshCoaWorkspace()">Reset Workspace to Clean New COA</button>
+            </div>
+
+            <div class="card-title" style="margin:6px 0 4px;">Operators</div>
             <div class="cascade-bar">
-              <div class="field-box">
+              <div class="field-group">
                 <label>Operator Name</label>
-                <input type="text" id="opNameInp" placeholder="e.g. Samra Abbas" />
+                <input type="text" id="opNameInp" placeholder="e.g. Operator 2" />
               </div>
-              <div class="field-box">
-                <label>PIN</label>
-                <input type="text" id="opPinInp" placeholder="e.g. 1111" />
+              <div class="field-group">
+                <label>PIN Code</label>
+                <input type="text" id="opPinInp" placeholder="e.g. 3333" />
               </div>
-              <div class="field-box" style="justify-content:flex-end;">
-                <button class="btn btn-accent" onclick="addOperatorUser()">+ Add Operator</button>
+              <div class="field-group" style="justify-content:flex-end;">
+                <button class="btn-success" onclick="addOperatorUser()">+ Add Operator</button>
               </div>
             </div>
             <div id="operatorsTableWrap"></div>
@@ -773,16 +728,16 @@
     </main>
   </div>
 
-  <!-- IN-PLACE NEW VENDOR / CODE MODAL -->
-  <div class="modal-bg" id="quickVendorModal">
+  <!-- Quick Add / Edit COA Modal -->
+  <div class="modal-backdrop" id="quickVendorModal">
     <div class="modal-box">
       <div class="card-header">
-        <h3 class="card-title" id="qvModalTitle">+ Open New Vendor / Account Code</h3>
-        <button class="btn" onclick="closeQuickVendorModal()">✕</button>
+        <span class="card-title" id="qvModalTitle">+ Open New Vendor / Account Code</span>
+        <button onclick="closeQuickVendorModal()">✕</button>
       </div>
-      <input type="hidden" id="qvEditOrigCode" value="" />
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-        <div class="field-box">
+      <input type="hidden" id="qvEditOrigCode" />
+      <div class="modal-grid">
+        <div class="field-group">
           <label>Main Head *</label>
           <select id="qvMainHead" onchange="onQvMainHeadChange()">
             <option value="01">01 — Income</option>
@@ -790,238 +745,571 @@
             <option value="03">03 — Neundrajaat</option>
             <option value="04">04 — Construction Project</option>
             <option value="05">05 — Cash &amp; Bank</option>
-            <option value="06">06 — Wedding (Mgmt &amp; Jahez)</option>
           </select>
         </div>
-        <div class="field-box">
-          <label>Sub-Head / Site / Category *</label>
+        <div class="field-group">
+          <label>Sub-Head / Branch *</label>
           <select id="qvSubHead" onchange="onQvSubHeadChange()"></select>
         </div>
-      </div>
-
-      <div id="qvCustomSubRow" style="display:none; grid-template-columns:1fr 1.5fr; gap:6px; margin-top:6px; background:#f0fdf4; padding:6px; border:1px dashed #16a34a;">
-        <div class="field-box">
-          <label>New Sub Code (xx-xx)</label>
-          <input type="text" id="qvCustomSubCode" oninput="updateQvAutoCode()" />
+        <div id="qvCustomSubRow" class="modal-full" style="display:none; grid-template-columns:1fr 1fr; gap:6px;">
+          <div class="field-group">
+            <label>New Sub-Head Code</label>
+            <input type="text" id="qvCustomSubCode" oninput="updateQvAutoCode()" />
+          </div>
+          <div class="field-group">
+            <label>New Sub-Head Name</label>
+            <input type="text" id="qvCustomSubName" placeholder="e.g. Garden Project" />
+          </div>
         </div>
-        <div class="field-box">
-          <label>New Sub Description *</label>
-          <input type="text" id="qvCustomSubName" placeholder="e.g. New Site / Category" />
+        <div class="field-group">
+          <label>Account Code *</label>
+          <input type="text" id="qvCode" class="mono" />
         </div>
-      </div>
-
-      <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:6px; margin-top:6px;">
-        <div class="field-box">
-          <label>Account / Vendor Code *</label>
-          <input type="text" id="qvCode" class="mono" placeholder="xx-xx-xx-xxx" />
+        <div class="field-group">
+          <label>Full Name / Title *</label>
+          <input type="text" id="qvName" placeholder="Vendor or Account name..." />
         </div>
-        <div class="field-box">
-          <label>Vendor / Account Full Name *</label>
-          <input type="text" id="qvName" placeholder="e.g. Arif Building Material / Uncle Tom" />
+        <div class="field-group">
+          <label>Phone Number</label>
+          <input type="text" id="qvPhone" placeholder="0300-0000000" />
         </div>
-      </div>
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
-        <div class="field-box">
-          <label>Phone Number (Optional)</label>
-          <input type="text" id="qvPhone" placeholder="0300-1234567" />
+        <div class="field-group">
+          <label>Address / City</label>
+          <input type="text" id="qvAddress" placeholder="City / Chak / Address" />
         </div>
-        <div class="field-box">
-          <label>City / Area / Address (Optional)</label>
-          <input type="text" id="qvAddress" placeholder="Habibabad / Pattoki / Lahore" />
+        <div class="field-group modal-full">
+          <label>Notes / Category</label>
+          <input type="text" id="qvNotes" placeholder="Optional notes..." />
         </div>
       </div>
-
-      <div class="field-box" style="margin-top:6px;">
-        <label>Additional Info / Reference Notes (Optional)</label>
-        <input type="text" id="qvNotes" placeholder="Shop details, relation, credit terms..." />
-      </div>
-
-      <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:10px;">
-        <button class="btn" onclick="closeQuickVendorModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="saveQuickVendor()">Save &amp; Lock in Entry</button>
+      <div class="modal-footer">
+        <button onclick="closeQuickVendorModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveQuickVendor()">Save Account</button>
       </div>
     </div>
   </div>
 
-  <!-- MERGE OLD HEAD 20 MODAL (NO RECEIVABLE EFFECT) -->
-  <div class="modal-bg" id="merge20Modal">
+  <!-- Edit Ledger Line Modal -->
+  <div class="modal-backdrop" id="editLineModal">
     <div class="modal-box">
       <div class="card-header">
-        <h3 class="card-title">⇄ Merge Old Head 20 Vendors (Zero Receivable Effect)</h3>
-        <button class="btn" onclick="closeMergeModal()">✕</button>
+        <span class="card-title">Edit Entry Line</span>
+        <button onclick="closeEditLineModal()">✕</button>
       </div>
-      <div class="notice">All entries and balances of the selected Head 20 vendor will move directly into the target head/vendor as normal expense/payable entries (no Receivable generated).</div>
-      <div class="field-box">
-        <label>Source Legacy Account (Head 20 or Old Code) *</label>
-        <select id="mergeSourceSelect"></select>
+      <input type="hidden" id="editLineId" />
+      <div class="modal-grid">
+        <div class="field-group">
+          <label>Date (DD-MM-YYYY)</label>
+          <input type="text" id="editLineDate" class="mono" />
+        </div>
+        <div class="field-group">
+          <label>Description</label>
+          <input type="text" id="editLineDesc" />
+        </div>
+        <div class="field-group">
+          <label>Qty</label>
+          <input type="number" id="editLineQty" step="any" />
+        </div>
+        <div class="field-group">
+          <label>UOM</label>
+          <input type="text" id="editLineUom" />
+        </div>
+        <div class="field-group">
+          <label>Rate</label>
+          <input type="number" id="editLineRate" step="any" />
+        </div>
+        <div class="field-group">
+          <label>Total Amount</label>
+          <input type="number" id="editLineAmt" step="any" />
+        </div>
+        <div class="field-group">
+          <label>Paid Amount</label>
+          <input type="number" id="editLinePaid" step="any" />
+        </div>
+        <div class="field-group">
+          <label>Remarks</label>
+          <input type="text" id="editLineRem" />
+        </div>
       </div>
-      <div class="field-box" style="margin-top:6px;">
-        <label>Target Active Vendor / Account (Heads 01 - 06) *</label>
-        <select id="mergeTargetSelect"></select>
-      </div>
-      <div class="field-box" style="margin-top:6px;">
-        <label><input type="checkbox" id="mergeDeleteSource" checked style="width:auto;" /> Remove old Head 20 code after merging entries</label>
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:10px;">
-        <button class="btn" onclick="closeMergeModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="executeMergeHead20()">Merge Now</button>
+      <div class="modal-footer">
+        <button onclick="closeEditLineModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveEditedLine()">Save Changes</button>
       </div>
     </div>
   </div>
 
-  <!-- ROLE SWITCH MODAL -->
-  <div class="modal-bg" id="roleModal">
-    <div class="modal-box" style="max-width:340px;">
+  <!-- Merge Legacy 20 Modal -->
+  <div class="modal-backdrop" id="merge20Modal">
+    <div class="modal-box">
       <div class="card-header">
-        <h3 class="card-title">Switch User / Role</h3>
-        <button class="btn" onclick="closeRoleModal()">✕</button>
+        <span class="card-title">Merge Legacy Head 20 into New COA</span>
+        <button onclick="closeMergeModal()">✕</button>
       </div>
-      <div class="field-box">
-        <label>Select User</label>
-        <select id="roleSelect"></select>
+      <div class="modal-grid">
+        <div class="field-group modal-full">
+          <label>Source Legacy Account (Head 20)</label>
+          <select id="mergeSourceSelect"></select>
+        </div>
+        <div class="field-group modal-full">
+          <label>Target Account in New COA</label>
+          <select id="mergeTargetSelect"></select>
+        </div>
+        <div class="field-group modal-full">
+          <label><input type="checkbox" id="mergeDeleteSource" checked /> Remove old Head 20 code after merging entries</label>
+        </div>
       </div>
-      <div class="field-box" style="margin-top:6px;">
-        <label>Enter PIN</label>
-        <input type="password" id="rolePin" placeholder="Admin default: 1234" />
+      <div class="modal-footer">
+        <button onclick="closeMergeModal()">Cancel</button>
+        <button class="btn-primary" onclick="executeMergeHead20()">Merge Entries</button>
       </div>
-      <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:10px;">
-        <button class="btn" onclick="closeRoleModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="confirmRoleSwitch()">Login</button>
+    </div>
+  </div>
+
+  <!-- Role / PIN Modal -->
+  <div class="modal-backdrop" id="roleModal">
+    <div class="modal-box">
+      <div class="card-header">
+        <span class="card-title">Switch Role (Admin / Operator)</span>
+        <button onclick="closeRoleModal()">✕</button>
+      </div>
+      <div class="modal-grid">
+        <div class="field-group modal-full">
+          <label>Select User</label>
+          <select id="roleSelect"></select>
+        </div>
+        <div class="field-group modal-full">
+          <label>PIN (Admin default: 1234)</label>
+          <input type="password" id="rolePin" placeholder="Enter PIN..." />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeRoleModal()">Cancel</button>
+        <button class="btn-primary" onclick="confirmRoleSwitch()">Confirm</button>
       </div>
     </div>
   </div>
 
   <script>
-    /* Unregister any old Service Worker so stale cache never overrides new builds */
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.getRegistrations().then(regs => {
-        regs.forEach(r => r.unregister());
-      }).catch(() => {});
-    }
+    window.addEventListener("error", function (ev) {
+      const b = document.getElementById("globalErrBanner");
+      if (b) {
+        b.style.display = "block";
+        b.textContent = "Script Notice: " + (ev.message || "Unexpected error");
+      }
+    });
 
-    const DEFAULT_FB_URL = "https://khata-book-abbas-default-rtdb.asia-southeast1.firebasedatabase.app";
-    const DEFAULT_WORKSPACE = "abbas_khata_v6";
+    const DEFAULT_FB_URL = "https://khata-book-81506-default-rtdb.firebaseio.com";
+    const DEFAULT_WORKSPACE = "abbas_khata_v7_1";
 
     const HEAD_META = {
-      "01": { code: "01", title: "Income", urTitle: "آمدنی", dirDefault: "inflow", hasBranch: true, branchLabel: "Income Source", hasEvent: false, vendorLabel: "Payer / Income Account" },
-      "02": { code: "02", title: "Expenses", urTitle: "اخراجات", dirDefault: "outflow", hasBranch: true, branchLabel: "Expense Category", hasEvent: false, vendorLabel: "Expense Head / Shop" },
-      "03": { code: "03", title: "Neundrajaat", urTitle: "نیوندرا جات", dirDefault: "outflow", hasBranch: false, branchLabel: "Flow", hasEvent: true, vendorLabel: "Person / Family (e.g. Uncle Tom)" },
-      "04": { code: "04", title: "Construction Project", urTitle: "کنسٹرکشن پروجیکٹ", dirDefault: "outflow", hasBranch: true, branchLabel: "Construction Site", hasEvent: false, vendorLabel: "Construction Vendor" },
-      "06": { code: "06", title: "Wedding (Management & Jahez)", urTitle: "شادی (مینجمنٹ و جہیز)", dirDefault: "outflow", hasBranch: true, branchLabel: "Wedding Category (Mgmt / Jahez)", hasEvent: true, vendorLabel: "Wedding Vendor / Supplier" }
+      "01": { code: "01", title: "Income", branchLabel: "2. Income Category", vendorLabel: "3. Income Account / Payer", hasEvent: false },
+      "02": { code: "02", title: "Expenses", branchLabel: "2. Expense Sub-Head", vendorLabel: "3. Vendor / Expense Account", hasEvent: false },
+      "03": { code: "03", title: "Neundrajaat", branchLabel: "2. Neundra / Wedding Head", vendorLabel: "3. Person / Event / Vendor", hasEvent: true },
+      "04": { code: "04", title: "Construction Project", branchLabel: "2. Site / Sub-Head", vendorLabel: "3. Material / Vendor / Labour", hasEvent: false }
     };
-
-    /* Urdu Phrase Dictionary (Digits 0-9 always stay English) */
-    const URDU_TERMS = {
-      "Income": "آمدنی",
-      "Expenses": "اخراجات",
-      "Neundrajaat": "نیوندرا جات",
-      "Construction Project": "کنسٹرکشن پروجیکٹ",
-      "Cash & Bank Accounts": "کیش اور بینک اکاؤنٹس",
-      "Wedding (Management & Jahez)": "شادی (مینجمنٹ و جہیز)",
-      "Bait ul Mussa": "بیت الموسٰی",
-      "Sanwal House": "سانول ہاؤس",
-      "Management (Food, Catering, Transport, Hotel)": "مینجمنٹ (کھانا، کیٹرنگ، ٹرانسپورٹ، ہوٹل)",
-      "Jahez (Furniture, Dresses, Shoes, Items)": "جہیز (فرنیچر، کپڑے، جوتے، سامان)",
-      "1-Salami": "1-سلامی",
-      "2-Neudra": "2-نیوندرا",
-      "3-Mala": "3-مالا",
-      "4-Gana": "4-گانا",
-      "5-Sehra": "5-سہرا",
-      "6-Mehndi": "6-مہندی",
-      "7-Cheene": "7-چینی",
-      "8-Dresses": "8-ڈریسز",
-      "9-Gift": "9-گفٹ",
-      "10-Other": "10-دیگر",
-      "Committee / BC Receipt": "کمیٹی / بی سی وصولی",
-      "Instalment Payment": "قسط کی ادائیگی",
-      "Paid": "ادا شدہ",
-      "To Pay": "واجب الادا",
-      "Advance": "ایڈوانس"
-    };
-
-    function toUrduText(str) {
-      let s = String(str ?? "");
-      if (!s) return "";
-      Object.entries(URDU_TERMS).forEach(([en, ur]) => {
-        s = s.split(en).join(ur);
-      });
-      /* Ensure Eastern Arabic digits are converted to Western English 0-9 */
-      s = s.replace(/[۰-۹]/g, d => "0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
-      return s;
-    }
 
     const NEUNDRA_COMBO_ITEMS = [
-      { code: "03-01-01", name: "1-Salami", mode: "amount_only" },
-      { code: "03-01-02", name: "2-Neudra", mode: "amount_only" },
-      { code: "03-01-03", name: "3-Mala", mode: "amount_only" },
-      { code: "03-01-04", name: "4-Gana", mode: "amount_only" },
-      { code: "03-01-05", name: "5-Sehra", mode: "amount_only" },
-      { code: "03-01-06", name: "6-Mehndi", mode: "amount_only" },
-      { code: "03-01-07", name: "7-Cheene", mode: "qty_uom" },
-      { code: "03-01-08", name: "8-Dresses", mode: "qty_uom" },
-      { code: "03-01-09", name: "9-Gift", mode: "detail" },
-      { code: "03-01-10", name: "10-Other", mode: "detail" }
+      { name: "Salami Cash", mode: "amount_only" },
+      { name: "Dress / Suit", mode: "qty_uom" },
+      { name: "Bistar / Bedding", mode: "qty_uom" },
+      { name: "Dinner Set / Crockery", mode: "qty_uom" },
+      { name: "Gift / Household Item", mode: "detail" }
     ];
+
+    const URDU_PHRASES = [
+      ["Wedding Inflow", "شادی آمدنی"],
+      ["Wedding Outflow", "شادی اخراجات / نیوندرا واپسی"],
+      ["Wedding Expence", "شادی اخراجات"],
+      ["Wedding Vendors", "شادی وینڈرز"],
+      ["Construction Project", "تعمیراتی منصوبہ"],
+      ["Bait Ul Mussa", "بیت الموسٰی"],
+      ["Sanwal House", "سنول ہاؤس"],
+      ["Cash & Bank Accounts", "نقدی و بینک کھاتے"],
+      ["Cash in Hand", "نقد رقم ہاتھ میں"],
+      ["Regular monthly salary", "ماہانہ تنخواہ"],
+      ["Rental Income", "کرایہ آمدنی"],
+      ["Instalments", "اقساط"],
+      ["Neundara Return Backe", "نیوندرا واپسی"],
+      ["Neundrajaat", "نیوندراجات"],
+      ["Expenses", "اخراجات"],
+      ["Income", "آمدنی"],
+      ["Labour", "مزدوری"],
+      ["Material", "میٹریل"],
+      ["Cement", "سیمنٹ"],
+      ["Sand", "ریت"],
+      ["Crush", "بجری"],
+      ["Tiles", "ٹائلز"],
+      ["Electric", "بجلی کا کام"],
+      ["Contractor", "ٹھیکیدار"],
+      ["Transportaion", "ٹرانسپورٹ"],
+      ["Transpotaion", "ٹرانسپورٹ"],
+      ["Management", "انتظامات"],
+      ["Jaheez", "جہیز"],
+      ["Others", "دیگر"],
+      ["Vendor", "وینڈر"],
+      ["Vendore", "وینڈر"],
+      ["S/O", "ولد"]
+    ];
+
+    function toUrduText(str) {
+      let out = String(str || "");
+      URDU_PHRASES.forEach(([en, ur]) => {
+        const re = new RegExp(en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+        out = out.replace(re, ur);
+      });
+      return out;
+    }
 
     const DEFAULT_COA = [
       { code: "01", name: "Income", type: "income" },
-      { code: "01-01", name: "Salary & Allowances", type: "income" },
-      { code: "01-01-01-001", name: "Muhammad Abbas Talib Salary", type: "income" },
-      { code: "01-04", name: "Nursery & Business", type: "income" },
-      { code: "01-04-01-001", name: "Nursery Income", type: "income" },
+      { code: "01-01", name: "Regular monthly salary", type: "income" },
+      { code: "01-01-01", name: "Salary", type: "income" },
+      { code: "01-01-01-001", name: "Muhammad Abbas Talib", type: "income" },
+      { code: "01-01-01-002", name: "Sadia Abbas", type: "income" },
+      { code: "01-01-01-003", name: "Nazia Abbas", type: "income" },
+      { code: "01-01-01-004", name: "Samra Abbas", type: "income" },
+      { code: "01-01-01-005", name: "Muhammad Aun Usman", type: "income" },
+      { code: "01-01-02-001", name: "Anvail Bounce", type: "income" },
+      { code: "01-01-03-001", name: "Food Subsidy", type: "income" },
+      { code: "01-01-03-002", name: "Petrol Subsidy", type: "income" },
+      { code: "01-01-04-001", name: "Nursery", type: "income" },
+      { code: "01-01-05-001", name: "Muhammad Yasin", type: "income" },
+      { code: "01-01-05-002", name: "Pro. Zahid Mamood", type: "income" },
+      { code: "01-01-05-003", name: "Mirza Zain", type: "income" },
+      { code: "01-01-06-001", name: "Waqaas Mangaut", type: "income" },
+      { code: "01-01-06-002", name: "Haji Qamar Nawaz", type: "income" },
+      { code: "01-01-06-003", name: "Muhammad Riaz", type: "income" },
+      { code: "01-01-06-004", name: "Mubashir Brothers", type: "income" },
+      { code: "01-01-06-005", name: "Tasweeb Ahsan", type: "income" },
+      { code: "01-01-07-001", name: "Reant Sanwal House", type: "income" },
+      { code: "01-02", name: "Allowances", type: "income" },
+      { code: "01-02-01", name: "Allownce", type: "income" },
+      { code: "01-03", name: "incentives and overtime", type: "income" },
+      { code: "01-03-01", name: "Subsidy", type: "income" },
+      { code: "01-04", name: "Business", type: "income" },
+      { code: "01-04-01", name: "Nursery", type: "income" },
+      { code: "01-05", name: "Loan", type: "income" },
+      { code: "01-05-01", name: "Loan Teakin", type: "income" },
+      { code: "01-06", name: "Commission", type: "income" },
+      { code: "01-06-01", name: "Commission", type: "income" },
       { code: "01-07", name: "Rental Income", type: "income" },
-      { code: "01-07-01-001", name: "Rent Sanwal House", type: "income" },
-      { code: "01-08", name: "Committee / BC Receipts", type: "income" },
-      { code: "01-08-01-001", name: "Committee / BC Payout Income", type: "income" },
+      { code: "01-07-01", name: "Rental", type: "income" },
+      { code: "01-10", name: "Paroperty", type: "income" },
+      { code: "01-10-01", name: "Paroperty Sale", type: "income" },
 
       { code: "02", name: "Expenses", type: "expense" },
       { code: "02-01", name: "Utility Bills", type: "expense" },
-      { code: "02-01-01-001", name: "WAPDA Electricity Bill", type: "expense" },
-      { code: "02-01-02-001", name: "SNGPL Gas Bill", type: "expense" },
-      { code: "02-01-03-001", name: "Internet / Jazz Mobile", type: "expense" },
+      { code: "02-01-01", name: "Electric", type: "expense" },
+      { code: "02-01-02", name: "SNGPL Bills", type: "expense" },
+      { code: "02-01-03", name: "Internet", type: "expense" },
+      { code: "02-01-04", name: "Mobile", type: "expense" },
+      { code: "02-01-05", name: "Water And Sanitaion", type: "expense" },
       { code: "02-02", name: "Household & Grocery", type: "expense" },
-      { code: "02-02-01-001", name: "Monthly Grocery & Milk", type: "expense" },
+      { code: "02-02-01", name: "Grocery", type: "expense" },
+      { code: "02-02-02", name: "Milak", type: "expense" },
+      { code: "02-02-03", name: "Clothing", type: "expense" },
+      { code: "02-02-04", name: "Entertainment", type: "expense" },
+      { code: "02-03", name: "Education & Academy", type: "expense" },
+      { code: "02-03-01", name: "Education", type: "expense" },
       { code: "02-04", name: "Medical & Health", type: "expense" },
-      { code: "02-04-01-001", name: "Pharmacy & Clinic", type: "expense" },
-      { code: "02-06", name: "Vehicles & Fuel", type: "expense" },
-      { code: "02-06-02-001", name: "Petrol / Fuel", type: "expense" },
-      { code: "02-07", name: "Electronics & Instalment Vendors", type: "expense" },
-      { code: "02-07-01-001", name: "James Bond Electronics", type: "expense" },
+      { code: "02-04-01", name: "Medecine", type: "expense" },
+      { code: "02-05", name: "Transpotation", type: "expense" },
+      { code: "02-05-01", name: "Transpotation Expence", type: "expense" },
+      { code: "02-06", name: "Vehecials Expence", type: "expense" },
+      { code: "02-06-01", name: "Mantinance", type: "expense" },
+      { code: "02-06-02", name: "Petrol/Fule", type: "expense" },
+      { code: "02-06-03", name: "Challans", type: "expense" },
+      { code: "02-06-04", name: "Tokans", type: "expense" },
+      { code: "02-07", name: "Instalments", type: "expense" },
+      { code: "02-07-01", name: "Appliances", type: "expense" },
+      { code: "02-13-02", name: "Electronics", type: "expense" },
+      { code: "02-08", name: "Charity", type: "expense" },
+      { code: "02-08-01", name: "Chaerity", type: "expense" },
+      { code: "02-09", name: "Loans", type: "expense" },
+      { code: "02-09-01", name: "Loan Pay Receive able", type: "expense" },
+      { code: "02-09-02", name: "Loan pay Backe", type: "expense" },
+      { code: "02-50", name: "Vendore", type: "expense" },
 
       { code: "03", name: "Neundrajaat", type: "neundra" },
-      { code: "03-01", name: "Neundra Inflow (Received)", type: "neundra" },
-      { code: "03-02", name: "Neundra Outflow (Given)", type: "neundra" },
-      { code: "03-01-01-001", name: "Uncle Tom Family", type: "neundra", phone: "", address: "" },
-      { code: "03-01-01-002", name: "Peer Asif Raza", type: "neundra", phone: "", address: "" },
+      { code: "03-01", name: "Wedding Inflow", type: "income" },
+      { code: "03-01-00-001", name: "Anwar Ul Haq (S/O Abdul Ghafar — Haroon Abad)", type: "income" },
+      { code: "03-01-00-002", name: "Abid Ghafoor (S/O Abdul Ghafoor — Ravi Reyaan, Lahore)", type: "income" },
+      { code: "03-01-00-003", name: "Sajid Ghafoor (S/O Abdul Ghafoor — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-004", name: "Nazeer Ahmad (S/O Abdul Hakeem — Jhugiyan Rahmoowall, Okara | 03014253857)", type: "income" },
+      { code: "03-01-00-005", name: "Rashid Ali (S/O Abdul Majeed — Faisal Town Haibabad, Kasur | 03006594835)", type: "income" },
+      { code: "03-01-00-006", name: "Ashfaq Ahmad Dheeng (S/O Akbar Ali Dheeng — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03008130727)", type: "income" },
+      { code: "03-01-00-007", name: "Nasir Ali (S/O Asghar Ali — Lahore)", type: "income" },
+      { code: "03-01-00-008", name: "Zakir Hussain (S/O Ashaq Ali — Begum Kot, Lahore | 03075416813)", type: "income" },
+      { code: "03-01-00-009", name: "Mahmood Ahmad Sheikh (S/O Ashaq Hussain — Pak Block Allama iqbal Town Lahore | 03008450920)", type: "income" },
+      { code: "03-01-00-010", name: "Shehroz Khan (S/O Azam Khan)", type: "income" },
+      { code: "03-01-00-011", name: "Ansar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-012", name: "Azhar Ali (S/O Baqir Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-013", name: "Allah Ditta Doader (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03064363154)", type: "income" },
+      { code: "03-01-00-014", name: "Maqsood Ahmad Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-015", name: "Muhammad Amin Barkat Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014290200)", type: "income" },
+      { code: "03-01-00-016", name: "Zafar Iqbal Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-017", name: "Zulfiqar Ali Doger (S/O Barkat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 3334854624)", type: "income" },
+      { code: "03-01-00-018", name: "Rafaqat Hussain (S/O Basheer Ahmad — Nai Abadi Rajowal)", type: "income" },
+      { code: "03-01-00-019", name: "Pro.Naseem Basshir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03215852827)", type: "income" },
+      { code: "03-01-00-020", name: "Tariq Bashir Doger (S/O Bashir Ahmad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004268165)", type: "income" },
+      { code: "03-01-00-021", name: "Shahzeb Chaudhary (S/O Chaudhary Shoukat Ali Ghurkee — Umar Abad HAbibabad, Kasur | 03446747920)", type: "income" },
+      { code: "03-01-00-022", name: "Ashraf Faryad (S/O Faryad Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03014433063)", type: "income" },
+      { code: "03-01-00-023", name: "Abdul Qadeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-024", name: "Faqeer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-025", name: "Faqeer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-026", name: "Muhammad shabeer (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-027", name: "Tanveer Hussain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-028", name: "zafar Husain (S/O Farzand Ali Mahhla — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-029", name: "Nazeer Ahmad (S/O Fateh Din — Mohalah Zahid Pura Hujrah Shahmuqeem, OKara | 03076556424)", type: "income" },
+      { code: "03-01-00-030", name: "Jaffar Hussain doger (S/O Ghulam Muhammad Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-031", name: "Haji Sana ullah (S/O Haji Gohar — Ghulam Muhammad abad, Faisalabad)", type: "income" },
+      { code: "03-01-00-032", name: "Mehar LIaquat Ali (S/O Haji Muhammad Yousaf — Gohar Chack No 8, Kasur | 03004207156)", type: "income" },
+      { code: "03-01-00-033", name: "Muhammad Yousaf (S/O Hakam Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-034", name: "Noor Ahmad (S/O Hakim Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-035", name: "Niaz Hussain Langah (S/O Hassan Din — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-036", name: "Muhammad Ilayaas (S/O Imam Din — Pull Dhool, Okara)", type: "income" },
+      { code: "03-01-00-037", name: "Baqir Ali (S/O Jaffar Ali — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-038", name: "Asif Ali Doger (S/O Jaffar Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-039", name: "Safdar jameel Ansari (S/O Jameel Ahmad Ansari — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-040", name: "Ali Raza (S/O Khalidd Parviz — Kharipar Shareef, Kasur | 03034474788)", type: "income" },
+      { code: "03-01-00-041", name: "Rashid Ali (S/O Khushi Muhammad — Central Park, Lahore | 03037118300)", type: "income" },
+      { code: "03-01-00-042", name: "Muhammad Rafiq (S/O Lal Din — Landiyan Wla, Okara)", type: "income" },
+      { code: "03-01-00-043", name: "Muhammad Shareef (S/O Lal Din — Landiyan Wla, Okara)", type: "income" },
+      { code: "03-01-00-044", name: "Laraasab Ali Randhawa (S/O Liaquat Ali Randhawa — Ittifaq Colony Chunian Road HAbibabad, Kasur | 03006971051)", type: "income" },
+      { code: "03-01-00-045", name: "Dr.Tariq Zafar Kashi (S/O Liaquat Ali Zafar — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-046", name: "Malak Javaid (S/O Malak Riyasat Ali — Koray Siyal, Kasur)", type: "income" },
+      { code: "03-01-00-047", name: "Dr.Mahmmod Nasir Malik (S/O Malak Wazir Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-048", name: "Zoya Qazi (S/O Manwar Ali Qazi — Shahdra Lahore)", type: "income" },
+      { code: "03-01-00-049", name: "Irfan Manzoor (S/O Manzoor Ahmad Sajid — Habibabad, Kasur | 03001583315)", type: "income" },
+      { code: "03-01-00-050", name: "Rizwan Manzoor (S/O Manzoor Ahmad Sajid — Lala Zaar colony Habibabad, Kasur | 03035492718)", type: "income" },
+      { code: "03-01-00-051", name: "Tasweeb Ahsan (S/O Mian Ahsan — Barndrath Road, Lahore)", type: "income" },
+      { code: "03-01-00-052", name: "Muhammad Iqbal Bhatti (S/O Molvi Rahmat Ullah — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-053", name: "Muhammad Arshad Javaid (S/O Muhabbat Ali — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03009498067)", type: "income" },
+      { code: "03-01-00-054", name: "Ahmad Ali (S/O Muhammad Amin — Jhugiyan Rahmoowall, Okara | 03098527120)", type: "income" },
+      { code: "03-01-00-055", name: "Majid Ali Arif Doger (S/O Muhammad Arif Bhutto — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03218520653)", type: "income" },
+      { code: "03-01-00-056", name: "Malak Muaazam Ali (Maujoo) (S/O Muhammad Ashaq — Pull Dhool, Okara | 03069185904)", type: "income" },
+      { code: "03-01-00-057", name: "Qubaan Ali Fuji (S/O Muhammad Ashaq — Pull Dhool, Okara | 03016312994)", type: "income" },
+      { code: "03-01-00-058", name: "Shahid Sarwar Murtzai (S/O Muhammad Aslam — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-059", name: "Muhammad Tariq Aslam Doger (S/O Muhammad Aslam Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004308126)", type: "income" },
+      { code: "03-01-00-060", name: "Istkhar Ahmad (S/O Muhammad Bashir — Bonga Sohdi wall, Okara)", type: "income" },
+      { code: "03-01-00-061", name: "Saim Ejaz (S/O Muhammad Ejaz — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-062", name: "Abdul Rasheed (S/O Muhammad Essa — 28/1-A-L, Okara)", type: "income" },
+      { code: "03-01-00-063", name: "Haji Muhammad Hanif (S/O Muhammad Essa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-064", name: "Muhammad Rafiq (S/O Muhammad Essa — 28/1-A-L, Okara)", type: "income" },
+      { code: "03-01-00-065", name: "Muhammad Shareef (S/O Muhammad Essa — 19/1-A-L, Okara)", type: "income" },
+      { code: "03-01-00-066", name: "Ghafoor Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowall, Okara | 03344779316)", type: "income" },
+      { code: "03-01-00-067", name: "Maqbool Ahmad (S/O Muhammad Haleem — Jhugiyan Rahmoowal, Okara | 03236830655)", type: "income" },
+      { code: "03-01-00-068", name: "Muhammad Manzoor (S/O Muhammad Haleem — Jhugiyan Rahmooowall, Okara | 03017398208)", type: "income" },
+      { code: "03-01-00-069", name: "Abdul Rasheed (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", type: "income" },
+      { code: "03-01-00-070", name: "Nazeer Ahmad (Jauj) (S/O Muhammad Hanif — Bhutta Mohabat, Okara)", type: "income" },
+      { code: "03-01-00-071", name: "Rehmat Ali (S/O Muhammad Husain — Gillan wala Chunian, Kasur)", type: "income" },
+      { code: "03-01-00-072", name: "Zaheer Abbas (S/O Muhammad Hussain — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03219696889)", type: "income" },
+      { code: "03-01-00-073", name: "Amanat Ali (S/O Muhammad Ilyaas — Pull Dhool, Okara)", type: "income" },
+      { code: "03-01-00-074", name: "Asghar Ali (Kala) (S/O Muhammad Ilyaas — Chunian)", type: "income" },
+      { code: "03-01-00-075", name: "Muhammad Amin (S/O Muhammad Ilyaas — Hujra ShahMuqeem, Okara)", type: "income" },
+      { code: "03-01-00-076", name: "Muhammad Ikraam (S/O Muhammad Ilyaas — Pull Dhool, Okara)", type: "income" },
+      { code: "03-01-00-077", name: "Muhammad Yasin (S/O Muhammad Ilyaas — Pull Dhool, Okara | 03026542126)", type: "income" },
+      { code: "03-01-00-078", name: "Dr.Abbas ALi (S/O Muhammad Mushtaq — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03024004521)", type: "income" },
+      { code: "03-01-00-079", name: "Abdul Ghafoor (S/O Muhammad Mussa — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03004774506)", type: "income" },
+      { code: "03-01-00-080", name: "Qurban Ali (S/O Muhammad Nazeer — Sher Nagar, Okara)", type: "income" },
+      { code: "03-01-00-081", name: "Chaudhary Abdul Qayyum (S/O Muhammad Parviz — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 00354700166)", type: "income" },
+      { code: "03-01-00-082", name: "Haji Safdar (S/O Muhammad Sadiq — Kot Makhan Landiyan wala, Okara)", type: "income" },
+      { code: "03-01-00-083", name: "Rizwan Jamal Doger (S/O Muhammad Sadiq Jamal — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03016956532)", type: "income" },
+      { code: "03-01-00-084", name: "Chaudhary Fayyaz Ahmad (S/O Muhammad Sarwar — Sher Nagar, Okara | 03217770057)", type: "income" },
+      { code: "03-01-00-085", name: "Muhammad Qurban (S/O Muhammad Shareef — 19/1-A-L, Okara)", type: "income" },
+      { code: "03-01-00-086", name: "Muhammad Ashaq (S/O Muhammad Sultan — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-087", name: "Imran Yasin (S/O Muhammad Yasin — Sherin Maafi Depalpur Road, Okara | 03124771664)", type: "income" },
+      { code: "03-01-00-088", name: "Sakhi Muhammad (S/O Muhammad Yasin — Hussain khan wala Chack No 8, Kasur)", type: "income" },
+      { code: "03-01-00-089", name: "Muhammad Altaf (S/O Muhammad Yousaf — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-090", name: "Chaudhary Muhammad Mansha (S/O Nazeer Ahmad — Sher Nagar, Okara | 03006952148)", type: "income" },
+      { code: "03-01-00-091", name: "Muhammad Parvaiz Nazeer (S/O Nazeer Ahmad — Hujra ShahMuqeem, Okara)", type: "income" },
+      { code: "03-01-00-092", name: "Amjad Farooq (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03424156326)", type: "income" },
+      { code: "03-01-00-093", name: "Tahir Abbas (S/O Noor Ahmad — Jhugiyan Rahmoowall, Okara | 03076913513)", type: "income" },
+      { code: "03-01-00-094", name: "Talib Faroooq (S/O Noor Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03229410012)", type: "income" },
+      { code: "03-01-00-095", name: "Peer Aasif Raza (S/O Peer faqeer Muhammad — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur | 03334897894)", type: "income" },
+      { code: "03-01-00-096", name: "Rana Nisar Ahmad Khan (S/O Rana Abdul Lateef — Haveeli Lakha | 03009494722)", type: "income" },
+      { code: "03-01-00-097", name: "Muhammad Shareef (S/O Rehmat Ali — Chack No 5 /L Habibabad, Okara)", type: "income" },
+      { code: "03-01-00-098", name: "Fahad Riaz (S/O Riaz Ahmad — Mehmood Paper Cone Shahkot)", type: "income" },
+      { code: "03-01-00-099", name: "Khalid Hussain (S/O Said Muhammad — Bhutta Mohabat, Okara | 03074265892)", type: "income" },
+      { code: "03-01-00-100", name: "Peer Mushtaq Ahmad (S/O Sain Muhmmad Ashraf(Lala Pak) — Astana Aaliya Khrepar Shareef)", type: "income" },
+      { code: "03-01-00-101", name: "Peer Salman Ahmad Qadri (S/O Sain Sardar Ahmad Aalam — Astana Aaliya Khrepar Shareef)", type: "income" },
+      { code: "03-01-00-102", name: "Muhammad Ashraf (S/O Sakhi Muhammad — Jhugiyan Rahmoowall, Okara)", type: "income" },
+      { code: "03-01-00-103", name: "Abbas Barkat (S/O Shahab Din — Pull Dhool, Okara)", type: "income" },
+      { code: "03-01-00-104", name: "Sheikh Anjam Parvaiz (S/O Sheikha Parvaiz Ahmad — Pakistan Tiles Phool Nagar)", type: "income" },
+      { code: "03-01-00-105", name: "Haji Rafaqat Ali Doger (S/O Shoukat Ali Doger — Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-106", name: "Chaudhary Sarfraz Ali (S/O Subay Khan — Kandowal Saray, Okara)", type: "income" },
+      { code: "03-01-00-107", name: "Muhammad waqar (S/O Zulfiqar — Gid pur, Kasur)", type: "income" },
+      { code: "03-01-00-108", name: "Abdul Razaaq Bajwa T.D (Shadab Textile Mills Habibabad)", type: "income" },
+      { code: "03-01-00-109", name: "Abid Mahmood (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
+      { code: "03-01-00-110", name: "Adeel Anwar Khan CFO (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
+      { code: "03-01-00-111", name: "Areeba Zaib (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-112", name: "Asim Ejaaz T.D (Shadab Textile Mills Limited Shahkot)", type: "income" },
+      { code: "03-01-00-113", name: "Aziz ur Rehman Shakir (Rangeel Pur Sundar)", type: "income" },
+      { code: "03-01-00-114", name: "Chaudhary Khizar Hayyat (Kandowal Saray, Okara)", type: "income" },
+      { code: "03-01-00-115", name: "Hafiz Muhammad Shahbaz (Sialkot)", type: "income" },
+      { code: "03-01-00-116", name: "Hafiz Tasawar Hussain (Sheikham, Kasur | 03016859352)", type: "income" },
+      { code: "03-01-00-117", name: "Haji Qamar Nawaz (Rose Traders Faisalabad)", type: "income" },
+      { code: "03-01-00-118", name: "Hakeem Tasadaq Rasool (Dholan Chack No 7, Kasur | 03018160923)", type: "income" },
+      { code: "03-01-00-119", name: "Iqbal Khan Kashi (Rao Khan Wala)", type: "income" },
+      { code: "03-01-00-120", name: "Khalid Javaid Shah (Shahraiz Traders Bhakar)", type: "income" },
+      { code: "03-01-00-121", name: "Khurram Shahzad (Shadab Textile Mills Habibabad)", type: "income" },
+      { code: "03-01-00-122", name: "Majid Husain (Welder) (Johadh singh Wala, Kasur | 03044456187)", type: "income" },
+      { code: "03-01-00-123", name: "Malak Ahmad Sher Awan (Shadab Textile Mills Habibabad, Kasur | 03084849343)", type: "income" },
+      { code: "03-01-00-124", name: "Malak Atta Ullah (Bhakar)", type: "income" },
+      { code: "03-01-00-125", name: "Malak Jamsheed Awan (Rudki Awan Sialkot)", type: "income" },
+      { code: "03-01-00-126", name: "Mej.Mujeeb Ur Rehman (Askri 10, Lahore)", type: "income" },
+      { code: "03-01-00-127", name: "Mian Aamir Naseem (CEO) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
+      { code: "03-01-00-128", name: "Mirza Muhammad Irfan (Faisal Town Lahore)", type: "income" },
+      { code: "03-01-00-129", name: "Muhammad Aashaq Doger Nehar waly (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-130", name: "Muhammad Farooq Aalam (Accountant) (Shadab Textile Mills Habibabad | 03004706905)", type: "income" },
+      { code: "03-01-00-131", name: "Muhammad Riaz (M.Riaz Traders) (Nishatabad Faisalabad)", type: "income" },
+      { code: "03-01-00-132", name: "Muhammad Waqaas Mangat (Frman Sons ) (Barndrath Road, Lahore)", type: "income" },
+      { code: "03-01-00-133", name: "Muhammad Yousaf (Punjabi) (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
+      { code: "03-01-00-134", name: "Naeem Raza (Shadab Textile Mills Ltd. A-601,City Tower Main Boulevard Gulberg II)", type: "income" },
+      { code: "03-01-00-135", name: "Noor Mustafa Gilani (DHA, Lahore)", type: "income" },
+      { code: "03-01-00-136", name: "Peer Ashfaq Ahmad (Nain wall)", type: "income" },
+      { code: "03-01-00-137", name: "Rana Faisal Mursleen Store Incharhe (Shadab Textile Mills Habibabad, Okara | 03212763100)", type: "income" },
+      { code: "03-01-00-138", name: "Shahzad Ahmad (Shahzad Sweet Waly) (Habibabad, Kasur | 03004109405)", type: "income" },
+      { code: "03-01-00-139", name: "Sheikh Zia (Dar Chemicals ) (Lahore)", type: "income" },
+      { code: "03-01-00-140", name: "Staff Bismillah Acedmy (Sahjowal, Chak No. 11, Tehsil Pattoki, District Kasur)", type: "income" },
+      { code: "03-01-00-141", name: "Zainab Friend of Nazia (Gehlan Chak No.9)", type: "income" },
+      { code: "03-01-01", name: "Wedding Inflow", type: "income" },
+      { code: "03-01-01-001", name: "Wedding Sadia Abbas", type: "income" },
+      { code: "03-01-01-002", name: "Wedding Nazia Abbas", type: "income" },
+      { code: "03-01-01-003", name: "Wedding Samra Abbas", type: "income" },
+      { code: "03-01-01-004", name: "Wedding Muhammad Aun Usman", type: "income" },
+      { code: "03-01-02", name: "Wedding Sadia Abbas", type: "neundra" },
+      { code: "03-01-03", name: "Wedding Samra Abbas", type: "neundra" },
+      { code: "03-01-04", name: "Wedding Muhammad Aun Usman", type: "neundra" },
+      { code: "03-02", name: "Wedding Outflow", type: "expense" },
+      { code: "03-02-01", name: "Neundara Return Backe", type: "expense" },
+      { code: "03-02-01-001", name: "Ayesha Birthday", type: "expense" },
+      { code: "03-02-01-002", name: "Birth of Zohaib", type: "expense" },
+      { code: "03-02-01-003", name: "Circumcision - Moeen Irfan", type: "expense" },
+      { code: "03-02-01-004", name: "Circumcision - Naeem Irfan", type: "expense" },
+      { code: "03-02-01-005", name: "Daughter Marriage", type: "expense" },
+      { code: "03-02-01-006", name: "Engagement - Irfan", type: "expense" },
+      { code: "03-02-01-007", name: "Mazhar Iqbal", type: "expense" },
+      { code: "03-02-01-008", name: "Mehwish Ghafoor", type: "expense" },
+      { code: "03-02-01-009", name: "Umrah - Shamah", type: "expense" },
+      { code: "03-02-01-010", name: "Wedding - Aasif Ghafoor", type: "expense" },
+      { code: "03-02-01-011", name: "Wedding - Abbas Sisters", type: "expense" },
+      { code: "03-02-01-012", name: "Wedding - Akmal", type: "expense" },
+      { code: "03-02-01-013", name: "Wedding - Ali and Hasnain", type: "expense" },
+      { code: "03-02-01-014", name: "Wedding - Aliza Nazeer", type: "expense" },
+      { code: "03-02-01-015", name: "Wedding - Amin Barkat", type: "expense" },
+      { code: "03-02-01-016", name: "Wedding - Amjad Farooq", type: "expense" },
+      { code: "03-02-01-017", name: "Wedding - Ansar Ali", type: "expense" },
+      { code: "03-02-01-018", name: "Wedding - Asif", type: "expense" },
+      { code: "03-02-01-019", name: "Wedding - Asif Naila Shamaila Muqadas", type: "expense" },
+      { code: "03-02-01-020", name: "Wedding - Azhar", type: "expense" },
+      { code: "03-02-01-021", name: "Wedding - Babar Manzoor", type: "expense" },
+      { code: "03-02-01-022", name: "Wedding - Bushra", type: "expense" },
+      { code: "03-02-01-023", name: "Wedding - Ehsan", type: "expense" },
+      { code: "03-02-01-024", name: "Wedding - Faisal Qazi", type: "expense" },
+      { code: "03-02-01-025", name: "Wedding - Fakhar Abbas", type: "expense" },
+      { code: "03-02-01-026", name: "Wedding - Hafiz Tasawar", type: "expense" },
+      { code: "03-02-01-027", name: "Wedding - Hira Ashraf", type: "expense" },
+      { code: "03-02-01-028", name: "Wedding - Ikram Kami", type: "expense" },
+      { code: "03-02-01-029", name: "Wedding - Imran Hanif", type: "expense" },
+      { code: "03-02-01-030", name: "Wedding - Irfan", type: "expense" },
+      { code: "03-02-01-031", name: "Wedding - Javaid Nazeer", type: "expense" },
+      { code: "03-02-01-032", name: "Wedding - Kalsoom", type: "expense" },
+      { code: "03-02-01-033", name: "Wedding - Majid Bhutto", type: "expense" },
+      { code: "03-02-01-034", name: "Wedding - Mehwish Maqbool", type: "expense" },
+      { code: "03-02-01-035", name: "Wedding - Muazam Ali", type: "expense" },
+      { code: "03-02-01-036", name: "Wedding - Muhammad Ameen", type: "expense" },
+      { code: "03-02-01-037", name: "Wedding - Muhammad Yasin", type: "expense" },
+      { code: "03-02-01-038", name: "Wedding - Muhammad Zubair", type: "expense" },
+      { code: "03-02-01-039", name: "Wedding - Nargus Manzoor", type: "expense" },
+      { code: "03-02-01-040", name: "Wedding - Naveed Dheeng", type: "expense" },
+      { code: "03-02-01-041", name: "Wedding - Nosheen Sanam", type: "expense" },
+      { code: "03-02-01-042", name: "Wedding - Nusrat Bashir", type: "expense" },
+      { code: "03-02-01-043", name: "Wedding - Abdul Qadeer", type: "expense" },
+      { code: "03-02-01-044", name: "Wedding - Qurban Ali", type: "expense" },
+      { code: "03-02-01-045", name: "Wedding - Rafaqat Bably", type: "expense" },
+      { code: "03-02-01-046", name: "Wedding - Haji Rafaqat Ali", type: "expense" },
+      { code: "03-02-01-047", name: "Wedding - Rashida Manzoor", type: "expense" },
+      { code: "03-02-01-048", name: "Wedding - Rizwan Manzoor", type: "expense" },
+      { code: "03-02-01-049", name: "Wedding - Rubeena Ghafoor", type: "expense" },
+      { code: "03-02-01-050", name: "Wedding - Saba Shaishta", type: "expense" },
+      { code: "03-02-01-051", name: "Wedding - Sadia Shaheen", type: "expense" },
+      { code: "03-02-01-052", name: "Wedding - Sadir Sidra", type: "expense" },
+      { code: "03-02-01-053", name: "Wedding - Sahibzadgan", type: "expense" },
+      { code: "03-02-01-054", name: "Wedding - Sajid Ghafoor", type: "expense" },
+      { code: "03-02-01-055", name: "Wedding - Samra Ghafoor", type: "expense" },
+      { code: "03-02-01-056", name: "Wedding - Sana Noor", type: "expense" },
+      { code: "03-02-01-057", name: "Wedding - Shabeer Bhatti", type: "expense" },
+      { code: "03-02-01-058", name: "Wedding - Shafiq Papu", type: "expense" },
+      { code: "03-02-01-059", name: "Wedding - Shahid Sarwar", type: "expense" },
+      { code: "03-02-01-060", name: "Wedding - Shahida Sharif", type: "expense" },
+      { code: "03-02-01-061", name: "Wedding - Shamem Baqir", type: "expense" },
+      { code: "03-02-01-062", name: "Wedding - Shela", type: "expense" },
+      { code: "03-02-01-063", name: "Wedding - Soni", type: "expense" },
+      { code: "03-02-01-064", name: "Wedding - Sughran Manzoor", type: "expense" },
+      { code: "03-02-01-065", name: "Wedding - Tahir Abbas", type: "expense" },
+      { code: "03-02-01-066", name: "Wedding - Tanveer", type: "expense" },
+      { code: "03-02-01-067", name: "Wedding - Tariq Aslam", type: "expense" },
+      { code: "03-02-01-068", name: "Wedding - Waseem Zafar", type: "expense" },
+      { code: "03-02-01-069", name: "Wedding - Yasmin", type: "expense" },
+      { code: "03-02-01-070", name: "Wedding - Zafar", type: "expense" },
+      { code: "03-02-01-071", name: "Wedding - Zaheer Iqbal Bhatti", type: "expense" },
+      { code: "03-02-01-072", name: "Wedding - Zubair", type: "expense" },
+      { code: "03-02-01-073", name: "Wedding Fakhar Abbas Suno", type: "expense" },
+      { code: "03-02-01-074", name: "Sanwal Raza Doger (Wedding Outflow / Neundara Return Backe)", type: "neundra" },
+      { code: "03-10", name: "Wedding Expence", type: "expense" },
+      { code: "03-10-01", name: "Management", type: "expense" },
+      { code: "03-10-02", name: "Jaheez", type: "expense" },
+      { code: "03-10-03", name: "Others", type: "expense" },
+      { code: "03-50", name: "Wedding Vendors", type: "expense" },
 
       { code: "04", name: "Construction Project", type: "expense" },
-      { code: "04-50-01", name: "Bait ul Mussa", type: "expense" },
-      { code: "04-50-01-001", name: "Butt Bricks Pattoki", type: "expense", address: "Pattoki" },
-      { code: "04-50-01-002", name: "Liaquat Ali Contractor", type: "expense" },
-      { code: "04-50-01-003", name: "Daily Wage Labour (Bait ul Mussa)", type: "expense" },
-      { code: "04-50-01-004", name: "Lateef Building Material Store", type: "expense" },
-      { code: "04-50-02", name: "Sanwal House", type: "expense" },
-      { code: "04-50-02-001", name: "Arif Building Material Store", type: "expense", address: "Habibabad" },
-      { code: "04-50-02-002", name: "Qadri Brick Company", type: "expense", address: "Habibabad" },
-      { code: "04-50-02-003", name: "Hafiz Plumber", type: "expense", address: "Habibabad" },
-      { code: "04-50-02-004", name: "Iqbal Contractor", type: "expense" },
-      { code: "04-50-02-005", name: "Usman Marble", type: "expense", address: "Habibabad" },
+      { code: "04-00-02", name: "Material", type: "expense" },
+      { code: "04-01", name: "Bait Ul Mussa", type: "expense" },
+      { code: "04-01-01", name: "Labour", type: "expense" },
+      { code: "04-01-02", name: "Material", type: "expense" },
+      { code: "04-01-02-001", name: "Birks Awal", type: "expense" },
+      { code: "04-01-02-002", name: "Birks doom", type: "expense" },
+      { code: "04-01-02-003", name: "Birks Khanagr", type: "expense" },
+      { code: "04-01-02-004", name: "Birks Machine Make", type: "expense" },
+      { code: "04-01-02-011", name: "Cement", type: "expense" },
+      { code: "04-01-02-012", name: "Sand", type: "expense" },
+      { code: "04-01-02-013", name: "Crush", type: "expense" },
+      { code: "04-01-03", name: "Water And sanitation", type: "expense" },
+      { code: "04-01-04", name: "Electric", type: "expense" },
+      { code: "04-01-05", name: "Marbal", type: "expense" },
+      { code: "04-01-06", name: "Tiles", type: "expense" },
+      { code: "04-01-07", name: "Soul", type: "expense" },
+      { code: "04-01-08", name: "Contractor", type: "expense" },
+      { code: "04-01-09", name: "Entartainment", type: "expense" },
+      { code: "04-01-10", name: "Transpotaion", type: "expense" },
+      { code: "04-01-11", name: "Reward", type: "expense" },
+      { code: "04-02", name: "Sanwal House", type: "expense" },
+      { code: "04-02-01", name: "Labour", type: "expense" },
+      { code: "04-02-02-001", name: "Birks Awal", type: "expense" },
+      { code: "04-02-02-002", name: "Birks doom", type: "expense" },
+      { code: "04-02-02-003", name: "Birks Khanagr", type: "expense" },
+      { code: "04-02-02-004", name: "Birks Machine Make", type: "expense" },
+      { code: "04-02-02-011", name: "Cement", type: "expense" },
+      { code: "04-02-02-012", name: "Sand", type: "expense" },
+      { code: "04-02-02-013", name: "Crush", type: "expense" },
+      { code: "04-02-03", name: "Water And sanitation", type: "expense" },
+      { code: "04-02-04", name: "Electric", type: "expense" },
+      { code: "04-02-05", name: "Marbal", type: "expense" },
+      { code: "04-02-06", name: "Tiles", type: "expense" },
+      { code: "04-02-07", name: "Soul", type: "expense" },
+      { code: "04-02-08", name: "Contractor", type: "expense" },
+      { code: "04-02-09", name: "Entartainment", type: "expense" },
+      { code: "04-02-10", name: "Transpotaion", type: "expense" },
+      { code: "04-02-11", name: "Reward", type: "expense" },
 
       { code: "05", name: "Cash & Bank Accounts", type: "cash" },
+      { code: "05-01", name: "Cash & Bank", type: "cash" },
+      { code: "05-01-01", name: "Cash Accounts", type: "cash" },
       { code: "05-01-01-001", name: "Cash in Hand", type: "cash" },
+      { code: "05-01-02", name: "Bank & Mobile Wallets", type: "cash" },
       { code: "05-01-02-001", name: "Bank Account (Primary)", type: "cash" },
-      { code: "05-01-02-002", name: "JazzCash / EasyPaisa", type: "cash" },
-
-      { code: "06", name: "Wedding (Management & Jahez)", type: "expense" },
-      { code: "06-01", name: "Management (Food, Catering, Transport, Hotel)", type: "expense" },
-      { code: "06-01-01-001", name: "Catering & Food Arrangements", type: "expense" },
-      { code: "06-01-01-002", name: "Wedding Transport & Cars", type: "expense" },
-      { code: "06-01-01-003", name: "Marquee / Hall & Hotel Booking", type: "expense" },
-      { code: "06-02", name: "Jahez (Furniture, Dresses, Shoes, Items)", type: "expense" },
-      { code: "06-02-01-001", name: "Furniture Maker / Showroom", type: "expense" },
-      { code: "06-02-01-002", name: "Bridal & Family Dresses", type: "expense" },
-      { code: "06-02-01-003", name: "Shoes & Accessories", type: "expense" }
+      { code: "05-01-02-002", name: "JazzCash / EasyPaisa", type: "cash" }
     ];
 
     const DEFAULT_OPERATORS = [
@@ -1038,7 +1326,7 @@
 
     function loadConfig() {
       try {
-        const c = JSON.parse(localStorage.getItem("khata_v6_cfg") || "{}");
+        const c = JSON.parse(localStorage.getItem("khata_v7_1_cfg") || "{}");
         return {
           fbUrl: (c.fbUrl || DEFAULT_FB_URL).trim().replace(/\/+$/, ""),
           workspace: (c.workspace || DEFAULT_WORKSPACE).trim()
@@ -1047,20 +1335,20 @@
         return { fbUrl: DEFAULT_FB_URL, workspace: DEFAULT_WORKSPACE };
       }
     }
-    function saveConfig() { localStorage.setItem("khata_v6_cfg", JSON.stringify(config)); }
+    function saveConfig() { localStorage.setItem("khata_v7_1_cfg", JSON.stringify(config)); }
 
     function loadSession() {
       try {
-        const s = JSON.parse(localStorage.getItem("khata_v6_sess") || "null");
+        const s = JSON.parse(localStorage.getItem("khata_v7_1_sess") || "null");
         if (s && s.role) return s;
       } catch (e) {}
       return { role: "admin", id: "admin", name: "Muhammad Abbas (Admin)" };
     }
-    function saveSession() { localStorage.setItem("khata_v6_sess", JSON.stringify(session)); }
+    function saveSession() { localStorage.setItem("khata_v7_1_sess", JSON.stringify(session)); }
 
     function loadState() {
       try {
-        const raw = JSON.parse(localStorage.getItem("khata_v6_state") || "null");
+        const raw = JSON.parse(localStorage.getItem("khata_v7_1_state") || "null");
         if (raw) {
           return {
             coa: Array.isArray(raw.coa) && raw.coa.length ? raw.coa : JSON.parse(JSON.stringify(DEFAULT_COA)),
@@ -1079,7 +1367,47 @@
         operators: JSON.parse(JSON.stringify(DEFAULT_OPERATORS))
       };
     }
-    function saveState() { localStorage.setItem("khata_v6_state", JSON.stringify(state)); }
+    function saveState() { localStorage.setItem("khata_v7_1_state", JSON.stringify(state)); }
+
+    async function resetToFreshCoaWorkspace() {
+      if (session.role !== "admin") return alert("Admin access required.");
+      if (!confirm("Reset this workspace to the clean new COA and clear old entries/legacy items?")) return;
+      state = {
+        coa: JSON.parse(JSON.stringify(DEFAULT_COA)),
+        entries: {},
+        pending: {},
+        instalments: {},
+        operators: JSON.parse(JSON.stringify(DEFAULT_OPERATORS))
+      };
+      saveState();
+      renderAll();
+      await fbCall("", "PUT", state).catch(() => {});
+      alert("Workspace reset to clean new COA.");
+    }
+
+    /* Enter-to-Next Field / Tab Navigation */
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") return;
+      const el = e.target;
+      if (!el || !el.matches("input, select")) return;
+      if (el.id === "lineRemInp") {
+        e.preventDefault();
+        saveVendorLine();
+        return;
+      }
+      const container = el.closest(".entry-input-row, .cascade-bar, .modal-box");
+      if (!container) return;
+      const focusables = Array.from(container.querySelectorAll("input:not([disabled]):not([readonly]):not([type='hidden']), select:not([disabled])"))
+        .filter(node => node.offsetParent !== null);
+      const idx = focusables.indexOf(el);
+      if (idx > -1 && idx < focusables.length - 1) {
+        e.preventDefault();
+        focusables[idx + 1].focus();
+        if (focusables[idx + 1].select) {
+          try { focusables[idx + 1].select(); } catch (_) {}
+        }
+      }
+    });
 
     function todayDDMMYYYY() {
       const d = new Date();
@@ -1110,20 +1438,13 @@
       return `${String(base.getDate()).padStart(2, "0")}-${String(base.getMonth() + 1).padStart(2, "0")}-${base.getFullYear()}`;
     }
 
-    function fmtPKR(n) {
-      return "PKR " + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
-    }
-    function fmtNum(n) {
-      return Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
-    }
-    function esc(s) {
-      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
+    function fmtPKR(n) { return "PKR " + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+    function fmtNum(n) { return Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+    function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
-    /* Firebase Sync */
     function wsUrl(path = "") {
       const ws = (config.workspace || DEFAULT_WORKSPACE).replace(/[^a-zA-Z0-9_-]/g, "_");
-      return `${config.fbUrl}/workspaces_v6/${ws}${path}.json`;
+      return `${config.fbUrl}/workspaces_v7_1/${ws}${path}.json`;
     }
 
     async function fbCall(path, method = "GET", body = null) {
@@ -1166,7 +1487,7 @@
           await fbCall("", "PUT", state);
         }
         const sp = document.getElementById("syncPill");
-        sp.textContent = "Firebase Auto-Synced";
+        sp.textContent = "Firebase Synced";
         sp.className = "pill pill-ok";
         document.getElementById("timePill").textContent = new Date().toLocaleTimeString();
         document.getElementById("globalErrBanner").style.display = "none";
@@ -1180,7 +1501,6 @@
       }
     }
 
-    /* Navigation */
     function openView(viewName) {
       document.querySelectorAll(".nav-item").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.view === viewName);
@@ -1206,18 +1526,18 @@
       document.getElementById("panel-head-workspace").classList.add("active");
 
       const meta = HEAD_META[headCode] || HEAD_META["02"];
-      document.getElementById("hwHeading").textContent = `${meta.code} — ${meta.title} (Drill-Down Vendor Ledger)`;
+      document.getElementById("hwHeading").textContent = `${meta.code} — ${meta.title} (Head-Isolated Entry Sheet)`;
       document.getElementById("hwStep2Label").textContent = meta.branchLabel;
-      document.getElementById("hwVendorLabel").textContent = `${meta.vendorLabel} (Select & Lock)`;
+      document.getElementById("hwVendorLabel").textContent = `${meta.vendorLabel} (Only Head ${meta.code})`;
       document.getElementById("hwEventBox").style.display = meta.hasEvent ? "flex" : "none";
 
       const flowSel = document.getElementById("hwFlowSelect");
       if (headCode === "03") {
         flowSel.innerHTML = `
-          <option value="outflow">Outflow — Given on Event (دیا گیا نیوندرا)</option>
-          <option value="inflow">Inflow — Received on My Event (وصول شدہ نیوندرا)</option>`;
+          <option value="outflow">Outflow — Given on Event</option>
+          <option value="inflow">Inflow — Received on My Event</option>`;
       } else if (headCode === "01") {
-        flowSel.innerHTML = `<option value="inflow">Inflow — Income / Receipt (آمدنی)</option>`;
+        flowSel.innerHTML = `<option value="inflow">Inflow — Income / Receipt</option>`;
       } else {
         flowSel.innerHTML = `
           <option value="outflow">Outflow — Purchase / Expense / Payment</option>
@@ -1240,20 +1560,10 @@
     }
 
     function populateHwBranches() {
-      const box = document.getElementById("hwStep2Box");
       const sel = document.getElementById("hwBranchSelect");
       const meta = HEAD_META[currentHeadCode];
-      if (!meta || !meta.hasBranch) {
-        box.style.display = "none";
-        sel.innerHTML = `<option value="${currentHeadCode}">All ${meta ? meta.title : ""}</option>`;
-        return;
-      }
-      box.style.display = "flex";
-      const branches = state.coa.filter(c => {
-        if (currentHeadCode === "04") return c.code.startsWith("04-50-") && c.code.split("-").length === 3;
-        return c.code.startsWith(currentHeadCode + "-") && c.code.split("-").length === 2;
-      });
-      sel.innerHTML = `<option value="ALL">-- All ${meta.branchLabel} --</option>` +
+      const branches = state.coa.filter(c => c.code.startsWith(currentHeadCode + "-") && c.code.split("-").length === 2);
+      sel.innerHTML = `<option value="ALL">-- All ${meta ? meta.branchLabel : "Sub-Heads"} --</option>` +
         branches.map(b => `<option value="${esc(b.code)}">${esc(b.code)} — ${esc(b.name)}</option>`).join("");
     }
 
@@ -1269,6 +1579,7 @@
     function onHwFlowChange() { populateHwVendors(); renderHwEntrySheet(); }
     function onHwBranchChange() { populateHwVendors(); renderHwEntrySheet(); }
 
+    /* Strictly returns vendors/accounts belonging to currentHeadCode ONLY */
     function populateHwVendors() {
       const sel = document.getElementById("hwVendorSelect");
       const prev = sel.value;
@@ -1276,14 +1587,8 @@
       const branchCode = document.getElementById("hwBranchSelect").value;
 
       let list = state.coa.filter(c => {
-        const parts = c.code.split("-");
-        if (parts.length < 3) return false;
-        if (currentHeadCode === "04") {
-          if (!c.code.startsWith("04-50-") || parts.length < 4) return false;
-          if (branchCode && branchCode !== "ALL" && !c.code.startsWith(branchCode + "-")) return false;
-          return true;
-        }
         if (!c.code.startsWith(currentHeadCode + "-")) return false;
+        if (c.code.split("-").length < 3) return false;
         if (branchCode && branchCode !== "ALL" && !c.code.startsWith(branchCode + "-")) return false;
         return true;
       });
@@ -1297,8 +1602,8 @@
         );
       }
 
-      sel.innerHTML = `<option value="">-- Select &amp; Lock Vendor --</option>` +
-        list.map(v => `<option value="${esc(v.code)}">${esc(v.code)} — ${esc(v.name)}${v.address ? " (" + esc(v.address) + ")" : ""}</option>`).join("");
+      sel.innerHTML = `<option value="">-- Select Vendor / Account (Head ${currentHeadCode}) --</option>` +
+        list.map(v => `<option value="${esc(v.code)}">${esc(v.code)} — ${esc(v.name)}</option>`).join("");
 
       if (prev && list.some(v => v.code === prev)) sel.value = prev;
       else if (q && list.length === 1) sel.value = list[0].code;
@@ -1312,12 +1617,12 @@
       const branchSel = document.getElementById("hwBranchSelect");
       const branchLabel = branchSel.options[branchSel.selectedIndex]?.text || meta.title;
       const vendorCode = document.getElementById("hwVendorSelect").value;
-      const vendorObj = state.coa.find(c => c.code === vendorCode);
+      const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
       const eventName = (document.getElementById("hwEventInput")?.value || "").trim();
 
       document.getElementById("ctxHeadText").textContent = `Head: ${meta.code} ${meta.title} (${flow.toUpperCase()})`;
-      document.getElementById("ctxBranchText").textContent = meta.hasBranch ? `Branch: ${branchLabel}` : (eventName ? `Event: ${eventName}` : "Event: Not Set");
-      document.getElementById("ctxVendorText").textContent = vendorObj ? `Locked Vendor: ${vendorObj.code} — ${vendorObj.name}` : "Vendor: Please Select Above";
+      document.getElementById("ctxBranchText").textContent = `Branch: ${branchLabel}`;
+      document.getElementById("ctxVendorText").textContent = vendorObj ? `Vendor: ${vendorObj.code} — ${vendorObj.name}` : "Vendor: Select from This Head";
       document.getElementById("ctxVendorMeta").textContent = vendorObj
         ? `Phone: ${vendorObj.phone || "N/A"} | Addr: ${vendorObj.address || "N/A"}`
         : "Phone/Addr: -";
@@ -1327,12 +1632,12 @@
         document.getElementById("ctxTotalBilled").textContent = "0";
         document.getElementById("ctxTotalPaid").textContent = "0";
         document.getElementById("ctxNetVal").textContent = "0";
-        wrap.innerHTML = `<div class="notice">Select a Vendor above (or click <strong>+ New Vendor / Code</strong>) to lock the vendor and enter date-wise lines continuously.</div>`;
+        wrap.innerHTML = `<div class="notice">Select a vendor/account from <strong>Head ${currentHeadCode}</strong> above (or click <strong>+ New Vendor / Account in This Head</strong>) to enter date-wise lines.</div>`;
         return;
       }
 
       const vendorEntries = Object.values(state.entries || {})
-        .filter(e => e && e.vendorCode === vendorObj.code && (!meta.hasEvent || !eventName || (e.eventName || "").toLowerCase() === eventName.toLowerCase()))
+        .filter(e => e && e.headCode === currentHeadCode && e.vendorCode === vendorObj.code && (!meta.hasEvent || !eventName || (e.eventName || "").toLowerCase() === eventName.toLowerCase()))
         .sort((a, b) => dateToSortNum(a.date) - dateToSortNum(b.date));
 
       let totBilled = 0;
@@ -1347,14 +1652,14 @@
       if (diff > 0) {
         document.getElementById("ctxNetLabel").innerHTML = `To Pay (Due): <strong style="color:#fcd34d;">${fmtNum(diff)}</strong>`;
       } else if (diff < 0) {
-        document.getElementById("ctxNetLabel").innerHTML = `Vendor Advance: <strong style="color:#93c5fd;">${fmtNum(Math.abs(diff))}</strong>`;
+        document.getElementById("ctxNetLabel").innerHTML = `Advance: <strong style="color:#93c5fd;">${fmtNum(Math.abs(diff))}</strong>`;
       } else {
         document.getElementById("ctxNetLabel").innerHTML = `Balance: <strong style="color:#86efac;">0 (Settled)</strong>`;
       }
 
       const isNeundra = currentHeadCode === "03";
       const comboOptions = isNeundra
-        ? `<option value="">-- Select Combo Item --</option>` + NEUNDRA_COMBO_ITEMS.map(i => `<option value="${esc(i.name)}" data-mode="${i.mode}">${esc(i.name)}</option>`).join("")
+        ? `<option value="">-- Combo Item --</option>` + NEUNDRA_COMBO_ITEMS.map(i => `<option value="${esc(i.name)}" data-mode="${i.mode}">${esc(i.name)}</option>`).join("")
         : "";
 
       const rowsHtml = vendorEntries.map((e, idx) => {
@@ -1377,8 +1682,9 @@
           <td class="ctr">${statusTag}</td>
           <td>${esc(e.remarks || "-")}</td>
           <td class="ctr no-print">
-            ${bal > 0 ? `<button class="btn btn-success" onclick="settleLineBalance('${e.id}')">Pay Due</button>` : ""}
-            <button class="btn btn-danger" onclick="deleteLedgerEntry('${e.id}')">✕</button>
+            ${bal > 0 ? `<button class="btn btn-success" onclick="settleLineBalance('${e.id}')">Pay</button>` : ""}
+            <button onclick="openEditLineModal('${e.id}')">Edit</button>
+            <button class="btn-danger" onclick="deleteLedgerEntry('${e.id}')">✕</button>
           </td>
         </tr>`;
       }).join("");
@@ -1387,21 +1693,21 @@
         <table>
           <thead>
             <tr>
-              <th style="width:30px;">#</th>
+              <th style="width:28px;">#</th>
               <th style="width:82px;">Date *</th>
-              <th style="min-width:170px;">${isNeundra ? "Neundra Combo / Item *" : "Item / Work Description *"}</th>
-              <th style="width:55px;">Qty</th>
-              <th style="width:55px;">UOM</th>
-              <th style="width:68px;">Rate</th>
-              <th style="width:85px;">Total Amt *</th>
-              <th style="width:85px;">Paid Now (Opt.)</th>
-              <th style="width:95px;">Status</th>
-              <th style="min-width:105px;">Remarks</th>
-              <th class="no-print" style="width:85px;">Action</th>
+              <th style="min-width:165px;">${isNeundra ? "Neundra Combo / Item *" : "Item / Work Description *"}</th>
+              <th style="width:52px;">Qty</th>
+              <th style="width:52px;">UOM</th>
+              <th style="width:65px;">Rate</th>
+              <th style="width:82px;">Total Amt *</th>
+              <th style="width:82px;">Paid Now</th>
+              <th style="width:92px;">Status</th>
+              <th style="min-width:100px;">Remarks</th>
+              <th class="no-print" style="width:105px;">Action</th>
             </tr>
           </thead>
           <tbody>
-            ${rowsHtml || `<tr><td colspan="11" class="ctr" style="color:var(--muted);">No lines entered yet for ${esc(vendorObj.name)}. Use the green row below to add date-wise entries.</td></tr>`}
+            ${rowsHtml || `<tr><td colspan="11" class="ctr" style="color:var(--muted);">No lines yet for ${esc(vendorObj.name)}. Enter below and press Enter to move across fields, then click Save Line.</td></tr>`}
             <tr class="entry-input-row no-print">
               <td class="ctr"><strong>+</strong></td>
               <td><input type="text" id="lineDateInp" class="mono" value="${todayDDMMYYYY()}" placeholder="DD-MM-YYYY" /></td>
@@ -1411,17 +1717,17 @@
                       <select id="lineComboSel" onchange="onNeundraComboSelect()" style="width:48%;">${comboOptions}</select>
                       <input type="text" id="lineDescInp" placeholder="Detail / Note..." style="width:52%;" />
                     </div>`
-                  : `<input type="text" id="lineDescInp" placeholder="e.g. Cement 10 Bags / Furniture / Catering..." />`
+                  : `<input type="text" id="lineDescInp" placeholder="e.g. Cement 10 Bags / Work detail..." />`
                 }
               </td>
               <td><input type="number" id="lineQtyInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
               <td><input type="text" id="lineUomInp" placeholder="Bag/Pc" /></td>
               <td><input type="number" id="lineRateInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
               <td><input type="number" id="lineAmtInp" step="any" placeholder="15000" /></td>
-              <td><input type="number" id="linePaidInp" step="any" placeholder="5000 / 30000" title="0 = To Pay, partial, full, or advance amount" /></td>
+              <td><input type="number" id="linePaidInp" step="any" placeholder="Paid amt" /></td>
               <td class="ctr"><span style="color:var(--muted);">Auto</span></td>
-              <td><input type="text" id="lineRemInp" placeholder="Remarks..." onkeydown="if(event.key==='Enter'){saveVendorLine();}" /></td>
-              <td class="ctr"><button class="btn btn-primary" onclick="saveVendorLine()">+ Save Line</button></td>
+              <td><input type="text" id="lineRemInp" placeholder="Press Enter or Save..." /></td>
+              <td class="ctr"><button class="btn-primary" id="btnSaveLine" onclick="saveVendorLine()">💾 Save Line</button></td>
             </tr>
           </tbody>
         </table>`;
@@ -1466,15 +1772,10 @@
       const meta = HEAD_META[currentHeadCode];
       const flow = document.getElementById("hwFlowSelect").value;
       const vendorCode = document.getElementById("hwVendorSelect").value;
-      const vendorObj = state.coa.find(c => c.code === vendorCode);
-      if (!vendorObj) return alert("Please select a vendor first.");
+      const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
+      if (!vendorObj) return alert("Please select a vendor/account from this head first.");
 
       const eventName = (document.getElementById("hwEventInput")?.value || "").trim();
-      if (meta.hasEvent && !eventName) {
-        document.getElementById("hwEventInput").focus();
-        return alert("Please enter Event Name for this entry.");
-      }
-
       const dateVal = normalizeDate(document.getElementById("lineDateInp")?.value);
       const comboVal = document.getElementById("lineComboSel")?.value || "";
       const descRaw = (document.getElementById("lineDescInp")?.value || "").trim();
@@ -1542,6 +1843,43 @@
       }
     }
 
+    function openEditLineModal(entryId) {
+      const e = state.entries[entryId];
+      if (!e) return;
+      document.getElementById("editLineId").value = entryId;
+      document.getElementById("editLineDate").value = e.date || todayDDMMYYYY();
+      document.getElementById("editLineDesc").value = e.itemDescription || "";
+      document.getElementById("editLineQty").value = e.qty || "";
+      document.getElementById("editLineUom").value = e.uom || "";
+      document.getElementById("editLineRate").value = e.rate || "";
+      document.getElementById("editLineAmt").value = e.amount || 0;
+      document.getElementById("editLinePaid").value = e.paidAmount || 0;
+      document.getElementById("editLineRem").value = e.remarks || "";
+      document.getElementById("editLineModal").classList.add("open");
+    }
+
+    function closeEditLineModal() { document.getElementById("editLineModal").classList.remove("open"); }
+
+    async function saveEditedLine() {
+      const id = document.getElementById("editLineId").value;
+      const e = state.entries[id];
+      if (!e) return;
+      e.date = normalizeDate(document.getElementById("editLineDate").value);
+      e.itemDescription = (document.getElementById("editLineDesc").value || "").trim() || e.itemDescription;
+      e.qty = parseFloat(document.getElementById("editLineQty").value || "0") || 0;
+      e.uom = (document.getElementById("editLineUom").value || "").trim();
+      e.rate = parseFloat(document.getElementById("editLineRate").value || "0") || 0;
+      e.amount = parseFloat(document.getElementById("editLineAmt").value || "0") || 0;
+      e.paidAmount = parseFloat(document.getElementById("editLinePaid").value || "0") || 0;
+      e.remarks = (document.getElementById("editLineRem").value || "").trim();
+
+      saveState();
+      closeEditLineModal();
+      renderAll();
+      if (document.getElementById("panel-head-workspace").classList.contains("active")) renderHwEntrySheet();
+      fbCall(`/entries/${id}`, "PUT", e).catch(() => {});
+    }
+
     async function settleLineBalance(entryId) {
       const e = state.entries[entryId];
       if (!e) return;
@@ -1564,23 +1902,28 @@
       delete state.entries[entryId];
       saveState();
       renderAll();
-      renderHwEntrySheet();
+      if (document.getElementById("panel-head-workspace").classList.contains("active")) renderHwEntrySheet();
       fbCall(`/entries/${entryId}`, "DELETE").catch(() => {});
     }
 
-    /* INSTALMENT PURCHASES & COMMITTEE (BC) RECEIPTS */
+    /* INSTALMENTS & COMMITTEE (BC) */
     function onInstTypeChange() {
       const t = document.getElementById("instPlanType").value;
+      const vSel = document.getElementById("instVendorSelect");
       if (t === "committee") {
-        document.getElementById("instVendorLbl").textContent = "Committee / BC Organizer *";
-        document.getElementById("instItemLbl").textContent = "Committee / BC Name *";
+        document.getElementById("instVendorLbl").textContent = "Committee / BC Account (Head 01) *";
+        document.getElementById("instItemLbl").textContent = "Committee / BC Title *";
         document.getElementById("instTotLbl").textContent = "Total Committee Payout (PKR) *";
-        document.getElementById("instFirstDueLbl").textContent = "Expected / First Receipt Date *";
+        document.getElementById("instFirstDueLbl").textContent = "First Receipt Date *";
+        const incList = state.coa.filter(c => c.code.startsWith("01-") && c.code.split("-").length >= 3);
+        vSel.innerHTML = incList.map(v => `<option value="${esc(v.code)}">${esc(v.code)} — ${esc(v.name)}</option>`).join("");
       } else {
-        document.getElementById("instVendorLbl").textContent = "Vendor / Shop *";
+        document.getElementById("instVendorLbl").textContent = "Vendor / Expense Account (Head 02) *";
         document.getElementById("instItemLbl").textContent = "Item / Purchase Description *";
         document.getElementById("instTotLbl").textContent = "Total Amount to Pay (PKR) *";
         document.getElementById("instFirstDueLbl").textContent = "First Instalment Due Date *";
+        const expList = state.coa.filter(c => c.code.startsWith("02-") && c.code.split("-").length >= 3);
+        vSel.innerHTML = expList.map(v => `<option value="${esc(v.code)}">${esc(v.code)} — ${esc(v.name)}</option>`).join("");
       }
     }
 
@@ -1592,11 +1935,9 @@
       const mon = parseFloat(monEl.value) || 0;
       const cnt = parseInt(cntEl.value, 10) || 0;
 
-      if (changed === "monthly" && tot > 0 && mon > 0) {
-        cntEl.value = Math.ceil(tot / mon);
-      } else if (changed === "count" && tot > 0 && cnt > 0) {
-        monEl.value = Math.round(tot / cnt);
-      } else if (changed === "total") {
+      if (changed === "monthly" && tot > 0 && mon > 0) cntEl.value = Math.ceil(tot / mon);
+      else if (changed === "count" && tot > 0 && cnt > 0) monEl.value = Math.round(tot / cnt);
+      else if (changed === "total") {
         if (cnt > 0 && tot > 0) monEl.value = Math.round(tot / cnt);
         else if (mon > 0 && tot > 0) cntEl.value = Math.ceil(tot / mon);
       }
@@ -1615,7 +1956,7 @@
       const cashBankCode = document.getElementById("instCashBank").value || "05-01-01-001";
 
       if (!vendorObj || !itemName || totalAmount <= 0) {
-        return alert("Please select Account/Vendor, Title, and Total Amount.");
+        return alert("Please select Account, Title, and Total Amount.");
       }
 
       if (planType === "committee" && !count && !monthlyAmount) {
@@ -1680,15 +2021,13 @@
         row.paidDate = todayDDMMYYYY();
         const entId = "ent_inst_" + Date.now();
         row.postedEntryId = entId;
-        const headCode = plan.vendorCode.split("-")[0] || "02";
-        const meta = HEAD_META[headCode] || HEAD_META["02"];
         state.entries[entId] = {
           id: entId,
-          headCode,
-          headTitle: meta.title,
+          headCode: "02",
+          headTitle: "Expenses",
           flow: "outflow",
-          branchCode: plan.vendorCode.split("-").slice(0, 2).join("-"),
-          branchName: "Instalment Payment",
+          branchCode: "02-07",
+          branchName: "Instalments",
           eventName: "",
           vendorCode: plan.vendorCode,
           vendorName: plan.vendorName,
@@ -1700,15 +2039,13 @@
           amount: row.amount,
           paidAmount: row.amount,
           cashBankCode: plan.cashBankCode || "05-01-01-001",
-          remarks: `Due Date: ${row.dueDate} | Auto-posted via Instalment Tick`,
+          remarks: `Due Date: ${row.dueDate} | Auto-posted via Tick`,
           enteredBy: session.name,
           createdAt: new Date().toISOString()
         };
       } else {
         if (!confirm("Uncheck this instalment and remove its posted voucher entry?")) return;
-        if (row.postedEntryId && state.entries[row.postedEntryId]) {
-          delete state.entries[row.postedEntryId];
-        }
+        if (row.postedEntryId && state.entries[row.postedEntryId]) delete state.entries[row.postedEntryId];
         row.paid = false;
         row.paidDate = "";
         row.postedEntryId = "";
@@ -1720,7 +2057,6 @@
       fbCall("", "PUT", state).catch(() => {});
     }
 
-    /* Record Partial or Full Committee (BC) Receipt Directly into Income (01) */
     async function recordCommitteeReceipt(planId) {
       const plan = state.instalments[planId];
       if (!plan) return;
@@ -1735,16 +2071,15 @@
       if (!Array.isArray(plan.bcReceipts)) plan.bcReceipts = [];
       plan.bcReceipts.push({ id: recId, date: rDate, amount: rAmt, note: rNote, postedEntryId: entId });
 
-      /* Posts directly to Head 01 Income */
       state.entries[entId] = {
         id: entId,
         headCode: "01",
         headTitle: "Income",
         flow: "inflow",
-        branchCode: "01-08",
-        branchName: "Committee / BC Receipts",
+        branchCode: "01-04",
+        branchName: "Business",
         eventName: "",
-        vendorCode: "01-08-01-001",
+        vendorCode: plan.vendorCode || "01-04-01",
         vendorName: `${plan.itemName} (${plan.vendorName})`,
         date: rDate,
         itemDescription: `Committee / BC Receipt — ${plan.itemName}`,
@@ -1754,7 +2089,7 @@
         amount: rAmt,
         paidAmount: rAmt,
         cashBankCode: plan.cashBankCode || "05-01-01-001",
-        remarks: rNote || `BC payout received from ${plan.vendorName}`,
+        remarks: rNote || "BC receipt posted directly to Income",
         enteredBy: session.name,
         createdAt: new Date().toISOString()
       };
@@ -1772,9 +2107,7 @@
       if (idx === -1) return;
       const rec = plan.bcReceipts[idx];
       if (!confirm("Delete this Committee receipt and its Income entry?")) return;
-      if (rec.postedEntryId && state.entries[rec.postedEntryId]) {
-        delete state.entries[rec.postedEntryId];
-      }
+      if (rec.postedEntryId && state.entries[rec.postedEntryId]) delete state.entries[rec.postedEntryId];
       plan.bcReceipts.splice(idx, 1);
       saveState();
       renderAll();
@@ -1782,11 +2115,26 @@
       fbCall("", "PUT", state).catch(() => {});
     }
 
-    function renderInstalmentsView() {
-      const vSel = document.getElementById("instVendorSelect");
-      const vendors = state.coa.filter(c => c.code.split("-").length >= 3 && !c.code.startsWith("05-"));
-      vSel.innerHTML = vendors.map(v => `<option value="${esc(v.code)}">${esc(v.code)} — ${esc(v.name)}</option>`).join("");
+    async function deleteInstalmentPlan(planId) {
+      if (!confirm("Delete this entire plan?")) return;
+      const plan = state.instalments[planId];
+      if (plan) {
+        (plan.schedule || []).forEach(s => {
+          if (s.postedEntryId && state.entries[s.postedEntryId]) delete state.entries[s.postedEntryId];
+        });
+        (plan.bcReceipts || []).forEach(r => {
+          if (r.postedEntryId && state.entries[r.postedEntryId]) delete state.entries[r.postedEntryId];
+        });
+      }
+      delete state.instalments[planId];
+      saveState();
+      renderAll();
+      renderInstalmentsView();
+      fbCall("", "PUT", state).catch(() => {});
+    }
 
+    function renderInstalmentsView() {
+      onInstTypeChange();
       const cbSel = document.getElementById("instCashBank");
       const cashList = state.coa.filter(c => c.code.startsWith("05-") && c.code.split("-").length >= 4);
       cbSel.innerHTML = cashList.map(c => `<option value="${esc(c.code)}">${esc(c.code)} — ${esc(c.name)}</option>`).join("");
@@ -1810,10 +2158,11 @@
           return `<div class="card" style="background:#f0fdf4; border-color:#86efac;">
             <div class="card-header">
               <div>
-                <span class="status-pill st-paid">COMMITTEE / BC (INCOME)</span>
-                <strong>${esc(p.itemName)}</strong> — Organizer: <strong>${esc(p.vendorName)}</strong>
-                <br/><span style="color:var(--muted);">Total Committee: <strong>${fmtPKR(p.totalAmount)}</strong> | Received in Income: <strong>${fmtPKR(recTotal)}</strong> | Remaining Balance: <strong>${fmtPKR(remBal)}</strong></span>
+                <span class="status-pill st-paid">COMMITTEE / BC (DIRECT INCOME)</span>
+                <strong>${esc(p.itemName)}</strong> — Account: <strong>${esc(p.vendorName)}</strong>
+                <br/><span style="color:var(--muted);">Total BC: <strong>${fmtPKR(p.totalAmount)}</strong> | Received in Income: <strong>${fmtPKR(recTotal)}</strong> | Remaining: <strong>${fmtPKR(remBal)}</strong></span>
               </div>
+              <button class="btn-danger no-print" onclick="deleteInstalmentPlan('${p.id}')">Delete Plan</button>
             </div>
             <table>
               <thead>
@@ -1821,24 +2170,24 @@
                   <th style="width:95px;">Date Received *</th>
                   <th style="width:110px;">Amount Received *</th>
                   <th>Remarks / Instalment Note</th>
-                  <th style="width:120px;">Action / Status</th>
+                  <th style="width:130px;">Action / Status</th>
                 </tr>
               </thead>
               <tbody>
                 ${receipts.map(r => `<tr>
                   <td class="ctr mono">${esc(r.date)}</td>
                   <td class="num"><strong>${fmtNum(r.amount)}</strong></td>
-                  <td>${esc(r.note || "Posted to Head 01 Income")}</td>
+                  <td>${esc(r.note || "Posted directly to Head 01 Income")}</td>
                   <td class="ctr">
                     <span class="status-pill st-paid">In Income</span>
-                    <button class="btn btn-danger" onclick="deleteCommitteeReceipt('${p.id}', '${r.id}')">✕</button>
+                    <button class="btn-danger" onclick="deleteCommitteeReceipt('${p.id}', '${r.id}')">✕</button>
                   </td>
                 </tr>`).join("")}
                 <tr class="entry-input-row no-print">
                   <td><input type="text" id="bcDate_${p.id}" class="mono" value="${todayDDMMYYYY()}" /></td>
                   <td><input type="number" id="bcAmt_${p.id}" placeholder="${remBal || 50000}" /></td>
-                  <td><input type="text" id="bcNote_${p.id}" placeholder="e.g. 1st half received, remaining after 1 week..." /></td>
-                  <td class="ctr"><button class="btn btn-primary" onclick="recordCommitteeReceipt('${p.id}')">+ Post to Income</button></td>
+                  <td><input type="text" id="bcNote_${p.id}" placeholder="e.g. Partial BC received today..." /></td>
+                  <td class="ctr"><button class="btn-primary" onclick="recordCommitteeReceipt('${p.id}')">+ Save to Income</button></td>
                 </tr>
               </tbody>
             </table>
@@ -1850,9 +2199,10 @@
         return `<div class="card" style="background:#f8fafc;">
           <div class="card-header">
             <div>
-              <strong>${esc(p.itemName)}</strong> — Vendor: <strong>${esc(p.vendorName)}</strong> (${esc(p.vendorCode)})
-              <br/><span style="color:var(--muted);">Purchased: ${esc(p.purchaseDate)} | Total: ${fmtPKR(p.totalAmount)} | Paid: ${fmtPKR(paidTotal)} | Remaining: <strong>${fmtPKR(remTotal)}</strong></span>
+              <strong>${esc(p.itemName)}</strong> — Account: <strong>${esc(p.vendorName)}</strong> (${esc(p.vendorCode)})
+              <br/><span style="color:var(--muted);">Start: ${esc(p.purchaseDate)} | Total: ${fmtPKR(p.totalAmount)} | Paid: ${fmtPKR(paidTotal)} | Remaining: <strong>${fmtPKR(remTotal)}</strong></span>
             </div>
+            <button class="btn-danger no-print" onclick="deleteInstalmentPlan('${p.id}')">Delete Plan</button>
           </div>
           <table>
             <thead>
@@ -1875,9 +2225,9 @@
                   <td class="num"><strong>${fmtNum(s.amount)}</strong></td>
                   <td>
                     ${s.paid
-                      ? `<span class="status-pill st-paid">Paid on ${esc(s.paidDate)} (Auto-Posted to Ledger)</span>`
+                      ? `<span class="status-pill st-paid">Paid on ${esc(s.paidDate)} (Posted)</span>`
                       : isDueSoon
-                        ? `<span class="status-pill st-due">Due Soon / Overdue — Pending</span>`
+                        ? `<span class="status-pill st-due">Due Soon / Overdue</span>`
                         : `<span style="color:var(--muted);">Pending</span>`}
                   </td>
                 </tr>`;
@@ -1888,29 +2238,23 @@
       }).join("");
     }
 
-    /* MERGE OLD HEAD 20 IN COA TAB (WITHOUT RECEIVABLE EFFECT) */
+    /* MERGE LEGACY 20 */
     function openMergeModal() {
       const srcSel = document.getElementById("mergeSourceSelect");
       const tgtSel = document.getElementById("mergeTargetSelect");
 
-      const head20Codes = state.coa.filter(c => c.code.startsWith("20") && c.code.split("-").length >= 3);
-      const entry20Vendors = new Map();
+      const legacyMap = new Map();
+      state.coa.filter(c => c.code.startsWith("20")).forEach(c => legacyMap.set(c.code, c.name));
       Object.values(state.entries || {}).forEach(e => {
-        if (e && String(e.vendorCode || "").startsWith("20")) {
-          entry20Vendors.set(e.vendorCode, e.vendorName || e.vendorCode);
-        }
+        if (e && String(e.vendorCode || "").startsWith("20")) legacyMap.set(e.vendorCode, e.vendorName || e.vendorCode);
       });
-      head20Codes.forEach(c => entry20Vendors.set(c.code, c.name));
 
-      const sources = Array.from(entry20Vendors.entries());
-      if (!sources.length) {
-        return alert("No legacy Head 20 vendors or entries found to merge.");
-      }
+      const sources = Array.from(legacyMap.entries());
+      if (!sources.length) return alert("No legacy Head 20 codes or entries found to merge.");
 
       srcSel.innerHTML = sources.map(([code, name]) => `<option value="${esc(code)}">${esc(code)} — ${esc(name)}</option>`).join("");
       const targets = state.coa.filter(c => !c.code.startsWith("20") && !c.code.startsWith("05") && c.code.split("-").length >= 3);
       tgtSel.innerHTML = targets.map(t => `<option value="${esc(t.code)}">${esc(t.code)} — ${esc(t.name)}</option>`).join("");
-
       document.getElementById("merge20Modal").classList.add("open");
     }
 
@@ -1921,14 +2265,11 @@
       const tgtCode = document.getElementById("mergeTargetSelect").value;
       const removeOld = document.getElementById("mergeDeleteSource").checked;
       const tgtObj = state.coa.find(c => c.code === tgtCode);
-
-      if (!srcCode || !tgtObj) return alert("Select both source and target accounts.");
+      if (!srcCode || !tgtObj) return alert("Select source and target accounts.");
 
       const newHead = tgtObj.code.split("-")[0];
-      const newMeta = HEAD_META[newHead] || HEAD_META["02"];
-      const newBranch = newHead === "04"
-        ? tgtObj.code.split("-").slice(0, 3).join("-")
-        : tgtObj.code.split("-").slice(0, 2).join("-");
+      const newMeta = HEAD_META[newHead] || { title: "Expenses" };
+      const newBranch = tgtObj.code.split("-").slice(0, 2).join("-");
       const branchObj = state.coa.find(c => c.code === newBranch);
 
       let movedCount = 0;
@@ -1936,8 +2277,7 @@
         if (e && e.vendorCode === srcCode) {
           e.headCode = newHead;
           e.headTitle = newMeta.title;
-          /* Keep as normal expense/payable flow, never receivable */
-          if (newHead !== "01" && newHead !== "03") e.flow = "outflow";
+          if (newHead !== "01") e.flow = "outflow";
           e.branchCode = newBranch;
           e.branchName = branchObj ? branchObj.name : newMeta.title;
           e.vendorCode = tgtObj.code;
@@ -1947,23 +2287,21 @@
         }
       });
 
-      if (removeOld) {
-        state.coa = state.coa.filter(c => c.code !== srcCode);
-      }
+      if (removeOld) state.coa = state.coa.filter(c => c.code !== srcCode);
 
       saveState();
       closeMergeModal();
       renderAll();
       fbCall("", "PUT", state).catch(() => {});
-      alert(`Merged ${movedCount} entries from ${srcCode} into ${tgtObj.code} (${tgtObj.name}) with zero Receivable effect.`);
+      alert(`Merged ${movedCount} entries from ${srcCode} into ${tgtObj.code} (${tgtObj.name}).`);
     }
 
-    /* IN-PLACE NEW VENDOR / CODE MODAL */
+    /* NEW / EDIT COA ACCOUNT MODAL */
     function openQuickVendorModal(defaultMain = "") {
       const mCode = defaultMain || currentHeadCode || "04";
       document.getElementById("qvEditOrigCode").value = "";
-      document.getElementById("qvModalTitle").textContent = "+ Open New Vendor / Account Code (Full Profile)";
-      document.getElementById("qvMainHead").value = HEAD_META[mCode] || mCode === "05" ? mCode : "02";
+      document.getElementById("qvModalTitle").textContent = "+ Open New Vendor / Account Code";
+      document.getElementById("qvMainHead").value = (HEAD_META[mCode] || mCode === "05") ? mCode : "02";
       onQvMainHeadChange();
       document.getElementById("qvName").value = "";
       document.getElementById("qvPhone").value = "";
@@ -1980,21 +2318,13 @@
       const subSel = document.getElementById("qvSubHead");
       document.getElementById("qvCustomSubRow").style.display = "none";
 
-      let subs = [];
-      if (main === "04") {
-        subs = state.coa.filter(c => c.code.startsWith("04-50-") && c.code.split("-").length === 3);
-      } else {
-        subs = state.coa.filter(c => c.code.startsWith(main + "-") && c.code.split("-").length === 2);
-      }
-
+      const subs = state.coa.filter(c => c.code.startsWith(main + "-") && c.code.split("-").length === 2);
       subSel.innerHTML = subs.map(s => `<option value="${esc(s.code)}">${esc(s.code)} — ${esc(s.name)}</option>`).join("") +
         `<option value="__NEW__">+ Add New Sub-Head / Site</option>`;
 
       if (main === currentHeadCode) {
         const activeBranch = document.getElementById("hwBranchSelect")?.value;
-        if (activeBranch && activeBranch !== "ALL" && subs.some(s => s.code === activeBranch)) {
-          subSel.value = activeBranch;
-        }
+        if (activeBranch && activeBranch !== "ALL" && subs.some(s => s.code === activeBranch)) subSel.value = activeBranch;
       }
       onQvSubHeadChange();
     }
@@ -2006,9 +2336,7 @@
       if (subVal === "__NEW__") {
         customRow.style.display = "grid";
         const existing = state.coa.filter(c => c.code.startsWith(main + "-") && c.code.split("-").length === 2);
-        document.getElementById("qvCustomSubCode").value = main === "04"
-          ? `04-50-${String(existing.length + 1).padStart(2, "0")}`
-          : `${main}-${String(existing.length + 1).padStart(2, "0")}`;
+        document.getElementById("qvCustomSubCode").value = `${main}-${String(existing.length + 1).padStart(2, "0")}`;
       } else {
         customRow.style.display = "none";
       }
@@ -2039,7 +2367,7 @@
 
       if (!code || !name) return alert("Code and Full Name are required.");
 
-      const typeMap = { "01": "income", "02": "expense", "03": "neundra", "04": "expense", "05": "cash", "06": "expense" };
+      const typeMap = { "01": "income", "02": "expense", "03": "neundra", "04": "expense", "05": "cash" };
       const accType = typeMap[main] || "expense";
 
       if (subVal === "__NEW__" && custSubCode && custSubName) {
@@ -2071,7 +2399,6 @@
       }
       if (document.getElementById("panel-instalments").classList.contains("active")) {
         renderInstalmentsView();
-        document.getElementById("instVendorSelect").value = code;
       }
 
       fbCall("/coa", "PUT", state.coa).catch(() => {});
@@ -2083,7 +2410,7 @@
       const main = code.split("-")[0];
       document.getElementById("qvEditOrigCode").value = code;
       document.getElementById("qvModalTitle").textContent = `Edit Account / Vendor: ${code}`;
-      document.getElementById("qvMainHead").value = HEAD_META[main] || main === "05" ? main : "02";
+      document.getElementById("qvMainHead").value = (HEAD_META[main] || main === "05") ? main : "02";
       onQvMainHeadChange();
       document.getElementById("qvCode").value = item.code;
       document.getElementById("qvName").value = item.name || "";
@@ -2101,10 +2428,10 @@
       fbCall("/coa", "PUT", state.coa).catch(() => {});
     }
 
-    /* DASHBOARD & HEAD-WISE GRAPHS */
+    /* DASHBOARD */
     function renderDashboard() {
       const entries = Object.values(state.entries || {}).filter(Boolean);
-      const heads = ["01", "02", "03", "04", "06"];
+      const heads = ["01", "02", "03", "04"];
       const headStats = {};
       heads.forEach(h => {
         headStats[h] = { code: h, title: HEAD_META[h].title, billed: 0, paid: 0, count: 0 };
@@ -2129,7 +2456,7 @@
         return `<div class="head-chart-box ${isSel ? "selected-chart" : ""}" onclick="selectDashboardHead('${h}')">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong><span class="mono">[${s.code}]</span> ${esc(s.title)} (${s.count} entries)</strong>
-            <button class="btn btn-primary no-print" onclick="event.stopPropagation(); openHeadWorkspace('${h}')">+ Enter</button>
+            <button class="btn-primary no-print" onclick="event.stopPropagation(); openHeadWorkspace('${h}')">+ Enter</button>
           </div>
           <div class="bar-track">
             <div class="${h === "01" ? "bar-fill-in" : "bar-fill-out"}" style="width:${wPaid}%;"></div>
@@ -2158,7 +2485,7 @@
       const filtered = entries.filter(e => e.headCode === h);
       const map = new Map();
       filtered.forEach(e => {
-        const key = h === "03" ? (e.eventName || "General Event") : (e.branchName || e.branchCode || meta.title);
+        const key = h === "03" && e.eventName ? `${e.branchName || meta.title} (${e.eventName})` : (e.branchName || e.branchCode || meta.title);
         if (!map.has(key)) map.set(key, { label: key, billed: 0 });
         map.get(key).billed += Number(e.amount || 0);
       });
@@ -2183,8 +2510,8 @@
     function renderDashboardVendorBalances(entries) {
       const vMap = new Map();
       entries.forEach(e => {
-        if (e.headCode === "01") return; /* Income is not a vendor payable */
-        const k = e.vendorCode || e.vendorName;
+        if (e.headCode === "01") return;
+        const k = `${e.headCode}:${e.vendorCode || e.vendorName}`;
         if (!vMap.has(k)) vMap.set(k, { code: e.vendorCode, name: e.vendorName, head: e.headTitle, billed: 0, paid: 0 });
         const v = vMap.get(k);
         v.billed += Number(e.amount || 0);
@@ -2197,7 +2524,7 @@
         return;
       }
       wrap.innerHTML = `<table>
-        <thead><tr><th>Vendor Code</th><th>Vendor Name</th><th>Head</th><th class="num">Total Billed</th><th class="num">Total Paid</th><th class="num">Net Balance</th><th>Status</th></tr></thead>
+        <thead><tr><th>Code</th><th>Account / Vendor</th><th>Head</th><th class="num">Total Billed</th><th class="num">Total Paid</th><th class="num">Net Balance</th><th>Status</th></tr></thead>
         <tbody>
           ${rows.map(r => {
             const diff = r.billed - r.paid;
@@ -2208,7 +2535,7 @@
               <td class="num">${fmtNum(r.billed)}</td>
               <td class="num">${fmtNum(r.paid)}</td>
               <td class="num"><strong>${fmtNum(Math.abs(diff))}</strong></td>
-              <td>${diff > 0 ? `<span class="status-pill st-due">To Pay</span>` : `<span class="status-pill st-adv">Vendor Advance</span>`}</td>
+              <td>${diff > 0 ? `<span class="status-pill st-due">To Pay</span>` : `<span class="status-pill st-adv">Advance</span>`}</td>
             </tr>`;
           }).join("")}
         </tbody>
@@ -2237,8 +2564,8 @@
             <td class="num">${fmtNum(e.paidAmount)}</td>
             <td>${esc(e.enteredBy)}</td>
             <td>${isAdmin
-              ? `<button class="btn btn-primary" onclick="approveQueueItem('${e.id}')">Approve</button> <button class="btn btn-danger" onclick="rejectQueueItem('${e.id}')">Reject</button>`
-              : `Awaiting Admin`}</td>
+              ? `<button class="btn-primary" onclick="approveQueueItem('${e.id}')">Approve</button> <button class="btn-danger" onclick="rejectQueueItem('${e.id}')">Delete</button>`
+              : "Awaiting Admin"}</td>
           </tr>`).join("")}
         </tbody>
       </table>`;
@@ -2267,7 +2594,7 @@
       for (const id of Object.keys(state.pending || {})) await approveQueueItem(id);
     }
 
-    /* COA DIRECTORY & URDU/ENGLISH REPORT */
+    /* COA DIRECTORY & EXPORT */
     function getFilteredCoaList() {
       const cQ = (document.getElementById("coaSearchCode")?.value || "").trim().toLowerCase();
       const nQ = (document.getElementById("coaSearchName")?.value || "").trim().toLowerCase();
@@ -2310,8 +2637,8 @@
                 <td>${esc(isUrdu ? toUrduText(c.address || "-") : (c.address || "-"))}</td>
                 <td>${esc(isUrdu ? toUrduText(c.notes || c.type || "-") : (c.notes || c.type || "-"))}</td>
                 ${isAdmin ? `<td class="ctr no-print">
-                  <button class="btn" onclick="editCoaRecord('${esc(c.code)}')">Edit</button>
-                  <button class="btn btn-danger" onclick="deleteCoaRecord('${esc(c.code)}')">✕</button>
+                  <button onclick="editCoaRecord('${esc(c.code)}')">Edit</button>
+                  <button class="btn-danger" onclick="deleteCoaRecord('${esc(c.code)}')">✕</button>
                 </td>` : ""}
               </tr>`).join("")}
             </tbody>
@@ -2337,7 +2664,7 @@
 
     function printCoaReport() { openView("coa"); window.print(); }
 
-    /* REPORTS & LEDGER (ENGLISH / URDU WITH ENGLISH DIGITS 0-9) */
+    /* REPORTS & LEDGER */
     function getFilteredReportRows() {
       const mh = document.getElementById("repMainHead")?.value || "all";
       const st = document.getElementById("repPayStatus")?.value || "all";
@@ -2387,6 +2714,7 @@
                 <th class="num">${isUrdu ? "ادا شدہ" : "Paid"}</th>
                 <th class="num">${isUrdu ? "بقایا / ایڈوانس" : "Balance / Adv"}</th>
                 <th>${isUrdu ? "ریمارکس" : "Remarks"}</th>
+                <th class="no-print ctr">${isUrdu ? "ترمیم" : "Action"}</th>
               </tr>
             </thead>
             <tbody>
@@ -2413,14 +2741,18 @@
                   <td class="num">${fmtNum(r.paidAmount)}</td>
                   <td class="num">${balCell}</td>
                   <td>${esc(remTxt)}</td>
+                  <td class="no-print ctr">
+                    <button onclick="openEditLineModal('${r.id}')">Edit</button>
+                    <button class="btn-danger" onclick="deleteLedgerEntry('${r.id}')">✕</button>
+                  </td>
                 </tr>`;
-              }).join("") || `<tr><td colspan="10" class="ctr">${isUrdu ? "کوئی ریکارڈ دستیاب نہیں" : "No entries match the selected filter."}</td></tr>`}
+              }).join("") || `<tr><td colspan="11" class="ctr">${isUrdu ? "کوئی ریکارڈ دستیاب نہیں" : "No entries match the selected filter."}</td></tr>`}
               <tr style="background:#e2e8f0; font-weight:700;">
                 <td colspan="6">${isUrdu ? `میزان کل (${rows.length} اندراجات)` : `TOTAL (${rows.length} Entries)`}</td>
                 <td class="num">${fmtNum(sumBilled)}</td>
                 <td class="num">${fmtNum(sumPaid)}</td>
                 <td class="num">${fmtNum(sumBilled - sumPaid)}</td>
-                <td></td>
+                <td colspan="2"></td>
               </tr>
             </tbody>
           </table>
@@ -2459,7 +2791,6 @@
       URL.revokeObjectURL(url);
     }
 
-    /* SETTINGS & ROLE SWITCH */
     function renderSettingsView() {
       const isAdmin = session.role === "admin";
       document.getElementById("settingsLockedNote").style.display = isAdmin ? "none" : "block";
@@ -2473,7 +2804,7 @@
           ${state.operators.map((op, i) => `<tr>
             <td>${esc(op.name)}</td>
             <td class="mono">${esc(op.pin)}</td>
-            <td><button class="btn btn-danger" onclick="removeOperatorUser(${i})">Remove</button></td>
+            <td><button class="btn-danger" onclick="removeOperatorUser(${i})">Remove</button></td>
           </tr>`).join("")}
         </tbody>
       </table>`;
@@ -2531,7 +2862,6 @@
       renderAll();
     }
 
-    /* GLOBAL KPI & COUNTS */
     function renderAll() {
       const entries = Object.values(state.entries || {}).filter(Boolean);
       const pending = Object.values(state.pending || {}).filter(Boolean);
@@ -2543,7 +2873,7 @@
       let totalOut = 0;
       let totalPayable = 0;
 
-      const headCounts = { "01": 0, "02": 0, "03": 0, "04": 0, "06": 0 };
+      const headCounts = { "01": 0, "02": 0, "03": 0, "04": 0 };
 
       entries.forEach(e => {
         const amt = Number(e.amount || 0);
@@ -2579,7 +2909,7 @@
       const alertBanner = document.getElementById("dueAlertBanner");
       if (dueNames.length) {
         alertBanner.style.display = "block";
-        alertBanner.innerHTML = `🗓️ <strong>Instalment Due Alert:</strong> ${dueNames.slice(0, 3).join(" | ")} <button class="btn" style="margin-left:6px;" onclick="openView('instalments')">Open Instalments</button>`;
+        alertBanner.innerHTML = `🗓️ <strong>Instalment Due Alert:</strong> ${dueNames.slice(0, 3).join(" | ")} <button style="margin-left:6px;" onclick="openView('instalments')">Open Instalments</button>`;
       } else {
         alertBanner.style.display = "none";
       }
