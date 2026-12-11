@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>9-Digit Khata &amp; COA Suite v7.7</title>
+  <title>9-Digit Khata &amp; COA Suite v7.8</title>
   <style>
     :root {
       --navy: #0f172a;
@@ -259,6 +259,42 @@
     }
     th { background: #e2e8f0; color: var(--navy); font-weight: 700; text-align: left; }
     .entry-input-row td { background: #eff6ff; }
+    .inst-inline-bar {
+      margin-top: 4px;
+      padding: 4px 6px;
+      background: #fefce8;
+      border: 1px dashed #eab308;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .inst-inline-bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #854d0e;
+      cursor: pointer;
+    }
+
+    .inst-checklist-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 8px;
+      margin-top: 4px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: #fff;
+    }
+    .inst-checklist-row.is-paid {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
 
     .bulk-bar {
       display: flex;
@@ -359,7 +395,7 @@
 <body>
   <header class="topbar">
     <div class="brand-row">
-      <span class="brand-title">KHATA BOOK SUITE v7.7</span>
+      <span class="brand-title">KHATA BOOK SUITE v7.8</span>
       <span class="pill" id="rolePill">Admin: Muhammad Abbas (Admin)</span>
       <span class="pill pill-ok" id="syncPill">Local Saved</span>
       <span class="pill mono" id="timePill">--:--:--</span>
@@ -536,8 +572,8 @@
       <section id="panel-instalments" class="view-panel">
         <div class="card no-print">
           <div class="card-header">
-            <span class="card-title">Create Instalment Plan or Committee (BC)</span>
-            <span style="color:var(--muted);">BC receipts post directly to Head 01 Income; instalments post when ticked</span>
+            <span class="card-title">Instalment Checklist &amp; New Plan / Committee (BC)</span>
+            <span style="color:var(--muted);">Tick any Instalment (1/10, 2/10...) to mark Paid &amp; post to Ledger</span>
           </div>
           <div class="cascade-bar">
             <div class="field-group">
@@ -553,7 +589,7 @@
             </div>
             <div class="field-group">
               <label id="instItemLbl">Item / Committee Title *</label>
-              <input type="text" id="instItemName" placeholder="e.g. AC / Committee 2026" />
+              <input type="text" id="instItemName" placeholder="e.g. Battery 17 Plate / AC" />
             </div>
             <div class="field-group">
               <label>Start Date *</label>
@@ -561,15 +597,15 @@
             </div>
             <div class="field-group">
               <label id="instTotLbl">Total Amount (PKR) *</label>
-              <input type="number" id="instTotalAmt" step="any" oninput="recalcInstalmentPlan('total')" placeholder="120000" />
+              <input type="number" id="instTotalAmt" step="any" oninput="recalcInstalmentPlan('total')" placeholder="35000" />
             </div>
             <div class="field-group">
               <label>Monthly / Instalment Amt</label>
-              <input type="number" id="instMonthlyAmt" step="any" oninput="recalcInstalmentPlan('monthly')" placeholder="10000" />
+              <input type="number" id="instMonthlyAmt" step="any" oninput="recalcInstalmentPlan('monthly')" placeholder="3500" />
             </div>
             <div class="field-group">
               <label>No. of Instalments</label>
-              <input type="number" id="instCount" step="1" oninput="recalcInstalmentPlan('count')" placeholder="12" />
+              <input type="number" id="instCount" step="1" oninput="recalcInstalmentPlan('count')" placeholder="10" />
             </div>
             <div class="field-group">
               <label id="instFirstDueLbl">First Due / Receipt Date *</label>
@@ -931,7 +967,7 @@
 
     const DEFAULT_FB_URL = "https://khata-book-81506-default-rtdb.firebaseio.com";
     const DEFAULT_WORKSPACE = "abbas_khata_v7_5";
-    const STATE_KEY = "khata_v7_7_state";
+    const STATE_KEY = "khata_v7_8_state";
     const VAULT_KEY = "khata_persistent_vault_v1";
 
     const HEAD_META = {
@@ -1066,6 +1102,7 @@
       { code: "02-09", name: "Loans", type: "expense" },
       { code: "02-09-01", name: "Loan Pay Receive able", type: "expense" },
       { code: "02-09-02", name: "Loan pay Backe", type: "expense" },
+      { code: "02-10", name: "Instalment", type: "expense" },
       { code: "02-50", name: "Vendore", type: "expense" },
 
       { code: "03", name: "Neundrajaat", type: "neundra" },
@@ -1404,7 +1441,7 @@
       DEFAULT_COA.forEach(c => coaMap.set(c.code, c));
       let mergedOperators = JSON.parse(JSON.stringify(DEFAULT_OPERATORS));
 
-      const candidateKeys = [VAULT_KEY, STATE_KEY, "khata_v7_6_state", "khata_v7_5_state", "khata_v7_4_state"];
+      const candidateKeys = [VAULT_KEY, STATE_KEY, "khata_v7_7_state", "khata_v7_6_state", "khata_v7_5_state", "khata_v7_4_state"];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && k.startsWith("khata_") && (k.includes("state") || k.includes("vault")) && !candidateKeys.includes(k)) {
@@ -1480,8 +1517,8 @@
       };
       const payload = JSON.stringify(payloadObj);
 
-      // Keep all keys synchronized so no stale copy resurrects deleted entries on reload
       localStorage.setItem(STATE_KEY, payload);
+      localStorage.setItem("khata_v7_7_state", payload);
       localStorage.setItem("khata_v7_6_state", payload);
       localStorage.setItem("khata_v7_5_state", payload);
       localStorage.setItem(VAULT_KEY, payload);
@@ -1929,6 +1966,35 @@
       }
     }
 
+    function toggleLineInstFields() {
+      const chk = document.getElementById("lineInstChk");
+      const fields = document.getElementById("lineInstFields");
+      if (!chk || !fields) return;
+      fields.style.display = chk.checked ? "flex" : "none";
+      if (chk.checked) {
+        const d1 = document.getElementById("lineInstFirstDate");
+        const baseD = normalizeDate(document.getElementById("lineDateInp")?.value);
+        if (d1 && !d1.value) d1.value = addMonthsDDMMYYYY(baseD, 1);
+        recalcLineInstalments("count");
+      }
+    }
+
+    function recalcLineInstalments(changed) {
+      const amt = parseFloat(document.getElementById("lineAmtInp")?.value || "0") || 0;
+      const cntEl = document.getElementById("lineInstCount");
+      const monEl = document.getElementById("lineInstMonthly");
+      if (!cntEl || !monEl) return;
+      const cnt = parseInt(cntEl.value, 10) || 0;
+      const mon = parseFloat(monEl.value) || 0;
+
+      if (amt <= 0) return;
+      if (changed === "count" && cnt > 0) {
+        monEl.value = Math.round(amt / cnt);
+      } else if (changed === "monthly" && mon > 0) {
+        cntEl.value = Math.ceil(amt / mon);
+      }
+    }
+
     function renderHwEntrySheet() {
       const wrap = document.getElementById("hwEntrySheetWrap");
       if (!wrap) return;
@@ -2004,12 +2070,16 @@
         else if (bal < 0) statusTag = `<span class="status-pill st-adv">Advance: ${fmtNum(Math.abs(bal))}</span>`;
         const showEvent = e.headCode === "03" && e.eventName;
         const isChecked = selectedHwIds.has(e.id) ? "checked" : "";
+        const linkedPlan = e.instalmentPlanId && state.instalments && state.instalments[e.instalmentPlanId];
+        const planLinkHtml = linkedPlan
+          ? ` <button type="button" onclick="openView('instalments')" style="padding:1px 5px; font-size:8.5pt;">🗓️ ${linkedPlan.schedule.filter(s => s.paid).length}/${linkedPlan.count} Paid</button>`
+          : "";
 
         return `<tr>
           <td class="ctr no-print"><input type="checkbox" class="hw-row-chk" ${isChecked} onchange="toggleHwRowSelection('${e.id}', this.checked)" /></td>
           <td class="ctr">${idx + 1}</td>
           <td class="ctr mono">${esc(e.date)}</td>
-          <td>${flowBadge} <strong>${esc(e.itemDescription)}</strong>${showEvent ? ` <span style="color:var(--muted);">[${esc(e.eventName)}]</span>` : ""}</td>
+          <td>${flowBadge} <strong>${esc(e.itemDescription)}</strong>${planLinkHtml}${showEvent ? ` <span style="color:var(--muted);">[${esc(e.eventName)}]</span>` : ""}</td>
           <td class="num">${e.qty ? fmtNum(e.qty) : "-"}</td>
           <td class="ctr">${esc(e.uom || "-")}</td>
           <td class="num">${e.rate ? fmtNum(e.rate) : "-"}</td>
@@ -2071,11 +2141,24 @@
               <td class="ctr">-</td>
               <td class="ctr"><strong>+</strong></td>
               <td><input type="text" id="lineDateInp" class="mono" value="${todayDDMMYYYY()}" placeholder="DD-MM-YYYY" /></td>
-              <td>${descCellHtml}</td>
+              <td>
+                ${descCellHtml}
+                <div class="inst-inline-bar">
+                  <label><input type="checkbox" id="lineInstChk" onchange="toggleLineInstFields()" /> On Instalments?</label>
+                  <span id="lineInstFields" style="display:none; align-items:center; gap:4px; flex-wrap:wrap;">
+                    <span style="font-size:8.5pt;">Insts:</span>
+                    <input type="number" id="lineInstCount" value="10" min="1" step="1" oninput="recalcLineInstalments('count')" style="width:48px; padding:2px 4px;" />
+                    <span style="font-size:8.5pt;">/Inst:</span>
+                    <input type="number" id="lineInstMonthly" placeholder="Amt" oninput="recalcLineInstalments('monthly')" style="width:66px; padding:2px 4px;" />
+                    <span style="font-size:8.5pt;">1st Due:</span>
+                    <input type="text" id="lineInstFirstDate" class="mono" placeholder="DD-MM-YYYY" style="width:82px; padding:2px 4px;" />
+                  </span>
+                </div>
+              </td>
               <td><input type="number" id="lineQtyInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
               <td><input type="text" id="lineUomInp" placeholder="Bag/Pc" /></td>
               <td><input type="number" id="lineRateInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
-              <td><input type="number" id="lineAmtInp" step="any" placeholder="Amount" /></td>
+              <td><input type="number" id="lineAmtInp" step="any" placeholder="Amount" oninput="recalcLineInstalments('count')" /></td>
               <td><input type="number" id="linePaidInp" step="any" placeholder="Paid amt" /></td>
               <td class="ctr"><span style="color:var(--muted);">Auto</span></td>
               <td><input type="text" id="lineRemInp" placeholder="Remarks / Detail..." /></td>
@@ -2113,13 +2196,20 @@
       if (sel) sel.value = "";
       const wtSel = document.getElementById("lineWorkTypeSel");
       if (wtSel) wtSel.value = "";
-      ["lineDescInp", "lineQtyInp", "lineUomInp", "lineRateInp", "lineAmtInp", "linePaidInp", "lineRemInp"].forEach(id => {
+      const instChk = document.getElementById("lineInstChk");
+      if (instChk) instChk.checked = false;
+      const instFields = document.getElementById("lineInstFields");
+      if (instFields) instFields.style.display = "none";
+      ["lineDescInp", "lineQtyInp", "lineUomInp", "lineRateInp", "lineAmtInp", "linePaidInp", "lineRemInp", "lineInstMonthly", "lineInstFirstDate"].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           el.value = "";
           el.disabled = false;
         }
       });
+      const instCnt = document.getElementById("lineInstCount");
+      if (instCnt) instCnt.value = "10";
+
       const desc = document.getElementById("lineDescInp");
       if (desc) desc.placeholder = "Detail...";
       const rem = document.getElementById("lineRemInp");
@@ -2233,7 +2323,34 @@
       const amtEl = document.getElementById("lineAmtInp");
       if (q > 0 && r > 0 && amtEl) {
         amtEl.value = (q * r).toFixed(2).replace(/\.00$/, "");
+        recalcLineInstalments("count");
       }
+    }
+
+    function buildInstalmentSchedule(totalAmount, monthlyAmount, count, firstDueDate) {
+      let c = parseInt(count, 10) || 0;
+      let m = parseFloat(monthlyAmount) || 0;
+      if (!c && m > 0) c = Math.ceil(totalAmount / m);
+      if (!m && c > 0) m = Math.round(totalAmount / c);
+      if (!c) c = 1;
+      if (!m) m = totalAmount;
+
+      const schedule = [];
+      let remaining = totalAmount;
+      for (let i = 0; i < c; i++) {
+        const amt = i === c - 1 ? remaining : Math.min(m, remaining);
+        remaining -= amt;
+        schedule.push({
+          no: i + 1,
+          total: c,
+          dueDate: addMonthsDDMMYYYY(firstDueDate, i),
+          amount: amt,
+          paid: false,
+          paidDate: "",
+          postedEntryId: ""
+        });
+      }
+      return { count: c, monthlyAmount: m, schedule };
     }
 
     async function saveVendorLine() {
@@ -2271,6 +2388,7 @@
       const remarks = (document.getElementById("lineRemInp")?.value || "").trim();
       const cashBankCode = document.getElementById("hwCashBankSelect")?.value || "05-01-01-001";
       const vchNo = ensureVoucherNo();
+      const isInstMarked = Boolean(document.getElementById("lineInstChk")?.checked);
 
       if (!itemDescription) {
         (document.getElementById("lineComboSel") || document.getElementById("lineWorkTypeSel") || document.getElementById("lineDescInp"))?.focus();
@@ -2289,6 +2407,33 @@
 
       const id = "ent_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       state.deletedEntryIds = (state.deletedEntryIds || []).filter(x => x !== id);
+
+      let instalmentPlanId = "";
+      let instSummaryText = "";
+      if (isInstMarked && amount > 0) {
+        const rawCnt = parseInt(document.getElementById("lineInstCount")?.value || "10", 10) || 10;
+        const rawMon = parseFloat(document.getElementById("lineInstMonthly")?.value || "0") || 0;
+        const firstDue = normalizeDate(document.getElementById("lineInstFirstDate")?.value || addMonthsDDMMYYYY(dateVal, 1));
+        const built = buildInstalmentSchedule(amount, rawMon, rawCnt, firstDue);
+        instalmentPlanId = "inst_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+        state.instalments[instalmentPlanId] = {
+          id: instalmentPlanId,
+          planType: "instalment",
+          linkedEntryId: id,
+          voucherNo: vchNo,
+          vendorCode: vendorObj.code,
+          vendorName: vendorObj.name,
+          itemName: itemDescription,
+          purchaseDate: dateVal,
+          totalAmount: amount,
+          monthlyAmount: built.monthlyAmount,
+          count: built.count,
+          cashBankCode,
+          schedule: built.schedule,
+          bcReceipts: []
+        };
+        instSummaryText = ` [${built.count} Instalments × ${fmtNum(built.monthlyAmount)}]`;
+      }
 
       const record = {
         id,
@@ -2309,7 +2454,8 @@
         amount,
         paidAmount,
         cashBankCode,
-        remarks,
+        remarks: (remarks + instSummaryText).trim(),
+        instalmentPlanId,
         enteredBy: session.name,
         createdAt: new Date().toISOString()
       };
@@ -2320,8 +2466,13 @@
         renderAll();
         renderHwEntrySheet();
         clearEntryLineInputs(true);
-        showActionNotice(`✓ Line saved (${itemDescription} — ${fmtPKR(amount)}) in Voucher ${vchNo}. Cursor moved to Date.`);
+        showActionNotice(instalmentPlanId
+          ? `✓ Line saved with Instalment Checklist (${itemDescription} — ${fmtPKR(amount)}). Tick instalments in Instalments & BC tab.`
+          : `✓ Line saved (${itemDescription} — ${fmtPKR(amount)}) in Voucher ${vchNo}. Cursor moved to Date.`);
         fbCall(`/entries/${id}`, "PUT", record).catch(() => {});
+        if (instalmentPlanId) {
+          fbCall(`/instalments/${instalmentPlanId}`, "PUT", state.instalments[instalmentPlanId]).catch(() => {});
+        }
       } else {
         state.pending[id] = record;
         saveState();
@@ -2481,29 +2632,9 @@
         return alert("Please select Account, Title, and Total Amount.");
       }
 
-      if (planType === "committee" && !count && !monthlyAmount) {
-        count = 1;
-        monthlyAmount = totalAmount;
-      } else {
-        if (!count && monthlyAmount > 0) count = Math.ceil(totalAmount / monthlyAmount);
-        if (!monthlyAmount && count > 0) monthlyAmount = Math.round(totalAmount / count);
-      }
-
-      const schedule = [];
-      let remaining = totalAmount;
-      for (let i = 0; i < count; i++) {
-        const amt = i === count - 1 ? remaining : Math.min(monthlyAmount, remaining);
-        remaining -= amt;
-        schedule.push({
-          no: i + 1,
-          total: count,
-          dueDate: addMonthsDDMMYYYY(firstDueDate, i),
-          amount: amt,
-          paid: false,
-          paidDate: "",
-          postedEntryId: ""
-        });
-      }
+      const built = buildInstalmentSchedule(totalAmount, monthlyAmount, count, firstDueDate);
+      count = built.count;
+      monthlyAmount = built.monthlyAmount;
 
       const planId = "inst_" + Date.now();
       const plan = {
@@ -2517,7 +2648,7 @@
         monthlyAmount,
         count,
         cashBankCode,
-        schedule,
+        schedule: built.schedule,
         bcReceipts: []
       };
 
@@ -2531,6 +2662,15 @@
         const el = document.getElementById(id);
         if (el) el.value = "";
       });
+      showActionNotice(`✓ Instalment plan created for ${itemName} (${count} × ${fmtPKR(monthlyAmount)}).`);
+    }
+
+    function syncLinkedEntryPaidAmount(plan) {
+      if (!plan || !plan.linkedEntryId) return;
+      const parentEnt = state.entries[plan.linkedEntryId];
+      if (!parentEnt) return;
+      const paidSum = (plan.schedule || []).filter(s => s.paid).reduce((a, b) => a + Number(b.amount || 0), 0);
+      parentEnt.paidAmount = paidSum;
     }
 
     async function toggleInstalmentTick(planId, idx) {
@@ -2541,15 +2681,17 @@
       if (!row.paid) {
         row.paid = true;
         row.paidDate = todayDDMMYYYY();
-        const entId = "ent_inst_" + Date.now();
+        const entId = "ent_inst_" + Date.now() + "_" + idx;
         row.postedEntryId = entId;
+        state.deletedEntryIds = (state.deletedEntryIds || []).filter(x => x !== entId);
+
         state.entries[entId] = {
           id: entId,
           headCode: "02",
           headTitle: "Expenses",
           flow: "outflow",
-          branchCode: "02-07",
-          branchName: "Instalments",
+          branchCode: "02-10",
+          branchName: "Instalment",
           eventName: "",
           vendorCode: plan.vendorCode,
           vendorName: plan.vendorName,
@@ -2561,16 +2703,20 @@
           amount: row.amount,
           paidAmount: row.amount,
           cashBankCode: plan.cashBankCode || "05-01-01-001",
-          remarks: `Due Date: ${row.dueDate} | Auto-posted via Tick`,
+          remarks: `Due: ${row.dueDate} | Checked in Instalment List`,
           enteredBy: session.name,
           createdAt: new Date().toISOString()
         };
+        syncLinkedEntryPaidAmount(plan);
+        showActionNotice(`✓ Instalment ${row.no}/${row.total} (${fmtPKR(row.amount)}) marked Paid & recorded.`);
       } else {
-        if (!confirm("Uncheck this instalment and remove its posted voucher entry?")) return;
+        if (!confirm("Uncheck this instalment and remove its posted entry?")) return;
         if (row.postedEntryId) markEntriesDeleted([row.postedEntryId]);
         row.paid = false;
         row.paidDate = "";
         row.postedEntryId = "";
+        syncLinkedEntryPaidAmount(plan);
+        showActionNotice(`Instalment ${row.no}/${row.total} unmarked.`);
       }
 
       saveState();
@@ -2638,12 +2784,15 @@
     }
 
     async function deleteInstalmentPlan(planId) {
-      if (!confirm("Delete this entire plan?")) return;
+      if (!confirm("Delete this instalment schedule?")) return;
       const plan = state.instalments[planId];
       const toDel = [];
       if (plan) {
         (plan.schedule || []).forEach(s => { if (s.postedEntryId) toDel.push(s.postedEntryId); });
         (plan.bcReceipts || []).forEach(r => { if (r.postedEntryId) toDel.push(r.postedEntryId); });
+        if (plan.linkedEntryId && state.entries[plan.linkedEntryId]) {
+          delete state.entries[plan.linkedEntryId].instalmentPlanId;
+        }
       }
       if (toDel.length) markEntriesDeleted(toDel);
       delete state.instalments[planId];
@@ -2670,11 +2819,10 @@
 
       const plans = Object.values(state.instalments || {});
       if (!plans.length) {
-        wrap.innerHTML = `<div class="notice">No instalment or Committee (BC) plans yet. Create one above.</div>`;
+        wrap.innerHTML = `<div class="notice">No instalment or Committee (BC) plans yet. Either tick <strong>On Instalments?</strong> while entering a voucher line, or create a plan above.</div>`;
         return;
       }
 
-      const todayNum = dateToSortNum(todayDDMMYYYY());
       wrap.innerHTML = plans.map(p => {
         if (p.planType === "committee") {
           const receipts = Array.isArray(p.bcReceipts) ? p.bcReceipts : [];
@@ -2719,46 +2867,45 @@
           </div>`;
         }
 
-        const paidTotal = p.schedule.filter(s => s.paid).reduce((a, b) => a + Number(b.amount || 0), 0);
-        const remTotal = Number(p.totalAmount || 0) - paidTotal;
+        const paidRows = p.schedule.filter(s => s.paid);
+        const paidTotal = paidRows.reduce((a, b) => a + Number(b.amount || 0), 0);
+        const remTotal = Math.max(0, Number(p.totalAmount || 0) - paidTotal);
+
         return `<div class="card" style="background:#f8fafc;">
           <div class="card-header">
             <div>
-              <strong>${esc(p.itemName)}</strong> — Account: <strong>${esc(p.vendorName)}</strong> (${esc(p.vendorCode)})
-              <br/><span style="color:var(--muted);">Start: ${esc(p.purchaseDate)} | Total: ${fmtPKR(p.totalAmount)} | Paid: ${fmtPKR(paidTotal)} | Remaining: <strong>${fmtPKR(remTotal)}</strong></span>
+              <span class="mono" style="color:var(--blue); font-weight:700;">${esc(p.vendorCode)}</span>
+              <strong>${esc(p.itemName)}</strong> — <strong>${esc(p.vendorName)}</strong>
+              ${p.voucherNo ? ` <span class="mono" style="color:var(--muted);">(${esc(p.voucherNo)})</span>` : ""}
+              <div style="color:var(--muted); margin-top:2px;">
+                Start: <span class="mono">${esc(p.purchaseDate)}</span> |
+                Total: <strong>${fmtPKR(p.totalAmount)}</strong> |
+                Paid (<strong>${paidRows.length}/${p.count}</strong>): <strong style="color:var(--ok);">${fmtPKR(paidTotal)}</strong> |
+                Remaining: <strong style="color:var(--warn);">${fmtPKR(remTotal)}</strong>
+              </div>
             </div>
-            <button class="btn-danger no-print" onclick="deleteInstalmentPlan('${p.id}')">Delete Plan</button>
+            <button class="btn-danger no-print" onclick="deleteInstalmentPlan('${p.id}')">Delete Schedule</button>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th style="width:45px;">Tick</th>
-                <th style="width:90px;">Instalment</th>
-                <th style="width:95px;">Due Date</th>
-                <th style="width:95px;">Amount</th>
-                <th>Status / Auto-Posted Voucher</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${p.schedule.map((s, idx) => {
-                const dueNum = dateToSortNum(s.dueDate);
-                const isDueSoon = !s.paid && dueNum <= todayNum + 7;
-                return `<tr>
-                  <td class="ctr"><input type="checkbox" ${s.paid ? "checked" : ""} onchange="toggleInstalmentTick('${p.id}', ${idx})" style="width:13px; height:13px; cursor:pointer;" /></td>
-                  <td><strong>Instalment ${s.no}/${s.total}</strong></td>
-                  <td class="ctr mono">${esc(s.dueDate)}</td>
-                  <td class="num"><strong>${fmtNum(s.amount)}</strong></td>
-                  <td>
-                    ${s.paid
-                      ? `<span class="status-pill st-paid">Paid on ${esc(s.paidDate)} (Posted)</span>`
-                      : isDueSoon
-                        ? `<span class="status-pill st-due">Due Soon / Overdue</span>`
-                        : `<span style="color:var(--muted);">Pending</span>`}
-                  </td>
-                </tr>`;
-              }).join("")}
-            </tbody>
-          </table>
+
+          <div>
+            ${p.schedule.map((s, idx) => `
+              <div class="inst-checklist-row ${s.paid ? "is-paid" : ""}">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0; flex:1;">
+                  <input type="checkbox" ${s.paid ? "checked" : ""} onchange="toggleInstalmentTick('${p.id}', ${idx})" style="width:15px; height:15px;" />
+                  <div>
+                    <strong>Instalment ${s.no}/${s.total}</strong>
+                    <span class="mono" style="color:var(--muted); margin-left:6px;">${esc(s.dueDate)}</span>
+                    <div style="font-size:8.5pt; color:${s.paid ? "var(--ok)" : "var(--muted)"};">
+                      ${s.paid ? `paid on ${esc(s.paidDate)}` : "pending"}
+                    </div>
+                  </div>
+                </label>
+                <div class="num" style="font-weight:700; color:${s.paid ? "var(--ok)" : "var(--navy)"};">
+                  ${fmtNum(s.amount)}
+                </div>
+              </div>
+            `).join("")}
+          </div>
         </div>`;
       }).join("");
     }
