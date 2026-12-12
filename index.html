@@ -167,6 +167,11 @@
       border-radius: 3px;
       padding: 7px 8px;
     }
+    .inst-plan-card {
+      margin-bottom: 10px;
+      border-width: 1.5px;
+      border-color: #94a3b8;
+    }
     .card-header {
       display: flex;
       align-items: center;
@@ -1437,6 +1442,25 @@
     }
     function saveSession() { localStorage.setItem("khata_v7_5_sess", JSON.stringify(session)); }
 
+    function normalizeInstalmentPlanDates(pObj) {
+      if (!pObj || typeof pObj !== "object" || !Array.isArray(pObj.schedule) || !pObj.schedule.length) return pObj;
+      const baseStart = normalizeDate(pObj.purchaseDate || pObj.schedule[0].dueDate);
+      const firstRow = pObj.schedule[0];
+      const expectedFirst = baseStart;
+      // If first instalment was shifted 1 month ahead on an unpaid/newly-created schedule, align it to purchaseDate
+      if (firstRow && !firstRow.paid && firstRow.dueDate !== expectedFirst) {
+        const shiftedOneMonthAhead = addMonthsDDMMYYYY(baseStart, 1);
+        if (firstRow.dueDate === shiftedOneMonthAhead) {
+          pObj.schedule.forEach((s, i) => {
+            if (!s.paid) {
+              s.dueDate = addMonthsDDMMYYYY(baseStart, i);
+            }
+          });
+        }
+      }
+      return pObj;
+    }
+
     function loadState() {
       const mergedEntries = {};
       const mergedPending = {};
@@ -1457,7 +1481,6 @@
         }
       }
 
-      // First collect all deleted IDs across all stored snapshots
       candidateKeys.forEach(k => {
         try {
           const raw = JSON.parse(localStorage.getItem(k) || "null");
@@ -1496,7 +1519,7 @@
           if (raw.instalments && typeof raw.instalments === "object") {
             Object.entries(raw.instalments).forEach(([pId, pObj]) => {
               if (pObj && typeof pObj === "object" && !deletedInstalmentIds.has(pId)) {
-                mergedInstalments[pId] = pObj;
+                mergedInstalments[pId] = normalizeInstalmentPlanDates(pObj);
               }
             });
           }
@@ -1535,7 +1558,7 @@
 
       const cleanInstalments = {};
       Object.entries(state.instalments || {}).forEach(([pId, pObj]) => {
-        if (pObj && !delInstSet.has(pId)) cleanInstalments[pId] = pObj;
+        if (pObj && !delInstSet.has(pId)) cleanInstalments[pId] = normalizeInstalmentPlanDates(pObj);
       });
       state.instalments = cleanInstalments;
       state.deletedInstalmentIds = Array.from(delInstSet);
@@ -1716,10 +1739,10 @@
 
           const mergedInstalments = {};
           Object.entries(remote.instalments || {}).forEach(([pId, pObj]) => {
-            if (pObj && !delInstSet.has(pId)) mergedInstalments[pId] = pObj;
+            if (pObj && !delInstSet.has(pId)) mergedInstalments[pId] = normalizeInstalmentPlanDates(pObj);
           });
           Object.entries(state.instalments || {}).forEach(([pId, pObj]) => {
-            if (pObj && !delInstSet.has(pId)) mergedInstalments[pId] = pObj;
+            if (pObj && !delInstSet.has(pId)) mergedInstalments[pId] = normalizeInstalmentPlanDates(pObj);
           });
           state.instalments = mergedInstalments;
 
@@ -2046,7 +2069,6 @@
       }
     }
 
-    // Start first instalment on the entry date itself (e.g. 02-05-2026)
     function onLineDateChange() {
       const chk = document.getElementById("lineInstChk");
       const d1 = document.getElementById("lineInstFirstDate");
@@ -2985,7 +3007,10 @@
       if (fDate && !fDate.value) fDate.value = pDate ? pDate.value : todayDDMMYYYY();
 
       const delInstSet = new Set(Array.isArray(state.deletedInstalmentIds) ? state.deletedInstalmentIds : []);
-      const plans = Object.values(state.instalments || {}).filter(p => p && !delInstSet.has(p.id));
+      const plans = Object.values(state.instalments || {})
+        .filter(p => p && !delInstSet.has(p.id))
+        .map(p => normalizeInstalmentPlanDates(p));
+
       if (!plans.length) {
         wrap.innerHTML = `<div class="notice">No instalment or Committee (BC) plans yet. Either tick <strong>On Instalments?</strong> while entering a voucher line, or create a plan above.</div>`;
         return;
@@ -2996,7 +3021,7 @@
           const receipts = Array.isArray(p.bcReceipts) ? p.bcReceipts : [];
           const recTotal = receipts.reduce((a, b) => a + Number(b.amount || 0), 0);
           const remBal = Math.max(0, Number(p.totalAmount || 0) - recTotal);
-          return `<div class="card" style="background:#f0fdf4; border-color:#86efac;">
+          return `<div class="card inst-plan-card" style="background:#f0fdf4; border-color:#86efac;">
             <div class="card-header">
               <div>
                 <span class="status-pill st-paid">COMMITTEE / BC (DIRECT INCOME)</span>
@@ -3039,7 +3064,7 @@
         const paidTotal = paidRows.reduce((a, b) => a + Number(b.amount || 0), 0);
         const remTotal = Math.max(0, Number(p.totalAmount || 0) - paidTotal);
 
-        return `<div class="card" style="background:#f8fafc;">
+        return `<div class="card inst-plan-card" style="background:#f8fafc;">
           <div class="card-header">
             <div>
               <span class="mono" style="color:var(--blue); font-weight:700;">${esc(p.vendorCode)}</span>
