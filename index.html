@@ -817,7 +817,7 @@
         </div>
         <div class="field-group modal-full">
           <label>Target COA Code (Keep &amp; receive all entries)</label>
-          <select id="coaMergeTargetSelect"></select>
+          <select id="coaMergeTargetSelect" onchange="updateCoaMergeImpactHint()"></select>
         </div>
         <div class="field-group modal-full">
           <div class="notice" id="coaMergeImpactHint">Select a target COA code to merge entries and plans.</div>
@@ -1459,6 +1459,35 @@
     let selectedHwIds = new Set();
     let selectedReportIds = new Set();
 
+    function getEntryKey(rec, fallbackKey = "") {
+      if (rec && rec.id && String(rec.id).trim()) return String(rec.id).trim();
+      if (fallbackKey && String(fallbackKey).trim()) return String(fallbackKey).trim();
+      return "ent_fix_" + [
+        normalizeDate(rec?.date || ""),
+        Number(rec?.amount || 0),
+        Number(rec?.paidAmount || 0),
+        String(rec?.vendorCode || "").trim(),
+        String(rec?.itemDescription || "").trim()
+      ].join("_").replace(/[^a-zA-Z0-9_-]/g, "_");
+    }
+
+    function normalizeEntriesMap(rawMap, delSet) {
+      const out = {};
+      if (!rawMap || typeof rawMap !== "object") return out;
+      Object.entries(rawMap).forEach(([k, rec]) => {
+        if (!rec || typeof rec !== "object") return;
+        const key = getEntryKey(rec, k);
+        if (delSet.has(key) || delSet.has(String(k))) {
+          delSet.add(key);
+          if (k) delSet.add(String(k));
+          return;
+        }
+        rec.id = key;
+        out[key] = rec;
+      });
+      return out;
+    }
+
     function ensureVoucherNo() {
       if (!activeVoucherNo) {
         activeVoucherNo = "VCH-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + String(Math.floor(100 + Math.random() * 900));
@@ -1547,13 +1576,15 @@
             raw.coa.forEach(c => { if (c && c.code) coaMap.set(c.code, Object.assign({}, coaMap.get(c.code) || {}, c)); });
           }
           if (raw.entries && typeof raw.entries === "object") {
-            Object.entries(raw.entries).forEach(([id, rec]) => {
-              if (rec && typeof rec === "object" && !deletedEntryIds.has(id)) mergedEntries[id] = rec;
+            const norm = normalizeEntriesMap(raw.entries, deletedEntryIds);
+            Object.entries(norm).forEach(([id, rec]) => {
+              mergedEntries[id] = rec;
             });
           }
           if (raw.pending && typeof raw.pending === "object") {
-            Object.entries(raw.pending).forEach(([id, rec]) => {
-              if (rec && typeof rec === "object" && !mergedEntries[id] && !deletedEntryIds.has(id)) mergedPending[id] = rec;
+            const normP = normalizeEntriesMap(raw.pending, deletedEntryIds);
+            Object.entries(normP).forEach(([id, rec]) => {
+              if (!mergedEntries[id]) mergedPending[id] = rec;
             });
           }
           if (raw.vouchers && typeof raw.vouchers === "object") {
@@ -1594,11 +1625,8 @@
       const delSet = new Set(Array.isArray(state.deletedEntryIds) ? state.deletedEntryIds : []);
       const delInstSet = new Set(Array.isArray(state.deletedInstalmentIds) ? state.deletedInstalmentIds : []);
 
-      const cleanEntries = {};
-      Object.entries(state.entries || {}).forEach(([id, rec]) => {
-        if (rec && !delSet.has(id)) cleanEntries[id] = rec;
-      });
-      state.entries = cleanEntries;
+      state.entries = normalizeEntriesMap(state.entries, delSet);
+      state.pending = normalizeEntriesMap(state.pending, delSet);
       state.deletedEntryIds = Array.from(delSet);
 
       const cleanInstalments = {};
@@ -1775,22 +1803,15 @@
             state.coa = Array.from(map.values()).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
           }
 
-          const mergedEntries = {};
-          Object.entries(remote.entries || {}).forEach(([id, rec]) => {
-            if (rec && !delSet.has(id)) mergedEntries[id] = rec;
-          });
-          Object.entries(state.entries || {}).forEach(([id, rec]) => {
-            if (rec && !delSet.has(id)) mergedEntries[id] = rec;
-          });
-          state.entries = mergedEntries;
+          const remNorm = normalizeEntriesMap(remote.entries, delSet);
+          const locNorm = normalizeEntriesMap(state.entries, delSet);
+          state.entries = Object.assign({}, remNorm, locNorm);
 
           state.vouchers = Object.assign({}, remote.vouchers || {}, state.vouchers || {});
-          const remPend = remote.pending || {};
+          const remPend = normalizeEntriesMap(remote.pending, delSet);
+          const locPend = normalizeEntriesMap(state.pending, delSet);
           const nextPend = {};
-          Object.entries(remPend).forEach(([id, item]) => {
-            if (item && !state.entries[id] && !delSet.has(id)) nextPend[id] = item;
-          });
-          Object.entries(state.pending || {}).forEach(([id, item]) => {
+          Object.entries(Object.assign({}, remPend, locPend)).forEach(([id, item]) => {
             if (item && !state.entries[id] && !delSet.has(id)) nextPend[id] = item;
           });
           state.pending = nextPend;
@@ -2052,8 +2073,9 @@
     }
 
     function toggleHwRowSelection(id, checked) {
-      if (checked) selectedHwIds.add(id);
-      else selectedHwIds.delete(id);
+      if (!id) return;
+      if (checked) selectedHwIds.add(String(id));
+      else selectedHwIds.delete(String(id));
       updateHwBulkUi();
     }
 
@@ -2061,9 +2083,10 @@
       selectedHwIds.clear();
       const vendorCode = document.getElementById("hwVendorSelect")?.value || "";
       if (checked && vendorCode) {
-        Object.values(state.entries || {}).forEach(e => {
+        Object.entries(state.entries || {}).forEach(([k, e]) => {
+          const eid = getEntryKey(e, k);
           if (e && e.headCode === currentHeadCode && e.vendorCode === vendorCode) {
-            selectedHwIds.add(e.id);
+            selectedHwIds.add(eid);
           }
         });
       }
@@ -2089,15 +2112,16 @@
     }
 
     function toggleReportRowSelection(id, checked) {
-      if (checked) selectedReportIds.add(id);
-      else selectedReportIds.delete(id);
+      if (!id) return;
+      if (checked) selectedReportIds.add(String(id));
+      else selectedReportIds.delete(String(id));
       updateReportBulkUi();
     }
 
     function toggleAllReportRows(checked) {
       selectedReportIds.clear();
       if (checked) {
-        getFilteredReportRows().forEach(r => selectedReportIds.add(r.id));
+        getFilteredReportRows().forEach(r => selectedReportIds.add(getEntryKey(r)));
       }
       document.querySelectorAll(".rep-row-chk").forEach(chk => { chk.checked = checked; });
       updateReportBulkUi();
@@ -2186,7 +2210,8 @@
         return;
       }
 
-      const vendorEntries = Object.values(state.entries || {})
+      const vendorEntries = Object.entries(state.entries || {})
+        .map(([k, e]) => e ? Object.assign({}, e, { id: getEntryKey(e, k) }) : null)
         .filter(e => e && e.headCode === currentHeadCode && e.vendorCode === vendorObj.code)
         .sort((a, b) => dateToSortNum(a.date) - dateToSortNum(b.date));
 
@@ -2227,6 +2252,7 @@
         : "";
 
       const rowsHtml = vendorEntries.map((e, idx) => {
+        const eid = esc(e.id);
         const amt = Number(e.amount || 0);
         const paid = Number(e.paidAmount || 0);
         const bal = amt - paid;
@@ -2246,7 +2272,7 @@
 
         if (isNeundra) {
           return `<tr>
-            <td class="ctr no-print"><input type="checkbox" class="hw-row-chk" ${isChecked} onchange="toggleHwRowSelection('${e.id}', this.checked)" /></td>
+            <td class="ctr no-print"><input type="checkbox" class="hw-row-chk" data-entry-id="${eid}" ${isChecked} onchange="toggleHwRowSelection(this.dataset.entryId, this.checked)" /></td>
             <td class="ctr">${idx + 1}</td>
             <td class="ctr mono">${esc(e.date)}</td>
             <td>${flowBadge} ${itemCodeTag}<strong>${esc(e.itemDescription)}</strong>${showEvent ? ` <span style="color:var(--muted);">[${esc(e.eventName)}]</span>` : ""}</td>
@@ -2256,14 +2282,14 @@
             <td class="num"><strong>${fmtNum(amt)}</strong></td>
             <td>${esc(e.remarks || "-")}</td>
             <td class="ctr no-print">
-              <button onclick="openEditLineModal('${e.id}')">Edit</button>
-              <button class="btn-danger" onclick="deleteLedgerEntry('${e.id}')">✕</button>
+              <button type="button" data-entry-id="${eid}" onclick="openEditLineModal(this.dataset.entryId)">Edit</button>
+              <button type="button" class="btn-danger" data-entry-id="${eid}" onclick="deleteLedgerEntry(this.dataset.entryId)">✕</button>
             </td>
           </tr>`;
         }
 
         return `<tr>
-          <td class="ctr no-print"><input type="checkbox" class="hw-row-chk" ${isChecked} onchange="toggleHwRowSelection('${e.id}', this.checked)" /></td>
+          <td class="ctr no-print"><input type="checkbox" class="hw-row-chk" data-entry-id="${eid}" ${isChecked} onchange="toggleHwRowSelection(this.dataset.entryId, this.checked)" /></td>
           <td class="ctr">${idx + 1}</td>
           <td class="ctr mono">${esc(e.date)}</td>
           <td>${flowBadge} ${itemCodeTag}<strong>${esc(e.itemDescription)}</strong>${planLinkHtml}${showEvent ? ` <span style="color:var(--muted);">[${esc(e.eventName)}]</span>` : ""}</td>
@@ -2275,9 +2301,9 @@
           <td class="ctr">${statusTag}</td>
           <td>${esc(e.remarks || "-")}</td>
           <td class="ctr no-print">
-            ${bal > 0 ? `<button class="btn-success" onclick="settleLineBalance('${e.id}')">Pay</button>` : ""}
-            <button onclick="openEditLineModal('${e.id}')">Edit</button>
-            <button class="btn-danger" onclick="deleteLedgerEntry('${e.id}')">✕</button>
+            ${bal > 0 ? `<button type="button" class="btn-success" data-entry-id="${eid}" onclick="settleLineBalance(this.dataset.entryId)">Pay</button>` : ""}
+            <button type="button" data-entry-id="${eid}" onclick="openEditLineModal(this.dataset.entryId)">Edit</button>
+            <button type="button" class="btn-danger" data-entry-id="${eid}" onclick="deleteLedgerEntry(this.dataset.entryId)">✕</button>
           </td>
         </tr>`;
       }).join("");
@@ -2783,9 +2809,10 @@
     }
 
     function openEditLineModal(entryId) {
-      const e = state.entries[entryId];
+      const e = state.entries[entryId] || Object.values(state.entries || {}).find(x => x && getEntryKey(x) === entryId);
       if (!e) return;
-      document.getElementById("editLineId").value = entryId;
+      const key = getEntryKey(e, entryId);
+      document.getElementById("editLineId").value = key;
       document.getElementById("editLineDate").value = e.date || todayDDMMYYYY();
       document.getElementById("editLineDesc").value = e.itemDescription || "";
       document.getElementById("editLineQty").value = e.qty || "";
@@ -2803,6 +2830,7 @@
       const id = document.getElementById("editLineId")?.value;
       const e = state.entries[id];
       if (!e) return;
+      e.id = id;
       e.date = normalizeDate(document.getElementById("editLineDate")?.value);
       e.itemDescription = (document.getElementById("editLineDesc")?.value || "").trim() || e.itemDescription;
       e.qty = parseFloat(document.getElementById("editLineQty")?.value || "0") || 0;
@@ -2839,15 +2867,34 @@
 
     function markEntriesDeleted(ids) {
       const delSet = new Set(Array.isArray(state.deletedEntryIds) ? state.deletedEntryIds : []);
-      ids.forEach(id => {
-        if (!id) return;
-        delSet.add(String(id));
-        delete state.entries[id];
-        selectedHwIds.delete(id);
-        selectedReportIds.delete(id);
+      ids.forEach(rawId => {
+        const target = String(rawId || "").trim();
+        if (!target) return;
+        delSet.add(target);
+        delete state.entries[target];
+        selectedHwIds.delete(target);
+        selectedReportIds.delete(target);
+
+        Object.entries(state.entries || {}).forEach(([k, rec]) => {
+          if (!rec || k === target || getEntryKey(rec, k) === target) {
+            delSet.add(String(k));
+            if (rec && rec.id) delSet.add(String(rec.id));
+            delete state.entries[k];
+          }
+        });
       });
       state.deletedEntryIds = Array.from(delSet);
       saveState();
+    }
+
+    async function pushFullStateToCloud() {
+      if (!config.fbUrl) {
+        updateSyncBadge("warn", "Local Storage Active");
+        return;
+      }
+      await fbCall("", "PUT", state)
+        .then(() => updateSyncBadge("ok", "Cloud Synced"))
+        .catch(() => updateSyncBadge("warn", "Local Storage Active"));
     }
 
     async function deleteLedgerEntry(entryId) {
@@ -2857,8 +2904,7 @@
       renderAll();
       if (document.getElementById("panel-head-workspace")?.classList.contains("active")) renderHwEntrySheet();
       showActionNotice("Entry deleted.");
-      await fbCall(`/entries/${entryId}`, "DELETE").catch(() => {});
-      fbCall("/deletedEntryIds", "PUT", state.deletedEntryIds).catch(() => {});
+      await pushFullStateToCloud();
     }
 
     async function deleteSelectedEntries(source) {
@@ -2872,9 +2918,7 @@
       if (document.getElementById("panel-head-workspace")?.classList.contains("active")) renderHwEntrySheet();
       if (document.getElementById("panel-reports")?.classList.contains("active")) renderReportsView();
       showActionNotice(`✓ ${ids.length} selected entry line(s) deleted.`);
-
-      await Promise.all(ids.map(id => fbCall(`/entries/${id}`, "DELETE").catch(() => {})));
-      fbCall("/deletedEntryIds", "PUT", state.deletedEntryIds).catch(() => {});
+      await pushFullStateToCloud();
     }
 
     function onInstTypeChange() {
@@ -3151,7 +3195,7 @@
                 <strong>${esc(p.itemName)}</strong> — Account: <strong>${esc(p.vendorName)}</strong>
                 <br/><span style="color:var(--muted);">Total BC: <strong>${fmtPKR(p.totalAmount)}</strong> | Received in Income: <strong>${fmtPKR(recTotal)}</strong> | Remaining: <strong>${fmtPKR(remBal)}</strong></span>
               </div>
-              <button class="btn-danger no-print" onclick="deleteInstalmentPlan('${p.id}')">Delete Plan</button>
+              <button type="button" class="btn-danger no-print" onclick="deleteInstalmentPlan('${p.id}')">Delete Plan</button>
             </div>
             <table>
               <thead>
@@ -3169,14 +3213,14 @@
                   <td>${esc(r.note || "Posted directly to Head 01 Income")}</td>
                   <td class="ctr">
                     <span class="status-pill st-paid">In Income</span>
-                    <button class="btn-danger" onclick="deleteCommitteeReceipt('${p.id}', '${r.id}')">✕</button>
+                    <button type="button" class="btn-danger" onclick="deleteCommitteeReceipt('${p.id}', '${r.id}')">✕</button>
                   </td>
                 </tr>`).join("")}
                 <tr class="entry-input-row no-print">
                   <td><input type="text" id="bcDate_${p.id}" class="mono" value="${todayDDMMYYYY()}" /></td>
                   <td><input type="number" id="bcAmt_${p.id}" placeholder="${remBal || 50000}" /></td>
                   <td><input type="text" id="bcNote_${p.id}" placeholder="e.g. Partial BC received today..." /></td>
-                  <td class="ctr"><button class="btn-primary" onclick="recordCommitteeReceipt('${p.id}')">+ Save to Income</button></td>
+                  <td class="ctr"><button type="button" class="btn-primary" onclick="recordCommitteeReceipt('${p.id}')">+ Save to Income</button></td>
                 </tr>
               </tbody>
             </table>
@@ -3200,7 +3244,7 @@
                 Remaining: <strong style="color:var(--warn);">${fmtPKR(remTotal)}</strong>
               </div>
             </div>
-            <button class="btn-danger no-print" onclick="deleteInstalmentPlan('${p.id}')">Delete Schedule</button>
+            <button type="button" class="btn-danger no-print" onclick="deleteInstalmentPlan('${p.id}')">Delete Schedule</button>
           </div>
 
           <div>
@@ -3557,7 +3601,7 @@
         return `<div class="head-chart-box ${isSel ? "selected-chart" : ""}" onclick="selectDashboardHead('${h}')">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong><span class="mono">[${s.code}]</span> ${esc(s.title)} (${s.count} entries)</strong>
-            <button class="btn-primary no-print" onclick="event.stopPropagation(); openHeadWorkspace('${h}')">+ Enter</button>
+            <button type="button" class="btn-primary no-print" onclick="event.stopPropagation(); openHeadWorkspace('${h}')">+ Enter</button>
           </div>
           <div class="bar-track">
             <div class="${h === "01" ? "bar-fill-in" : "bar-fill-out"}" style="width:${wPaid}%;"></div>
@@ -3671,7 +3715,7 @@
             <td class="num">${fmtNum(e.paidAmount)}</td>
             <td>${esc(e.enteredBy)}</td>
             <td>${isAdmin
-              ? `<button class="btn-primary" onclick="approveQueueItem('${e.id}')">Approve</button> <button class="btn-danger" onclick="rejectQueueItem('${e.id}')">Delete</button>`
+              ? `<button type="button" class="btn-primary" onclick="approveQueueItem('${e.id}')">Approve</button> <button type="button" class="btn-danger" onclick="rejectQueueItem('${e.id}')">Delete</button>`
               : "Awaiting Admin"}</td>
           </tr>`).join("")}
         </tbody>
@@ -3746,9 +3790,9 @@
                 <td>${esc(isUrdu ? toUrduText(c.address || "-") : (c.address || "-"))}</td>
                 <td>${esc(isUrdu ? toUrduText(c.notes || c.type || "-") : (c.notes || c.type || "-"))}</td>
                 ${isAdmin ? `<td class="ctr no-print">
-                  <button onclick="openMergeAnyCoaModal('${esc(c.code)}')">Merge</button>
-                  <button onclick="editCoaRecord('${esc(c.code)}')">Edit</button>
-                  <button class="btn-danger" onclick="deleteCoaRecord('${esc(c.code)}')">✕</button>
+                  <button type="button" onclick="openMergeAnyCoaModal('${esc(c.code)}')">Merge</button>
+                  <button type="button" onclick="editCoaRecord('${esc(c.code)}')">Edit</button>
+                  <button type="button" class="btn-danger" onclick="deleteCoaRecord('${esc(c.code)}')">✕</button>
                 </td>` : ""}
               </tr>`).join("")}
             </tbody>
@@ -3779,7 +3823,8 @@
       const st = document.getElementById("repPayStatus")?.value || "all";
       const q = (document.getElementById("repSearch")?.value || "").trim().toLowerCase();
 
-      return Object.values(state.entries || {})
+      return Object.entries(state.entries || {})
+        .map(([k, e]) => e ? Object.assign({}, e, { id: getEntryKey(e, k) }) : null)
         .filter(Boolean)
         .filter(e => {
           if (mh !== "all" && e.headCode !== mh) return false;
@@ -3788,7 +3833,7 @@
           if (st === "topay" && bal <= 0) return false;
           if (st === "advance" && bal >= 0) return false;
           const evSearch = e.headCode === "03" ? (e.eventName || "") : "";
-          if (q && !`${e.vendorCode} ${e.vendorName} ${e.itemDescription} ${evSearch} ${e.remarks || ""} ${e.voucherNo || ""}`.toLowerCase().includes(q)) return false;
+          if (q && !`${e.vendorCode || ""} ${e.vendorName || ""} ${e.itemDescription || ""} ${evSearch} ${e.remarks || ""} ${e.voucherNo || ""}`.toLowerCase().includes(q)) return false;
           return true;
         })
         .sort((a, b) => dateToSortNum(a.date) - dateToSortNum(b.date));
@@ -3846,11 +3891,12 @@
             </thead>
             <tbody>
               ${rows.map(r => {
+                const rid = esc(r.id);
                 const effPaid = r.headCode === "03" ? Number(r.amount || 0) : Number(r.paidAmount || 0);
                 const bal = Number(r.amount || 0) - effPaid;
-                const headTxt = isUrdu ? toUrduText(r.branchName || r.headTitle) : (r.branchName || r.headTitle);
-                const vendTxt = isUrdu ? toUrduText(r.vendorName) : r.vendorName;
-                const descTxt = isUrdu ? toUrduText(r.itemDescription) : r.itemDescription;
+                const headTxt = isUrdu ? toUrduText(r.branchName || r.headTitle || "") : (r.branchName || r.headTitle || "-");
+                const vendTxt = isUrdu ? toUrduText(r.vendorName || "") : (r.vendorName || "-");
+                const descTxt = isUrdu ? toUrduText(r.itemDescription || "") : (r.itemDescription || "-");
                 const remTxt = isUrdu ? toUrduText(r.remarks || "-") : (r.remarks || "-");
                 const showEvent = r.headCode === "03" && r.eventName;
                 const isChecked = selectedReportIds.has(r.id) ? "checked" : "";
@@ -3861,10 +3907,10 @@
                     : `<span class="mono">0</span>`;
 
                 return `<tr>
-                  <td class="no-print ctr"><input type="checkbox" class="rep-row-chk" ${isChecked} onchange="toggleReportRowSelection('${r.id}', this.checked)" /></td>
+                  <td class="no-print ctr"><input type="checkbox" class="rep-row-chk" data-entry-id="${rid}" ${isChecked} onchange="toggleReportRowSelection(this.dataset.entryId, this.checked)" /></td>
                   <td class="mono ctr">${esc(r.date)}</td>
                   <td class="mono">${esc(r.voucherNo || "-")}</td>
-                  <td><span class="mono">[${esc(r.headCode)}]</span> ${esc(headTxt)}</td>
+                  <td>${r.headCode ? `<span class="mono">[${esc(r.headCode)}]</span> ` : ""}${esc(headTxt)}</td>
                   <td><strong>${esc(vendTxt)}</strong>${showEvent ? ` (${esc(isUrdu ? toUrduText(r.eventName) : r.eventName)})` : ""}</td>
                   <td>${esc(descTxt)}</td>
                   <td class="num">${r.qty ? fmtNum(r.qty) : "-"}</td>
@@ -3873,8 +3919,8 @@
                   <td class="num">${balCell}</td>
                   <td>${esc(remTxt)}</td>
                   <td class="no-print ctr">
-                    <button onclick="openEditLineModal('${r.id}')">Edit</button>
-                    <button class="btn-danger" onclick="deleteLedgerEntry('${r.id}')">✕</button>
+                    <button type="button" data-entry-id="${rid}" onclick="openEditLineModal(this.dataset.entryId)">Edit</button>
+                    <button type="button" class="btn-danger" data-entry-id="${rid}" onclick="deleteLedgerEntry(this.dataset.entryId)">✕</button>
                   </td>
                 </tr>`;
               }).join("") || `<tr><td colspan="12" class="ctr">${isUrdu ? "کوئی ریکارڈ دستیاب نہیں" : "No entries match the selected filter."}</td></tr>`}
@@ -3948,7 +3994,7 @@
             ${state.operators.map((op, i) => `<tr>
               <td>${esc(op.name)}</td>
               <td class="mono">${esc(op.pin)}</td>
-              <td><button class="btn-danger" onclick="removeOperatorUser(${i})">Remove</button></td>
+              <td><button type="button" class="btn-danger" onclick="removeOperatorUser(${i})">Remove</button></td>
             </tr>`).join("")}
           </tbody>
         </table>`;
@@ -4012,7 +4058,9 @@
     }
 
     function renderAll() {
-      const entries = Object.values(state.entries || {}).filter(Boolean);
+      const entries = Object.entries(state.entries || {})
+        .map(([k, e]) => e ? Object.assign({}, e, { id: getEntryKey(e, k) }) : null)
+        .filter(Boolean);
       const pending = Object.values(state.pending || {}).filter(Boolean);
       const delInstSet = new Set(Array.isArray(state.deletedInstalmentIds) ? state.deletedInstalmentIds : []);
       const plans = Object.values(state.instalments || {}).filter(p => p && !delInstSet.has(p.id));
@@ -4060,7 +4108,7 @@
       if (alertBanner) {
         if (dueNames.length) {
           alertBanner.style.display = "block";
-          alertBanner.innerHTML = `🗓️ <strong>Instalment Due Alert:</strong> ${dueNames.slice(0, 3).join(" | ")} <button style="margin-left:6px;" onclick="openView('instalments')">Open Instalments</button>`;
+          alertBanner.innerHTML = `🗓️ <strong>Instalment Due Alert:</strong> ${dueNames.slice(0, 3).join(" | ")} <button type="button" style="margin-left:6px;" onclick="openView('instalments')">Open Instalments</button>`;
         } else {
           alertBanner.style.display = "none";
         }
