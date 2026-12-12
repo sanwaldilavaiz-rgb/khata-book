@@ -798,6 +798,38 @@
     </main>
   </div>
 
+  <!-- Merge Any Two COA Codes Modal -->
+  <div class="modal-backdrop" id="mergeAnyCoaModal">
+    <div class="modal-box">
+      <div class="card-header">
+        <span class="card-title">Merge Two COA Codes</span>
+        <button onclick="closeMergeAnyCoaModal()">✕</button>
+      </div>
+      <div class="modal-grid">
+        <div class="field-group modal-full">
+          <label>Source COA Code (Will be merged &amp; removed)</label>
+          <input type="text" id="coaMergeSourceDisplay" class="mono" readonly />
+          <input type="hidden" id="coaMergeSourceCode" />
+        </div>
+        <div class="field-group modal-full">
+          <label>Filter Target COA Code / Name</label>
+          <input type="text" id="coaMergeTargetSearch" placeholder="Type code or name to filter target..." oninput="populateCoaMergeTargets()" />
+        </div>
+        <div class="field-group modal-full">
+          <label>Target COA Code (Keep &amp; receive all entries)</label>
+          <select id="coaMergeTargetSelect"></select>
+        </div>
+        <div class="field-group modal-full">
+          <div class="notice" id="coaMergeImpactHint">Select a target COA code to merge entries and plans.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeMergeAnyCoaModal()">Cancel</button>
+        <button class="btn-primary" onclick="executeMergeAnyCoa()">Merge Into Target</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Quick Add / Edit COA Modal -->
   <div class="modal-backdrop" id="quickVendorModal">
     <div class="modal-box">
@@ -3194,6 +3226,106 @@
       }).join("");
     }
 
+    function openMergeAnyCoaModal(sourceCode) {
+      const srcObj = state.coa.find(c => c.code === sourceCode);
+      if (!srcObj) return;
+      document.getElementById("coaMergeSourceCode").value = srcObj.code;
+      document.getElementById("coaMergeSourceDisplay").value = `${srcObj.code} — ${srcObj.name}`;
+      const searchEl = document.getElementById("coaMergeTargetSearch");
+      if (searchEl) searchEl.value = "";
+      populateCoaMergeTargets();
+      document.getElementById("coaMergeAnyCoaModal")?.classList.add("open");
+    }
+
+    function closeMergeAnyCoaModal() {
+      document.getElementById("coaMergeAnyCoaModal")?.classList.remove("open");
+    }
+
+    function populateCoaMergeTargets() {
+      const srcCode = document.getElementById("coaMergeSourceCode")?.value || "";
+      const q = (document.getElementById("coaMergeTargetSearch")?.value || "").trim().toLowerCase();
+      const sel = document.getElementById("coaMergeTargetSelect");
+      if (!sel) return;
+
+      let candidates = state.coa.filter(c => c.code !== srcCode && !c.code.startsWith("20"));
+      if (q) {
+        candidates = candidates.filter(c => `${c.code} ${c.name}`.toLowerCase().includes(q));
+      }
+
+      sel.innerHTML = candidates.map(c => `<option value="${esc(c.code)}">${esc(c.code)} — ${esc(c.name)}</option>`).join("");
+      updateCoaMergeImpactHint();
+    }
+
+    function updateCoaMergeImpactHint() {
+      const srcCode = document.getElementById("coaMergeSourceCode")?.value || "";
+      const tgtCode = document.getElementById("coaMergeTargetSelect")?.value || "";
+      const hint = document.getElementById("coaMergeImpactHint");
+      if (!hint) return;
+      if (!srcCode || !tgtCode) {
+        hint.textContent = "Select a target COA code to merge entries and plans.";
+        return;
+      }
+      const movedEntries = Object.values(state.entries || {}).filter(e => e && (e.vendorCode === srcCode || e.itemCode === srcCode)).length;
+      const movedPlans = Object.values(state.instalments || {}).filter(p => p && p.vendorCode === srcCode).length;
+      hint.innerHTML = `Will move <strong>${movedEntries}</strong> ledger line(s) and <strong>${movedPlans}</strong> plan(s) from <span class="mono">${esc(srcCode)}</span> into <span class="mono"><strong>${esc(tgtCode)}</strong></span>, then remove <span class="mono">${esc(srcCode)}</span>.`;
+    }
+
+    async function executeMergeAnyCoa() {
+      const srcCode = document.getElementById("coaMergeSourceCode")?.value || "";
+      const tgtCode = document.getElementById("coaMergeTargetSelect")?.value || "";
+      const tgtObj = state.coa.find(c => c.code === tgtCode);
+      if (!srcCode || !tgtObj) return alert("Please select a valid target COA code.");
+      if (srcCode === tgtCode) return alert("Source and target codes cannot be the same.");
+
+      const newHead = tgtObj.code.split("-")[0];
+      const newMeta = HEAD_META[newHead] || { title: tgtObj.name || "Account" };
+      const newBranch = tgtObj.code.split("-").slice(0, 2).join("-");
+      const branchObj = state.coa.find(c => c.code === newBranch);
+
+      let movedCount = 0;
+      Object.values(state.entries || {}).forEach(e => {
+        if (!e) return;
+        let touched = false;
+        if (e.vendorCode === srcCode) {
+          e.vendorCode = tgtObj.code;
+          e.vendorName = tgtObj.name;
+          if (HEAD_META[newHead]) {
+            e.headCode = newHead;
+            e.headTitle = newMeta.title;
+            e.branchCode = newBranch;
+            e.branchName = branchObj ? branchObj.name : newMeta.title;
+            if (newHead !== "01") e.flow = "outflow";
+            if (newHead !== "03") e.eventName = "";
+          }
+          touched = true;
+        }
+        if (e.itemCode === srcCode) {
+          e.itemCode = tgtObj.code;
+          touched = true;
+        }
+        if (touched) movedCount += 1;
+      });
+
+      Object.values(state.instalments || {}).forEach(p => {
+        if (p && p.vendorCode === srcCode) {
+          p.vendorCode = tgtObj.code;
+          p.vendorName = tgtObj.name;
+        }
+      });
+
+      state.coa = state.coa.filter(c => c.code !== srcCode);
+      saveState();
+      closeMergeAnyCoaModal();
+      renderAll();
+      if (document.getElementById("panel-head-workspace")?.classList.contains("active")) {
+        populateHwBranches();
+        populateHwVendors();
+        renderHwEntrySheet();
+      }
+      showActionNotice(`✓ Merged ${srcCode} into ${tgtObj.code} (${tgtObj.name}) — ${movedCount} entry line(s) updated.`);
+      await fbCall("", "PUT", state).then(() => updateSyncBadge("ok", "Cloud Synced")).catch(() => updateSyncBadge("warn", "Local Storage Active"));
+    }
+
     function openMergeModal() {
       const srcSel = document.getElementById("mergeSourceSelect");
       const tgtSel = document.getElementById("mergeTargetSelect");
@@ -3602,7 +3734,7 @@
                 <th style="width:95px;">${isUrdu ? "فون نمبر" : "Phone"}</th>
                 <th style="width:120px;">${isUrdu ? "پتہ / شہر" : "Address / City"}</th>
                 <th>${isUrdu ? "تفصیل / نوٹس" : "Notes / Category"}</th>
-                ${isAdmin ? `<th class="no-print ctr" style="width:95px;">Action</th>` : ""}
+                ${isAdmin ? `<th class="no-print ctr" style="width:145px;">Action</th>` : ""}
               </tr>
             </thead>
             <tbody>
@@ -3614,6 +3746,7 @@
                 <td>${esc(isUrdu ? toUrduText(c.address || "-") : (c.address || "-"))}</td>
                 <td>${esc(isUrdu ? toUrduText(c.notes || c.type || "-") : (c.notes || c.type || "-"))}</td>
                 ${isAdmin ? `<td class="ctr no-print">
+                  <button onclick="openMergeAnyCoaModal('${esc(c.code)}')">Merge</button>
                   <button onclick="editCoaRecord('${esc(c.code)}')">Edit</button>
                   <button class="btn-danger" onclick="deleteCoaRecord('${esc(c.code)}')">✕</button>
                 </td>` : ""}
