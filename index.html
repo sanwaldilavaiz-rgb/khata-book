@@ -427,7 +427,7 @@
     <div class="brand-row">
       <span class="brand-title">KHATA BOOK SUITE v7.9</span>
       <span class="pill" id="rolePill">Admin: Muhammad Abbas (Admin)</span>
-      <span class="pill pill-ok" id="syncPill">Local Saved</span>
+      <span class="pill pill-ok" id="syncPill">Cloud Synced</span>
       <span class="pill mono" id="timePill">--:--:--</span>
     </div>
     <div class="top-actions">
@@ -561,11 +561,6 @@
             <div class="field-group">
               <label id="hwStep2Label">2. Sub-Head / Branch</label>
               <select id="hwBranchSelect" onchange="onHwBranchChange()"></select>
-            </div>
-            <div class="field-group" id="hwEventBox" style="display:none;">
-              <label>Event / Occasion (03 Only)</label>
-              <input type="text" id="hwEventInput" list="hwEventList" placeholder="Type name or code..." oninput="onHwEventType()" onchange="onHwEventType()" />
-              <datalist id="hwEventList"></datalist>
             </div>
             <div class="field-group">
               <label>Search Vendor / Account (All Head)</label>
@@ -1622,7 +1617,7 @@
       activeVoucherNo = "";
       saveState();
       renderAll();
-      await fbCall("", "PUT", state).catch(() => {});
+      await fbCall("", "PUT", state).then(() => updateSyncBadge("ok", "Cloud Synced")).catch(() => updateSyncBadge("warn", "Local Storage Active"));
       showActionNotice("Workspace reset to clean new COA.");
     }
 
@@ -1719,7 +1714,7 @@
     async function syncNow() {
       setText("timePill", new Date().toLocaleTimeString());
       if (!config.fbUrl || isSyncing) {
-        updateSyncBadge("ok", "Local Saved");
+        if (!config.fbUrl) updateSyncBadge("warn", "Local Storage Active");
         return;
       }
       isSyncing = true;
@@ -1825,11 +1820,6 @@
       setText("hwStep2Label", meta.branchLabel);
       setText("hwVendorLabel", `${meta.vendorLabel} (All Head ${meta.code})`);
 
-      const evBox = document.getElementById("hwEventBox");
-      const evInp = document.getElementById("hwEventInput");
-      if (evBox) evBox.style.display = meta.hasEvent ? "flex" : "none";
-      if (!meta.hasEvent && evInp) evInp.value = "";
-
       const flowSel = document.getElementById("hwFlowSelect");
       if (flowSel) {
         if (headCode === "03") {
@@ -1917,30 +1907,6 @@
         return { raw: rawVal.trim(), matchedCode: match.code, matchedName: match.name };
       }
       return { raw: rawVal.trim(), matchedCode: "", matchedName: rawVal.trim() };
-    }
-
-    function syncNeundraLineEventInput() {
-      if (currentHeadCode !== "03") return;
-      const topEv = document.getElementById("hwEventInput")?.value || "";
-      const lineEv = document.getElementById("lineNeundraEventInp");
-      if (lineEv && document.activeElement !== lineEv) {
-        lineEv.value = topEv;
-      }
-    }
-
-    function onLineNeundraEventChange() {
-      if (currentHeadCode !== "03") return;
-      const lineEv = document.getElementById("lineNeundraEventInp");
-      const topEv = document.getElementById("hwEventInput");
-      if (lineEv && topEv) {
-        topEv.value = lineEv.value;
-      }
-    }
-
-    function onHwEventType() {
-      if (currentHeadCode !== "03") return;
-      syncNeundraLineEventInput();
-      renderHwEntrySheet();
     }
 
     function onHwFlowChange() {
@@ -2170,7 +2136,7 @@
       const vchNo = ensureVoucherNo();
       const preservedDate = (document.getElementById("lineDateInp")?.value || "").trim() || todayDDMMYYYY();
       const preservedLineEvent = isNeundra
-        ? ((document.getElementById("lineNeundraEventInp")?.value || "").trim() || (document.getElementById("hwEventInput")?.value || "").trim())
+        ? (document.getElementById("lineNeundraEventInp")?.value || "").trim()
         : "";
 
       setText("ctxHeadText", `Head: ${meta.code} ${meta.title} (${flow.toUpperCase()})`);
@@ -2304,7 +2270,8 @@
         descCellHtml += `
           <div class="neundra-event-row">
             <span>Event / Occasion:</span>
-            <input type="text" id="lineNeundraEventInp" list="hwEventList" value="${esc(preservedLineEvent)}" placeholder="Event / Occasion (03 Only)..." oninput="onLineNeundraEventChange()" onchange="onLineNeundraEventChange()" />
+            <input type="text" id="lineNeundraEventInp" list="hwEventList" value="${esc(preservedLineEvent)}" placeholder="Event / Occasion (03 Only)..." />
+            <datalist id="hwEventList"></datalist>
           </div>`;
       } else {
         descCellHtml += `
@@ -2405,15 +2372,16 @@
             | <strong>Total Amount:</strong> <span class="mono"><strong>${fmtPKR(totBilled)}</strong></span>
           </div>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
-            <button type="button" onclick="clearEntryLineInputs()">Clear Line</button>
+            <button type="button" onclick="clearEntryLineInputs(false, false)">Clear Line</button>
             <button type="button" class="btn-success" id="btnSaveVoucher" onclick="saveFullVoucher()">💾 Save Voucher</button>
           </div>
         </div>`;
 
+      if (isNeundra) populateHwEvents();
       updateHwBulkUi();
     }
 
-    function clearEntryLineInputs(focusDateColumn = false) {
+    function clearEntryLineInputs(focusCombo = false, openComboDropdown = false) {
       const sel = document.getElementById("lineComboSel");
       if (sel) sel.value = "";
       const instChk = document.getElementById("lineInstChk");
@@ -2436,26 +2404,14 @@
       if (rem) rem.placeholder = "Remarks / Detail...";
       onCoaDescInput();
 
-      if (focusDateColumn) {
-        if (currentHeadCode === "03") {
-          const comboEl = document.getElementById("lineComboSel") || document.getElementById("lineDescInp");
-          if (comboEl) {
-            comboEl.focus();
-            try {
-              if (comboEl.tagName === "SELECT" && typeof comboEl.showPicker === "function") {
-                comboEl.showPicker();
-              }
-            } catch (_) {}
-          }
-        } else {
-          const dInp = document.getElementById("lineDateInp");
-          if (dInp) {
-            dInp.focus();
-            try { dInp.select(); } catch (_) {}
+      if (focusCombo) {
+        const target = document.getElementById("lineComboSel") || document.getElementById("lineDescInp");
+        if (target) {
+          target.focus();
+          if (openComboDropdown && target.tagName === "SELECT" && typeof target.showPicker === "function") {
+            try { target.showPicker(); } catch (_) {}
           }
         }
-      } else {
-        (document.getElementById("lineComboSel") || document.getElementById("lineDescInp"))?.focus();
       }
     }
 
@@ -2469,7 +2425,7 @@
       }
 
       const rawEvVal = currentHeadCode === "03"
-        ? ((document.getElementById("lineNeundraEventInp")?.value || "").trim() || (document.getElementById("hwEventInput")?.value || "").trim())
+        ? (document.getElementById("lineNeundraEventInp")?.value || "").trim()
         : "";
       const evInfo = currentHeadCode === "03" ? resolveEventQuery(rawEvVal) : { matchedName: "", raw: "" };
       const eventName = currentHeadCode === "03" ? (evInfo.matchedName || evInfo.raw) : "";
@@ -2480,7 +2436,7 @@
       const pendingCombo = document.getElementById("lineComboSel")?.value || "";
       const pendingDesc = (document.getElementById("lineDescInp")?.value || "").trim();
       if ((pendingAmt > 0 || pendingPaid > 0) && (pendingCombo || pendingDesc)) {
-        await saveVendorLine();
+        await saveVendorLine(false);
       }
 
       const finalLines = Object.values(state.entries || {}).filter(e =>
@@ -2503,13 +2459,15 @@
       };
 
       saveState();
-      fbCall(`/vouchers/${vchNo}`, "PUT", state.vouchers[vchNo]).catch(() => {});
+      fbCall(`/vouchers/${vchNo}`, "PUT", state.vouchers[vchNo])
+        .then(() => updateSyncBadge("ok", "Cloud Synced"))
+        .catch(() => updateSyncBadge("warn", "Local Storage Active"));
 
       activeVoucherNo = "";
       ensureVoucherNo();
       renderHwEntrySheet();
-      clearEntryLineInputs(true);
-      showActionNotice(`✓ Voucher ${vchNo} saved (${finalLines.length} lines, ${fmtPKR(vchTotal)}).`);
+      clearEntryLineInputs(false, false);
+      showActionNotice(`Voucher saved (${vchNo}) — ${finalLines.length} line(s), ${fmtPKR(vchTotal)}.`);
     }
 
     function addNewComboItem() {
@@ -2626,7 +2584,7 @@
       return { count: c, monthlyAmount: m, schedule };
     }
 
-    async function saveVendorLine() {
+    async function saveVendorLine(showNotice = true) {
       const meta = HEAD_META[currentHeadCode] || HEAD_META["02"];
       const isNeundra = currentHeadCode === "03";
       const flow = document.getElementById("hwFlowSelect")?.value || "outflow";
@@ -2640,7 +2598,7 @@
       }
 
       const rawEvVal = isNeundra
-        ? ((document.getElementById("lineNeundraEventInp")?.value || "").trim() || (document.getElementById("hwEventInput")?.value || "").trim())
+        ? (document.getElementById("lineNeundraEventInp")?.value || "").trim()
         : "";
       const evInfo = isNeundra ? resolveEventQuery(rawEvVal) : { matchedName: "", raw: "" };
       const eventName = isNeundra ? (evInfo.matchedName || evInfo.raw) : "";
@@ -2769,12 +2727,14 @@
         saveState();
         renderAll();
         renderHwEntrySheet();
-        clearEntryLineInputs(true);
-        const coaMsg = coaAdded ? ` & saved new COA code ${itemCode}` : "";
-        showActionNotice(instalmentPlanId
-          ? `✓ Line saved${coaMsg} with Instalment Checklist starting ${normalizeDate(document.getElementById("lineInstFirstDate")?.value || dateVal)} (${itemDescription} — ${fmtPKR(amount)}).`
-          : `✓ Line saved${coaMsg} (${itemDescription} — ${fmtPKR(amount)}) in Voucher ${vchNo}.`);
-        fbCall(`/entries/${id}`, "PUT", record).catch(() => {});
+        clearEntryLineInputs(false, false);
+        if (showNotice) {
+          const coaMsg = coaAdded ? ` & saved new COA code ${itemCode}` : "";
+          showActionNotice(`✓ Line saved${coaMsg} (${itemDescription} — ${fmtPKR(amount)}) in Voucher ${vchNo}.`);
+        }
+        fbCall(`/entries/${id}`, "PUT", record)
+          .then(() => updateSyncBadge("ok", "Cloud Synced"))
+          .catch(() => updateSyncBadge("warn", "Local Storage Active"));
         if (coaAdded) fbCall("/coa", "PUT", state.coa).catch(() => {});
         if (instalmentPlanId) {
           fbCall(`/instalments/${instalmentPlanId}`, "PUT", state.instalments[instalmentPlanId]).catch(() => {});
@@ -2783,8 +2743,8 @@
         state.pending[id] = record;
         saveState();
         renderAll();
-        clearEntryLineInputs(true);
-        showActionNotice("✓ Entry sent to Admin Approval Queue.");
+        clearEntryLineInputs(false, false);
+        if (showNotice) showActionNotice("✓ Entry sent to Admin Approval Queue.");
         fbCall(`/pending/${id}`, "PUT", record).catch(() => {});
         if (coaAdded) fbCall("/coa", "PUT", state.coa).catch(() => {});
       }
