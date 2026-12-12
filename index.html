@@ -255,12 +255,12 @@
     }
     .ctx-meta { font-size: 8.5pt; color: #cbd5e1; margin-top: 1px; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+    table { width: 100%; border-collapse: collapse; font-size: 10pt; }
     th, td {
       border: 1px solid var(--line);
       padding: 3px 5px;
       vertical-align: middle;
-      font-size: 9.5pt;
+      font-size: 10pt;
     }
     th { background: #e2e8f0; color: var(--navy); font-weight: 700; text-align: left; }
     .entry-input-row td { background: #eff6ff; }
@@ -309,6 +309,48 @@
       padding: 2px 5px;
       font-size: 9pt;
     }
+
+    /* Kangaroo / Pouch pattern for long combo details inside a single table row */
+    .kangaroo-pouch {
+      display: block;
+      padding: 2px 5px;
+      border-radius: 3px;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .kangaroo-inflow {
+      color: #15803d;
+      background: #f0fdf4;
+      border-left: 3px solid #15803d;
+    }
+    .kangaroo-outflow {
+      color: #b91c1c;
+      background: #fef2f2;
+      border-left: 3px solid #b91c1c;
+    }
+    .kangaroo-chip {
+      display: inline;
+      font-size: 10pt;
+    }
+    .kangaroo-sep {
+      color: #64748b;
+      padding: 0 3px;
+    }
+    .neundra-summary-box {
+      margin-top: 8px;
+      padding: 6px 8px;
+      border: 1px solid #94a3b8;
+      border-radius: 3px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 10pt;
+    }
+    .neundra-inflow-txt { color: #15803d; font-weight: 700; }
+    .neundra-outflow-txt { color: #b91c1c; font-weight: 700; }
 
     .inst-checklist-row {
       display: flex;
@@ -720,7 +762,7 @@
                 <option value="all">All Heads</option>
                 <option value="01">01 — Income</option>
                 <option value="02">02 — Expenses</option>
-                <option value="03">03 — Neundrajaat</option>
+                <option value="03">03 — Neundrajaat / Wedding (In/Out)</option>
                 <option value="04">04 — Construction Project</option>
               </select>
             </div>
@@ -1749,6 +1791,54 @@
     function fmtPKR(n) { return "PKR " + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
     function fmtNum(n) { return Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
     function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+    function splitPersonAndAddress(rawName, rawAddr = "") {
+      const cleanName = String(rawName || "").trim();
+      const cleanAddr = String(rawAddr || "").trim();
+      if (cleanAddr) {
+        return { personName: cleanName, addressDetail: cleanAddr };
+      }
+      const dashIdx = cleanName.indexOf("—");
+      if (dashIdx !== -1) {
+        const pName = cleanName.slice(0, dashIdx).trim();
+        const aPart = cleanName.slice(dashIdx + 1).replace(/\)\s*$/, "").trim();
+        return { personName: pName || cleanName, addressDetail: aPart || "-" };
+      }
+      const parenMatch = cleanName.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+      if (parenMatch) {
+        return { personName: parenMatch[1].trim(), addressDetail: parenMatch[2].trim() };
+      }
+      return { personName: cleanName || "-", addressDetail: "-" };
+    }
+
+    function buildKangarooDetailHtml(entry, isUrdu = false) {
+      const isInflow = entry.flow === "inflow" || entry.headCode === "01" || (entry.branchCode || "").startsWith("03-01");
+      const pouchClass = isInflow ? "kangaroo-inflow" : "kangaroo-outflow";
+      const flowTag = isInflow
+        ? (isUrdu ? "آمدنی (ان فلو)" : "INFLOW")
+        : (isUrdu ? "اخراجات / واپسی (آؤٹ فلو)" : "OUTFLOW");
+
+      const parts = [];
+      parts.push(`<strong>[${flowTag}]</strong>`);
+      if (entry.itemDescription) {
+        parts.push(esc(isUrdu ? toUrduText(entry.itemDescription) : entry.itemDescription));
+      }
+      if (entry.qty) {
+        const uomTxt = entry.uom ? ` ${esc(isUrdu ? toUrduText(entry.uom) : entry.uom)}` : "";
+        parts.push(`${isUrdu ? "مقدار" : "Qty"}: <span class="mono">${fmtNum(entry.qty)}${uomTxt}</span>`);
+      }
+      if (entry.rate) {
+        parts.push(`${isUrdu ? "ریٹ" : "Rate"}: <span class="mono">${fmtNum(entry.rate)}</span>`);
+      }
+      if (Number(entry.amount || 0) > 0) {
+        parts.push(`${isUrdu ? "رقم" : "Amt"}: <strong class="mono">${fmtNum(entry.amount)}</strong>`);
+      }
+      if (entry.remarks) {
+        parts.push(`${isUrdu ? "تفصیل" : "Detail"}: ${esc(isUrdu ? toUrduText(entry.remarks) : entry.remarks)}`);
+      }
+
+      return `<div class="kangaroo-pouch ${pouchClass}" title="${esc(parts.join(" | ").replace(/<[^>]+>/g, ""))}">${parts.join('<span class="kangaroo-sep">•</span>')}</div>`;
+    }
 
     function wsUrl(path = "") {
       const ws = (config.workspace || DEFAULT_WORKSPACE).replace(/[^a-zA-Z0-9_-]/g, "_");
@@ -3839,16 +3929,187 @@
         .sort((a, b) => dateToSortNum(a.date) - dateToSortNum(b.date));
     }
 
+    function renderNeundraKangarooReport(rows, isUrdu) {
+      // Group entries per person/vendor + address + event into a single row with Kangaroo detail pouch
+      const groupedMap = new Map();
+      let totalInflow = 0;
+      let totalOutflow = 0;
+
+      rows.forEach(r => {
+        const coaItem = state.coa.find(c => c.code === r.vendorCode);
+        const split = splitPersonAndAddress(r.vendorName || "", coaItem?.address || "");
+        const evName = r.eventName || "-";
+        const groupKey = `${r.vendorCode || ""}||${split.personName}||${split.addressDetail}||${evName}`;
+
+        if (!groupedMap.has(groupKey)) {
+          groupedMap.set(groupKey, {
+            id: r.id,
+            allIds: [],
+            date: r.date || "-",
+            personName: split.personName,
+            addressDetail: split.addressDetail,
+            eventName: evName,
+            inflowAmount: 0,
+            outflowAmount: 0,
+            inflowPouches: [],
+            outflowPouches: []
+          });
+        }
+
+        const g = groupedMap.get(groupKey);
+        g.allIds.push(r.id);
+        if (dateToSortNum(r.date) > dateToSortNum(g.date)) g.date = r.date;
+
+        const amt = Number(r.amount || 0);
+        const isInflow = r.flow === "inflow" || r.headCode === "01" || (r.branchCode || "").startsWith("03-01");
+        const pouchHtml = buildKangarooDetailHtml(r, isUrdu);
+
+        if (isInflow) {
+          g.inflowAmount += amt;
+          totalInflow += amt;
+          g.inflowPouches.push(pouchHtml);
+        } else {
+          g.outflowAmount += amt;
+          totalOutflow += amt;
+          g.outflowPouches.push(pouchHtml);
+        }
+      });
+
+      const groupedList = Array.from(groupedMap.values());
+      const netDiff = totalInflow - totalOutflow;
+
+      const titleBanner = isUrdu
+        ? `<div style="margin-bottom:6px; font-weight:700; border-bottom:1px solid #0f172a; padding-bottom:4px;">نیوندراجات / ویڈنگ ان فلو و آؤٹ فلو رپورٹ (کنگرو پیٹرن) — <span class="mono">${todayDDMMYYYY()}</span></div>`
+        : `<div style="margin-bottom:6px; font-weight:700; border-bottom:1px solid #0f172a; padding-bottom:4px;">NEUNDRAJAAT / WEDDING INFLOW &amp; OUTFLOW REPORT (KANGAROO PATTERN) — <span class="mono">${todayDDMMYYYY()}</span></div>`;
+
+      const tableRowsHtml = groupedList.map((g, idx) => {
+        const rid = esc(g.id);
+        const isChecked = selectedReportIds.has(g.id) ? "checked" : "";
+        const personTxt = isUrdu ? toUrduText(g.personName) : g.personName;
+        const addrTxt = isUrdu ? toUrduText(g.addressDetail) : g.addressDetail;
+        const eventTxt = isUrdu ? toUrduText(g.eventName) : g.eventName;
+
+        const inflowCell = g.inflowPouches.length
+          ? `<div style="color:#15803d; font-weight:700; margin-bottom:2px;" class="mono">${fmtNum(g.inflowAmount)}</div>${g.inflowPouches.join("")}`
+          : `<span style="color:#64748b;">-</span>`;
+
+        const outflowCell = g.outflowPouches.length
+          ? `<div style="color:#b91c1c; font-weight:700; margin-bottom:2px;" class="mono">${fmtNum(g.outflowAmount)}</div>${g.outflowPouches.join("")}`
+          : `<span style="color:#64748b;">-</span>`;
+
+        const rowNet = g.inflowAmount - g.outflowAmount;
+        const netCell = rowNet > 0
+          ? `<span style="color:#15803d; font-weight:700;" class="mono">+${fmtNum(rowNet)}</span>`
+          : rowNet < 0
+            ? `<span style="color:#b91c1c; font-weight:700;" class="mono">-${fmtNum(Math.abs(rowNet))}</span>`
+            : `<span class="mono">0</span>`;
+
+        return `<tr>
+          <td class="no-print ctr"><input type="checkbox" class="rep-row-chk" data-entry-id="${rid}" ${isChecked} onchange="toggleReportRowSelection(this.dataset.entryId, this.checked)" /></td>
+          <td class="ctr mono">${idx + 1}</td>
+          <td class="mono ctr">${esc(g.date)}</td>
+          <td><strong>${esc(personTxt)}</strong></td>
+          <td>${esc(addrTxt)}</td>
+          <td>${esc(eventTxt)}</td>
+          <td>${inflowCell}</td>
+          <td>${outflowCell}</td>
+          <td class="num">${netCell}</td>
+          <td class="no-print ctr">
+            <button type="button" data-entry-id="${rid}" onclick="openEditLineModal(this.dataset.entryId)">Edit</button>
+            <button type="button" class="btn-danger" data-entry-id="${rid}" onclick="deleteLedgerEntry(this.dataset.entryId)">✕</button>
+          </td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="10" class="ctr">${isUrdu ? "کوئی نیوندراجات / ویڈنگ ریکارڈ نہیں ملا" : "No Neundrajaat / Wedding entries found."}</td></tr>`;
+
+      const balanceDetailHtml = isUrdu
+        ? `<div class="neundra-summary-box">
+            <div>
+              <span class="neundra-inflow-txt">کل ان فلو (سبز / وصول شدہ): <span class="mono">${fmtPKR(totalInflow)}</span></span>
+              &nbsp;|&nbsp;
+              <span class="neundra-outflow-txt">کل آؤٹ فلو (سرخ / ادا شدہ): <span class="mono">${fmtPKR(totalOutflow)}</span></span>
+            </div>
+            <div>
+              ${netDiff >= 0
+                ? `<span class="neundra-inflow-txt">خالص بیلنس (ان فلو زیادہ): <span class="mono">${fmtPKR(netDiff)}</span></span>`
+                : `<span class="neundra-outflow-txt">خالص بیلنس (آؤٹ فلو زیادہ): <span class="mono">${fmtPKR(Math.abs(netDiff))}</span></span>`}
+            </div>
+          </div>`
+        : `<div class="neundra-summary-box">
+            <div>
+              <span class="neundra-inflow-txt">Total Inflow (Green): <span class="mono">${fmtPKR(totalInflow)}</span></span>
+              &nbsp;|&nbsp;
+              <span class="neundra-outflow-txt">Total Outflow (Red): <span class="mono">${fmtPKR(totalOutflow)}</span></span>
+            </div>
+            <div>
+              ${netDiff >= 0
+                ? `<span class="neundra-inflow-txt">Net Balance (Inflow Surplus): <span class="mono">${fmtPKR(netDiff)}</span></span>`
+                : `<span class="neundra-outflow-txt">Net Balance (Outflow Surplus): <span class="mono">${fmtPKR(Math.abs(netDiff))}</span></span>`}
+            </div>
+          </div>`;
+
+      return `
+        <div class="${isUrdu ? "urdu-report-sheet" : ""}">
+          ${titleBanner}
+          <div class="bulk-bar no-print">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; font-weight:600;">
+                <input type="checkbox" id="repChkAll" onchange="toggleAllReportRows(this.checked)" /> ${isUrdu ? "سب منتخب کریں" : "Select All"} (${groupedList.length})
+              </label>
+              <span style="color:var(--muted);">${isUrdu ? "منتخب شدہ:" : "Selected:"} <strong id="repSelCount">${selectedReportIds.size}</strong></span>
+            </div>
+            <button type="button" class="btn-danger" id="repBulkDelBtn" onclick="deleteSelectedEntries('report')" ${selectedReportIds.size === 0 ? "disabled" : ""}>🗑 ${isUrdu ? "منتخب شدہ ڈیلیٹ کریں" : "Delete Selected"}</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th class="no-print ctr" style="width:26px;"><input type="checkbox" onchange="toggleAllReportRows(this.checked)" /></th>
+                <th style="width:28px;" class="ctr">#</th>
+                <th class="ctr" style="width:84px;">${isUrdu ? "تاریخ" : "Date"}</th>
+                <th>${isUrdu ? "شخص / وینڈر کا نام" : "Vendor / Person Name"}</th>
+                <th>${isUrdu ? "پتہ تفصیل" : "Address Detail"}</th>
+                <th>${isUrdu ? "ایونٹ کا نام" : "Event Name"}</th>
+                <th style="min-width:190px; color:#15803d;">${isUrdu ? "ان فلو تفصیل (سبز)" : "Inflow Detail (Green)"}</th>
+                <th style="min-width:190px; color:#b91c1c;">${isUrdu ? "آؤٹ فلو تفصیل (سرخ)" : "Outflow Detail (Red)"}</th>
+                <th class="num" style="width:92px;">${isUrdu ? "بیلنس" : "Balance"}</th>
+                <th class="no-print ctr" style="width:92px;">${isUrdu ? "ترمیم" : "Action"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableRowsHtml}
+              <tr style="background:#e2e8f0; font-weight:700;">
+                <td class="no-print"></td>
+                <td colspan="5">${isUrdu ? `میزان کل (${groupedList.length} افراد / اندراجات)` : `TOTAL (${groupedList.length} Persons / Records)`}</td>
+                <td class="num neundra-inflow-txt">${fmtNum(totalInflow)}</td>
+                <td class="num neundra-outflow-txt">${fmtNum(totalOutflow)}</td>
+                <td class="num">${netDiff >= 0
+                  ? `<span class="neundra-inflow-txt">${fmtNum(netDiff)}</span>`
+                  : `<span class="neundra-outflow-txt">-${fmtNum(Math.abs(netDiff))}</span>`}</td>
+                <td class="no-print"></td>
+              </tr>
+            </tbody>
+          </table>
+          ${balanceDetailHtml}
+        </div>`;
+    }
+
     function renderReportsView() {
       const wrap = document.getElementById("reportsTableContainer");
       if (!wrap) return;
+      const mh = document.getElementById("repMainHead")?.value || "all";
       const rows = getFilteredReportRows();
+      const isUrdu = (document.getElementById("repLangSelect")?.value || "en") === "ur";
+
+      if (mh === "03") {
+        wrap.innerHTML = renderNeundraKangarooReport(rows, isUrdu);
+        updateReportBulkUi();
+        return;
+      }
+
       const validIds = new Set(rows.map(r => r.id));
       Array.from(selectedReportIds).forEach(id => {
         if (!validIds.has(id)) selectedReportIds.delete(id);
       });
 
-      const isUrdu = (document.getElementById("repLangSelect")?.value || "en") === "ur";
       let sumBilled = 0;
       let sumPaid = 0;
       rows.forEach(r => {
@@ -3923,10 +4184,10 @@
                     <button type="button" class="btn-danger" data-entry-id="${rid}" onclick="deleteLedgerEntry(this.dataset.entryId)">✕</button>
                   </td>
                 </tr>`;
-              }).join("") || `<tr><td colspan="12" class="ctr">${isUrdu ? "کوئی ریکارڈ دستیاب نہیں" : "No entries match the selected filter."}</td></tr>`}
+              }).join("") || `<tr><td colspan="12" class="ctr">${isUrdu ? "کوئی ریکارڈ نہیں ملا" : "No matching entries found."}</td></tr>`}
               <tr style="background:#e2e8f0; font-weight:700;">
                 <td class="no-print"></td>
-                <td colspan="6">${isUrdu ? `میزان کل (${rows.length} اندراجات)` : `TOTAL (${rows.length} Entries)`}</td>
+                <td colspan="6">${isUrdu ? `میزان کل (${rows.length} اندراجات)` : `TOTAL (${rows.length} entries)`}</td>
                 <td class="num">${fmtNum(sumBilled)}</td>
                 <td class="num">${fmtNum(sumPaid)}</td>
                 <td class="num">${fmtNum(sumBilled - sumPaid)}</td>
@@ -3940,25 +4201,92 @@
     }
 
     function exportLedgerExcel() {
+      const mh = document.getElementById("repMainHead")?.value || "all";
       const rows = getFilteredReportRows();
-      const body = rows.map(r => {
+
+      if (mh === "03") {
+        const groupedMap = new Map();
+        rows.forEach(r => {
+          const coaItem = state.coa.find(c => c.code === r.vendorCode);
+          const split = splitPersonAndAddress(r.vendorName || "", coaItem?.address || "");
+          const evName = r.eventName || "-";
+          const key = `${r.vendorCode || ""}||${split.personName}||${split.addressDetail}||${evName}`;
+          if (!groupedMap.has(key)) {
+            groupedMap.set(key, {
+              date: r.date || "",
+              personName: split.personName,
+              addressDetail: split.addressDetail,
+              eventName: evName,
+              inflow: 0,
+              outflow: 0,
+              inflowDetails: [],
+              outflowDetails: []
+            });
+          }
+          const g = groupedMap.get(key);
+          const amt = Number(r.amount || 0);
+          const isInflow = r.flow === "inflow" || r.headCode === "01" || (r.branchCode || "").startsWith("03-01");
+          const desc = [r.itemDescription, r.qty ? `${r.qty} ${r.uom || ""}`.trim() : "", amt ? fmtNum(amt) : "", r.remarks].filter(Boolean).join(" | ");
+          if (isInflow) {
+            g.inflow += amt;
+            g.inflowDetails.push(desc);
+          } else {
+            g.outflow += amt;
+            g.outflowDetails.push(desc);
+          }
+        });
+
+        const list = Array.from(groupedMap.values());
+        const totIn = list.reduce((a, b) => a + b.inflow, 0);
+        const totOut = list.reduce((a, b) => a + b.outflow, 0);
+        const trs = list.map((g, i) => `<tr>
+          <td>${i + 1}</td>
+          <td style="mso-number-format:'\\@';">${esc(g.date)}</td>
+          <td style="mso-number-format:'\\@';">${esc(g.personName)}</td>
+          <td style="mso-number-format:'\\@';">${esc(g.addressDetail)}</td>
+          <td style="mso-number-format:'\\@';">${esc(g.eventName)}</td>
+          <td style="color:#15803d;">${esc(g.inflow ? `${fmtNum(g.inflow)} — ${g.inflowDetails.join(" / ")}` : "-")}</td>
+          <td style="color:#b91c1c;">${esc(g.outflow ? `${fmtNum(g.outflow)} — ${g.outflowDetails.join(" / ")}` : "-")}</td>
+          <td>${g.inflow - g.outflow}</td>
+        </tr>`).join("");
+
+        const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>
+          <table border="1">
+            <thead><tr><th>#</th><th>Date</th><th>Vendor / Person Name</th><th>Address Detail</th><th>Event Name</th><th>Inflow Detail (Green)</th><th>Outflow Detail (Red)</th><th>Balance</th></tr></thead>
+            <tbody>
+              ${trs}
+              <tr><td colspan="5"><strong>TOTAL</strong></td><td style="color:#15803d;"><strong>${totIn}</strong></td><td style="color:#b91c1c;"><strong>${totOut}</strong></td><td><strong>${totIn - totOut}</strong></td></tr>
+            </tbody>
+          </table>
+        </body></html>`;
+        downloadFile(`Neundra_Wedding_In_Out_Report_${todayDDMMYYYY()}.xls`, "\ufeff" + html, "application/vnd.ms-excel;charset=utf-8;");
+        return;
+      }
+
+      const trs = rows.map(r => {
         const effPaid = r.headCode === "03" ? Number(r.amount || 0) : Number(r.paidAmount || 0);
+        const bal = Number(r.amount || 0) - effPaid;
         return `<tr>
-        <td style="mso-number-format:'\\@';">${esc(r.date)}</td>
-        <td style="mso-number-format:'\\@';">${esc(r.voucherNo || "")}</td>
-        <td style="mso-number-format:'\\@';">${esc(r.headCode)} - ${esc(r.branchName || r.headTitle)}</td>
-        <td style="mso-number-format:'\\@';">${esc(r.vendorCode)} - ${esc(r.vendorName)}</td>
-        <td style="mso-number-format:'\\@';">${esc(r.itemDescription)}</td>
-        <td>${Number(r.amount || 0)}</td>
-        <td>${effPaid}</td>
-        <td>${Number(r.amount || 0) - effPaid}</td>
-        <td style="mso-number-format:'\\@';">${esc(r.remarks || "")}</td>
-      </tr>`;
+          <td style="mso-number-format:'\\@';">${esc(r.date)}</td>
+          <td style="mso-number-format:'\\@';">${esc(r.voucherNo || "")}</td>
+          <td style="mso-number-format:'\\@';">${esc(r.headCode || "")}</td>
+          <td style="mso-number-format:'\\@';">${esc(r.branchName || "")}</td>
+          <td style="mso-number-format:'\\@';">${esc(r.vendorCode || "")}</td>
+          <td style="mso-number-format:'\\@';">${esc(r.vendorName || "")}</td>
+          <td style="mso-number-format:'\\@';">${esc(r.headCode === "03" ? (r.eventName || "") : "")}</td>
+          <td style="mso-number-format:'\\@';">${esc(r.itemDescription || "")}</td>
+          <td>${r.qty || ""}</td>
+          <td style="mso-number-format:'\\@';">${esc(r.uom || "")}</td>
+          <td>${r.amount || 0}</td>
+          <td>${effPaid}</td>
+          <td>${bal}</td>
+          <td style="mso-number-format:'\\@';">${esc(r.remarks || "")}</td>
+        </tr>`;
       }).join("");
       const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>
-        <table border="1"><thead><tr><th>Date</th><th>Voucher</th><th>Head</th><th>Vendor</th><th>Description</th><th>Total</th><th>Paid</th><th>Balance</th><th>Remarks</th></tr></thead><tbody>${body}</tbody></table>
+        <table border="1"><thead><tr><th>Date</th><th>Voucher</th><th>Head</th><th>Branch</th><th>Code</th><th>Vendor</th><th>Event</th><th>Description</th><th>Qty</th><th>UOM</th><th>Total</th><th>Paid</th><th>Balance</th><th>Remarks</th></tr></thead><tbody>${trs}</tbody></table>
       </body></html>`;
-      downloadFile(`Ledger_Statement_${todayDDMMYYYY()}.xls`, "\ufeff" + html, "application/vnd.ms-excel;charset=utf-8;");
+      downloadFile(`Khata_Ledger_${todayDDMMYYYY()}.xls`, "\ufeff" + html, "application/vnd.ms-excel;charset=utf-8;");
     }
 
     function printLedgerReport() { openView("reports"); window.print(); }
@@ -3969,36 +4297,35 @@
       const a = document.createElement("a");
       a.href = url;
       a.download = filename;
-      document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function renderSettingsView() {
       const isAdmin = session.role === "admin";
-      const note = document.getElementById("settingsLockedNote");
-      const body = document.getElementById("settingsBody");
-      if (note) note.style.display = isAdmin ? "none" : "block";
-      if (body) body.style.display = isAdmin ? "block" : "none";
+      const lockEl = document.getElementById("settingsLockedNote");
+      const bodyEl = document.getElementById("settingsBody");
+      if (lockEl) lockEl.style.display = isAdmin ? "none" : "block";
+      if (bodyEl) bodyEl.style.display = isAdmin ? "block" : "none";
       if (!isAdmin) return;
+
       const fbInp = document.getElementById("cfgFbUrl");
       const wsInp = document.getElementById("cfgWorkspace");
       if (fbInp) fbInp.value = config.fbUrl;
       if (wsInp) wsInp.value = config.workspace;
-      const opWrap = document.getElementById("operatorsTableWrap");
-      if (opWrap) {
-        opWrap.innerHTML = `<table>
-          <thead><tr><th>Operator Name</th><th>PIN</th><th>Action</th></tr></thead>
-          <tbody>
-            ${state.operators.map((op, i) => `<tr>
-              <td>${esc(op.name)}</td>
-              <td class="mono">${esc(op.pin)}</td>
-              <td><button type="button" class="btn-danger" onclick="removeOperatorUser(${i})">Remove</button></td>
-            </tr>`).join("")}
-          </tbody>
-        </table>`;
-      }
+
+      const wrap = document.getElementById("operatorsTableWrap");
+      if (!wrap) return;
+      wrap.innerHTML = `<table>
+        <thead><tr><th>Operator Name</th><th>PIN</th><th>Action</th></tr></thead>
+        <tbody>
+          ${state.operators.map((op, i) => `<tr>
+            <td><strong>${esc(op.name)}</strong></td>
+            <td class="mono">${esc(op.pin)}</td>
+            <td><button type="button" class="btn-danger" onclick="removeOperatorUser(${i})">Remove</button></td>
+          </tr>`).join("")}
+        </tbody>
+      </table>`;
     }
 
     async function saveSettings() {
@@ -4006,50 +4333,53 @@
       config.workspace = (document.getElementById("cfgWorkspace")?.value || DEFAULT_WORKSPACE).trim();
       saveConfig();
       await syncNow();
-      alert("Firebase settings saved & synced.");
+      alert("Workspace settings saved and synced.");
     }
 
-    async function addOperatorUser() {
+    function addOperatorUser() {
       const name = (document.getElementById("opNameInp")?.value || "").trim();
       const pin = (document.getElementById("opPinInp")?.value || "").trim();
-      if (!name || !pin) return alert("Enter both name and PIN.");
+      if (!name || !pin) return alert("Enter operator name and PIN.");
       state.operators.push({ id: "op_" + Date.now(), name, pin });
       const nEl = document.getElementById("opNameInp");
       const pEl = document.getElementById("opPinInp");
       if (nEl) nEl.value = "";
       if (pEl) pEl.value = "";
       saveState();
+      renderSettingsView();
       renderAll();
       fbCall("/operators", "PUT", state.operators).catch(() => {});
     }
 
-    async function removeOperatorUser(idx) {
+    function removeOperatorUser(idx) {
       state.operators.splice(idx, 1);
       saveState();
+      renderSettingsView();
       renderAll();
       fbCall("/operators", "PUT", state.operators).catch(() => {});
     }
 
     function openRoleModal() {
       const sel = document.getElementById("roleSelect");
-      if (!sel) return;
-      sel.innerHTML = `<option value="admin">Admin: Muhammad Abbas</option>` +
-        state.operators.map(o => `<option value="${esc(o.id)}">Operator: ${esc(o.name)}</option>`).join("");
       const pinEl = document.getElementById("rolePin");
+      if (!sel) return;
+      sel.innerHTML = `<option value="admin">Muhammad Abbas (Admin)</option>` +
+        state.operators.map(op => `<option value="${esc(op.id)}">${esc(op.name)} (Operator)</option>`).join("");
       if (pinEl) pinEl.value = "";
       document.getElementById("roleModal")?.classList.add("open");
     }
+
     function closeRoleModal() { document.getElementById("roleModal")?.classList.remove("open"); }
 
     function confirmRoleSwitch() {
-      const id = document.getElementById("roleSelect")?.value || "admin";
+      const val = document.getElementById("roleSelect")?.value || "admin";
       const pin = (document.getElementById("rolePin")?.value || "").trim();
-      if (id === "admin") {
-        if (pin !== "1234" && pin !== "admin") return alert("Invalid Admin PIN (Default: 1234).");
+      if (val === "admin") {
+        if (pin !== "1234") return alert("Invalid Admin PIN (default: 1234).");
         session = { role: "admin", id: "admin", name: "Muhammad Abbas (Admin)" };
       } else {
-        const op = state.operators.find(o => o.id === id);
-        if (!op || op.pin !== pin) return alert("Invalid Operator PIN.");
+        const op = state.operators.find(o => o.id === val);
+        if (!op || pin !== op.pin) return alert("Invalid Operator PIN.");
         session = { role: "operator", id: op.id, name: op.name };
       }
       saveSession();
@@ -4058,90 +4388,90 @@
     }
 
     function renderAll() {
-      const entries = Object.entries(state.entries || {})
-        .map(([k, e]) => e ? Object.assign({}, e, { id: getEntryKey(e, k) }) : null)
-        .filter(Boolean);
+      const pill = document.getElementById("rolePill");
+      if (pill) {
+        pill.textContent = session.role === "admin" ? `Admin: ${session.name}` : `Operator: ${session.name}`;
+        pill.className = "pill " + (session.role === "admin" ? "pill-ok" : "pill-warn");
+      }
+
+      const entries = Object.values(state.entries || {}).filter(Boolean);
       const pending = Object.values(state.pending || {}).filter(Boolean);
-      const delInstSet = new Set(Array.isArray(state.deletedInstalmentIds) ? state.deletedInstalmentIds : []);
-      const plans = Object.values(state.instalments || {}).filter(p => p && !delInstSet.has(p.id));
 
-      let cash = 0;
-      let bank = 0;
-      let totalIn = 0;
-      let totalOut = 0;
+      let cashAmt = 0;
+      let bankAmt = 0;
+      let totalIncome = 0;
+      let totalExpense = 0;
       let totalPayable = 0;
-
-      const headCounts = { "01": 0, "02": 0, "03": 0, "04": 0 };
 
       entries.forEach(e => {
         const amt = Number(e.amount || 0);
         const paid = e.headCode === "03" ? amt : Number(e.paidAmount || 0);
-        const isIn = e.flow === "inflow" || e.headCode === "01";
-        if (headCounts[e.headCode] !== undefined) headCounts[e.headCode] += 1;
+        const isCash = (e.cashBankCode || "").startsWith("05-01-01");
+        const isBank = (e.cashBankCode || "").startsWith("05-01-02");
 
-        if (isIn) {
-          totalIn += paid || amt;
-          if (e.cashBankCode === "05-01-01-001") cash += (paid || amt);
-          else bank += (paid || amt);
+        if (e.headCode === "01" || (e.headCode === "03" && e.flow === "inflow")) {
+          totalIncome += amt;
+          if (isCash) cashAmt += paid;
+          if (isBank) bankAmt += paid;
         } else {
-          totalOut += amt;
-          if (e.cashBankCode === "05-01-01-001") cash -= paid;
-          else bank -= paid;
-          if (e.headCode !== "03" && amt > paid) totalPayable += (amt - paid);
+          totalExpense += amt;
+          if (isCash) cashAmt -= paid;
+          if (isBank) bankAmt -= paid;
+          const bal = amt - paid;
+          if (bal > 0) totalPayable += bal;
         }
       });
 
-      const todayNum = dateToSortNum(todayDDMMYYYY());
-      let dueInstCount = 0;
-      const dueNames = [];
-      plans.forEach(p => {
-        if (p.planType === "committee") return;
-        p.schedule.forEach(s => {
-          if (!s.paid && dateToSortNum(s.dueDate) <= todayNum + 7) {
-            dueInstCount += 1;
-            dueNames.push(`${p.itemName} (${p.vendorName}) — Due ${s.dueDate}: PKR ${fmtNum(s.amount)}`);
-          }
-        });
-      });
+      setText("kpiCash", fmtPKR(cashAmt));
+      setText("kpiBank", fmtPKR(bankAmt));
+      setText("kpiIncome", fmtPKR(totalIncome));
+      setText("kpiExpense", fmtPKR(totalExpense));
+      setText("kpiPayable", fmtPKR(totalPayable));
 
-      const alertBanner = document.getElementById("dueAlertBanner");
-      if (alertBanner) {
-        if (dueNames.length) {
-          alertBanner.style.display = "block";
-          alertBanner.innerHTML = `🗓️ <strong>Instalment Due Alert:</strong> ${dueNames.slice(0, 3).join(" | ")} <button type="button" style="margin-left:6px;" onclick="openView('instalments')">Open Instalments</button>`;
+      const countByHead = h => entries.filter(e => e.headCode === h).length;
+      setText("navTotalEntries", String(entries.length));
+      setText("cntHead01", String(countByHead("01")));
+      setText("cntHead02", String(countByHead("02")));
+      setText("cntHead03", String(countByHead("03")));
+      setText("cntHead04", String(countByHead("04")));
+      setText("cntPending", String(pending.length));
+      setText("cntCoa", String(state.coa.filter(c => !c.code.startsWith("20")).length));
+      setText("cntOps", String(state.operators.length));
+
+      const delInstSet = new Set(Array.isArray(state.deletedInstalmentIds) ? state.deletedInstalmentIds : []);
+      let openInstCount = 0;
+      Object.values(state.instalments || {}).forEach(p => {
+        if (!p || delInstSet.has(p.id) || p.planType === "committee") return;
+        openInstCount += (p.schedule || []).filter(s => !s.paid).length;
+      });
+      setText("cntDueInst", String(openInstCount));
+
+      const dueBanner = document.getElementById("dueAlertBanner");
+      if (dueBanner) {
+        if (openInstCount > 0) {
+          dueBanner.style.display = "block";
+          dueBanner.textContent = `Upcoming / Unpaid Instalments: ${openInstCount} instalment(s) open in Instalments & BC tab.`;
         } else {
-          alertBanner.style.display = "none";
+          dueBanner.style.display = "none";
         }
       }
 
-      setText("kpiCash", fmtPKR(cash));
-      setText("kpiBank", fmtPKR(bank));
-      setText("kpiIncome", fmtPKR(totalIn));
-      setText("kpiExpense", fmtPKR(totalOut));
-      setText("kpiPayable", fmtPKR(totalPayable));
-
-      setText("navTotalEntries", entries.length);
-      Object.entries(headCounts).forEach(([h, cnt]) => setText("cntHead" + h, cnt));
-      setText("cntDueInst", dueInstCount);
-      setText("cntPending", pending.length);
-      setText("cntCoa", state.coa.filter(c => !c.code.startsWith("20")).length);
-      setText("cntOps", state.operators.length);
-      setText("rolePill", session.role === "admin" ? `Admin: ${session.name}` : `Operator: ${session.name}`);
-
-      renderDashboard();
+      if (document.getElementById("panel-dashboard")?.classList.contains("active")) renderDashboard();
+      if (document.getElementById("panel-queue")?.classList.contains("active")) renderQueueView();
       if (document.getElementById("panel-coa")?.classList.contains("active")) renderCoaTable();
       if (document.getElementById("panel-reports")?.classList.contains("active")) renderReportsView();
-      if (document.getElementById("panel-queue")?.classList.contains("active")) renderQueueView();
+      if (document.getElementById("panel-instalments")?.classList.contains("active")) renderInstalmentsView();
       if (document.getElementById("panel-settings")?.classList.contains("active")) renderSettingsView();
     }
 
-    window.addEventListener("DOMContentLoaded", async () => {
+    (function initApp() {
       ensureVoucherNo();
-      saveState();
       renderAll();
-      await syncNow();
-      setInterval(syncNow, 15000);
-    });
+      setText("timePill", new Date().toLocaleTimeString());
+      setInterval(() => setText("timePill", new Date().toLocaleTimeString()), 1000);
+      syncNow();
+      setInterval(syncNow, 25000);
+    })();
   </script>
 </body>
 </html>
