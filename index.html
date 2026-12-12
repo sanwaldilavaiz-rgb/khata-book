@@ -290,6 +290,25 @@
       color: #854d0e;
       cursor: pointer;
     }
+    .neundra-event-row {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 8.5pt;
+    }
+    .neundra-event-row span {
+      font-weight: 700;
+      color: var(--navy-2);
+      white-space: nowrap;
+    }
+    .neundra-event-row input {
+      flex: 1;
+      min-width: 150px;
+      padding: 2px 5px;
+      font-size: 9pt;
+    }
 
     .inst-checklist-row {
       display: flex;
@@ -1447,7 +1466,6 @@
       const baseStart = normalizeDate(pObj.purchaseDate || pObj.schedule[0].dueDate);
       const firstRow = pObj.schedule[0];
       const expectedFirst = baseStart;
-      // If first instalment was shifted 1 month ahead on an unpaid/newly-created schedule, align it to purchaseDate
       if (firstRow && !firstRow.paid && firstRow.dueDate !== expectedFirst) {
         const shiftedOneMonthAhead = addMonthsDDMMYYYY(baseStart, 1);
         if (firstRow.dueDate === shiftedOneMonthAhead) {
@@ -1615,6 +1633,19 @@
       if (el.id === "lineRemInp") {
         e.preventDefault();
         saveVendorLine();
+        return;
+      }
+      if (el.id === "lineDateInp" && currentHeadCode === "03") {
+        e.preventDefault();
+        const comboEl = document.getElementById("lineComboSel") || document.getElementById("lineDescInp");
+        if (comboEl) {
+          comboEl.focus();
+          try {
+            if (comboEl.tagName === "SELECT" && typeof comboEl.showPicker === "function") {
+              comboEl.showPicker();
+            }
+          } catch (_) {}
+        }
         return;
       }
       const container = el.closest(".entry-input-row, .cascade-bar, .modal-box");
@@ -1888,8 +1919,27 @@
       return { raw: rawVal.trim(), matchedCode: "", matchedName: rawVal.trim() };
     }
 
+    function syncNeundraLineEventInput() {
+      if (currentHeadCode !== "03") return;
+      const topEv = document.getElementById("hwEventInput")?.value || "";
+      const lineEv = document.getElementById("lineNeundraEventInp");
+      if (lineEv && document.activeElement !== lineEv) {
+        lineEv.value = topEv;
+      }
+    }
+
+    function onLineNeundraEventChange() {
+      if (currentHeadCode !== "03") return;
+      const lineEv = document.getElementById("lineNeundraEventInp");
+      const topEv = document.getElementById("hwEventInput");
+      if (lineEv && topEv) {
+        topEv.value = lineEv.value;
+      }
+    }
+
     function onHwEventType() {
       if (currentHeadCode !== "03") return;
+      syncNeundraLineEventInput();
       renderHwEntrySheet();
     }
 
@@ -2110,6 +2160,7 @@
       const wrap = document.getElementById("hwEntrySheetWrap");
       if (!wrap) return;
       const meta = HEAD_META[currentHeadCode] || HEAD_META["02"];
+      const isNeundra = currentHeadCode === "03";
       const flow = document.getElementById("hwFlowSelect")?.value || "outflow";
       const branchSel = document.getElementById("hwBranchSelect");
       const branchCode = branchSel?.value || "ALL";
@@ -2117,6 +2168,10 @@
       const vendorCode = document.getElementById("hwVendorSelect")?.value || "";
       const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
       const vchNo = ensureVoucherNo();
+      const preservedDate = (document.getElementById("lineDateInp")?.value || "").trim() || todayDDMMYYYY();
+      const preservedLineEvent = isNeundra
+        ? ((document.getElementById("lineNeundraEventInp")?.value || "").trim() || (document.getElementById("hwEventInput")?.value || "").trim())
+        : "";
 
       setText("ctxHeadText", `Head: ${meta.code} ${meta.title} (${flow.toUpperCase()})`);
       setText("ctxBranchText", `Branch: ${branchLabel}`);
@@ -2191,6 +2246,24 @@
           : "";
         const itemCodeTag = e.itemCode ? `<span class="mono" style="color:var(--muted);">[${esc(e.itemCode)}]</span> ` : "";
 
+        if (isNeundra) {
+          return `<tr>
+            <td class="ctr no-print"><input type="checkbox" class="hw-row-chk" ${isChecked} onchange="toggleHwRowSelection('${e.id}', this.checked)" /></td>
+            <td class="ctr">${idx + 1}</td>
+            <td class="ctr mono">${esc(e.date)}</td>
+            <td>${flowBadge} ${itemCodeTag}<strong>${esc(e.itemDescription)}</strong>${showEvent ? ` <span style="color:var(--muted);">[${esc(e.eventName)}]</span>` : ""}</td>
+            <td class="num">${e.qty ? fmtNum(e.qty) : "-"}</td>
+            <td class="ctr">${esc(e.uom || "-")}</td>
+            <td class="num">${e.rate ? fmtNum(e.rate) : "-"}</td>
+            <td class="num"><strong>${fmtNum(amt)}</strong></td>
+            <td>${esc(e.remarks || "-")}</td>
+            <td class="ctr no-print">
+              <button onclick="openEditLineModal('${e.id}')">Edit</button>
+              <button class="btn-danger" onclick="deleteLedgerEntry('${e.id}')">✕</button>
+            </td>
+          </tr>`;
+        }
+
         return `<tr>
           <td class="ctr no-print"><input type="checkbox" class="hw-row-chk" ${isChecked} onchange="toggleHwRowSelection('${e.id}', this.checked)" /></td>
           <td class="ctr">${idx + 1}</td>
@@ -2227,6 +2300,84 @@
         `;
       }
 
+      if (isNeundra) {
+        descCellHtml += `
+          <div class="neundra-event-row">
+            <span>Event / Occasion:</span>
+            <input type="text" id="lineNeundraEventInp" list="hwEventList" value="${esc(preservedLineEvent)}" placeholder="Event / Occasion (03 Only)..." oninput="onLineNeundraEventChange()" onchange="onLineNeundraEventChange()" />
+          </div>`;
+      } else {
+        descCellHtml += `
+          <div class="inst-inline-bar">
+            <label><input type="checkbox" id="lineInstChk" onchange="toggleLineInstFields()" /> On Instalments?</label>
+            <span id="lineInstFields" style="display:none; align-items:center; gap:4px; flex-wrap:wrap;">
+              <span style="font-size:8.5pt;">Insts:</span>
+              <input type="number" id="lineInstCount" value="10" min="1" step="1" oninput="recalcLineInstalments('count')" style="width:48px; padding:2px 4px;" />
+              <span style="font-size:8.5pt;">/Inst:</span>
+              <input type="number" id="lineInstMonthly" placeholder="Amt" oninput="recalcLineInstalments('monthly')" style="width:66px; padding:2px 4px;" />
+              <span style="font-size:8.5pt;">1st Due:</span>
+              <input type="text" id="lineInstFirstDate" class="mono" placeholder="DD-MM-YYYY" style="width:82px; padding:2px 4px;" />
+            </span>
+          </div>`;
+      }
+
+      const colSpanEmpty = isNeundra ? 10 : 12;
+      const theadHtml = isNeundra
+        ? `<tr>
+            <th class="ctr no-print" style="width:26px;"><input type="checkbox" onchange="toggleAllHwRows(this.checked)" /></th>
+            <th style="width:28px;">#</th>
+            <th style="width:86px;">Date *</th>
+            <th style="min-width:225px;">${useCombo ? "Neundra Combo *" : "Item / Work Description (COA) *"}</th>
+            <th style="width:52px;">Qty</th>
+            <th style="width:52px;">UOM</th>
+            <th style="width:65px;">Rate</th>
+            <th style="width:86px;">Total Amt *</th>
+            <th style="min-width:120px;">Remarks (Detail)</th>
+            <th class="no-print" style="width:92px;">Action</th>
+          </tr>`
+        : `<tr>
+            <th class="ctr no-print" style="width:26px;"><input type="checkbox" onchange="toggleAllHwRows(this.checked)" /></th>
+            <th style="width:28px;">#</th>
+            <th style="width:82px;">Date *</th>
+            <th style="min-width:205px;">${useCombo ? "Neundra Combo *" : "Item / Work Description (COA) *"}</th>
+            <th style="width:52px;">Qty</th>
+            <th style="width:52px;">UOM</th>
+            <th style="width:65px;">Rate</th>
+            <th style="width:82px;">Total Amt *</th>
+            <th style="width:82px;">Paid Now</th>
+            <th style="width:92px;">Status</th>
+            <th style="min-width:115px;">Remarks (Detail)</th>
+            <th class="no-print" style="width:105px;">Action</th>
+          </tr>`;
+
+      const inputRowHtml = isNeundra
+        ? `<tr class="entry-input-row no-print">
+            <td class="ctr">-</td>
+            <td class="ctr"><strong>+</strong></td>
+            <td><input type="text" id="lineDateInp" class="mono" value="${esc(preservedDate)}" placeholder="DD-MM-YYYY" /></td>
+            <td>${descCellHtml}</td>
+            <td><input type="number" id="lineQtyInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
+            <td><input type="text" id="lineUomInp" placeholder="Bag/Pc" /></td>
+            <td><input type="number" id="lineRateInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
+            <td><input type="number" id="lineAmtInp" step="any" placeholder="Amount" /></td>
+            <td><input type="text" id="lineRemInp" placeholder="Remarks / Detail..." /></td>
+            <td class="ctr"><button type="button" class="btn-primary" id="btnSaveLine" onclick="saveVendorLine()">💾 Save Line</button></td>
+          </tr>`
+        : `<tr class="entry-input-row no-print">
+            <td class="ctr">-</td>
+            <td class="ctr"><strong>+</strong></td>
+            <td><input type="text" id="lineDateInp" class="mono" value="${esc(preservedDate)}" placeholder="DD-MM-YYYY" oninput="onLineDateChange()" onchange="onLineDateChange()" /></td>
+            <td>${descCellHtml}</td>
+            <td><input type="number" id="lineQtyInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
+            <td><input type="text" id="lineUomInp" placeholder="Bag/Pc" /></td>
+            <td><input type="number" id="lineRateInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
+            <td><input type="number" id="lineAmtInp" step="any" placeholder="Amount" oninput="recalcLineInstalments('count')" /></td>
+            <td><input type="number" id="linePaidInp" step="any" placeholder="Paid amt" /></td>
+            <td class="ctr"><span style="color:var(--muted);">Auto</span></td>
+            <td><input type="text" id="lineRemInp" placeholder="Remarks / Detail..." /></td>
+            <td class="ctr"><button type="button" class="btn-primary" id="btnSaveLine" onclick="saveVendorLine()">💾 Save Line</button></td>
+          </tr>`;
+
       wrap.innerHTML = `
         <div class="bulk-bar no-print">
           <div style="display:flex; align-items:center; gap:8px;">
@@ -2239,51 +2390,10 @@
         </div>
 
         <table>
-          <thead>
-            <tr>
-              <th class="ctr no-print" style="width:26px;"><input type="checkbox" onchange="toggleAllHwRows(this.checked)" /></th>
-              <th style="width:28px;">#</th>
-              <th style="width:82px;">Date *</th>
-              <th style="min-width:205px;">${useCombo ? "Neundra Combo *" : "Item / Work Description (COA) *"}</th>
-              <th style="width:52px;">Qty</th>
-              <th style="width:52px;">UOM</th>
-              <th style="width:65px;">Rate</th>
-              <th style="width:82px;">Total Amt *</th>
-              <th style="width:82px;">Paid Now</th>
-              <th style="width:92px;">Status</th>
-              <th style="min-width:115px;">Remarks (Detail)</th>
-              <th class="no-print" style="width:105px;">Action</th>
-            </tr>
-          </thead>
+          <thead>${theadHtml}</thead>
           <tbody>
-            ${rowsHtml || `<tr><td colspan="12" class="ctr" style="color:var(--muted);">No lines yet for ${esc(vendorObj.name)}. Enter below, click Save Line for each item, then click Save Voucher at the bottom.</td></tr>`}
-            <tr class="entry-input-row no-print">
-              <td class="ctr">-</td>
-              <td class="ctr"><strong>+</strong></td>
-              <td><input type="text" id="lineDateInp" class="mono" value="${todayDDMMYYYY()}" placeholder="DD-MM-YYYY" oninput="onLineDateChange()" onchange="onLineDateChange()" /></td>
-              <td>
-                ${descCellHtml}
-                <div class="inst-inline-bar">
-                  <label><input type="checkbox" id="lineInstChk" onchange="toggleLineInstFields()" /> On Instalments?</label>
-                  <span id="lineInstFields" style="display:none; align-items:center; gap:4px; flex-wrap:wrap;">
-                    <span style="font-size:8.5pt;">Insts:</span>
-                    <input type="number" id="lineInstCount" value="10" min="1" step="1" oninput="recalcLineInstalments('count')" style="width:48px; padding:2px 4px;" />
-                    <span style="font-size:8.5pt;">/Inst:</span>
-                    <input type="number" id="lineInstMonthly" placeholder="Amt" oninput="recalcLineInstalments('monthly')" style="width:66px; padding:2px 4px;" />
-                    <span style="font-size:8.5pt;">1st Due:</span>
-                    <input type="text" id="lineInstFirstDate" class="mono" placeholder="DD-MM-YYYY" style="width:82px; padding:2px 4px;" />
-                  </span>
-                </div>
-              </td>
-              <td><input type="number" id="lineQtyInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
-              <td><input type="text" id="lineUomInp" placeholder="Bag/Pc" /></td>
-              <td><input type="number" id="lineRateInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
-              <td><input type="number" id="lineAmtInp" step="any" placeholder="Amount" oninput="recalcLineInstalments('count')" /></td>
-              <td><input type="number" id="linePaidInp" step="any" placeholder="Paid amt" /></td>
-              <td class="ctr"><span style="color:var(--muted);">Auto</span></td>
-              <td><input type="text" id="lineRemInp" placeholder="Remarks / Detail..." /></td>
-              <td class="ctr"><button type="button" class="btn-primary" id="btnSaveLine" onclick="saveVendorLine()">💾 Save Line</button></td>
-            </tr>
+            ${rowsHtml || `<tr><td colspan="${colSpanEmpty}" class="ctr" style="color:var(--muted);">No lines yet for ${esc(vendorObj.name)}. Enter below, click Save Line for each item, then click Save Voucher at the bottom.</td></tr>`}
+            ${inputRowHtml}
           </tbody>
         </table>
 
@@ -2327,10 +2437,22 @@
       onCoaDescInput();
 
       if (focusDateColumn) {
-        const dInp = document.getElementById("lineDateInp");
-        if (dInp) {
-          dInp.focus();
-          try { dInp.select(); } catch (_) {}
+        if (currentHeadCode === "03") {
+          const comboEl = document.getElementById("lineComboSel") || document.getElementById("lineDescInp");
+          if (comboEl) {
+            comboEl.focus();
+            try {
+              if (comboEl.tagName === "SELECT" && typeof comboEl.showPicker === "function") {
+                comboEl.showPicker();
+              }
+            } catch (_) {}
+          }
+        } else {
+          const dInp = document.getElementById("lineDateInp");
+          if (dInp) {
+            dInp.focus();
+            try { dInp.select(); } catch (_) {}
+          }
         }
       } else {
         (document.getElementById("lineComboSel") || document.getElementById("lineDescInp"))?.focus();
@@ -2346,7 +2468,10 @@
         return alert("Please select a vendor/account first.");
       }
 
-      const evInfo = currentHeadCode === "03" ? resolveEventQuery(document.getElementById("hwEventInput")?.value || "") : { matchedName: "", raw: "" };
+      const rawEvVal = currentHeadCode === "03"
+        ? ((document.getElementById("lineNeundraEventInp")?.value || "").trim() || (document.getElementById("hwEventInput")?.value || "").trim())
+        : "";
+      const evInfo = currentHeadCode === "03" ? resolveEventQuery(rawEvVal) : { matchedName: "", raw: "" };
       const eventName = currentHeadCode === "03" ? (evInfo.matchedName || evInfo.raw) : "";
       const vchNo = ensureVoucherNo();
 
@@ -2384,7 +2509,7 @@
       ensureVoucherNo();
       renderHwEntrySheet();
       clearEntryLineInputs(true);
-      showActionNotice(`✓ Voucher ${vchNo} saved (${finalLines.length} lines, ${fmtPKR(vchTotal)}). Cursor moved to Date.`);
+      showActionNotice(`✓ Voucher ${vchNo} saved (${finalLines.length} lines, ${fmtPKR(vchTotal)}).`);
     }
 
     function addNewComboItem() {
@@ -2503,6 +2628,7 @@
 
     async function saveVendorLine() {
       const meta = HEAD_META[currentHeadCode] || HEAD_META["02"];
+      const isNeundra = currentHeadCode === "03";
       const flow = document.getElementById("hwFlowSelect")?.value || "outflow";
       const branchSel = document.getElementById("hwBranchSelect");
       const branchCodeSel = branchSel?.value || "ALL";
@@ -2513,8 +2639,11 @@
         return alert("Please select a vendor/account from this head first.");
       }
 
-      const evInfo = currentHeadCode === "03" ? resolveEventQuery(document.getElementById("hwEventInput")?.value || "") : { matchedName: "", raw: "" };
-      const eventName = currentHeadCode === "03" ? (evInfo.matchedName || evInfo.raw) : "";
+      const rawEvVal = isNeundra
+        ? ((document.getElementById("lineNeundraEventInp")?.value || "").trim() || (document.getElementById("hwEventInput")?.value || "").trim())
+        : "";
+      const evInfo = isNeundra ? resolveEventQuery(rawEvVal) : { matchedName: "", raw: "" };
+      const eventName = isNeundra ? (evInfo.matchedName || evInfo.raw) : "";
       const dateVal = normalizeDate(document.getElementById("lineDateInp")?.value);
       const useCombo = isNeundraComboMode(branchCodeSel, vendorObj.code);
       const comboVal = useCombo ? (document.getElementById("lineComboSel")?.value || "") : "";
@@ -2555,12 +2684,14 @@
       let amount = parseFloat(document.getElementById("lineAmtInp")?.value || "0") || 0;
       if (!amount && qty > 0 && rate > 0) amount = qty * rate;
 
-      const paidRaw = document.getElementById("linePaidInp")?.value;
-      const paidAmount = paidRaw === "" || paidRaw === null ? 0 : (parseFloat(paidRaw) || 0);
+      const paidRaw = isNeundra ? "" : document.getElementById("linePaidInp")?.value;
+      const paidAmount = isNeundra
+        ? amount
+        : (paidRaw === "" || paidRaw === null ? 0 : (parseFloat(paidRaw) || 0));
       const remarks = (document.getElementById("lineRemInp")?.value || "").trim();
       const cashBankCode = document.getElementById("hwCashBankSelect")?.value || "05-01-01-001";
       const vchNo = ensureVoucherNo();
-      const isInstMarked = Boolean(document.getElementById("lineInstChk")?.checked);
+      const isInstMarked = !isNeundra && Boolean(document.getElementById("lineInstChk")?.checked);
 
       if (!itemDescription) {
         (document.getElementById("lineComboSel") || document.getElementById("lineDescInp"))?.focus();
@@ -3394,7 +3525,7 @@
       if (!wrap) return;
       const vMap = new Map();
       entries.forEach(e => {
-        if (e.headCode === "01") return;
+        if (e.headCode === "01" || e.headCode === "03") return;
         const k = `${e.headCode}:${e.vendorCode || e.vendorName}`;
         if (!vMap.has(k)) vMap.set(k, { code: e.vendorCode, name: e.vendorName, head: e.headTitle, billed: 0, paid: 0 });
         const v = vMap.get(k);
@@ -3559,7 +3690,7 @@
         .filter(Boolean)
         .filter(e => {
           if (mh !== "all" && e.headCode !== mh) return false;
-          const bal = Number(e.amount || 0) - Number(e.paidAmount || 0);
+          const bal = e.headCode === "03" ? 0 : (Number(e.amount || 0) - Number(e.paidAmount || 0));
           if (st === "paid" && bal !== 0) return false;
           if (st === "topay" && bal <= 0) return false;
           if (st === "advance" && bal >= 0) return false;
@@ -3584,7 +3715,7 @@
       let sumPaid = 0;
       rows.forEach(r => {
         sumBilled += Number(r.amount || 0);
-        sumPaid += Number(r.paidAmount || 0);
+        sumPaid += r.headCode === "03" ? Number(r.amount || 0) : Number(r.paidAmount || 0);
       });
 
       const titleBanner = isUrdu
@@ -3622,7 +3753,8 @@
             </thead>
             <tbody>
               ${rows.map(r => {
-                const bal = Number(r.amount || 0) - Number(r.paidAmount || 0);
+                const effPaid = r.headCode === "03" ? Number(r.amount || 0) : Number(r.paidAmount || 0);
+                const bal = Number(r.amount || 0) - effPaid;
                 const headTxt = isUrdu ? toUrduText(r.branchName || r.headTitle) : (r.branchName || r.headTitle);
                 const vendTxt = isUrdu ? toUrduText(r.vendorName) : r.vendorName;
                 const descTxt = isUrdu ? toUrduText(r.itemDescription) : r.itemDescription;
@@ -3644,7 +3776,7 @@
                   <td>${esc(descTxt)}</td>
                   <td class="num">${r.qty ? fmtNum(r.qty) : "-"}</td>
                   <td class="num"><strong>${fmtNum(r.amount)}</strong></td>
-                  <td class="num">${fmtNum(r.paidAmount)}</td>
+                  <td class="num">${fmtNum(effPaid)}</td>
                   <td class="num">${balCell}</td>
                   <td>${esc(remTxt)}</td>
                   <td class="no-print ctr">
@@ -3670,17 +3802,20 @@
 
     function exportLedgerExcel() {
       const rows = getFilteredReportRows();
-      const body = rows.map(r => `<tr>
+      const body = rows.map(r => {
+        const effPaid = r.headCode === "03" ? Number(r.amount || 0) : Number(r.paidAmount || 0);
+        return `<tr>
         <td style="mso-number-format:'\\@';">${esc(r.date)}</td>
         <td style="mso-number-format:'\\@';">${esc(r.voucherNo || "")}</td>
         <td style="mso-number-format:'\\@';">${esc(r.headCode)} - ${esc(r.branchName || r.headTitle)}</td>
         <td style="mso-number-format:'\\@';">${esc(r.vendorCode)} - ${esc(r.vendorName)}</td>
         <td style="mso-number-format:'\\@';">${esc(r.itemDescription)}</td>
         <td>${Number(r.amount || 0)}</td>
-        <td>${Number(r.paidAmount || 0)}</td>
-        <td>${Number(r.amount || 0) - Number(r.paidAmount || 0)}</td>
+        <td>${effPaid}</td>
+        <td>${Number(r.amount || 0) - effPaid}</td>
         <td style="mso-number-format:'\\@';">${esc(r.remarks || "")}</td>
-      </tr>`).join("");
+      </tr>`;
+      }).join("");
       const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>
         <table border="1"><thead><tr><th>Date</th><th>Voucher</th><th>Head</th><th>Vendor</th><th>Description</th><th>Total</th><th>Paid</th><th>Balance</th><th>Remarks</th></tr></thead><tbody>${body}</tbody></table>
       </body></html>`;
@@ -3799,7 +3934,7 @@
 
       entries.forEach(e => {
         const amt = Number(e.amount || 0);
-        const paid = Number(e.paidAmount || 0);
+        const paid = e.headCode === "03" ? amt : Number(e.paidAmount || 0);
         const isIn = e.flow === "inflow" || e.headCode === "01";
         if (headCounts[e.headCode] !== undefined) headCounts[e.headCode] += 1;
 
@@ -3811,7 +3946,7 @@
           totalOut += amt;
           if (e.cashBankCode === "05-01-01-001") cash -= paid;
           else bank -= paid;
-          if (amt > paid) totalPayable += (amt - paid);
+          if (e.headCode !== "03" && amt > paid) totalPayable += (amt - paid);
         }
       });
 
