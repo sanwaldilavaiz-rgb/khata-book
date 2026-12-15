@@ -1521,6 +1521,7 @@
     let selectedDashboardHead = "04";
     let isSyncing = false;
     let activeVoucherNo = "";
+    let lastSavedCoaDesc = "";
     let selectedHwIds = new Set();
     let selectedReportIds = new Set();
 
@@ -1740,6 +1741,7 @@
       selectedHwIds.clear();
       selectedReportIds.clear();
       activeVoucherNo = "";
+      lastSavedCoaDesc = "";
       saveState();
       renderAll();
       await fbCall("", "PUT", state).then(() => updateSyncBadge("ok", "Cloud Synced")).catch(() => updateSyncBadge("warn", "Local Storage Active"));
@@ -1967,6 +1969,7 @@
 
     function openHeadWorkspace(headCode) {
       currentHeadCode = headCode;
+      lastSavedCoaDesc = "";
       selectedHwIds.clear();
       document.querySelectorAll(".nav-item").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.view === "head-" + headCode);
@@ -2075,6 +2078,7 @@
     }
 
     function onHwBranchChange() {
+      lastSavedCoaDesc = "";
       populateHwVendors();
       renderHwEntrySheet();
     }
@@ -2116,6 +2120,7 @@
     }
 
     function onHwVendorOrEventChange() {
+      lastSavedCoaDesc = "";
       selectedHwIds.clear();
       renderHwEntrySheet();
     }
@@ -2129,11 +2134,13 @@
       return false;
     }
 
-    function isCommissionMode(branchCode, vendorCode) {
-      if (currentHeadCode !== "01") return false;
+    function isNoQtyRateMode(branchCode, vendorCode) {
       const b = String(branchCode || "");
       const v = String(vendorCode || "");
-      return b === "01-06" || b.startsWith("01-06-") || v === "01-06" || v.startsWith("01-06-");
+      const targets = ["01-06", "01-05", "02-09"];
+      return targets.some(prefix =>
+        b === prefix || b.startsWith(prefix + "-") || v === prefix || v.startsWith(prefix + "-")
+      );
     }
 
     function getItemCoaContext(headCode, branchCode, vendorCode) {
@@ -2309,7 +2316,7 @@
       const branchLabel = branchSel?.options[branchSel.selectedIndex]?.text || meta.title;
       const vendorCode = document.getElementById("hwVendorSelect")?.value || "";
       const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
-      const hideQtyRate = isCommissionMode(branchCode, vendorCode);
+      const hideQtyRate = isNoQtyRateMode(branchCode, vendorCode);
       const vchNo = ensureVoucherNo();
       const preservedDate = (document.getElementById("lineDateInp")?.value || "").trim() || todayDDMMYYYY();
       const preservedLineEvent = isNeundra
@@ -2434,6 +2441,7 @@
       }).join("");
 
       const savedVch = state.vouchers && state.vouchers[vchNo];
+      const initialDescVal = !useCombo && lastSavedCoaDesc ? lastSavedCoaDesc : "";
 
       let descCellHtml = "";
       if (useCombo) {
@@ -2443,7 +2451,7 @@
         </div>`;
       } else {
         descCellHtml = `
-          <input type="text" id="lineDescInp" list="coaDescDatalist" placeholder="${hideQtyRate ? "Select or type commission detail..." : "Select or type item description..."}" oninput="onCoaDescInput()" onchange="onCoaDescInput()" />
+          <input type="text" id="lineDescInp" list="coaDescDatalist" value="${esc(initialDescVal)}" placeholder="${hideQtyRate ? "Select or type detail..." : "Select or type item description..."}" oninput="onCoaDescInput()" onchange="onCoaDescInput()" />
           ${coaDataListHtml}
           <div id="coaNextCodeHint" class="coa-code-hint">COA Next Code: <span class="mono">${esc(coaCtx.nextCode)}</span></div>
         `;
@@ -2489,7 +2497,7 @@
             <th class="ctr no-print" style="width:26px;"><input type="checkbox" onchange="toggleAllHwRows(this.checked)" /></th>
             <th style="width:28px;">#</th>
             <th style="width:82px;">Date *</th>
-            <th style="min-width:205px;">${useCombo ? "Neundra Combo *" : (hideQtyRate ? "Commission Detail (COA) *" : "Item / Work Description (COA) *")}</th>
+            <th style="min-width:205px;">${useCombo ? "Neundra Combo *" : (hideQtyRate ? "Description / Detail (COA) *" : "Item / Work Description (COA) *")}</th>
             ${hideQtyRate ? "" : `<th style="width:52px;">Qty</th><th style="width:52px;">UOM</th><th style="width:65px;">Rate</th>`}
             <th style="width:95px;">Total Amt *</th>
             <th style="width:85px;">Paid Now</th>
@@ -2555,46 +2563,55 @@
             | <strong>Total Amount:</strong> <span class="mono"><strong>${fmtPKR(totBilled)}</strong></span>
           </div>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
-            <button type="button" onclick="clearEntryLineInputs(false, false)">Clear Line</button>
+            <button type="button" onclick="clearEntryLineInputs(false, false, false)">Clear Line</button>
             <button type="button" class="btn-success" id="btnSaveVoucher" onclick="saveFullVoucher()">💾 Save Voucher</button>
           </div>
         </div>`;
 
       if (isNeundra) populateHwEvents();
+      if (!useCombo && lastSavedCoaDesc) onCoaDescInput();
       updateHwBulkUi();
     }
 
-    function clearEntryLineInputs(focusCombo = false, openComboDropdown = false) {
+    function clearEntryLineInputs(focusDateAfterSave = false, keepLastDesc = false, openComboDropdown = false) {
       const sel = document.getElementById("lineComboSel");
       if (sel) sel.value = "";
       const instChk = document.getElementById("lineInstChk");
       if (instChk) instChk.checked = false;
       const instFields = document.getElementById("lineInstFields");
       if (instFields) instFields.style.display = "none";
-      ["lineDescInp", "lineQtyInp", "lineUomInp", "lineRateInp", "lineAmtInp", "linePaidInp", "lineRemInp", "lineInstMonthly", "lineInstFirstDate"].forEach(id => {
+      ["lineQtyInp", "lineUomInp", "lineRateInp", "lineAmtInp", "linePaidInp", "lineRemInp", "lineInstMonthly", "lineInstFirstDate"].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           el.value = "";
           el.disabled = false;
         }
       });
+      const desc = document.getElementById("lineDescInp");
+      if (desc) {
+        desc.disabled = false;
+        desc.value = (keepLastDesc && !sel && lastSavedCoaDesc) ? lastSavedCoaDesc : "";
+        desc.placeholder = sel ? "Detail..." : "Select or type item description...";
+      }
       const instCnt = document.getElementById("lineInstCount");
       if (instCnt) instCnt.value = "10";
 
-      const desc = document.getElementById("lineDescInp");
-      if (desc) desc.placeholder = document.getElementById("lineComboSel") ? "Detail..." : "Select or type item description...";
       const rem = document.getElementById("lineRemInp");
       if (rem) rem.placeholder = "Remarks...";
       onCoaDescInput();
 
-      if (focusCombo) {
-        const target = document.getElementById("lineComboSel") || document.getElementById("lineDescInp");
-        if (target) {
-          target.focus();
-          if (openComboDropdown && target.tagName === "SELECT" && typeof target.showPicker === "function") {
-            try { target.showPicker(); } catch (_) {}
-          }
+      if (focusDateAfterSave) {
+        const dateInp = document.getElementById("lineDateInp");
+        if (dateInp) {
+          dateInp.focus();
+          try { dateInp.select(); } catch (_) {}
+          return;
         }
+      }
+
+      if (openComboDropdown && sel && sel.tagName === "SELECT" && typeof sel.showPicker === "function") {
+        sel.focus();
+        try { sel.showPicker(); } catch (_) {}
       }
     }
 
@@ -2647,9 +2664,10 @@
         .catch(() => updateSyncBadge("warn", "Local Storage Active"));
 
       activeVoucherNo = "";
+      lastSavedCoaDesc = "";
       ensureVoucherNo();
       renderHwEntrySheet();
-      clearEntryLineInputs(false, false);
+      clearEntryLineInputs(true, false, false);
       showActionNotice(`Voucher saved (${vchNo}) — ${finalLines.length} line(s), ${fmtPKR(vchTotal)}.`);
     }
 
@@ -2780,7 +2798,7 @@
         return alert("Please select a vendor/account from this head first.");
       }
 
-      const hideQtyRate = isCommissionMode(branchCodeSel, vendorObj.code);
+      const hideQtyRate = isNoQtyRateMode(branchCodeSel, vendorObj.code);
       const rawEvVal = isNeundra
         ? (document.getElementById("lineNeundraEventInp")?.value || "").trim()
         : "";
@@ -2818,6 +2836,7 @@
           state.coa.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
           coaAdded = true;
         }
+        lastSavedCoaDesc = itemDescription;
       }
 
       const qty = hideQtyRate ? 0 : (parseFloat(document.getElementById("lineQtyInp")?.value || "0") || 0);
@@ -2911,7 +2930,7 @@
         saveState();
         renderAll();
         renderHwEntrySheet();
-        clearEntryLineInputs(false, false);
+        clearEntryLineInputs(true, !useCombo, false);
         if (showNotice) {
           const coaMsg = coaAdded ? ` & saved new COA code ${itemCode}` : "";
           showActionNotice(`✓ Line saved${coaMsg} (${itemDescription} — ${fmtPKR(amount)}) in Voucher ${vchNo}.`);
@@ -2927,7 +2946,7 @@
         state.pending[id] = record;
         saveState();
         renderAll();
-        clearEntryLineInputs(false, false);
+        clearEntryLineInputs(true, !useCombo, false);
         if (showNotice) showActionNotice("✓ Entry sent to Admin Approval Queue.");
         fbCall(`/pending/${id}`, "PUT", record).catch(() => {});
         if (coaAdded) fbCall("/coa", "PUT", state.coa).catch(() => {});
@@ -2938,20 +2957,20 @@
       const e = state.entries[entryId] || Object.values(state.entries || {}).find(x => x && getEntryKey(x) === entryId);
       if (!e) return;
       const key = getEntryKey(e, entryId);
-      const isComm = String(e.branchCode || "").startsWith("01-06") || String(e.vendorCode || "").startsWith("01-06");
+      const isNoQr = isNoQtyRateMode(e.branchCode, e.vendorCode);
       document.getElementById("editLineId").value = key;
       document.getElementById("editLineDate").value = e.date || todayDDMMYYYY();
       document.getElementById("editLineDesc").value = e.itemDescription || "";
-      document.getElementById("editLineQty").value = isComm ? "" : (e.qty || "");
-      document.getElementById("editLineUom").value = isComm ? "" : (e.uom || "");
-      document.getElementById("editLineRate").value = isComm ? "" : (e.rate || "");
+      document.getElementById("editLineQty").value = isNoQr ? "" : (e.qty || "");
+      document.getElementById("editLineUom").value = isNoQr ? "" : (e.uom || "");
+      document.getElementById("editLineRate").value = isNoQr ? "" : (e.rate || "");
       document.getElementById("editLineAmt").value = e.amount || 0;
       document.getElementById("editLinePaid").value = e.paidAmount || 0;
       document.getElementById("editLineRem").value = e.remarks || "";
 
       ["editLineQtyWrap", "editLineUomWrap", "editLineRateWrap"].forEach(wId => {
         const w = document.getElementById(wId);
-        if (w) w.style.display = isComm ? "none" : "flex";
+        if (w) w.style.display = isNoQr ? "none" : "flex";
       });
 
       document.getElementById("editLineModal").classList.add("open");
@@ -2963,13 +2982,13 @@
       const id = document.getElementById("editLineId")?.value;
       const e = state.entries[id];
       if (!e) return;
-      const isComm = String(e.branchCode || "").startsWith("01-06") || String(e.vendorCode || "").startsWith("01-06");
+      const isNoQr = isNoQtyRateMode(e.branchCode, e.vendorCode);
       e.id = id;
       e.date = normalizeDate(document.getElementById("editLineDate")?.value);
       e.itemDescription = (document.getElementById("editLineDesc")?.value || "").trim() || e.itemDescription;
-      e.qty = isComm ? 0 : (parseFloat(document.getElementById("editLineQty")?.value || "0") || 0);
-      e.uom = isComm ? "" : (document.getElementById("editLineUom")?.value || "").trim();
-      e.rate = isComm ? 0 : (parseFloat(document.getElementById("editLineRate")?.value || "0") || 0);
+      e.qty = isNoQr ? 0 : (parseFloat(document.getElementById("editLineQty")?.value || "0") || 0);
+      e.uom = isNoQr ? "" : (document.getElementById("editLineUom")?.value || "").trim();
+      e.rate = isNoQr ? 0 : (parseFloat(document.getElementById("editLineRate")?.value || "0") || 0);
       e.amount = parseFloat(document.getElementById("editLineAmt")?.value || "0") || 0;
       e.paidAmount = parseFloat(document.getElementById("editLinePaid")?.value || "0") || 0;
       e.remarks = (document.getElementById("editLineRem")?.value || "").trim();
@@ -4246,66 +4265,66 @@
           <div class="bulk-bar no-print">
             <div style="display:flex; align-items:center; gap:8px;">
               <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; font-weight:600;">
-                <input type="checkbox" id="repChkAll" onchange="toggleAllReportRows(this.checked)" /> ${isUrdu ? "سب منتخب کریں" : "Select All"} (${rows.length})
+                <input type="checkbox" id="repChkAll" onchange="toggleAllReportRows(this.checked)" /> Select All (${rows.length})
               </label>
-              <span style="color:var(--muted);">${isUrdu ? "منتخب شدہ:" : "Selected:"} <strong id="repSelCount">${selectedReportIds.size}</strong></span>
+              <span style="color:var(--muted);">Selected: <strong id="repSelCount">${selectedReportIds.size}</strong></span>
             </div>
-            <button type="button" class="btn-danger" id="repBulkDelBtn" onclick="deleteSelectedEntries('report')" ${selectedReportIds.size === 0 ? "disabled" : ""}>🗑 ${isUrdu ? "منتخب لائنیں حذف کریں" : "Delete Selected"}</button>
+            <button type="button" class="btn-danger" id="repBulkDelBtn" onclick="deleteSelectedEntries('report')" ${selectedReportIds.size === 0 ? "disabled" : ""}>🗑 Delete Selected</button>
           </div>
+
           <table>
             <thead>
               <tr>
                 <th class="ctr no-print" style="width:26px;"><input type="checkbox" onchange="toggleAllReportRows(this.checked)" /></th>
-                <th>${isUrdu ? "تاریخ" : "Date"}</th>
-                <th>${isUrdu ? "ہیڈ / شاخ" : "Head / Branch"}</th>
-                <th>${isUrdu ? "اکاؤنٹ / وینڈر" : "Account / Vendor"}</th>
-                <th>${isUrdu ? "تفصیل" : "Description"}</th>
-                <th class="num">${isUrdu ? "کل رقم" : "Total Amt"}</th>
-                <th class="num">${isUrdu ? "ادا شدہ" : "Paid Amt"}</th>
-                <th class="num">${isUrdu ? "بقایا" : "Balance"}</th>
-                <th>${isUrdu ? "کیفیت" : "Status"}</th>
-                <th class="ctr no-print" style="width:44px;">Del</th>
+                <th style="width:82px;">${isUrdu ? "تاریخ" : "Date"}</th>
+                <th>${isUrdu ? "مین ہیڈ / وینڈر" : "Head & Vendor"}</th>
+                <th>${isUrdu ? "تفصیل / آئٹم" : "Description"}</th>
+                <th class="num" style="width:92px;">${isUrdu ? "کل رقم" : "Amount"}</th>
+                <th class="num" style="width:88px;">${isUrdu ? "ادا شدہ" : "Paid"}</th>
+                <th class="num" style="width:92px;">${isUrdu ? "بقایہ" : "Balance"}</th>
+                <th>${isUrdu ? "ریمارکس" : "Remarks"}</th>
+                <th class="no-print ctr" style="width:96px;">Action</th>
               </tr>
             </thead>
             <tbody>
               ${rows.map(r => {
                 const rid = esc(r.id);
-                const isNeundraRow = r.headCode === "03";
                 const amt = Number(r.amount || 0);
-                const paid = isNeundraRow ? amt : Number(r.paidAmount || 0);
-                const bal = isNeundraRow ? 0 : (amt - paid);
-                const headTxt = isUrdu ? toUrduText(`${r.headCode} ${r.headTitle}`) : `${r.headCode} ${r.headTitle}`;
-                const vendTxt = isUrdu ? toUrduText(r.vendorName) : r.vendorName;
-                const descTxt = isUrdu ? toUrduText(r.itemDescription) : r.itemDescription;
-                const stTxt = isNeundraRow
-                  ? (r.flow === "inflow" ? (isUrdu ? "لیا" : "Taken") : (isUrdu ? "دیا" : "Given"))
-                  : (bal > 0 ? (isUrdu ? "واجب الادا" : "To Pay") : bal < 0 ? (isUrdu ? "ایڈوانس" : "Advance") : (isUrdu ? "ادا شدہ" : "Paid"));
+                const paid = r.headCode === "03" ? amt : Number(r.paidAmount || 0);
+                const bal = r.headCode === "03" ? 0 : (amt - paid);
+                const evTxt = r.headCode === "03" && r.eventName ? ` [${isUrdu ? toUrduText(r.eventName) : r.eventName}]` : "";
+                const vName = isUrdu ? toUrduText(r.vendorName || "") : (r.vendorName || "");
+                const iDesc = isUrdu ? toUrduText(r.itemDescription || "") : (r.itemDescription || "");
+                const remTxt = isUrdu ? toUrduText(r.remarks || "-") : (r.remarks || "-");
                 const isChecked = selectedReportIds.has(r.id) ? "checked" : "";
                 return `<tr>
                   <td class="ctr no-print"><input type="checkbox" class="rep-row-chk" data-entry-id="${rid}" ${isChecked} onchange="toggleReportRowSelection(this.dataset.entryId, this.checked)" /></td>
-                  <td class="mono">${esc(r.date)}</td>
-                  <td>${esc(headTxt)}</td>
-                  <td><span class="mono">${esc(r.vendorCode || "")}</span> ${esc(vendTxt)}</td>
-                  <td>${esc(descTxt)}${isNeundraRow && r.eventName ? ` (${esc(isUrdu ? toUrduText(r.eventName) : r.eventName)})` : ""}</td>
+                  <td class="ctr mono">${esc(r.date)}</td>
+                  <td><span class="mono">[${esc(r.headCode)}]</span> <strong>${esc(vName)}</strong></td>
+                  <td>${esc(iDesc)}${evTxt ? ` <span style="color:var(--muted);">${esc(evTxt)}</span>` : ""}</td>
                   <td class="num">${fmtNum(amt)}</td>
                   <td class="num">${fmtNum(paid)}</td>
-                  <td class="num"><strong>${fmtNum(Math.abs(bal))}</strong></td>
-                  <td>${stTxt}</td>
-                  <td class="ctr no-print"><button type="button" class="btn-danger" data-entry-id="${rid}" onclick="deleteLedgerEntry(this.dataset.entryId)">✕</button></td>
+                  <td class="num"><strong>${fmtNum(bal)}</strong></td>
+                  <td>${esc(remTxt)}</td>
+                  <td class="ctr no-print">
+                    <button type="button" data-entry-id="${rid}" onclick="openEditLineModal(this.dataset.entryId)">Edit</button>
+                    <button type="button" class="btn-danger" data-entry-id="${rid}" onclick="deleteLedgerEntry(this.dataset.entryId)">✕</button>
+                  </td>
                 </tr>`;
-              }).join("") || `<tr><td colspan="10" class="ctr">${isUrdu ? "کوئی ریکارڈ موجود نہیں" : "No matching entries."}</td></tr>`}
+              }).join("")}
               <tr style="background:#e2e8f0; font-weight:700;">
                 <td class="no-print"></td>
-                <td colspan="4">${isUrdu ? "میزان کل" : "GRAND TOTAL"}</td>
+                <td colspan="3">${isUrdu ? "میزان کل" : "TOTAL"} (${rows.length} ${isUrdu ? "اندراجات" : "entries"})</td>
                 <td class="num">${fmtNum(sumBilled)}</td>
                 <td class="num">${fmtNum(sumPaid)}</td>
-                <td class="num">${fmtNum(Math.abs(sumBilled - sumPaid))}</td>
+                <td class="num">${fmtNum(sumBilled - sumPaid)}</td>
                 <td></td>
                 <td class="no-print"></td>
               </tr>
             </tbody>
           </table>
         </div>`;
+
       updateReportBulkUi();
     }
 
@@ -4314,34 +4333,53 @@
       const rows = getFilteredReportRows();
 
       if (mh === "03") {
-        const styleMode = document.getElementById("repNeundraStyle")?.value || "summary";
-        const isUrdu = (document.getElementById("repLangSelect")?.value || "en") === "ur";
-        const contentHtml = styleMode === "detail"
-          ? renderNeundraDetailReport(rows, isUrdu)
-          : renderNeundraSummaryReport(rows, isUrdu);
-        const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>${contentHtml}</body></html>`;
-        downloadFile(`Neundrajaat_${styleMode}_${todayDDMMYYYY()}.xls`, "\ufeff" + html, "application/vnd.ms-excel;charset=utf-8;");
+        const groups = buildNeundraPersonGroups(rows);
+        let gTaken = 0;
+        let gGiven = 0;
+        const excelRows = groups.map((g, i) => {
+          gTaken += g.takenTotal;
+          gGiven += g.givenTotal;
+          const bal = g.takenTotal - g.givenTotal;
+          const fullName = `${g.personName}${g.fatherName ? " S/O " + g.fatherName : ""}`;
+          return `<tr>
+            <td class="ctr mono">${i + 1}</td>
+            <td style="mso-number-format:'\\@';">${esc(fullName)}</td>
+            <td style="mso-number-format:'\\@';">${esc(g.addressDetail)}</td>
+            <td class="num">${fmtNum(g.takenTotal)}</td>
+            <td class="num">${fmtNum(g.givenTotal)}</td>
+            <td class="num">${esc(formatSignedBalance(bal))}</td>
+          </tr>`;
+        }).join("");
+
+        const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>
+          <table border="1">
+            <thead><tr><th>#</th><th>Name / Parentage</th><th>Address</th><th>Total Taken</th><th>Total Given</th><th>Balance</th></tr></thead>
+            <tbody>${excelRows}</tbody>
+            <tfoot><tr style="font-weight:bold; background:#e2e8f0;"><td colspan="3">TOTAL (${groups.length})</td><td class="num">${fmtNum(gTaken)}</td><td class="num">${fmtNum(gGiven)}</td><td class="num">${esc(formatSignedBalance(gTaken - gGiven))}</td></tr></tfoot>
+          </table>
+        </body></html>`;
+        downloadFile(`Neundrajaat_Summary_${todayDDMMYYYY()}.xls`, "\ufeff" + html, "application/vnd.ms-excel;charset=utf-8;");
         return;
       }
 
-      const trs = rows.map(r => {
-        const isNeundraRow = r.headCode === "03";
-        const paid = isNeundraRow ? Number(r.amount || 0) : Number(r.paidAmount || 0);
-        const bal = isNeundraRow ? 0 : (Number(r.amount || 0) - paid);
+      const excelRows = rows.map(r => {
+        const amt = Number(r.amount || 0);
+        const paid = r.headCode === "03" ? amt : Number(r.paidAmount || 0);
+        const bal = r.headCode === "03" ? 0 : (amt - paid);
         return `<tr>
           <td style="mso-number-format:'\\@';">${esc(r.date)}</td>
-          <td style="mso-number-format:'\\@';">${esc(r.headCode)} - ${esc(r.headTitle)}</td>
+          <td style="mso-number-format:'\\@';">${esc(r.headCode)}</td>
           <td style="mso-number-format:'\\@';">${esc(r.vendorCode || "")}</td>
-          <td style="mso-number-format:'\\@';">${esc(r.vendorName)}</td>
-          <td style="mso-number-format:'\\@';">${esc(r.itemDescription)}</td>
-          <td>${Number(r.amount || 0)}</td>
-          <td>${paid}</td>
-          <td>${bal}</td>
+          <td style="mso-number-format:'\\@';">${esc(r.vendorName || "")}</td>
+          <td style="mso-number-format:'\\@';">${esc(r.itemDescription || "")}</td>
+          <td class="num">${amt}</td>
+          <td class="num">${paid}</td>
+          <td class="num">${bal}</td>
           <td style="mso-number-format:'\\@';">${esc(r.remarks || "")}</td>
         </tr>`;
       }).join("");
       const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>
-        <table border="1"><thead><tr><th>Date</th><th>Head</th><th>Code</th><th>Vendor</th><th>Description</th><th>Total Amt</th><th>Paid Amt</th><th>Balance</th><th>Remarks</th></tr></thead><tbody>${trs}</tbody></table>
+        <table border="1"><thead><tr><th>Date</th><th>Head</th><th>Account Code</th><th>Vendor</th><th>Description</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Remarks</th></tr></thead><tbody>${excelRows}</tbody></table>
       </body></html>`;
       downloadFile(`Khata_Ledger_${todayDDMMYYYY()}.xls`, "\ufeff" + html, "application/vnd.ms-excel;charset=utf-8;");
     }
@@ -4353,156 +4391,200 @@
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = filename;
-      document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    }
+
+    function renderSettingsView() {
+      const isAdmin = session.role === "admin";
+      const lockEl = document.getElementById("settingsLockedNote");
+      const bodyEl = document.getElementById("settingsBody");
+      if (lockEl) lockEl.style.display = isAdmin ? "none" : "block";
+      if (bodyEl) bodyEl.style.display = isAdmin ? "block" : "none";
+      if (!isAdmin) return;
+      const fbInp = document.getElementById("cfgFbUrl");
+      const wsInp = document.getElementById("cfgWorkspace");
+      if (fbInp) fbInp.value = config.fbUrl;
+      if (wsInp) wsInp.value = config.workspace;
+
+      const wrap = document.getElementById("operatorsTableWrap");
+      if (!wrap) return;
+      wrap.innerHTML = `<table>
+        <thead><tr><th>Operator Name</th><th>PIN</th><th>Action</th></tr></thead>
+        <tbody>
+          ${state.operators.map((op, i) => `<tr>
+            <td><strong>${esc(op.name)}</strong></td>
+            <td class="mono">${esc(op.pin)}</td>
+            <td><button type="button" class="btn-danger" onclick="removeOperator(${i})">Remove</button></td>
+          </tr>`).join("")}
+        </tbody>
+      </table>`;
+    }
+
+    async function saveSettings() {
+      config.fbUrl = (document.getElementById("cfgFbUrl")?.value || "").trim().replace(/\/+$/, "");
+      config.workspace = (document.getElementById("cfgWorkspace")?.value || DEFAULT_WORKSPACE).trim();
+      saveConfig();
+      await syncNow();
+    }
+
+    function addOperatorUser() {
+      const name = (document.getElementById("opNameInp")?.value || "").trim();
+      const pin = (document.getElementById("opPinInp")?.value || "").trim();
+      if (!name || !pin) return alert("Enter operator name and PIN.");
+      state.operators.push({ id: "op_" + Date.now(), name, pin });
+      const nEl = document.getElementById("opNameInp");
+      const pEl = document.getElementById("opPinInp");
+      if (nEl) nEl.value = "";
+      if (pEl) pEl.value = "";
+      saveState();
+      renderSettingsView();
+      renderAll();
+      fbCall("/operators", "PUT", state.operators).catch(() => {});
+    }
+
+    function removeOperator(idx) {
+      state.operators.splice(idx, 1);
+      saveState();
+      renderSettingsView();
+      renderAll();
+      fbCall("/operators", "PUT", state.operators).catch(() => {});
     }
 
     function openRoleModal() {
       const sel = document.getElementById("roleSelect");
-      if (!sel) return;
-      sel.innerHTML = `<option value="admin">Muhammad Abbas (Admin)</option>` +
-        (state.operators || []).map(op => `<option value="${esc(op.id)}">${esc(op.name)} (Operator)</option>`).join("");
       const pinEl = document.getElementById("rolePin");
-      if (pinEl) pinEl.value = "";
+      if (!sel || !pinEl) return;
+      sel.innerHTML = `<option value="admin|1234">Muhammad Abbas (Admin)</option>` +
+        state.operators.map(op => `<option value="operator|${esc(op.pin)}|${esc(op.name)}">${esc(op.name)} (Operator)</option>`).join("");
+      pinEl.value = "";
       document.getElementById("roleModal")?.classList.add("open");
     }
+
     function closeRoleModal() { document.getElementById("roleModal")?.classList.remove("open"); }
 
     function confirmRoleSwitch() {
-      const val = document.getElementById("roleSelect")?.value || "admin";
+      const val = document.getElementById("roleSelect")?.value || "admin|1234";
       const pin = (document.getElementById("rolePin")?.value || "").trim();
-      if (val === "admin") {
-        if (pin !== "1234") return alert("Invalid Admin PIN (default is 1234).");
-        session = { role: "admin", id: "admin", name: "Muhammad Abbas (Admin)" };
-      } else {
-        const op = (state.operators || []).find(o => o.id === val);
-        if (!op || pin !== op.pin) return alert("Invalid Operator PIN.");
-        session = { role: "operator", id: op.id, name: op.name };
-      }
+      const parts = val.split("|");
+      const role = parts[0];
+      const expectedPin = parts[1];
+      const opName = parts[2] || "Muhammad Abbas (Admin)";
+      if (pin !== expectedPin) return alert("Invalid PIN.");
+      session = { role, id: role === "admin" ? "admin" : opName, name: role === "admin" ? "Muhammad Abbas (Admin)" : opName };
       saveSession();
       closeRoleModal();
       renderAll();
     }
 
-    function renderSettingsView() {
-      const isAdmin = session.role === "admin";
-      const lockNote = document.getElementById("settingsLockedNote");
-      const sBody = document.getElementById("settingsBody");
-      if (lockNote) lockNote.style.display = isAdmin ? "none" : "block";
-      if (sBody) sBody.style.display = isAdmin ? "block" : "none";
-      if (!isAdmin) return;
-
-      const uEl = document.getElementById("cfgFbUrl");
-      const wEl = document.getElementById("cfgWorkspace");
-      if (uEl) uEl.value = config.fbUrl;
-      if (wEl) wEl.value = config.workspace;
-
-      const wrap = document.getElementById("operatorsTableWrap");
-      if (wrap) {
-        wrap.innerHTML = `<table>
-          <thead><tr><th>Operator Name</th><th>PIN</th><th>Action</th></tr></thead>
-          <tbody>
-            ${(state.operators || []).map((op, i) => `<tr>
-              <td>${esc(op.name)}</td>
-              <td class="mono">${esc(op.pin)}</td>
-              <td><button type="button" class="btn-danger" onclick="removeOperator(${i})">Remove</button></td>
-            </tr>`).join("")}
-          </tbody>
-        </table>`;
-      }
-    }
-
-    function saveSettings() {
-      config.fbUrl = (document.getElementById("cfgFbUrl")?.value || DEFAULT_FB_URL).trim().replace(/\/+$/, "");
-      config.workspace = (document.getElementById("cfgWorkspace")?.value || DEFAULT_WORKSPACE).trim();
-      saveConfig();
-      syncNow();
-    }
-
-    async function addOperatorUser() {
-      const name = (document.getElementById("opNameInp")?.value || "").trim();
-      const pin = (document.getElementById("opPinInp")?.value || "").trim();
-      if (!name || !pin) return alert("Enter name and PIN.");
-      state.operators.push({ id: "op_" + Date.now(), name, pin });
-      saveState();
-      renderAll();
-      renderSettingsView();
-      fbCall("/operators", "PUT", state.operators).catch(() => {});
-    }
-
-    async function removeOperator(idx) {
-      state.operators.splice(idx, 1);
-      saveState();
-      renderAll();
-      renderSettingsView();
-      fbCall("/operators", "PUT", state.operators).catch(() => {});
-    }
-
     function renderAll() {
-      setText("rolePill", `${session.role === "admin" ? "Admin" : "Operator"}: ${session.name}`);
+      const pill = document.getElementById("rolePill");
+      if (pill) {
+        pill.textContent = session.role === "admin" ? `Admin: ${session.name}` : `Operator: ${session.name}`;
+        pill.className = "pill " + (session.role === "admin" ? "pill-ok" : "pill-warn");
+      }
+
       const entries = Object.values(state.entries || {}).filter(Boolean);
-      const pending = Object.values(state.pending || {}).filter(Boolean);
+      const c01 = entries.filter(e => e.headCode === "01").length;
+      const c02 = entries.filter(e => e.headCode === "02").length;
+      const c03 = entries.filter(e => e.headCode === "03").length;
+      const c04 = entries.filter(e => e.headCode === "04").length;
+      const pendCount = Object.values(state.pending || {}).filter(Boolean).length;
 
-      setText("navTotalEntries", entries.length);
-      setText("cntHead01", entries.filter(e => e.headCode === "01").length);
-      setText("cntHead02", entries.filter(e => e.headCode === "02").length);
-      setText("cntHead03", entries.filter(e => e.headCode === "03").length);
-      setText("cntHead04", entries.filter(e => e.headCode === "04").length);
-      setText("cntPending", pending.length);
-      setText("cntCoa", state.coa.filter(c => !c.code.startsWith("20")).length);
-      setText("cntOps", (state.operators || []).length);
+      setText("navTotalEntries", String(entries.length));
+      setText("cntHead01", String(c01));
+      setText("cntHead02", String(c02));
+      setText("cntHead03", String(c03));
+      setText("cntHead04", String(c04));
+      setText("cntPending", String(pendCount));
+      setText("cntCoa", String(state.coa.filter(c => !c.code.startsWith("20")).length));
+      setText("cntOps", String(state.operators.length));
 
-      let cashBal = 0, bankBal = 0, totIn = 0, totOut = 0, totPay = 0;
+      let cashBal = 0;
+      let bankBal = 0;
+      let totalIncome = 0;
+      let totalExpense = 0;
+      let totalPayable = 0;
+
       entries.forEach(e => {
-        const isIn = e.flow === "inflow" || e.headCode === "01";
         const amt = Number(e.amount || 0);
         const paid = e.headCode === "03" ? amt : Number(e.paidAmount || 0);
-        if (isIn) totIn += amt;
-        else {
-          totOut += amt;
-          if (amt > paid) totPay += (amt - paid);
+        const cb = e.cashBankCode || "05-01-01-001";
+        const isBank = cb.startsWith("05-01-02");
+
+        if (e.headCode === "01") {
+          totalIncome += amt;
+          if (isBank) bankBal += amt;
+          else cashBal += amt;
+        } else if (e.headCode === "03") {
+          if (e.flow === "inflow") {
+            totalIncome += amt;
+            if (isBank) bankBal += amt;
+            else cashBal += amt;
+          } else {
+            totalExpense += amt;
+            if (isBank) bankBal -= amt;
+            else cashBal -= amt;
+          }
+        } else {
+          totalExpense += amt;
+          if (isBank) bankBal -= paid;
+          else cashBal -= paid;
+          const diff = amt - paid;
+          if (diff > 0) totalPayable += diff;
         }
-        const delta = isIn ? paid : -paid;
-        if ((e.cashBankCode || "").startsWith("05-01-02")) bankBal += delta;
-        else cashBal += delta;
       });
 
       setText("kpiCash", fmtPKR(cashBal));
       setText("kpiBank", fmtPKR(bankBal));
-      setText("kpiIncome", fmtPKR(totIn));
-      setText("kpiExpense", fmtPKR(totOut));
-      setText("kpiPayable", fmtPKR(totPay));
+      setText("kpiIncome", fmtPKR(totalIncome));
+      setText("kpiExpense", fmtPKR(totalExpense));
+      setText("kpiPayable", fmtPKR(totalPayable));
 
       const todayNum = dateToSortNum(todayDDMMYYYY());
-      const dueAlerts = [];
+      let dueCount = 0;
+      let dueSum = 0;
       const delInstSet = new Set(Array.isArray(state.deletedInstalmentIds) ? state.deletedInstalmentIds : []);
       Object.values(state.instalments || {}).forEach(p => {
         if (!p || delInstSet.has(p.id) || p.planType === "committee") return;
+        normalizeInstalmentPlanDates(p);
         (p.schedule || []).forEach(s => {
-          if (!s.paid && dateToSortNum(s.dueDate) <= todayNum) dueAlerts.push(`${p.itemName} (${s.dueDate}: ${fmtPKR(s.amount)})`);
+          if (!s.paid && dateToSortNum(s.dueDate) <= todayNum) {
+            dueCount += 1;
+            dueSum += Number(s.amount || 0);
+          }
         });
       });
-      setText("cntDueInst", dueAlerts.length);
+
+      setText("cntDueInst", String(dueCount));
       const alertBanner = document.getElementById("dueAlertBanner");
       if (alertBanner) {
-        if (dueAlerts.length) {
+        if (dueCount > 0) {
           alertBanner.style.display = "block";
-          alertBanner.textContent = `Instalment Due Alert (${dueAlerts.length}): ` + dueAlerts.slice(0, 3).join(" | ");
+          alertBanner.innerHTML = `⏰ <strong>${dueCount} Instalment(s) Due Today or Earlier</strong> — Total Due: <strong>${fmtPKR(dueSum)}</strong>. <button type="button" onclick="openView('instalments')" style="margin-left:8px;">Open Instalment Checklist</button>`;
         } else {
           alertBanner.style.display = "none";
         }
       }
 
       if (document.getElementById("panel-dashboard")?.classList.contains("active")) renderDashboard();
+      if (document.getElementById("panel-instalments")?.classList.contains("active")) renderInstalmentsView();
       if (document.getElementById("panel-queue")?.classList.contains("active")) renderQueueView();
       if (document.getElementById("panel-coa")?.classList.contains("active")) renderCoaTable();
       if (document.getElementById("panel-reports")?.classList.contains("active")) renderReportsView();
+      if (document.getElementById("panel-settings")?.classList.contains("active")) renderSettingsView();
     }
 
+    saveState();
+    ensureVoucherNo();
     renderAll();
+    openHeadWorkspace("04");
+    setText("timePill", new Date().toLocaleTimeString());
     syncNow();
-    setInterval(syncNow, 25000);
+    setInterval(() => {
+      setText("timePill", new Date().toLocaleTimeString());
+      syncNow();
+    }, 30000);
   </script>
 </body>
 </html>
