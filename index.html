@@ -4921,6 +4921,196 @@
       setText("timePill", new Date().toLocaleTimeString());
       syncNow();
     }, 30000);
+    <script>
+(function () {
+  function getCashBankLabel(code) {
+    if (!code) return "Cash in Hand";
+    const found = (window.state && Array.isArray(window.state.coa))
+      ? window.state.coa.find(c => c.code === code)
+      : null;
+    return found ? `${found.name} (${found.code})` : code;
+  }
+
+  function personKeyFromRow(e) {
+    const raw = `${e.vendorName || ""} ${e.itemDescription || ""} ${e.remarks || ""}`.toLowerCase();
+    const clean = raw
+      .replace(/\b(loan|pay|back|backe|teakin|taken|return|returned|inflow|outflow|from|to|mirza|mr\.?|s\/o|ولد)\b/gi, " ")
+      .replace(/[^a-z0-9\u0600-\u06FF\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return clean || String(e.vendorCode || "").toLowerCase().trim();
+  }
+
+  window.populateReportPersons = function () {
+    const sel = document.getElementById("repPersonSelect");
+    if (!sel || !window.state) return;
+    const prev = sel.value;
+    const map = new Map();
+
+    const addName = (label, code) => {
+      const k = personKeyFromRow({ vendorName: label, vendorCode: code });
+      if (!k) return;
+      if (!map.has(k)) {
+        map.set(k, { key: k, label: label || code, codes: new Set(code ? [code] : []), count: 0 });
+      } else {
+        if (code) map.get(k).codes.add(code);
+      }
+    };
+
+    (state.coa || []).forEach(c => {
+      if (c && (c.code.startsWith("01-") || c.code.startsWith("02-"))) {
+        addName(c.name, c.code);
+      }
+    });
+
+    Object.values(state.entries || {}).forEach(e => {
+      if (!e || (e.headCode !== "01" && e.headCode !== "02")) return;
+      const k = personKeyFromRow(e);
+      if (!k) return;
+      if (!map.has(k)) {
+        map.set(k, { key: k, label: e.vendorName || e.itemDescription || e.vendorCode, codes: new Set(e.vendorCode ? [e.vendorCode] : []), count: 1 });
+      } else {
+        map.get(k).count += 1;
+        if (e.vendorCode) map.get(k).codes.add(e.vendorCode);
+      }
+    });
+
+    const list = Array.from(map.values()).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+    sel.innerHTML = `<option value="">-- Select Person / Loan Account (${list.length}) --</option>` +
+      list.map(p => `<option value="${esc(p.key)}">${esc(p.label)} (${p.count} entries)</option>`).join("");
+
+    if (prev && list.some(p => p.key === prev)) {
+      sel.value = prev;
+    } else {
+      const q = (document.getElementById("repSearch")?.value || "").trim().toLowerCase();
+      if (q) {
+        const hit = list.find(p => p.label.toLowerCase().includes(q) || p.key.includes(q));
+        if (hit) sel.value = hit.key;
+      }
+    }
+  };
+
+  window.getPersonRunningLedgerRows = function () {
+    const selectedKey = document.getElementById("repPersonSelect")?.value || "";
+    const q = (document.getElementById("repSearch")?.value || "").trim().toLowerCase();
+    const queryKey = q ? personKeyFromRow({ vendorName: q }) : "";
+
+    const matched = Object.entries(state.entries || {})
+      .map(([k, e]) => e ? Object.assign({}, e, { id: getEntryKey(e, k) }) : null)
+      .filter(e => e && (e.headCode === "01" || e.headCode === "02"))
+      .filter(e => {
+        const hay = `${e.vendorCode || ""} ${e.vendorName || ""} ${e.itemDescription || ""} ${e.remarks || ""}`.toLowerCase();
+        const k = personKeyFromRow(e);
+        if (selectedKey) {
+          const matchesKey = k.includes(selectedKey) || selectedKey.includes(k);
+          const matchesSearch = !q || hay.includes(q) || (queryKey && k.includes(queryKey));
+          return matchesKey && matchesSearch;
+        }
+        if (q) return hay.includes(q) || (queryKey && k.includes(queryKey));
+        return false;
+      })
+      .sort((a, b) => dateToSortNum(a.date) - dateToSortNum(b.date));
+
+    let runningBalance = 0;
+    let totalIn = 0;
+    let totalOut = 0;
+
+    const rows = matched.map(r => {
+      const amt = Number(r.amount || 0);
+      const isIn = r.flow === "inflow" || r.headCode === "01";
+      const inAmt = isIn ? amt : 0;
+      const outAmt = isIn ? 0 : amt;
+      totalIn += inAmt;
+      totalOut += outAmt;
+      runningBalance += (inAmt - outAmt);
+      return Object.assign({}, r, {
+        inAmt,
+        outAmt,
+        runningBalance,
+        sourceLabel: getCashBankLabel(r.cashBankCode)
+      });
+    });
+
+    return { rows, totalIn, totalOut, closingBalance: runningBalance };
+  };
+
+  window.renderPersonRunningReport = function (isUrdu) {
+    const sel = document.getElementById("repPersonSelect");
+    const selectedKey = sel?.value || "";
+    const q = (document.getElementById("repSearch")?.value || "").trim();
+
+    if (!selectedKey && !q) {
+      return `<div class="${isUrdu ? "urdu-report-sheet" : ""}"><div class="notice">${
+        isUrdu
+          ? "کسی فرد یا لون اکاؤنٹ (مثلاً مرزا زین) کا نام لکھیں یا فہرست سے چنیں تاکہ لیا، دیا، ذریعہ، تاریخ اور بقایا بیلنس کا لیجر سامنے آئے۔"
+          : "Select a person or type a name (e.g. Mirza Zain) to see date-wise Taken, Paid Back, Source/Mode, and Running Balance."
+      }</div></div>`;
+    }
+
+    const data = window.getPersonRunningLedgerRows();
+    const title = selectedKey ? (sel?.options[sel.selectedIndex]?.textContent || selectedKey) : q;
+
+    const trs = data.rows.map((r, i) => {
+      const rid = esc(r.id);
+      const desc = isUrdu ? toUrduText(r.itemDescription || r.vendorName || "") : (r.itemDescription || r.vendorName || "");
+      const src = isUrdu ? toUrduText(r.sourceLabel) : r.sourceLabel;
+      const rem = isUrdu ? toUrduText(r.remarks || "-") : (r.remarks || "-");
+      const balColor = r.runningBalance > 0 ? "#b45309" : (r.runningBalance < 0 ? "#1d4ed8" : "#15803d");
+
+      return `<tr>
+        <td class="ctr mono">${i + 1}</td>
+        <td class="ctr mono">${esc(r.date)}</td>
+        <td><strong>${esc(desc)}</strong> <span class="mono" style="color:var(--muted);">[${esc(r.headCode)}]</span></td>
+        <td>${esc(src)}</td>
+        <td class="num nd-taken-txt">${r.inAmt ? fmtNum(r.inAmt) : "-"}</td>
+        <td class="num nd-given-txt">${r.outAmt ? fmtNum(r.outAmt) : "-"}</td>
+        <td class="num" style="font-weight:700; color:${balColor};">${esc(formatSignedBalance(r.runningBalance))}</td>
+        <td>${esc(rem)}</td>
+        <td class="ctr no-print">
+          <button type="button" data-entry-id="${rid}" onclick="openEditLineModal(this.dataset.entryId)">Edit</button>
+          <button type="button" class="btn-danger" data-entry-id="${rid}" onclick="deleteLedgerEntry(this.dataset.entryId)">✕</button>
+        </td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="9" class="ctr" style="color:var(--muted);">No matching loan/account entries found.</td></tr>`;
+
+    return `<div class="${isUrdu ? "urdu-report-sheet" : ""}">
+      <div class="ctx-strip" style="margin-bottom:6px;">
+        <div><strong>${esc(title)}</strong></div>
+        <div>
+          Taken/In: <strong style="color:#86efac;">${fmtPKR(data.totalIn)}</strong> |
+          Paid Back/Out: <strong style="color:#fca5a5;">${fmtPKR(data.totalOut)}</strong> |
+          Balance: <strong style="color:#fcd34d;">${esc(formatSignedBalance(data.closingBalance))}</strong>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:34px;">#</th>
+            <th style="width:86px;">Date</th>
+            <th>Description</th>
+            <th style="width:130px;">Source (Cash/Bank)</th>
+            <th class="num" style="width:95px;">Taken (In)</th>
+            <th class="num" style="width:95px;">Paid Back</th>
+            <th class="num" style="width:105px;">Balance</th>
+            <th>Remarks</th>
+            <th class="no-print" style="width:90px;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${trs}
+          <tr style="background:#e2e8f0; font-weight:700;">
+            <td colspan="4">TOTAL (${data.rows.length})</td>
+            <td class="num nd-taken-txt">${fmtNum(data.totalIn)}</td>
+            <td class="num nd-given-txt">${fmtNum(data.totalOut)}</td>
+            <td class="num">${esc(formatSignedBalance(data.closingBalance))}</td>
+            <td colspan="2"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>`;
+  };
+})();
+</script>
   </script>
 </body>
 </html>
