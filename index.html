@@ -1,794 +1,2393 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>9-Digit Khata & COA Suite — Loan Ledger & Instalments</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Khata Book Suite — Accounting, Loans, Instalments & Reports</title>
+  <!-- External Libraries (CDN) for PDF & Excel Export + Firebase Realtime Sync -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --ink: #16202a;
-      --muted: #5c6b7a;
-      --line: #dce3ec;
-      --accent: #0f52ba;
-      --accent-soft: #eaf1fc;
-      --ok: #157347;
-      --ok-soft: #e6f4ea;
-      --warn: #9a3412;
-      --warn-soft: #fff1eb;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --sidebar-w: 245px;
+      --base-font: 14px;
     }
-    * { box-sizing: border-box; }
-    body {
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
+      padding: 0;
     }
-    header {
-      background: var(--card);
-      border-bottom: 1px solid var(--line);
-      padding: 14px 20px;
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--base-font);
+      line-height: 1.45;
+      direction: ltr;
+    }
+
+    .app-shell {
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--primary);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 10px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      padding: 8px 10px 14px;
+      border-bottom: 1px solid #334155;
+      margin-bottom: 10px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .brand span {
+      font-size: 11px;
+      color: #94a3b8;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .nav-group-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #94a3b8;
+      padding: 10px 10px 4px;
+      font-weight: 700;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      padding: 9px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 3px;
+      transition: background 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: #1e293b;
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .badge-count {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    /* Main Area */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
       position: sticky;
       top: 0;
       z-index: 20;
     }
-    .brand h1 { margin: 0; font-size: 18px; }
-    .brand small { color: var(--muted); }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, select, input {
-      font-family: inherit;
-      font-size: 13.5px;
-      padding: 8px 11px;
-      border-radius: 7px;
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--ink);
-    }
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    button.secondary {
-      background: #fff;
-      color: var(--ink);
-      border-color: var(--line);
-    }
-    button.pay-btn {
-      background: var(--ok);
-      border-color: var(--ok);
-      color: #fff;
-      padding: 5px 10px;
-      font-size: 12.5px;
-    }
-    button.danger {
-      background: #b91c1c;
-      border-color: #b91c1c;
-      padding: 5px 9px;
-      font-size: 12px;
-    }
-    .container {
-      max-width: 1240px;
-      margin: 18px auto;
-      padding: 0 16px 40px;
-      display: grid;
-      gap: 18px;
-    }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tab-btn.active {
-      outline: 2px solid var(--accent-soft);
-      box-shadow: 0 2px 6px rgba(15, 82, 186, 0.25);
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 16px;
-    }
-    .card-title {
-      margin: 0 0 12px;
-      font-size: 16px;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 8px;
+
+    .topbar-left {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .sync-pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .sync-pill.online {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .content {
+      padding: 16px 18px 36px;
+      max-width: 1400px;
+      width: 100%;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-    }
-    .grid-form {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
       margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
     }
-    .field label {
-      display: block;
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 4px;
       font-weight: 600;
     }
-    .field input, .field select { width: 100%; }
-    .ltr-num { direction: ltr; text-align: left; font-variant-numeric: tabular-nums; }
+
+    .kpi-value {
+      font-size: 19px;
+      font-weight: 700;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-green { color: var(--success); }
+    .text-red { color: var(--danger); }
+    .text-amber { color: var(--warning); }
+    .text-blue { color: var(--accent); }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 7px 12px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
+      font-size: 13px;
     }
+
     th, td {
-      border: 1px solid var(--line);
-      padding: 8px 10px;
-      text-align: right;
+      padding: 7px 9px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: middle;
     }
+
     th {
-      background: #f0f4f8;
+      background: #f8fafc;
       font-weight: 700;
+      color: #1e293b;
       white-space: nowrap;
     }
-    .loan-header-banner {
-      background: var(--accent-soft);
-      border: 1px solid #bfd4f5;
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-in { background: #dcfce7; color: #166534; }
+    .pill-out { background: #fee2e2; color: #991b1b; }
+    .pill-neutral { background: #e2e8f0; color: #334155; }
+
+    /* Loan Vendor Ledger Header Banner */
+    .vendor-ledger-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
       border-radius: 8px;
-      padding: 12px 14px;
+      padding: 16px 18px;
       margin-bottom: 14px;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
-      gap: 12px;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
-    .loan-person-name {
-      font-size: 19px;
-      font-weight: 800;
-      color: var(--accent);
+
+    .vendor-ledger-header h2 {
+      font-size: 18px;
+      font-weight: 700;
     }
-    .summary-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+
+    .vendor-ledger-header .sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    /* Bar Chart (Pure CSS) */
+    .bar-row {
+      display: flex;
+      align-items: center;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
     }
-    .stat-box {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px 12px;
-      background: #fafbfd;
+
+    .bar-label {
+      width: 150px;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
     }
-    .stat-box small { color: var(--muted); display: block; font-size: 12px; }
-    .stat-box strong { font-size: 17px; }
-    .badge-in {
-      background: var(--ok-soft);
-      color: var(--ok);
-      padding: 2px 8px;
-      border-radius: 999px;
+
+    .bar-track {
+      flex: 1;
+      background: #e2e8f0;
+      height: 14px;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 7px;
+    }
+
+    .bar-val {
+      width: 110px;
+      text-align: right;
       font-size: 12px;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
-    .badge-out {
-      background: var(--warn-soft);
-      color: var(--warn);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
+
+    /* Sub-tabs inside Instalments & BC */
+    .subtab-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      flex-wrap: wrap;
     }
-    .hidden { display: none; }
+
+    /* Report Print / Font Cap (Max 10pt for print/report preview) */
+    .report-preview {
+      font-size: 10pt;
+      background: #fff;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .report-preview table {
+      font-size: 9.5pt;
+    }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed;
+        left: -260px;
+        z-index: 50;
+        transition: left 0.2s ease;
+      }
+      .sidebar.open {
+        left: 0;
+      }
+      .mobile-menu-btn {
+        display: inline-block;
+      }
+    }
+
     @media print {
-      header, .tabs, .no-print { display: none !important; }
-      body { background: #fff; }
-      .card { border: none; padding: 0; }
+      .sidebar, .topbar, .no-print {
+        display: none !important;
+      }
+      .content {
+        padding: 0;
+      }
+      body {
+        background: #fff;
+        font-size: 10pt;
+      }
     }
   </style>
 </head>
 <body>
-  <header>
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <h1>9-Digit Khata &amp; COA Suite</h1>
-      <small id="syncStatus">مقامی محفوظ ڈیٹا (LocalStorage) — Firebase Sync تیار</small>
-    </div>
-    <div class="toolbar no-print">
-      <input type="text" id="fbUrlInput" class="ltr-num" placeholder="https://your-db.firebaseio.com" style="width:240px;" />
-      <button type="button" class="secondary" onclick="saveFirebaseConfig()">Firebase محفوظ کریں</button>
-      <button type="button" class="secondary" onclick="syncToFirebase()">Cloud Sync</button>
-      <button type="button" class="secondary" onclick="window.print()">پرنٹ / PDF</button>
-    </div>
-  </header>
-
-  <div class="container">
-    <div class="tabs no-print">
-      <button type="button" class="tab-btn active" data-tab="voucherTab" onclick="switchTab('voucherTab', this)">واؤچر انٹری</button>
-      <button type="button" class="tab-btn secondary" data-tab="loanLedgerTab" onclick="switchTab('loanLedgerTab', this)">لون لیجر (Loan Ledger)</button>
-      <button type="button" class="tab-btn secondary" data-tab="coaTab" onclick="switchTab('coaTab', this)">Chart of Accounts (01–05)</button>
+      <h1>KHATA BOOK SUITE</h1>
+      <span>Clean Unified Ledger & Cloud Sync</span>
     </div>
 
-    <!-- TAB 1: VOUCHER ENTRY -->
-    <section id="voucherTab" class="card">
-      <div class="card-title">
-        <span>واؤچر انٹری (Voucher Entry)</span>
-        <button type="button" class="secondary" onclick="addVoucherLine()">+ نئی لائن شامل کریں</button>
-      </div>
+    <div class="nav-group-label">Core Ledgers</div>
+    <button class="nav-btn active" data-view="dashboard">
+      <span>Dashboard & Summary</span>
+    </button>
+    <button class="nav-btn" data-view="voucher-entry">
+      <span>General Voucher Entry</span>
+      <span class="badge-count" id="nav-count-vouchers">0</span>
+    </button>
+    <button class="nav-btn" data-view="loan-ledger">
+      <span>Loan Ledger (Vendor)</span>
+      <span class="badge-count" id="nav-count-loans">0</span>
+    </button>
 
-      <div class="grid-form">
-        <div class="field">
-          <label>تاریخ (Date)</label>
-          <input type="date" id="vDate" class="ltr-num" />
-        </div>
-        <div class="field">
-          <label>واؤچر قسم (Type)</label>
-          <select id="vType" onchange="renderVoucherLines()">
-            <option value="LOAN_IN">لون لیا (Loan Received / Inflow)</option>
-            <option value="LOAN_OUT">لون دیا (Loan Given / Outflow)</option>
-            <option value="LOAN_REPAY_OUT">لون واپس کیا (Loan Repaid by Us)</option>
-            <option value="LOAN_REPAY_IN">لون واپسی ملی (Loan Repaid to Us)</option>
-            <option value="INSTALMENT">انسٹالمنٹ / قسط (Instalment Schedule)</option>
-            <option value="GENERAL">عام واؤچر (General Voucher)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>مین ہیڈ (Main Head)</label>
-          <select id="vMainHead" onchange="populateSubHeads()"></select>
-        </div>
-        <div class="field">
-          <label>سب ہیڈ (Sub Head)</label>
-          <select id="vSubHead" onchange="populateDetailHeads()"></select>
-        </div>
-        <div class="field">
-          <label>فرد / ڈیٹیل ہیڈ (Party / Detail Head)</label>
-          <select id="vDetailHead"></select>
-        </div>
-      </div>
+    <div class="nav-group-label">Dedicated Folder</div>
+    <button class="nav-btn" data-view="instalments-bc">
+      <span>Instalments &amp; BC Folder</span>
+      <span class="badge-count" id="nav-count-ibc">0</span>
+    </button>
 
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:130px;">تاریخ</th>
-              <th>تفصیل / نوعیت</th>
-              <th style="width:155px;">ریفرنس / ذریعہ</th>
-              <th style="width:130px;">رقم (Amount)</th>
-              <th style="width:120px;">کارروائی</th>
-            </tr>
-          </thead>
-          <tbody id="voucherLinesBody"></tbody>
-        </table>
-      </div>
+    <div class="nav-group-label">Special Modules</div>
+    <button class="nav-btn" data-view="neundra">
+      <span>Neundrajaat (In / Out)</span>
+      <span class="badge-count" id="nav-count-neundra">0</span>
+    </button>
+    <button class="nav-btn" data-view="coa">
+      <span>Chart of Accounts (COA)</span>
+      <span class="badge-count" id="nav-count-coa">0</span>
+    </button>
+    <button class="nav-btn" data-view="reports">
+      <span>Reports (PDF / Excel / Urdu)</span>
+    </button>
+    <button class="nav-btn" data-view="sync-settings">
+      <span>Firebase Sync &amp; Backup</span>
+    </button>
+  </aside>
 
-      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button type="button" onclick="saveVoucher()">واؤچر محفوظ کریں</button>
-        <button type="button" class="secondary" onclick="resetVoucherForm()">فارم صاف کریں</button>
+  <!-- MAIN AREA -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn">Menu</button>
+        <strong id="topbarTitle">Dashboard &amp; Overall Financial Summary</strong>
+        <span class="sync-pill" id="syncStatusPill">Local Storage Active</span>
       </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" id="btnQuickSync">Sync Now</button>
+        <button class="btn btn-outline btn-sm" id="btnExportBackup">Backup JSON</button>
+      </div>
+    </header>
 
-      <h3 style="margin:22px 0 10px; font-size:15px;">محفوظ شدہ واؤچرز</h3>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>تاریخ</th>
-              <th>قسم</th>
-              <th>ہیڈر / فرد</th>
-              <th>ریفرنس</th>
-              <th>رقم</th>
-              <th>ایکشن</th>
-            </tr>
-          </thead>
-          <tbody id="savedVouchersBody"></tbody>
-        </table>
-      </div>
-    </section>
+    <main class="content">
+      <!-- =========================================================
+           1. DASHBOARD VIEW
+      ========================================================== -->
+      <section class="view-section active" id="view-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Total Income / Inflow (All Modules)</div>
+            <div class="kpi-value text-green" id="kpiTotalInflow">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Total Expense / Outflow (All Modules)</div>
+            <div class="kpi-value text-red" id="kpiTotalOutflow">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Net Cash &amp; Bank Balance</div>
+            <div class="kpi-value text-blue" id="kpiNetBalance">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Net Loan Receivable / (Payable)</div>
+            <div class="kpi-value" id="kpiLoanNet">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Instalments &amp; BC Net Impact</div>
+            <div class="kpi-value" id="kpiIbcNet">0</div>
+          </div>
+        </div>
 
-    <!-- TAB 2: DEDICATED LOAN LEDGER -->
-    <section id="loanLedgerTab" class="card hidden">
-      <div class="card-title">
-        <span>لون کھاتہ / تفصیلی لیجر (Loan Account Ledger)</span>
-        <div class="no-print" style="display:flex; gap:8px; align-items:center;">
-          <label for="ledgerPersonSelect" style="font-size:13px; font-weight:700;">فرد منتخب کریں:</label>
-          <select id="ledgerPersonSelect" onchange="renderLoanLedger()"></select>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Head-Wise Expense &amp; Outflow Breakdown (01–04 + Loans + Instalments/BC)</span>
+          </div>
+          <div id="dashboardChartArea"></div>
         </div>
-      </div>
 
-      <div class="loan-header-banner">
-        <div>
-          <div style="font-size:12px; color:var(--muted);">لون کھاتہ ہیڈر (Account Holder)</div>
-          <div id="ledgerHeaderName" class="loan-person-name">—</div>
-          <div id="ledgerHeaderMeta" style="font-size:12.5px; color:var(--muted);"></div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent Combined Ledger Activity (Latest 15 Entries)</span>
+            <button class="btn btn-danger btn-sm" id="btnBulkDeleteRecent">Delete Selected</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:28px;"><input type="checkbox" id="chkAllRecent" /></th>
+                  <th>Date</th>
+                  <th>Folder / Source</th>
+                  <th>COA / Account</th>
+                  <th>Vendor / Party</th>
+                  <th>Mode &amp; Particulars</th>
+                  <th class="num">Inflow (+)</th>
+                  <th class="num">Outflow (-)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="recentLedgerBody"></tbody>
+            </table>
+          </div>
         </div>
-        <div id="ledgerHeaderCode" class="ltr-num" style="font-weight:700; color:var(--accent);"></div>
-      </div>
+      </section>
 
-      <div class="summary-strip">
-        <div class="stat-box">
-          <small>کل لیا گیا / ان فلو (Total Taken / In)</small>
-          <strong id="sumTaken" class="ltr-num">0</strong>
+      <!-- =========================================================
+           2. GENERAL VOUCHER ENTRY (01-04 HEADS)
+      ========================================================== -->
+      <section class="view-section" id="view-voucher-entry">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" id="voucherFormTitle">New General Voucher Entry (Heads 01–04)</span>
+            <button class="btn btn-outline btn-sm" id="btnResetVoucherForm">Clear Form</button>
+          </div>
+          <form id="voucherForm">
+            <input type="hidden" id="vEditId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Date (DD-MM-YYYY)</label>
+                <input type="text" id="vDate" placeholder="15-12-2026" required />
+              </div>
+              <div class="form-group">
+                <label>Entry Type</label>
+                <select id="vType" required>
+                  <option value="OUTFLOW">Outflow / Expense (Cr Cash/Bank)</option>
+                  <option value="INFLOW">Inflow / Income (Dr Cash/Bank)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Main Head (2-Digit)</label>
+                <select id="vMainHead" required></select>
+              </div>
+              <div class="form-group">
+                <label>Sub / Detail Account (COA)</label>
+                <select id="vCoaCode" required></select>
+              </div>
+              <div class="form-group">
+                <label>Vendor / Party (Optional)</label>
+                <input type="text" id="vVendor" list="vendorDatalist" placeholder="Select or type party..." />
+              </div>
+              <div class="form-group">
+                <label>Payment Mode</label>
+                <select id="vMode">
+                  <option value="Cash">Cash</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Online / JazzCash / EasyPaisa">Online / Mobile Wallet</option>
+                  <option value="Cheque">Cheque</option>
+                  <option value="Adjustment">Adjustment</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Amount (PKR)</label>
+                <input type="number" id="vAmount" min="1" step="any" required placeholder="0" />
+              </div>
+              <div class="form-group">
+                <label>Remarks / Description</label>
+                <input type="text" id="vRemarks" placeholder="Bill #, details..." />
+              </div>
+              <div class="form-group">
+                <button type="submit" class="btn btn-primary" id="btnSaveVoucher">Save Voucher</button>
+              </div>
+            </div>
+          </form>
         </div>
-        <div class="stat-box">
-          <small>کل دیا گیا / واپس کیا گیا (Total Given / Repaid)</small>
-          <strong id="sumReturned" class="ltr-num">0</strong>
-        </div>
-        <div class="stat-box">
-          <small>بقایا بیلنس (Remaining Balance)</small>
-          <strong id="sumBalance" class="ltr-num">0</strong>
-        </div>
-      </div>
 
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:120px;">تاریخ</th>
-              <th>تفصیل / حرکت</th>
-              <th style="width:140px;">ریفرنس / ذریعہ</th>
-              <th style="width:125px;">لیا / ان فلو (+)</th>
-              <th style="width:125px;">دیا / واپس (-)</th>
-              <th style="width:140px;">بقایا بیلنس</th>
-            </tr>
-          </thead>
-          <tbody id="loanLedgerBody"></tbody>
-        </table>
-      </div>
-    </section>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">General Vouchers Register</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="vSearchFilter" placeholder="Filter by head, party, remarks..." style="width:220px;" />
+              <button class="btn btn-danger btn-sm" id="btnDeleteSelectedVouchers">Delete Selected</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:28px;"><input type="checkbox" id="chkAllVouchers" /></th>
+                  <th>Voucher #</th>
+                  <th>Date</th>
+                  <th>Head / COA</th>
+                  <th>Vendor / Party</th>
+                  <th>Mode</th>
+                  <th>Remarks</th>
+                  <th class="num">Inflow (+)</th>
+                  <th class="num">Outflow (-)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="vouchersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-    <!-- TAB 3: CHART OF ACCOUNTS -->
-    <section id="coaTab" class="card hidden">
-      <div class="card-title">
-        <span>Chart of Accounts (01 – 05)</span>
-      </div>
-      <div class="grid-form">
-        <div class="field">
-          <label>مین ہیڈ</label>
-          <select id="newCoaMain"></select>
+      <!-- =========================================================
+           3. LOAN LEDGER (VENDOR-BASED WITH HEADER & SUMMARY)
+      ========================================================== -->
+      <section class="view-section" id="view-loan-ledger">
+        <!-- Vendor Selector & New Loan Transaction Entry -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" id="loanFormTitle">Loan Transaction Entry (Lena / Dena)</span>
+            <button class="btn btn-outline btn-sm" id="btnResetLoanForm">Clear Form</button>
+          </div>
+          <form id="loanForm">
+            <input type="hidden" id="lEditId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Loan Vendor / Person Name *</label>
+                <input type="text" id="lVendor" list="loanVendorDatalist" required placeholder="Enter or pick vendor..." />
+              </div>
+              <div class="form-group">
+                <label>Date (DD-MM-YYYY) *</label>
+                <input type="text" id="lDate" required placeholder="15-12-2026" />
+              </div>
+              <div class="form-group">
+                <label>Transaction Direction *</label>
+                <select id="lDirection" required>
+                  <option value="GIVEN">Diya / Loan Given (Lena / Receivable)</option>
+                  <option value="RECEIVED">Liya / Loan Received or Repaid (Dena / Inflow)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Kis Zariye Se (Payment Mode) *</label>
+                <select id="lMode" required>
+                  <option value="Cash">Cash</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Cheque">Cheque</option>
+                  <option value="Online / Mobile App">Online / Mobile App</option>
+                  <option value="Adjustment / Goods">Adjustment / Goods</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Amount (PKR) *</label>
+                <input type="number" id="lAmount" min="1" step="any" required placeholder="0" />
+              </div>
+              <div class="form-group">
+                <label>Reference / Bank / Cheque / Detail</label>
+                <input type="text" id="lRemarks" placeholder="e.g. Meezan Bank ref, return instalment..." />
+              </div>
+              <div class="form-group">
+                <button type="submit" class="btn btn-primary" id="btnSaveLoan">Save Loan Entry</button>
+              </div>
+            </div>
+          </form>
         </div>
-        <div class="field">
-          <label>سب ہیڈ کوڈ (2-digit)</label>
-          <input type="text" id="newCoaSubCode" class="ltr-num" placeholder="03" maxlength="2" />
-        </div>
-        <div class="field">
-          <label>سب ہیڈ نام</label>
-          <input type="text" id="newCoaSubName" placeholder="مثلاً لون اکاؤنٹس" />
-        </div>
-        <div class="field">
-          <label>فرد / ڈیٹیل ہیڈ نام</label>
-          <input type="text" id="newCoaParty" placeholder="مثلاً مرزا زین" />
-        </div>
-      </div>
-      <button type="button" onclick="addCoaAccount()">نیا اکاؤنٹ شامل کریں</button>
 
-      <div style="overflow-x:auto; margin-top:14px;">
-        <table>
-          <thead>
-            <tr>
-              <th>9-Digit Code</th>
-              <th>مین ہیڈ</th>
-              <th>سب ہیڈ</th>
-              <th>ڈیٹیل ہیڈ / فرد</th>
-            </tr>
-          </thead>
-          <tbody id="coaTableBody"></tbody>
-        </table>
-      </div>
-    </section>
+        <!-- Vendor Ledger View Selector -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Select Vendor to View Full Loan Statement</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="loanVendorFilter" style="min-width:240px;">
+                <option value="__ALL__">-- All Loan Vendors (Combined View) --</option>
+              </select>
+              <button class="btn btn-outline btn-sm" id="btnPrintLoanLedger">Print / PDF Loan Ledger</button>
+            </div>
+          </div>
+
+          <!-- Vendor Header Banner -->
+          <div class="vendor-ledger-header">
+            <div>
+              <div class="sub">LOAN ACCOUNT HOLDER (VENDOR)</div>
+              <h2 id="loanHeaderVendorName">All Loan Vendors</h2>
+              <div class="sub" id="loanHeaderVendorMeta">Showing complete loan history with running balance</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="sub">NET BALANCE STATUS</div>
+              <h2 id="loanHeaderNetStatus">PKR 0 (Settled)</h2>
+            </div>
+          </div>
+
+          <!-- Vendor Loan Summary KPIs -->
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Total Diya (Given / Outflow)</div>
+              <div class="kpi-value text-red" id="loanSumGiven">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Total Liya (Received / Inflow)</div>
+              <div class="kpi-value text-green" id="loanSumReceived">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Baqi Balance (Net Lena / Dena)</div>
+              <div class="kpi-value text-blue" id="loanSumBalance">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Total Transactions</div>
+              <div class="kpi-value" id="loanSumCount">0</div>
+            </div>
+          </div>
+
+          <!-- Detailed Running Ledger Table -->
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Vendor Name</th>
+                  <th>Zariya / Mode</th>
+                  <th>Detail / Remarks</th>
+                  <th class="num">Diya / Given (-)</th>
+                  <th class="num">Liya / Received (+)</th>
+                  <th class="num">Running Balance</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="loanLedgerTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- All Vendors Summary Directory -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">All Loan Vendors Summary Directory (Click Vendor to Open Ledger)</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Vendor Name</th>
+                  <th class="num">Entries</th>
+                  <th class="num">Total Diya (Given)</th>
+                  <th class="num">Total Liya (Received)</th>
+                  <th class="num">Net Balance</th>
+                  <th>Position</th>
+                  <th>Open</th>
+                </tr>
+              </thead>
+              <tbody id="loanVendorsSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           4. DEDICATED INSTALMENTS & BC (COMMITTEE) FOLDER
+      ========================================================== -->
+      <section class="view-section" id="view-instalments-bc">
+        <div class="card" style="border-left: 4px solid var(--accent);">
+          <div class="card-header">
+            <span class="card-title">Dedicated Instalments &amp; BC (Committee) Folder</span>
+            <span class="pill pill-neutral">Separate Folder • Auto-Linked to Main Income &amp; Expense Ledger</span>
+          </div>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+            All Instalment and Committee (BC) entries stay organized inside this dedicated folder away from general vouchers, while their cash inflows and outflows automatically update your main Income, Expense, and Net Balance.
+          </p>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">BC / Instalment Inflow (Received)</div>
+              <div class="kpi-value text-green" id="ibcTotalIn">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">BC / Instalment Outflow (Paid)</div>
+              <div class="kpi-value text-red" id="ibcTotalOut">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Net Instalments &amp; BC Balance</div>
+              <div class="kpi-value text-blue" id="ibcTotalNet">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Active Plans / Committees</div>
+              <div class="kpi-value" id="ibcActivePlans">0</div>
+            </div>
+          </div>
+
+          <form id="ibcForm">
+            <input type="hidden" id="ibcEditId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Category *</label>
+                <select id="ibcCategory" required>
+                  <option value="BC / Committee">BC / Committee</option>
+                  <option value="Instalment Plan">Instalment Plan</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Plan / Committee Title *</label>
+                <input type="text" id="ibcTitle" list="ibcPlanDatalist" required placeholder="e.g. Monthly 50k BC / Car Instalment" />
+              </div>
+              <div class="form-group">
+                <label>Date (DD-MM-YYYY) *</label>
+                <input type="text" id="ibcDate" required placeholder="15-12-2026" />
+              </div>
+              <div class="form-group">
+                <label>Ledger Effect (Income / Expense) *</label>
+                <select id="ibcDirection" required>
+                  <option value="OUTFLOW">Paid / Qist Di (Expense / Outflow)</option>
+                  <option value="INFLOW">Received / BC Nikli (Income / Inflow)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Instalment / Month #</label>
+                <input type="text" id="ibcInstallmentNo" placeholder="e.g. 04 / 12" />
+              </div>
+              <div class="form-group">
+                <label>Payment Mode</label>
+                <select id="ibcMode">
+                  <option value="Cash">Cash</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Online / Mobile Wallet">Online / Mobile Wallet</option>
+                  <option value="Cheque">Cheque</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Amount (PKR) *</label>
+                <input type="number" id="ibcAmount" min="1" step="any" required placeholder="0" />
+              </div>
+              <div class="form-group">
+                <label>Notes / Organizer</label>
+                <input type="text" id="ibcRemarks" placeholder="Organizer name or receipt note" />
+              </div>
+              <div class="form-group">
+                <button type="submit" class="btn btn-primary" id="btnSaveIbc">Save to Folder</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Instalments &amp; BC Folder Ledger</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="ibcPlanFilter" style="min-width:210px;">
+                <option value="__ALL__">All Plans &amp; Committees</option>
+              </select>
+              <button class="btn btn-outline btn-sm" id="btnResetIbcForm">Clear Form</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Plan / Committee</th>
+                  <th>Qist #</th>
+                  <th>Mode</th>
+                  <th>Notes</th>
+                  <th class="num">Inflow / Income (+)</th>
+                  <th class="num">Outflow / Expense (-)</th>
+                  <th class="num">Folder Balance</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ibcTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           5. NEUNDRAJAAT MODULE (INFLOW & RECIPROCAL OUTFLOW)
+      ========================================================== -->
+      <section class="view-section" id="view-neundra">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Neundrajaat Ledger (Inflow Received &amp; Reciprocal Outflow Given)</span>
+          </div>
+          <form id="neundraForm">
+            <input type="hidden" id="nEditId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Date (DD-MM-YYYY)</label>
+                <input type="text" id="nDate" required />
+              </div>
+              <div class="form-group">
+                <label>Voucher Type</label>
+                <select id="nType">
+                  <option value="NDI">NDI — Neundra Received (Inflow)</option>
+                  <option value="NDO">NDO — Neundra Given Back (Outflow)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Event / Family Function</label>
+                <input type="text" id="nEvent" required placeholder="e.g. Wedding / Walima" />
+              </div>
+              <div class="form-group">
+                <label>Guest / Relative Name</label>
+                <input type="text" id="nPerson" required placeholder="Name & Village/City" />
+              </div>
+              <div class="form-group">
+                <label>Cash Amount (PKR)</label>
+                <input type="number" id="nAmount" min="0" step="any" required placeholder="0" />
+              </div>
+              <div class="form-group">
+                <label>Gift / Combo Item (Optional)</label>
+                <input type="text" id="nGift" placeholder="Suit / Ring / Blanket" />
+              </div>
+              <div class="form-group">
+                <label>Remarks</label>
+                <input type="text" id="nRemarks" placeholder="Notes..." />
+              </div>
+              <div class="form-group">
+                <button type="submit" class="btn btn-primary">Save Neundra</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Neundrajaat Register</span>
+            <input type="text" id="nSearchFilter" placeholder="Search person or event..." style="width:220px;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Event</th>
+                  <th>Person</th>
+                  <th>Gift / Item</th>
+                  <th>Remarks</th>
+                  <th class="num">Inflow (+)</th>
+                  <th class="num">Outflow (-)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="neundraTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           6. CHART OF ACCOUNTS (2-DIGIT MAIN HEADS & 4-DIGIT SUBS)
+      ========================================================== -->
+      <section class="view-section" id="view-coa">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Chart of Accounts (2-Digit Main Heads &amp; Sub-Accounts)</span>
+          </div>
+          <form id="coaForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Main Head (2-Digit)</label>
+                <select id="coaMainSelect"></select>
+              </div>
+              <div class="form-group">
+                <label>Account Code (e.g. 01-05 or 04-50)</label>
+                <input type="text" id="coaCodeInput" required placeholder="01-05" />
+              </div>
+              <div class="form-group">
+                <label>Account Title (English)</label>
+                <input type="text" id="coaTitleEn" required placeholder="e.g. Electricity & Gas Bills" />
+              </div>
+              <div class="form-group">
+                <label>Account Title (Urdu Optional)</label>
+                <input type="text" id="coaTitleUr" placeholder="بجلی اور گیس بل" />
+              </div>
+              <div class="form-group">
+                <button type="submit" class="btn btn-primary">Add / Update COA</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Active Chart of Accounts List</span>
+            <input type="text" id="coaSearchFilter" placeholder="Search code or title..." style="width:220px;" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Main Head (2-Digit)</th>
+                  <th>Account Code</th>
+                  <th>Account Title (English)</th>
+                  <th>Account Title (Urdu)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="coaTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           7. REPORTS (VENDOR RUNNING, FOLDER-WISE, URDU/ENGLISH)
+      ========================================================== -->
+      <section class="view-section" id="view-reports">
+        <div class="card no-print">
+          <div class="card-header">
+            <span class="card-title">Unified Financial &amp; Ledger Reports</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="btnExportReportPdf">Download PDF</button>
+              <button class="btn btn-success btn-sm" id="btnExportReportExcel">Export Excel (.xlsx)</button>
+              <button class="btn btn-outline btn-sm" onclick="window.print()">Print Report</button>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Report Type</label>
+              <select id="repType">
+                <option value="ALL_LEDGER">All Combined Ledger (Income &amp; Expense)</option>
+                <option value="LOAN_VENDOR">Vendor Loan Ledger Statement</option>
+                <option value="IBC_FOLDER">Instalments &amp; BC Folder Statement</option>
+                <option value="HEAD_SUMMARY">Main Head Summary (01–04 + Loans + BC)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Filter Vendor / Plan (Optional)</label>
+              <select id="repEntityFilter">
+                <option value="__ALL__">All Vendors / Plans</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Report Language</label>
+              <select id="repLang">
+                <option value="EN">English</option>
+                <option value="UR">Urdu Labels (English Digits)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <button type="button" class="btn btn-primary" id="btnGenerateReport">Generate Report</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-preview" id="reportPreviewBox"></div>
+      </section>
+
+      <!-- =========================================================
+           8. FIREBASE SYNC & JSON BACKUP
+      ========================================================== -->
+      <section class="view-section" id="view-sync-settings">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Firebase Realtime Database Cloud Sync</span>
+          </div>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+            Paste your Firebase Realtime Database URL and API Key to synchronize all entries, deletions, loan ledgers, and Instalments/BC folders across Desktop, iPhone, and Android.
+          </p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Firebase Database URL</label>
+              <input type="text" id="fbDbUrl" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+            </div>
+            <div class="form-group">
+              <label>Firebase API Key</label>
+              <input type="text" id="fbApiKey" placeholder="AIzaSy..." />
+            </div>
+            <div class="form-group">
+              <label>Workspace / Ledger Path</label>
+              <input type="text" id="fbPath" value="khata_book_suite_v2" />
+            </div>
+            <div class="form-group">
+              <button type="button" class="btn btn-primary" id="btnSaveFirebaseCfg">Connect &amp; Sync</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Local JSON Backup &amp; Restore</span>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-success" id="btnDownloadJsonFull">Download Full Backup (.json)</button>
+            <input type="file" id="jsonRestoreInput" accept=".json" style="max-width:280px;" />
+            <button class="btn btn-outline" id="btnRestoreJsonFull">Restore From File</button>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
+</div>
 
-  <script>
-    const STORAGE_KEY = "khata_coa_suite_loan_v1";
-    const FB_KEY = "khata_coa_suite_fb_url";
+<!-- Shared Datalists -->
+<datalist id="vendorDatalist"></datalist>
+<datalist id="loanVendorDatalist"></datalist>
+<datalist id="ibcPlanDatalist"></datalist>
 
-    const DEFAULT_MAIN_HEADS = [
-      { code: "01", label: "01 — انکم / آمد (Income & Inflows)" },
-      { code: "02", label: "02 — ایکسپنس / اخراجات (Expenses & Outflows)" },
-      { code: "03", label: "03 — لون و قرضہ جات (Loans & Advances)" },
-      { code: "04", label: "04 — تعمیرات / پروجیکٹ (Construction)" },
-      { code: "05", label: "05 — اثاثہ جات / کیپیٹل (Assets & Capital)" }
-    ];
+<script>
+(function () {
+  "use strict";
 
-    const DEFAULT_COA = [
-      { code: "01-01-001", main: "01", subCode: "01", subName: "عام آمد", party: "جنرل انکم" },
-      { code: "02-01-001", main: "02", subCode: "01", subName: "گھریلو و متفرق خرچ", party: "جنرل ایکسپنس" },
-      { code: "03-01-001", main: "03", subCode: "01", subName: "ذاتی و کاروباری لون", party: "مرزا زین" },
-      { code: "03-01-002", main: "03", subCode: "01", subName: "ذاتی و کاروباری لون", party: "بلال احمد" },
-      { code: "03-02-001", main: "03", subCode: "02", subName: "قسط وار / انسٹالمنٹ کھاتہ", party: "قسط کھاتہ — مرزا زین" }
-    ];
+  /* =========================================================================
+     1. UNIFIED STATE & STORAGE KEYS (NO DUPLICATE / OVERWRITING SCRIPTS)
+  ========================================================================= */
+  const STORAGE_KEY = "KHATA_SUITE_UNIFIED_DB_V2";
+  const FB_CFG_KEY = "KHATA_SUITE_FB_CFG_V2";
 
-    const DEFAULT_VOUCHERS = [
-      {
-        id: "v-1",
-        date: "2026-11-05",
-        type: "LOAN_IN",
-        main: "03",
-        sub: "01",
-        party: "مرزا زین",
-        code: "03-01-001",
-        reference: "Cash",
-        amount: 200000,
-        note: "ابتدائی لون وصولی"
-      },
-      {
-        id: "v-2",
-        date: "2026-11-20",
-        type: "LOAN_REPAY_OUT",
-        main: "03",
-        sub: "01",
-        party: "مرزا زین",
-        code: "03-01-001",
-        reference: "JazzCash",
-        amount: 45000,
-        note: "پہلی واپسی"
-      },
-      {
-        id: "v-3",
-        date: "2026-12-03",
-        type: "LOAN_REPAY_OUT",
-        main: "03",
-        sub: "01",
-        party: "مرزا زین",
-        code: "03-01-001",
-        reference: "Bank Transfer",
-        amount: 30000,
-        note: "دوسری واپسی"
+  const DEFAULT_MAIN_HEADS = [
+    { code: "01", name: "Household & Living Expenses", ur: "گھریلو اخراجات" },
+    { code: "02", name: "Family, Events & Welfare", ur: "خاندانی و تقریباتی اخراجات" },
+    { code: "03", name: "Income, Rentals & Business", ur: "آمدنی، کرایہ و کاروبار" },
+    { code: "04", name: "Construction & Property", ur: "تعمیرات و پراپرٹی" }
+  ];
+
+  const DEFAULT_COA = [
+    { main: "01", code: "01-01", title: "Grocery & Kitchen", ur: "راشن اور کچن" },
+    { main: "01", code: "01-02", title: "Electricity, Gas & Utilities", ur: "بجلی، گیس اور بل" },
+    { main: "01", code: "01-03", title: "Medical & Pharmacy", ur: "میڈیکل اور ادویات" },
+    { main: "01", code: "01-04", title: "Fuel & Vehicle Maintenance", ur: "پیٹرول اور گاڑی" },
+    { main: "02", code: "02-01", title: "Education & School Fees", ur: "تعلیم اور فیس" },
+    { main: "02", code: "02-09", title: "Wedding & Event Expenses", ur: "شادی و تقریبات" },
+    { main: "03", code: "03-01", title: "Salary & Business Income", ur: "تنخواہ اور کاروباری آمدن" },
+    { main: "03", code: "03-02", title: "Sanwal House Rental Income", ur: "سانول ہاؤس کرایہ" },
+    { main: "04", code: "04-01", title: "Cement, Steel & Building Material", ur: "سیمنٹ، سریا اور میٹریل" },
+    { main: "04", code: "04-50", title: "Contractor & Labour Payments", ur: "ٹھیکیدار اور مزدوری" }
+  ];
+
+  let db = {
+    mainHeads: [...DEFAULT_MAIN_HEADS],
+    coa: [...DEFAULT_COA],
+    vouchers: [],     // General 01-04 vouchers
+    loans: [],        // Dedicated Vendor Loan Ledger entries
+    ibcEntries: [],   // Dedicated Instalments & BC Folder entries (auto-counted in main Income/Expense)
+    neundra: [],      // Neundrajaat Inflow (NDI) & Outflow (NDO)
+    deletedIds: {},   // Tombstone map so deleted records never resurrect during sync
+    updatedAt: Date.now()
+  };
+
+  let firebaseDbRef = null;
+  let isApplyingRemote = false;
+
+  /* =========================================================================
+     2. HELPER UTILITIES
+  ========================================================================= */
+  function uid(prefix) {
+    return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+  }
+
+  function todayDDMMYYYY() {
+    const d = new Date();
+    const dd = String(d.getDate()).padStart(2, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const yyyy = d.getFullYear();
+    return `${dd}-${mm}-${yyyy}`;
+  }
+
+  function parseDateKey(str) {
+    if (!str) return 0;
+    const parts = String(str).trim().split(/[-/]/);
+    if (parts.length !== 3) return 0;
+    const [dd, mm, yyyy] = parts.map(Number);
+    if (!dd || !mm || !yyyy) return 0;
+    return yyyy * 10000 + mm * 100 + dd;
+  }
+
+  function fmtNum(val) {
+    const n = Number(val) || 0;
+    return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function normalizeName(name) {
+    return String(name || "").trim().replace(/\s+/g, " ");
+  }
+
+  /* =========================================================================
+     3. PERSISTENCE & TOMBSTONE-SAFE FIREBASE SYNC
+  ========================================================================= */
+  function loadLocalDb() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        db.mainHeads = Array.isArray(parsed.mainHeads) && parsed.mainHeads.length ? parsed.mainHeads : [...DEFAULT_MAIN_HEADS];
+        db.coa = Array.isArray(parsed.coa) && parsed.coa.length ? parsed.coa : [...DEFAULT_COA];
+        db.vouchers = Array.isArray(parsed.vouchers) ? parsed.vouchers : [];
+        db.loans = Array.isArray(parsed.loans) ? parsed.loans : [];
+        db.ibcEntries = Array.isArray(parsed.ibcEntries) ? parsed.ibcEntries : [];
+        db.neundra = Array.isArray(parsed.neundra) ? parsed.neundra : [];
+        db.deletedIds = parsed.deletedIds && typeof parsed.deletedIds === "object" ? parsed.deletedIds : {};
+        db.updatedAt = parsed.updatedAt || Date.now();
+        purgeDeletedRecords();
       }
-    ];
-
-    let state = loadState();
-    let draftLines = [];
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return {
-        coa: DEFAULT_COA,
-        vouchers: DEFAULT_VOUCHERS
-      };
+    } catch (e) {
+      console.error("Failed to load local DB:", e);
     }
+  }
 
-    function persistState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  function purgeDeletedRecords() {
+    const del = db.deletedIds || {};
+    db.vouchers = db.vouchers.filter(x => x && !del[x.id]);
+    db.loans = db.loans.filter(x => x && !del[x.id]);
+    db.ibcEntries = db.ibcEntries.filter(x => x && !del[x.id]);
+    db.neundra = db.neundra.filter(x => x && !del[x.id]);
+  }
+
+  function saveDb(pushCloud = true) {
+    db.updatedAt = Date.now();
+    purgeDeletedRecords();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    refreshAllUI();
+    if (pushCloud && firebaseDbRef && !isApplyingRemote) {
+      firebaseDbRef.set(db).catch(err => console.warn("Firebase push error:", err));
     }
+  }
 
-    function saveFirebaseConfig() {
-      const url = document.getElementById("fbUrlInput").value.trim().replace(/\/+$/, "");
-      localStorage.setItem(FB_KEY, url);
-      document.getElementById("syncStatus").textContent = url
-        ? `Firebase URL محفوظ: ${url}`
-        : "مقامی محفوظ ڈیٹا (LocalStorage)";
-    }
-
-    async function syncToFirebase() {
-      const url = localStorage.getItem(FB_KEY) || document.getElementById("fbUrlInput").value.trim().replace(/\/+$/, "");
-      if (!url) {
-        alert("براہِ کرم پہلے Firebase Realtime Database URL درج کریں۔");
-        return;
+  function mergeArrayById(localArr, remoteArr, deletedMap) {
+    const map = new Map();
+    [...(localArr || []), ...(remoteArr || [])].forEach(item => {
+      if (!item || !item.id || deletedMap[item.id]) return;
+      const existing = map.get(item.id);
+      if (!existing || (item.updatedAt || 0) >= (existing.updatedAt || 0)) {
+        map.set(item.id, item);
       }
-      try {
-        const res = await fetch(`${url}/khataSuite.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
+    });
+    return Array.from(map.values());
+  }
+
+  function initFirebaseFromConfig() {
+    try {
+      const raw = localStorage.getItem(FB_CFG_KEY);
+      if (!raw) return;
+      const cfg = JSON.parse(raw);
+      document.getElementById("fbDbUrl").value = cfg.databaseURL || "";
+      document.getElementById("fbApiKey").value = cfg.apiKey || "";
+      document.getElementById("fbPath").value = cfg.path || "khata_book_suite_v2";
+      if (!cfg.databaseURL) return;
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp({
+          apiKey: cfg.apiKey || "demo-key",
+          databaseURL: cfg.databaseURL
         });
-        if (!res.ok) throw new Error("Network error");
-        document.getElementById("syncStatus").textContent = `Firebase Sync مکمل (${new Date().toLocaleTimeString()})`;
-        alert("ڈیٹا کامیابی سے Firebase میں سنک ہو گیا ہے۔");
-      } catch (err) {
-        alert("Firebase سنک میں مسئلہ آیا: " + err.message);
       }
-    }
+      firebaseDbRef = firebase.database().ref(cfg.path || "khata_book_suite_v2");
+      const pill = document.getElementById("syncStatusPill");
+      pill.textContent = "Firebase Connected";
+      pill.classList.add("online");
 
-    function switchTab(tabId, btnEl) {
-      document.querySelectorAll("section.card").forEach(sec => sec.classList.add("hidden"));
-      document.getElementById(tabId).classList.remove("hidden");
-      document.querySelectorAll(".tab-btn").forEach(b => {
-        b.classList.remove("active");
-        b.classList.add("secondary");
-      });
-      if (btnEl) {
-        btnEl.classList.add("active");
-        btnEl.classList.remove("secondary");
-      }
-      if (tabId === "loanLedgerTab") renderLoanLedger();
-      if (tabId === "coaTab") renderCoaTable();
-    }
-
-    function initSelectors() {
-      document.getElementById("vDate").value = new Date().toISOString().slice(0, 10);
-      const fbSaved = localStorage.getItem(FB_KEY) || "";
-      document.getElementById("fbUrlInput").value = fbSaved;
-      if (fbSaved) {
-        document.getElementById("syncStatus").textContent = `Firebase URL تیار: ${fbSaved}`;
-      }
-
-      const mainSel = document.getElementById("vMainHead");
-      const newCoaMain = document.getElementById("newCoaMain");
-      mainSel.innerHTML = "";
-      newCoaMain.innerHTML = "";
-      DEFAULT_MAIN_HEADS.forEach(m => {
-        const opt1 = new Option(m.label, m.code);
-        const opt2 = new Option(m.label, m.code);
-        mainSel.add(opt1);
-        newCoaMain.add(opt2);
-      });
-      mainSel.value = "03";
-      populateSubHeads();
-    }
-
-    function populateSubHeads() {
-      const mainCode = document.getElementById("vMainHead").value;
-      const subSel = document.getElementById("vSubHead");
-      const subs = [...new Map(
-        state.coa.filter(c => c.main === mainCode).map(c => [c.subCode, c.subName])
-      )];
-      subSel.innerHTML = "";
-      subs.forEach(([code, name]) => {
-        subSel.add(new Option(`${code} — ${name}`, code));
-      });
-      populateDetailHeads();
-    }
-
-    function populateDetailHeads() {
-      const mainCode = document.getElementById("vMainHead").value;
-      const subCode = document.getElementById("vSubHead").value;
-      const partySel = document.getElementById("vDetailHead");
-      const matches = state.coa.filter(c => c.main === mainCode && c.subCode === subCode);
-      partySel.innerHTML = "";
-      matches.forEach(m => {
-        partySel.add(new Option(`${m.party} (${m.code})`, m.party));
-      });
-    }
-
-    function resetDraftLines() {
-      const today = document.getElementById("vDate").value || new Date().toISOString().slice(0, 10);
-      draftLines = [
-        { id: Date.now(), date: today, note: "", reference: "Cash", amount: "" }
-      ];
-      renderVoucherLines();
-    }
-
-    function addVoucherLine() {
-      const today = document.getElementById("vDate").value || new Date().toISOString().slice(0, 10);
-      draftLines.push({ id: Date.now() + Math.random(), date: today, note: "", reference: "Cash", amount: "" });
-      renderVoucherLines();
-    }
-
-    function removeVoucherLine(idx) {
-      if (draftLines.length <= 1) return;
-      draftLines.splice(idx, 1);
-      renderVoucherLines();
-    }
-
-    // Pay button ONLY appears when voucher type is INSTALMENT
-    function renderVoucherLines() {
-      const vType = document.getElementById("vType").value;
-      const isInstalment = vType === "INSTALMENT";
-      const tbody = document.getElementById("voucherLinesBody");
-      tbody.innerHTML = "";
-
-      draftLines.forEach((line, idx) => {
-        const tr = document.createElement("tr");
-        const payButtonHtml = isInstalment
-          ? `<button type="button" class="pay-btn" onclick="markLinePaid(${idx})">Pay</button> `
-          : "";
-        tr.innerHTML = `
-          <td><input type="date" class="ltr-num" value="${line.date}" onchange="draftLines[${idx}].date = this.value" /></td>
-          <td><input type="text" value="${line.note}" placeholder="تفصیل لکھیں" onchange="draftLines[${idx}].note = this.value" /></td>
-          <td>
-            <select onchange="draftLines[${idx}].reference = this.value">
-              <option value="Cash" ${line.reference === "Cash" ? "selected" : ""}>Cash (کیش)</option>
-              <option value="JazzCash" ${line.reference === "JazzCash" ? "selected" : ""}>JazzCash (جاز کیش)</option>
-              <option value="Bank Transfer" ${line.reference === "Bank Transfer" ? "selected" : ""}>Bank Transfer (بینک ٹرانسفر)</option>
-              <option value="Cheque / Online" ${line.reference === "Cheque / Online" ? "selected" : ""}>Cheque / Online</option>
-            </select>
-          </td>
-          <td><input type="number" class="ltr-num" value="${line.amount}" placeholder="0" onchange="draftLines[${idx}].amount = Number(this.value)" /></td>
-          <td>
-            ${payButtonHtml}
-            <button type="button" class="danger" onclick="removeVoucherLine(${idx})">حذف</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function markLinePaid(idx) {
-      const amt = Number(draftLines[idx].amount || 0);
-      if (amt <= 0) {
-        alert("براہِ کرم پہلے قسط کی رقم درج کریں۔");
-        return;
-      }
-      draftLines[idx].note = (draftLines[idx].note ? draftLines[idx].note + " — " : "") + "[Paid / ادا شدہ]";
-      renderVoucherLines();
-    }
-
-    function saveVoucher() {
-      const vType = document.getElementById("vType").value;
-      const main = document.getElementById("vMainHead").value;
-      const sub = document.getElementById("vSubHead").value;
-      const party = document.getElementById("vDetailHead").value;
-      const coaObj = state.coa.find(c => c.main === main && c.subCode === sub && c.party === party);
-      const code = coaObj ? coaObj.code : `${main}-${sub}-001`;
-
-      const validLines = draftLines.filter(l => Number(l.amount) > 0);
-      if (!validLines.length) {
-        alert("کم از کم ایک لائن میں درست رقم درج کریں۔");
-        return;
-      }
-
-      validLines.forEach(l => {
-        state.vouchers.push({
-          id: "v-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-          date: l.date || document.getElementById("vDate").value,
-          type: vType,
-          main,
-          sub,
-          party,
-          code,
-          reference: l.reference || "Cash",
-          amount: Number(l.amount),
-          note: l.note || typeLabel(vType)
-        });
-      });
-
-      persistState();
-      renderSavedVouchers();
-      renderLoanLedger();
-      resetDraftLines();
-      alert("واؤچر محفوظ ہو گیا ہے۔");
-    }
-
-    function resetVoucherForm() {
-      resetDraftLines();
-    }
-
-    function deleteVoucher(id) {
-      state.vouchers = state.vouchers.filter(v => v.id !== id);
-      persistState();
-      renderSavedVouchers();
-      renderLoanLedger();
-    }
-
-    function typeLabel(t) {
-      const map = {
-        LOAN_IN: "لون لیا (Taken / In)",
-        LOAN_OUT: "لون دیا (Given / Out)",
-        LOAN_REPAY_OUT: "لون واپس کیا (Repaid Out)",
-        LOAN_REPAY_IN: "لون واپسی ملی (Repaid In)",
-        INSTALMENT: "انسٹالمنٹ / قسط",
-        GENERAL: "عام واؤچر"
-      };
-      return map[t] || t;
-    }
-
-    function renderSavedVouchers() {
-      const tbody = document.getElementById("savedVouchersBody");
-      tbody.innerHTML = "";
-      const sorted = [...state.vouchers].sort((a, b) => a.date.localeCompare(b.date));
-      sorted.forEach(v => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td class="ltr-num">${v.date}</td>
-          <td>${typeLabel(v.type)}</td>
-          <td><strong>${v.party}</strong> <small class="ltr-num">(${v.code})</small></td>
-          <td>${v.reference}</td>
-          <td class="ltr-num"><strong>${Number(v.amount).toLocaleString()}</strong></td>
-          <td><button type="button" class="danger" onclick="deleteVoucher('${v.id}')">حذف</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderLoanLedger() {
-      const loanEntries = state.vouchers.filter(v => v.type.startsWith("LOAN_") || v.main === "03");
-      const people = [...new Set(loanEntries.map(v => v.party))];
-      const sel = document.getElementById("ledgerPersonSelect");
-      const prev = sel.value;
-      sel.innerHTML = "";
-      people.forEach(p => sel.add(new Option(p, p)));
-      if (prev && people.includes(prev)) {
-        sel.value = prev;
-      } else if (people.length) {
-        sel.value = people[0];
-      }
-
-      const selectedPerson = sel.value || "کوئی لون کھاتہ موجود نہیں";
-      const personEntries = loanEntries
-        .filter(v => v.party === selectedPerson)
-        .sort((a, b) => a.date.localeCompare(b.date));
-
-      const accountMeta = state.coa.find(c => c.party === selectedPerson);
-      document.getElementById("ledgerHeaderName").textContent = selectedPerson;
-      document.getElementById("ledgerHeaderMeta").textContent = accountMeta
-        ? `مین ہیڈ ${accountMeta.main} | سب ہیڈ: ${accountMeta.subName}`
-        : "لون کھاتہ تفصیل";
-      document.getElementById("ledgerHeaderCode").textContent = accountMeta ? accountMeta.code : "";
-
-      let totalTaken = 0;
-      let totalReturned = 0;
-      let running = 0;
-      const tbody = document.getElementById("loanLedgerBody");
-      tbody.innerHTML = "";
-
-      personEntries.forEach(entry => {
-        // LOAN_IN increases liability/inflow (+), LOAN_REPAY_OUT reduces it (-)
-        // For LOAN_OUT (loan given), LOAN_REPAY_IN reduces receivable (-)
-        let takenCol = 0;
-        let returnedCol = 0;
-
-        if (entry.type === "LOAN_IN" || entry.type === "LOAN_OUT") {
-          takenCol = Number(entry.amount);
-          running += takenCol;
-          totalTaken += takenCol;
-        } else {
-          returnedCol = Number(entry.amount);
-          running -= returnedCol;
-          totalReturned += returnedCol;
+      firebaseDbRef.on("value", snap => {
+        const remote = snap.val();
+        if (!remote) return;
+        isApplyingRemote = true;
+        const mergedDeleted = { ...(db.deletedIds || {}), ...(remote.deletedIds || {}) };
+        db.deletedIds = mergedDeleted;
+        db.vouchers = mergeArrayById(db.vouchers, remote.vouchers, mergedDeleted);
+        db.loans = mergeArrayById(db.loans, remote.loans, mergedDeleted);
+        db.ibcEntries = mergeArrayById(db.ibcEntries, remote.ibcEntries, mergedDeleted);
+        db.neundra = mergeArrayById(db.neundra, remote.neundra, mergedDeleted);
+        if (Array.isArray(remote.coa) && remote.coa.length) {
+          const coaMap = new Map();
+          [...db.coa, ...remote.coa].forEach(c => { if (c && c.code) coaMap.set(c.code, c); });
+          db.coa = Array.from(coaMap.values()).sort((a, b) => a.code.localeCompare(b.code));
         }
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td class="ltr-num">${entry.date}</td>
-          <td>${entry.note || typeLabel(entry.type)} <span class="${takenCol ? "badge-in" : "badge-out"}">${typeLabel(entry.type)}</span></td>
-          <td><strong>${entry.reference}</strong></td>
-          <td class="ltr-num">${takenCol ? takenCol.toLocaleString() : "—"}</td>
-          <td class="ltr-num">${returnedCol ? returnedCol.toLocaleString() : "—"}</td>
-          <td class="ltr-num"><strong>${running.toLocaleString()}</strong></td>
-        `;
-        tbody.appendChild(tr);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        refreshAllUI();
+        isApplyingRemote = false;
       });
+    } catch (e) {
+      console.warn("Firebase init skipped:", e);
+    }
+  }
 
-      document.getElementById("sumTaken").textContent = totalTaken.toLocaleString();
-      document.getElementById("sumReturned").textContent = totalReturned.toLocaleString();
-      document.getElementById("sumBalance").textContent = running.toLocaleString();
+  /* =========================================================================
+     4. NAVIGATION (SINGLE CLEAN CONTROLLER)
+  ========================================================================= */
+  const VIEW_TITLES = {
+    "dashboard": "Dashboard & Overall Financial Summary",
+    "voucher-entry": "General Voucher Entry (Heads 01–04)",
+    "loan-ledger": "Loan Ledger (Vendor Header, Summary & Running Balance)",
+    "instalments-bc": "Dedicated Folder: Instalments & BC (Committee)",
+    "neundra": "Neundrajaat Ledger (Inflow & Reciprocal Outflow)",
+    "coa": "Chart of Accounts (2-Digit Main Heads & Sub-Accounts)",
+    "reports": "Financial & Ledger Reports (PDF / Excel / Urdu)",
+    "sync-settings": "Firebase Cloud Sync & JSON Backup"
+  };
+
+  function switchView(viewId) {
+    document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+
+    const target = document.getElementById("view-" + viewId);
+    const activeBtn = document.querySelector(`.nav-btn[data-view="${viewId}"]`);
+    if (target) target.classList.add("active");
+    if (activeBtn) activeBtn.classList.add("active");
+    document.getElementById("topbarTitle").textContent = VIEW_TITLES[viewId] || "Khata Book Suite";
+    document.getElementById("sidebar").classList.remove("open");
+
+    if (viewId === "reports") renderReportPreview();
+  }
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchView(btn.dataset.view));
+  });
+
+  document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("open");
+  });
+
+  /* =========================================================================
+     5. COMBINED FINANCIAL ENGINE (ALL MODULES FLOW INTO INCOME/EXPENSE)
+  ========================================================================= */
+  function getUnifiedLedgerEntries() {
+    const rows = [];
+
+    // 1. General Vouchers (01-04)
+    db.vouchers.forEach(v => {
+      const amt = Number(v.amount) || 0;
+      rows.push({
+        id: v.id,
+        source: "General Voucher",
+        sourceCode: "VOUCHER",
+        date: v.date,
+        dateKey: parseDateKey(v.date),
+        head: v.mainHead || "01",
+        account: v.coaCode + (v.coaTitle ? " - " + v.coaTitle : ""),
+        vendor: v.vendor || "-",
+        mode: v.mode || "Cash",
+        remarks: v.remarks || "",
+        inflow: v.type === "INFLOW" ? amt : 0,
+        outflow: v.type === "OUTFLOW" ? amt : 0
+      });
+    });
+
+    // 2. Loan Entries (Diya = Outflow/Lena, Liya = Inflow/Dena)
+    db.loans.forEach(l => {
+      const amt = Number(l.amount) || 0;
+      rows.push({
+        id: l.id,
+        source: "Loan Ledger",
+        sourceCode: "LOAN",
+        date: l.date,
+        dateKey: parseDateKey(l.date),
+        head: "LN",
+        account: "Loan Account",
+        vendor: l.vendor,
+        mode: l.mode || "Cash",
+        remarks: l.remarks || (l.direction === "GIVEN" ? "Loan Given (Diya)" : "Loan Received (Liya)"),
+        inflow: l.direction === "RECEIVED" ? amt : 0,
+        outflow: l.direction === "GIVEN" ? amt : 0
+      });
+    });
+
+    // 3. Dedicated Instalments & BC Folder (Direct effect on Income & Expense)
+    db.ibcEntries.forEach(item => {
+      const amt = Number(item.amount) || 0;
+      rows.push({
+        id: item.id,
+        source: "Instalments & BC",
+        sourceCode: "IBC",
+        date: item.date,
+        dateKey: parseDateKey(item.date),
+        head: "BC",
+        account: `${item.category}: ${item.title}`,
+        vendor: item.title,
+        mode: item.mode || "Cash",
+        remarks: (item.installmentNo ? `[Qist ${item.installmentNo}] ` : "") + (item.remarks || ""),
+        inflow: item.direction === "INFLOW" ? amt : 0,
+        outflow: item.direction === "OUTFLOW" ? amt : 0
+      });
+    });
+
+    // 4. Neundrajaat (NDI = Inflow, NDO = Outflow)
+    db.neundra.forEach(n => {
+      const amt = Number(n.amount) || 0;
+      rows.push({
+        id: n.id,
+        source: "Neundrajaat",
+        sourceCode: "NEUNDRA",
+        date: n.date,
+        dateKey: parseDateKey(n.date),
+        head: "ND",
+        account: `${n.type} - ${n.event}`,
+        vendor: n.person,
+        mode: n.gift ? `Cash + ${n.gift}` : "Cash",
+        remarks: n.remarks || "",
+        inflow: n.type === "NDI" ? amt : 0,
+        outflow: n.type === "NDO" ? amt : 0
+      });
+    });
+
+    return rows.sort((a, b) => b.dateKey - a.dateKey);
+  }
+
+  /* =========================================================================
+     6. LOAN LEDGER MODULE (VENDOR HEADER + SUMMARY + RUNNING BALANCE)
+  ========================================================================= */
+  function getUniqueLoanVendors() {
+    const set = new Set();
+    db.loans.forEach(l => {
+      if (l.vendor) set.add(normalizeName(l.vendor));
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }
+
+  function renderLoanModule() {
+    const vendors = getUniqueLoanVendors();
+    const filterSel = document.getElementById("loanVendorFilter");
+    const currentVal = filterSel.value || "__ALL__";
+
+    filterSel.innerHTML = `<option value="__ALL__">-- All Loan Vendors (Combined View) --</option>` +
+      vendors.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+    if (vendors.includes(currentVal)) filterSel.value = currentVal;
+
+    const selectedVendor = filterSel.value;
+    const filteredLoans = db.loans
+      .filter(l => selectedVendor === "__ALL__" || normalizeName(l.vendor) === selectedVendor)
+      .slice()
+      .sort((a, b) => parseDateKey(a.date) - parseDateKey(b.date) || (a.updatedAt || 0) - (b.updatedAt || 0));
+
+    let totalGiven = 0;
+    let totalReceived = 0;
+    let runningBal = 0; // Positive = Vendor owes us (Lena / Receivable), Negative = We owe vendor (Dena / Payable)
+
+    const tbody = document.getElementById("loanLedgerTableBody");
+    if (!filteredLoans.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#64748b; padding:16px;">No loan entries recorded yet. Add a loan transaction above.</td></tr>`;
+    } else {
+      tbody.innerHTML = filteredLoans.map(l => {
+        const amt = Number(l.amount) || 0;
+        const given = l.direction === "GIVEN" ? amt : 0;
+        const received = l.direction === "RECEIVED" ? amt : 0;
+        totalGiven += given;
+        totalReceived += received;
+        runningBal += (given - received);
+
+        const statusBadge = runningBal > 0
+          ? `<span class="pill pill-out">Lena (Receivable)</span>`
+          : runningBal < 0
+            ? `<span class="pill pill-in">Dena (Payable)</span>`
+            : `<span class="pill pill-neutral">Settled (0)</span>`;
+
+        return `
+          <tr>
+            <td>${escapeHtml(l.date)}</td>
+            <td><strong>${escapeHtml(l.vendor)}</strong></td>
+            <td><span class="pill pill-neutral">${escapeHtml(l.mode || "Cash")}</span></td>
+            <td>${escapeHtml(l.remarks || "-")}</td>
+            <td class="num text-red">${given ? fmtNum(given) : "-"}</td>
+            <td class="num text-green">${received ? fmtNum(received) : "-"}</td>
+            <td class="num"><strong>${fmtNum(Math.abs(runningBal))}</strong></td>
+            <td>${statusBadge}</td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="window.__editLoan('${l.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="window.__deleteRecord('loans', '${l.id}')">Del</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
-    function addCoaAccount() {
-      const main = document.getElementById("newCoaMain").value;
-      const subCode = (document.getElementById("newCoaSubCode").value.trim() || "01").padStart(2, "0");
-      const subName = document.getElementById("newCoaSubName").value.trim() || "لون کھاتہ";
-      const party = document.getElementById("newCoaParty").value.trim();
-      if (!party) {
-        alert("براہِ کرم فرد یا ڈیٹیل ہیڈ کا نام لکھیں۔");
-        return;
+    const netBal = totalGiven - totalReceived;
+    document.getElementById("loanHeaderVendorName").textContent =
+      selectedVendor === "__ALL__" ? "All Loan Vendors (Consolidated)" : selectedVendor;
+    document.getElementById("loanHeaderVendorMeta").textContent =
+      selectedVendor === "__ALL__"
+        ? `Total Active Loan Vendors: ${vendors.length} | Showing chronological running statement`
+        : `Dedicated Vendor Loan Statement • Mode-wise & Date-wise Ledger`;
+
+    const statusText = netBal > 0
+      ? `PKR ${fmtNum(netBal)} (Lena / Receivable)`
+      : netBal < 0
+        ? `PKR ${fmtNum(Math.abs(netBal))} (Dena / Payable)`
+        : `PKR 0 (Clear / Settled)`;
+
+    document.getElementById("loanHeaderNetStatus").textContent = statusText;
+    document.getElementById("loanSumGiven").textContent = fmtNum(totalGiven);
+    document.getElementById("loanSumReceived").textContent = fmtNum(totalReceived);
+    document.getElementById("loanSumBalance").textContent = `${fmtNum(Math.abs(netBal))} ${netBal > 0 ? "(Lena)" : netBal < 0 ? "(Dena)" : ""}`;
+    document.getElementById("loanSumCount").textContent = filteredLoans.length;
+
+    // Render All Vendors Summary Directory
+    const dirBody = document.getElementById("loanVendorsSummaryBody");
+    if (!vendors.length) {
+      dirBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">No loan vendors yet.</td></tr>`;
+    } else {
+      dirBody.innerHTML = vendors.map(vName => {
+        const vRows = db.loans.filter(x => normalizeName(x.vendor) === vName);
+        const g = vRows.reduce((s, x) => s + (x.direction === "GIVEN" ? Number(x.amount) || 0 : 0), 0);
+        const r = vRows.reduce((s, x) => s + (x.direction === "RECEIVED" ? Number(x.amount) || 0 : 0), 0);
+        const b = g - r;
+        const pos = b > 0 ? `<span class="pill pill-out">Lena (Receivable)</span>`
+          : b < 0 ? `<span class="pill pill-in">Dena (Payable)</span>`
+          : `<span class="pill pill-neutral">Settled</span>`;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(vName)}</strong></td>
+            <td class="num">${vRows.length}</td>
+            <td class="num text-red">${fmtNum(g)}</td>
+            <td class="num text-green">${fmtNum(r)}</td>
+            <td class="num"><strong>${fmtNum(Math.abs(b))}</strong></td>
+            <td>${pos}</td>
+            <td><button class="btn btn-primary btn-sm" onclick="window.__openVendorLoan('${escapeHtml(vName).replace(/'/g, "\'")}')">Open Ledger</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+  }
+
+  window.__openVendorLoan = function (vendorName) {
+    document.getElementById("loanVendorFilter").value = vendorName;
+    renderLoanModule();
+    document.getElementById("loanHeaderVendorName").scrollIntoView({ behavior: "smooth" });
+  };
+
+  window.__editLoan = function (id) {
+    const item = db.loans.find(x => x.id === id);
+    if (!item) return;
+    document.getElementById("lEditId").value = item.id;
+    document.getElementById("lVendor").value = item.vendor;
+    document.getElementById("lDate").value = item.date;
+    document.getElementById("lDirection").value = item.direction;
+    document.getElementById("lMode").value = item.mode || "Cash";
+    document.getElementById("lAmount").value = item.amount;
+    document.getElementById("lRemarks").value = item.remarks || "";
+    document.getElementById("loanFormTitle").textContent = "Edit Loan Entry";
+    document.getElementById("btnSaveLoan").textContent = "Update Loan Entry";
+  };
+
+  document.getElementById("loanForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const editId = document.getElementById("lEditId").value;
+    const vendor = normalizeName(document.getElementById("lVendor").value);
+    const date = document.getElementById("lDate").value.trim();
+    const direction = document.getElementById("lDirection").value;
+    const mode = document.getElementById("lMode").value;
+    const amount = Number(document.getElementById("lAmount").value) || 0;
+    const remarks = document.getElementById("lRemarks").value.trim();
+
+    if (!vendor || !date || amount <= 0) return;
+
+    if (editId) {
+      const idx = db.loans.findIndex(x => x.id === editId);
+      if (idx !== -1) {
+        db.loans[idx] = { ...db.loans[idx], vendor, date, direction, mode, amount, remarks, updatedAt: Date.now() };
       }
-      const sameSubCount = state.coa.filter(c => c.main === main && c.subCode === subCode).length + 1;
-      const detailCode = String(sameSubCount).padStart(3, "0");
-      const code = `${main}-${subCode}-${detailCode}`;
-
-      state.coa.push({ code, main, subCode, subName, party });
-      persistState();
-      populateSubHeads();
-      renderCoaTable();
-      document.getElementById("newCoaParty").value = "";
-      alert(`اکاؤنٹ (${code}) شامل ہو گیا ہے۔`);
-    }
-
-    function renderCoaTable() {
-      const tbody = document.getElementById("coaTableBody");
-      tbody.innerHTML = "";
-      state.coa.forEach(c => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td class="ltr-num"><strong>${c.code}</strong></td>
-          <td class="ltr-num">${c.main}</td>
-          <td>${c.subCode} — ${c.subName}</td>
-          <td>${c.party}</td>
-        `;
-        tbody.appendChild(tr);
+    } else {
+      db.loans.push({
+        id: uid("LN"),
+        vendor,
+        date,
+        direction,
+        mode,
+        amount,
+        remarks,
+        updatedAt: Date.now()
       });
     }
 
-    initSelectors();
-    resetDraftLines();
-    renderSavedVouchers();
-    renderLoanLedger();
+    document.getElementById("loanForm").reset();
+    document.getElementById("lEditId").value = "";
+    document.getElementById("lDate").value = todayDDMMYYYY();
+    document.getElementById("loanFormTitle").textContent = "Loan Transaction Entry (Lena / Dena)";
+    document.getElementById("btnSaveLoan").textContent = "Save Loan Entry";
+    document.getElementById("loanVendorFilter").value = vendor;
+    saveDb(true);
+  });
+
+  document.getElementById("btnResetLoanForm").addEventListener("click", () => {
+    document.getElementById("loanForm").reset();
+    document.getElementById("lEditId").value = "";
+    document.getElementById("lDate").value = todayDDMMYYYY();
+    document.getElementById("loanFormTitle").textContent = "Loan Transaction Entry (Lena / Dena)";
+    document.getElementById("btnSaveLoan").textContent = "Save Loan Entry";
+  });
+
+  document.getElementById("loanVendorFilter").addEventListener("change", renderLoanModule);
+
+  /* =========================================================================
+     7. DEDICATED INSTALMENTS & BC FOLDER (SEPARATE TAB, LIVE LEDGER EFFECT)
+  ========================================================================= */
+  function renderIbcModule() {
+    const plans = Array.from(new Set(db.ibcEntries.map(x => normalizeName(x.title)).filter(Boolean))).sort();
+    const filterSel = document.getElementById("ibcPlanFilter");
+    const prevVal = filterSel.value || "__ALL__";
+    filterSel.innerHTML = `<option value="__ALL__">All Plans &amp; Committees</option>` +
+      plans.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+    if (plans.includes(prevVal)) filterSel.value = prevVal;
+
+    const chosenPlan = filterSel.value;
+    const rows = db.ibcEntries
+      .filter(x => chosenPlan === "__ALL__" || normalizeName(x.title) === chosenPlan)
+      .slice()
+      .sort((a, b) => parseDateKey(a.date) - parseDateKey(b.date));
+
+    let totalIn = 0;
+    let totalOut = 0;
+    let runBal = 0;
+
+    const tbody = document.getElementById("ibcTableBody");
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b; padding:16px;">No Instalment or BC entries yet.</td></tr>`;
+    } else {
+      tbody.innerHTML = rows.map(r => {
+        const amt = Number(r.amount) || 0;
+        const inf = r.direction === "INFLOW" ? amt : 0;
+        const outf = r.direction === "OUTFLOW" ? amt : 0;
+        totalIn += inf;
+        totalOut += outf;
+        runBal += (inf - outf);
+        return `
+          <tr>
+            <td>${escapeHtml(r.date)}</td>
+            <td><span class="pill pill-neutral">${escapeHtml(r.category)}</span></td>
+            <td><strong>${escapeHtml(r.title)}</strong></td>
+            <td>${escapeHtml(r.installmentNo || "-")}</td>
+            <td>${escapeHtml(r.mode || "Cash")}</td>
+            <td>${escapeHtml(r.remarks || "-")}</td>
+            <td class="num text-green">${inf ? fmtNum(inf) : "-"}</td>
+            <td class="num text-red">${outf ? fmtNum(outf) : "-"}</td>
+            <td class="num"><strong>${fmtNum(runBal)}</strong></td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="window.__editIbc('${r.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="window.__deleteRecord('ibcEntries', '${r.id}')">Del</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("ibcTotalIn").textContent = fmtNum(totalIn);
+    document.getElementById("ibcTotalOut").textContent = fmtNum(totalOut);
+    document.getElementById("ibcTotalNet").textContent = fmtNum(totalIn - totalOut);
+    document.getElementById("ibcActivePlans").textContent = plans.length;
+  }
+
+  window.__editIbc = function (id) {
+    const item = db.ibcEntries.find(x => x.id === id);
+    if (!item) return;
+    document.getElementById("ibcEditId").value = item.id;
+    document.getElementById("ibcCategory").value = item.category;
+    document.getElementById("ibcTitle").value = item.title;
+    document.getElementById("ibcDate").value = item.date;
+    document.getElementById("ibcDirection").value = item.direction;
+    document.getElementById("ibcInstallmentNo").value = item.installmentNo || "";
+    document.getElementById("ibcMode").value = item.mode || "Cash";
+    document.getElementById("ibcAmount").value = item.amount;
+    document.getElementById("ibcRemarks").value = item.remarks || "";
+    document.getElementById("btnSaveIbc").textContent = "Update Entry";
+  };
+
+  document.getElementById("ibcForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const editId = document.getElementById("ibcEditId").value;
+    const category = document.getElementById("ibcCategory").value;
+    const title = normalizeName(document.getElementById("ibcTitle").value);
+    const date = document.getElementById("ibcDate").value.trim();
+    const direction = document.getElementById("ibcDirection").value;
+    const installmentNo = document.getElementById("ibcInstallmentNo").value.trim();
+    const mode = document.getElementById("ibcMode").value;
+    const amount = Number(document.getElementById("ibcAmount").value) || 0;
+    const remarks = document.getElementById("ibcRemarks").value.trim();
+
+    if (!title || !date || amount <= 0) return;
+
+    if (editId) {
+      const idx = db.ibcEntries.findIndex(x => x.id === editId);
+      if (idx !== -1) {
+        db.ibcEntries[idx] = { ...db.ibcEntries[idx], category, title, date, direction, installmentNo, mode, amount, remarks, updatedAt: Date.now() };
+      }
+    } else {
+      db.ibcEntries.push({
+        id: uid("IBC"),
+        category,
+        title,
+        date,
+        direction,
+        installmentNo,
+        mode,
+        amount,
+        remarks,
+        updatedAt: Date.now()
+      });
+    }
+
+    document.getElementById("ibcForm").reset();
+    document.getElementById("ibcEditId").value = "";
+    document.getElementById("ibcDate").value = todayDDMMYYYY();
+    document.getElementById("btnSaveIbc").textContent = "Save to Folder";
+    saveDb(true);
+  });
+
+  document.getElementById("btnResetIbcForm").addEventListener("click", () => {
+    document.getElementById("ibcForm").reset();
+    document.getElementById("ibcEditId").value = "";
+    document.getElementById("ibcDate").value = todayDDMMYYYY();
+    document.getElementById("btnSaveIbc").textContent = "Save to Folder";
+  });
+
+  document.getElementById("ibcPlanFilter").addEventListener("change", renderIbcModule);
+
+  /* =========================================================================
+     8. GENERAL VOUCHERS (01-04 HEADS) & COA SYNC
+  ========================================================================= */
+  function populateCoaDropdowns() {
+    const vMain = document.getElementById("vMainHead");
+    const cMain = document.getElementById("coaMainSelect");
+    const opts = db.mainHeads.map(h => `<option value="${h.code}">${h.code} - ${escapeHtml(h.name)}</option>`).join("");
+    vMain.innerHTML = opts;
+    cMain.innerHTML = opts;
+    updateSubCoaOptions();
+  }
+
+  function updateSubCoaOptions() {
+    const selectedHead = document.getElementById("vMainHead").value || "01";
+    const subSel = document.getElementById("vCoaCode");
+    const matching = db.coa.filter(c => c.code.startsWith(selectedHead + "-"));
+    subSel.innerHTML = matching.map(c => `<option value="${c.code}">${c.code} - ${escapeHtml(c.title)}</option>`).join("");
+  }
+
+  document.getElementById("vMainHead").addEventListener("change", updateSubCoaOptions);
+
+  document.getElementById("voucherForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const editId = document.getElementById("vEditId").value;
+    const date = document.getElementById("vDate").value.trim();
+    const type = document.getElementById("vType").value;
+    const mainHead = document.getElementById("vMainHead").value;
+    const coaCode = document.getElementById("vCoaCode").value;
+    const coaObj = db.coa.find(c => c.code === coaCode);
+    const vendor = normalizeName(document.getElementById("vVendor").value);
+    const mode = document.getElementById("vMode").value;
+    const amount = Number(document.getElementById("vAmount").value) || 0;
+    const remarks = document.getElementById("vRemarks").value.trim();
+
+    if (!date || amount <= 0) return;
+
+    if (editId) {
+      const idx = db.vouchers.findIndex(x => x.id === editId);
+      if (idx !== -1) {
+        db.vouchers[idx] = {
+          ...db.vouchers[idx],
+          date, type, mainHead, coaCode, coaTitle: coaObj ? coaObj.title : "",
+          vendor, mode, amount, remarks, updatedAt: Date.now()
+        };
+      }
+    } else {
+      const seq = String(db.vouchers.length + 1).padStart(4, "0");
+      const prefix = type === "INFLOW" ? "RV" : "PV";
+      db.vouchers.push({
+        id: uid("VCH"),
+        voucherNo: `${prefix}-${seq}`,
+        date,
+        type,
+        mainHead,
+        coaCode,
+        coaTitle: coaObj ? coaObj.title : "",
+        vendor,
+        mode,
+        amount,
+        remarks,
+        updatedAt: Date.now()
+      });
+    }
+
+    document.getElementById("voucherForm").reset();
+    document.getElementById("vEditId").value = "";
+    document.getElementById("vDate").value = todayDDMMYYYY();
+    updateSubCoaOptions();
+    document.getElementById("voucherFormTitle").textContent = "New General Voucher Entry (Heads 01–04)";
+    document.getElementById("btnSaveVoucher").textContent = "Save Voucher";
+    saveDb(true);
+  });
+
+  window.__editVoucher = function (id) {
+    const v = db.vouchers.find(x => x.id === id);
+    if (!v) return;
+    document.getElementById("vEditId").value = v.id;
+    document.getElementById("vDate").value = v.date;
+    document.getElementById("vType").value = v.type;
+    document.getElementById("vMainHead").value = v.mainHead || "01";
+    updateSubCoaOptions();
+    document.getElementById("vCoaCode").value = v.coaCode;
+    document.getElementById("vVendor").value = v.vendor || "";
+    document.getElementById("vMode").value = v.mode || "Cash";
+    document.getElementById("vAmount").value = v.amount;
+    document.getElementById("vRemarks").value = v.remarks || "";
+    document.getElementById("voucherFormTitle").textContent = "Edit Voucher (" + (v.voucherNo || "") + ")";
+    document.getElementById("btnSaveVoucher").textContent = "Update Voucher";
+  };
+
+  document.getElementById("btnResetVoucherForm").addEventListener("click", () => {
+    document.getElementById("voucherForm").reset();
+    document.getElementById("vEditId").value = "";
+    document.getElementById("vDate").value = todayDDMMYYYY();
+    updateSubCoaOptions();
+    document.getElementById("voucherFormTitle").textContent = "New General Voucher Entry (Heads 01–04)";
+    document.getElementById("btnSaveVoucher").textContent = "Save Voucher";
+  });
+
+  function renderVouchersTable() {
+    const q = (document.getElementById("vSearchFilter").value || "").toLowerCase();
+    const list = db.vouchers
+      .filter(v => !q || `${v.voucherNo} ${v.coaCode} ${v.coaTitle} ${v.vendor} ${v.remarks}`.toLowerCase().includes(q))
+      .slice()
+      .sort((a, b) => parseDateKey(b.date) - parseDateKey(a.date));
+
+    const tbody = document.getElementById("vouchersTableBody");
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b;">No general vouchers found.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map(v => `
+      <tr>
+        <td><input type="checkbox" class="v-row-chk" value="${v.id}" /></td>
+        <td><strong>${escapeHtml(v.voucherNo || "-")}</strong></td>
+        <td>${escapeHtml(v.date)}</td>
+        <td>${escapeHtml(v.coaCode)} — ${escapeHtml(v.coaTitle || "")}</td>
+        <td>${escapeHtml(v.vendor || "-")}</td>
+        <td>${escapeHtml(v.mode || "Cash")}</td>
+        <td>${escapeHtml(v.remarks || "-")}</td>
+        <td class="num text-green">${v.type === "INFLOW" ? fmtNum(v.amount) : "-"}</td>
+        <td class="num text-red">${v.type === "OUTFLOW" ? fmtNum(v.amount) : "-"}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="window.__editVoucher('${v.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="window.__deleteRecord('vouchers', '${v.id}')">Del</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  document.getElementById("vSearchFilter").addEventListener("input", renderVouchersTable);
+
+  /* =========================================================================
+     9. NEUNDRAJAAT MODULE
+  ========================================================================= */
+  document.getElementById("neundraForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const editId = document.getElementById("nEditId").value;
+    const date = document.getElementById("nDate").value.trim();
+    const type = document.getElementById("nType").value;
+    const event = normalizeName(document.getElementById("nEvent").value);
+    const person = normalizeName(document.getElementById("nPerson").value);
+    const amount = Number(document.getElementById("nAmount").value) || 0;
+    const gift = document.getElementById("nGift").value.trim();
+    const remarks = document.getElementById("nRemarks").value.trim();
+
+    if (editId) {
+      const idx = db.neundra.findIndex(x => x.id === editId);
+      if (idx !== -1) {
+        db.neundra[idx] = { ...db.neundra[idx], date, type, event, person, amount, gift, remarks, updatedAt: Date.now() };
+      }
+    } else {
+      db.neundra.push({ id: uid("ND"), date, type, event, person, amount, gift, remarks, updatedAt: Date.now() });
+    }
+    document.getElementById("neundraForm").reset();
+    document.getElementById("nEditId").value = "";
+    document.getElementById("nDate").value = todayDDMMYYYY();
+    saveDb(true);
+  });
+
+  function renderNeundraTable() {
+    const q = (document.getElementById("nSearchFilter").value || "").toLowerCase();
+    const rows = db.neundra
+      .filter(n => !q || `${n.event} ${n.person} ${n.gift} ${n.remarks}`.toLowerCase().includes(q))
+      .slice()
+      .sort((a, b) => parseDateKey(b.date) - parseDateKey(a.date));
+
+    const tbody = document.getElementById("neundraTableBody");
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#64748b;">No Neundrajaat entries recorded.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map(n => `
+      <tr>
+        <td>${escapeHtml(n.date)}</td>
+        <td><span class="pill ${n.type === "NDI" ? "pill-in" : "pill-out"}">${n.type}</span></td>
+        <td>${escapeHtml(n.event)}</td>
+        <td><strong>${escapeHtml(n.person)}</strong></td>
+        <td>${escapeHtml(n.gift || "-")}</td>
+        <td>${escapeHtml(n.remarks || "-")}</td>
+        <td class="num text-green">${n.type === "NDI" ? fmtNum(n.amount) : "-"}</td>
+        <td class="num text-red">${n.type === "NDO" ? fmtNum(n.amount) : "-"}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="window.__deleteRecord('neundra', '${n.id}')">Del</button></td>
+      </tr>
+    `).join("");
+  }
+
+  document.getElementById("nSearchFilter").addEventListener("input", renderNeundraTable);
+
+  /* =========================================================================
+     10. COA MANAGEMENT
+  ========================================================================= */
+  document.getElementById("coaForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const main = document.getElementById("coaMainSelect").value;
+    const code = document.getElementById("coaCodeInput").value.trim();
+    const title = document.getElementById("coaTitleEn").value.trim();
+    const ur = document.getElementById("coaTitleUr").value.trim();
+    if (!code || !title) return;
+
+    const idx = db.coa.findIndex(c => c.code === code);
+    if (idx !== -1) {
+      db.coa[idx] = { main, code, title, ur };
+    } else {
+      db.coa.push({ main, code, title, ur });
+    }
+    db.coa.sort((a, b) => a.code.localeCompare(b.code));
+    document.getElementById("coaForm").reset();
+    saveDb(true);
+  });
+
+  function renderCoaTable() {
+    const q = (document.getElementById("coaSearchFilter").value || "").toLowerCase();
+    const rows = db.coa.filter(c => !q || `${c.code} ${c.title} ${c.ur}`.toLowerCase().includes(q));
+    document.getElementById("coaTableBody").innerHTML = rows.map(c => `
+      <tr>
+        <td><strong>${escapeHtml(c.code.slice(0, 2))}</strong></td>
+        <td>${escapeHtml(c.code)}</td>
+        <td>${escapeHtml(c.title)}</td>
+        <td>${escapeHtml(c.ur || "-")}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="window.__deleteCoa('${escapeHtml(c.code)}')">Remove</button></td>
+      </tr>
+    `).join("");
+  }
+
+  window.__deleteCoa = function (code) {
+    db.coa = db.coa.filter(c => c.code !== code);
+    saveDb(true);
+  };
+
+  document.getElementById("coaSearchFilter").addEventListener("input", renderCoaTable);
+
+  /* =========================================================================
+     11. DELETION & MULTI-DELETE (TOMBSTONE-PROTECTED)
+  ========================================================================= */
+  window.__deleteRecord = function (collectionName, id) {
+    if (!confirm("Delete this entry permanently?")) return;
+    db.deletedIds[id] = Date.now();
+    if (Array.isArray(db[collectionName])) {
+      db[collectionName] = db[collectionName].filter(item => item.id !== id);
+    }
+    saveDb(true);
+  };
+
+  document.getElementById("btnDeleteSelectedVouchers").addEventListener("click", () => {
+    const checked = Array.from(document.querySelectorAll(".v-row-chk:checked")).map(c => c.value);
+    if (!checked.length) return;
+    if (!confirm(`Delete ${checked.length} selected voucher(s)?`)) return;
+    checked.forEach(id => { db.deletedIds[id] = Date.now(); });
+    db.vouchers = db.vouchers.filter(v => !checked.includes(v.id));
+    saveDb(true);
+  });
+
+  document.getElementById("btnBulkDeleteRecent").addEventListener("click", () => {
+    const checked = Array.from(document.querySelectorAll(".recent-chk:checked"));
+    if (!checked.length) return;
+    if (!confirm(`Delete ${checked.length} selected entry(s)?`)) return;
+    checked.forEach(chk => {
+      const id = chk.value;
+      const src = chk.dataset.src;
+      db.deletedIds[id] = Date.now();
+      if (src === "VOUCHER") db.vouchers = db.vouchers.filter(x => x.id !== id);
+      if (src === "LOAN") db.loans = db.loans.filter(x => x.id !== id);
+      if (src === "IBC") db.ibcEntries = db.ibcEntries.filter(x => x.id !== id);
+      if (src === "NEUNDRA") db.neundra = db.neundra.filter(x => x.id !== id);
+    });
+    saveDb(true);
+  });
+
+  document.getElementById("chkAllVouchers").addEventListener("change", e => {
+    document.querySelectorAll(".v-row-chk").forEach(c => { c.checked = e.target.checked; });
+  });
+
+  document.getElementById("chkAllRecent").addEventListener("change", e => {
+    document.querySelectorAll(".recent-chk").forEach(c => { c.checked = e.target.checked; });
+  });
+
+  /* =========================================================================
+     12. DASHBOARD & DATALISTS REFRESH
+  ========================================================================= */
+  function renderDashboard() {
+    const all = getUnifiedLedgerEntries();
+    const totalIn = all.reduce((s, x) => s + x.inflow, 0);
+    const totalOut = all.reduce((s, x) => s + x.outflow, 0);
+    const netBal = totalIn - totalOut;
+
+    const loanGiven = db.loans.reduce((s, x) => s + (x.direction === "GIVEN" ? Number(x.amount) || 0 : 0), 0);
+    const loanRec = db.loans.reduce((s, x) => s + (x.direction === "RECEIVED" ? Number(x.amount) || 0 : 0), 0);
+    const loanNet = loanGiven - loanRec;
+
+    const ibcIn = db.ibcEntries.reduce((s, x) => s + (x.direction === "INFLOW" ? Number(x.amount) || 0 : 0), 0);
+    const ibcOut = db.ibcEntries.reduce((s, x) => s + (x.direction === "OUTFLOW" ? Number(x.amount) || 0 : 0), 0);
+    const ibcNet = ibcIn - ibcOut;
+
+    document.getElementById("kpiTotalInflow").textContent = fmtNum(totalIn);
+    document.getElementById("kpiTotalOutflow").textContent = fmtNum(totalOut);
+    document.getElementById("kpiNetBalance").textContent = fmtNum(netBal);
+    document.getElementById("kpiLoanNet").textContent = `${fmtNum(Math.abs(loanNet))} ${loanNet > 0 ? "(Lena)" : loanNet < 0 ? "(Dena)" : ""}`;
+    document.getElementById("kpiIbcNet").textContent = fmtNum(ibcNet);
+
+    // Chart Breakdown
+    const buckets = [
+      { label: "01 Household", val: all.filter(x => x.head === "01").reduce((s, x) => s + x.outflow, 0) },
+      { label: "02 Family & Events", val: all.filter(x => x.head === "02").reduce((s, x) => s + x.outflow, 0) },
+      { label: "03 Business & Rental", val: all.filter(x => x.head === "03").reduce((s, x) => s + x.outflow, 0) },
+      { label: "04 Construction", val: all.filter(x => x.head === "04").reduce((s, x) => s + x.outflow, 0) },
+      { label: "Loan Given (Diya)", val: loanGiven },
+      { label: "Instalments & BC Paid", val: ibcOut }
+    ];
+    const maxVal = Math.max(...buckets.map(b => b.val), 1);
+    document.getElementById("dashboardChartArea").innerHTML = buckets.map(b => `
+      <div class="bar-row">
+        <div class="bar-label">${escapeHtml(b.label)}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.round((b.val / maxVal) * 100)}%"></div></div>
+        <div class="bar-val">${fmtNum(b.val)}</div>
+      </div>
+    `).join("");
+
+    // Recent 15 Combined Entries
+    const recent = all.slice(0, 15);
+    const tbody = document.getElementById("recentLedgerBody");
+    if (!recent.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#64748b;">No ledger activity yet.</td></tr>`;
+    } else {
+      tbody.innerHTML = recent.map(r => {
+        const colMap = { VOUCHER: "vouchers", LOAN: "loans", IBC: "ibcEntries", NEUNDRA: "neundra" };
+        return `
+          <tr>
+            <td><input type="checkbox" class="recent-chk" value="${r.id}" data-src="${r.sourceCode}" /></td>
+            <td>${escapeHtml(r.date)}</td>
+            <td><span class="pill pill-neutral">${escapeHtml(r.source)}</span></td>
+            <td>${escapeHtml(r.account)}</td>
+            <td><strong>${escapeHtml(r.vendor)}</strong></td>
+            <td>${escapeHtml(r.mode)}${r.remarks ? " — " + escapeHtml(r.remarks) : ""}</td>
+            <td class="num text-green">${r.inflow ? fmtNum(r.inflow) : "-"}</td>
+            <td class="num text-red">${r.outflow ? fmtNum(r.outflow) : "-"}</td>
+            <td><button class="btn btn-danger btn-sm" onclick="window.__deleteRecord('${colMap[r.sourceCode]}', '${r.id}')">Del</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+  }
+
+  function updateDatalistsAndBadges() {
+    document.getElementById("nav-count-vouchers").textContent = db.vouchers.length;
+    document.getElementById("nav-count-loans").textContent = db.loans.length;
+    document.getElementById("nav-count-ibc").textContent = db.ibcEntries.length;
+    document.getElementById("nav-count-neundra").textContent = db.neundra.length;
+    document.getElementById("nav-count-coa").textContent = db.coa.length;
+
+    const loanVendors = getUniqueLoanVendors();
+    document.getElementById("loanVendorDatalist").innerHTML = loanVendors.map(v => `<option value="${escapeHtml(v)}">`).join("");
+
+    const allVendors = Array.from(new Set([
+      ...loanVendors,
+      ...db.vouchers.map(v => normalizeName(v.vendor)).filter(Boolean)
+    ])).sort();
+    document.getElementById("vendorDatalist").innerHTML = allVendors.map(v => `<option value="${escapeHtml(v)}">`).join("");
+
+    const ibcPlans = Array.from(new Set(db.ibcEntries.map(x => normalizeName(x.title)).filter(Boolean))).sort();
+    document.getElementById("ibcPlanDatalist").innerHTML = ibcPlans.map(p => `<option value="${escapeHtml(p)}">`).join("");
+  }
+
+  /* =========================================================================
+     13. REPORTS ENGINE (PDF + EXCEL WITH TEXT-FORMATTED COA CODES)
+  ========================================================================= */
+  function syncReportEntityFilter() {
+    const repType = document.getElementById("repType").value;
+    const sel = document.getElementById("repEntityFilter");
+    if (repType === "LOAN_VENDOR") {
+      const vendors = getUniqueLoanVendors();
+      sel.innerHTML = `<option value="__ALL__">All Loan Vendors</option>` +
+        vendors.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+    } else if (repType === "IBC_FOLDER") {
+      const plans = Array.from(new Set(db.ibcEntries.map(x => normalizeName(x.title)).filter(Boolean))).sort();
+      sel.innerHTML = `<option value="__ALL__">All Instalments &amp; BC Plans</option>` +
+        plans.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+    } else {
+      sel.innerHTML = `<option value="__ALL__">All Accounts</option>`;
+    }
+  }
+
+  document.getElementById("repType").addEventListener("change", () => {
+    syncReportEntityFilter();
+    renderReportPreview();
+  });
+
+  function buildReportData() {
+    const repType = document.getElementById("repType").value;
+    const entity = document.getElementById("repEntityFilter").value;
+    const lang = document.getElementById("repLang").value;
+
+    if (repType === "LOAN_VENDOR") {
+      const rows = db.loans
+        .filter(l => entity === "__ALL__" || normalizeName(l.vendor) === entity)
+        .slice()
+        .sort((a, b) => parseDateKey(a.date) - parseDateKey(b.date));
+      let bal = 0;
+      const mapped = rows.map(r => {
+        const g = r.direction === "GIVEN" ? Number(r.amount) || 0 : 0;
+        const rec = r.direction === "RECEIVED" ? Number(r.amount) || 0 : 0;
+        bal += (g - rec);
+        return [r.date, r.vendor, r.mode || "Cash", r.remarks || "-", g ? fmtNum(g) : "-", rec ? fmtNum(rec) : "-", fmtNum(bal)];
+      });
+      const headers = lang === "UR"
+        ? ["تاریخ (Date)", "وینڈر (Vendor)", "ذریعہ (Mode)", "تفصیل", "دیا (Given)", "لیا (Received)", "بیلنس (Balance)"]
+        : ["Date", "Vendor", "Mode", "Details", "Given (-)", "Received (+)", "Running Balance"];
+      return {
+        title: entity === "__ALL__" ? "Consolidated Vendor Loan Statement" : `Loan Ledger Statement — Vendor: ${entity}`,
+        headers,
+        rows: mapped
+      };
+    }
+
+    if (repType === "IBC_FOLDER") {
+      const rows = db.ibcEntries
+        .filter(x => entity === "__ALL__" || normalizeName(x.title) === entity)
+        .slice()
+        .sort((a, b) => parseDateKey(a.date) - parseDateKey(b.date));
+      let bal = 0;
+      const mapped = rows.map(r => {
+        const inf = r.direction === "INFLOW" ? Number(r.amount) || 0 : 0;
+        const outf = r.direction === "OUTFLOW" ? Number(r.amount) || 0 : 0;
+        bal += (inf - outf);
+        return [r.date, r.category, r.title, r.installmentNo || "-", r.mode || "Cash", inf ? fmtNum(inf) : "-", outf ? fmtNum(outf) : "-", fmtNum(bal)];
+      });
+      const headers = lang === "UR"
+        ? ["تاریخ", "قسم", "کمیٹی / قسط", "قسط نمبر", "ذریعہ", "آمدن (In)", "ادائیگی (Out)", "بیلنس"]
+        : ["Date", "Category", "Plan / Committee", "Qist #", "Mode", "Inflow (+)", "Outflow (-)", "Balance"];
+      return {
+        title: "Instalments & BC (Committee) Folder Report",
+        headers,
+        rows: mapped
+      };
+    }
+
+    const all = getUnifiedLedgerEntries().slice().reverse();
+    let run = 0;
+    const mapped = all.map(r => {
+      run += (r.inflow - r.outflow);
+      return [r.date, r.source, r.account, r.vendor, r.mode, r.inflow ? fmtNum(r.inflow) : "-", r.outflow ? fmtNum(r.outflow) : "-", fmtNum(run)];
+    });
+    const headers = lang === "UR"
+      ? ["تاریخ", "فولڈر", "اکاؤنٹ", "وینڈر / پارٹی", "ذریعہ", "آمدن (+)", "خرچہ (-)", "بیلنس"]
+      : ["Date", "Folder", "Account", "Vendor / Party", "Mode", "Inflow (+)", "Outflow (-)", "Balance"];
+    return {
+      title: "Complete Combined Income & Expense Ledger",
+      headers,
+      rows: mapped
+    };
+  }
+
+  function renderReportPreview() {
+    const rep = buildReportData();
+    const box = document.getElementById("reportPreviewBox");
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #cbd5e1; padding-bottom:6px;">
+        <strong>${escapeHtml(rep.title)}</strong>
+        <span>Generated: ${todayDDMMYYYY()}</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>${rep.headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
+          <tbody>
+            ${rep.rows.length
+              ? rep.rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("")
+              : `<tr><td colspan="${rep.headers.length}" style="text-align:center;">No records available for selected report.</td></tr>`
+            }
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  document.getElementById("btnGenerateReport").addEventListener("click", renderReportPreview);
+
+  document.getElementById("btnPrintLoanLedger").addEventListener("click", () => {
+    const v = document.getElementById("loanVendorFilter").value;
+    document.getElementById("repType").value = "LOAN_VENDOR";
+    syncReportEntityFilter();
+    document.getElementById("repEntityFilter").value = v;
+    switchView("reports");
+    exportReportPdf();
+  });
+
+  function exportReportPdf() {
+    const rep = buildReportData();
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      window.print();
+      return;
+    }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
+    doc.setFontSize(11);
+    doc.text(rep.title, 36, 36);
+    doc.setFontSize(8.5);
+    doc.text(`Date: ${todayDDMMYYYY()}`, 36, 50);
+
+    doc.autoTable({
+      startY: 60,
+      head: [rep.headers],
+      body: rep.rows,
+      styles: { fontSize: 8, cellPadding: 3 },
+      headStyles: { fillColor: [15, 23, 42] }
+    });
+    doc.save(`Khata_Report_${todayDDMMYYYY()}.pdf`);
+  }
+
+  document.getElementById("btnExportReportPdf").addEventListener("click", exportReportPdf);
+
+  document.getElementById("btnExportReportExcel").addEventListener("click", () => {
+    const rep = buildReportData();
+    if (!window.XLSX) return;
+    // Force text formatting on all cells so xx-xx-xx codes never turn into Excel dates
+    const aoa = [rep.headers, ...rep.rows];
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    Object.keys(ws).forEach(addr => {
+      if (addr[0] === "!") return;
+      ws[addr].t = "s";
+      ws[addr].v = String(ws[addr].v ?? "");
+    });
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Ledger_Report");
+    XLSX.writeFile(wb, `Khata_Export_${todayDDMMYYYY()}.xlsx`);
+  });
+
+  /* =========================================================================
+     14. SYNC & BACKUP BUTTONS
+  ========================================================================= */
+  document.getElementById("btnSaveFirebaseCfg").addEventListener("click", () => {
+    const cfg = {
+      databaseURL: document.getElementById("fbDbUrl").value.trim(),
+      apiKey: document.getElementById("fbApiKey").value.trim(),
+      path: document.getElementById("fbPath").value.trim() || "khata_book_suite_v2"
+    };
+    localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg));
+    initFirebaseFromConfig();
+    saveDb(true);
+    alert("Firebase configuration saved and synced.");
+  });
+
+  document.getElementById("btnQuickSync").addEventListener("click", () => {
+    saveDb(true);
+    alert("Synced successfully.");
+  });
+
+  function downloadBackupJson() {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `khata_backup_${todayDDMMYYYY()}.json`;
+    a.click();
+  }
+
+  document.getElementById("btnExportBackup").addEventListener("click", downloadBackupJson);
+  document.getElementById("btnDownloadJsonFull").addEventListener("click", downloadBackupJson);
+
+  document.getElementById("btnRestoreJsonFull").addEventListener("click", () => {
+    const file = document.getElementById("jsonRestoreInput").files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        db = { ...db, ...parsed };
+        saveDb(true);
+        alert("Backup restored successfully.");
+      } catch (err) {
+        alert("Invalid JSON backup file.");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  /* =========================================================================
+     15. MASTER UI REFRESH & BOOTSTRAP
+  ========================================================================= */
+  function refreshAllUI() {
+    populateCoaDropdowns();
+    updateDatalistsAndBadges();
+    renderDashboard();
+    renderVouchersTable();
+    renderLoanModule();
+    renderIbcModule();
+    renderNeundraTable();
     renderCoaTable();
-  </script>
+    syncReportEntityFilter();
+  }
+
+  // Initialize default dates
+  ["vDate", "lDate", "ibcDate", "nDate"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el.value) el.value = todayDDMMYYYY();
+  });
+
+  loadLocalDb();
+  refreshAllUI();
+  initFirebaseFromConfig();
+})();
+</script>
 </body>
 </html>
