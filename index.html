@@ -814,8 +814,8 @@
                 <select id="nEvent" required></select>
               </div>
               <div class="form-group">
-                <label>Guest / Relative Name</label>
-                <input type="text" id="nPerson" required placeholder="Name & Village/City" />
+                <label>Guest / Relative Name (03 Vendors)</label>
+                <select id="nPerson" required></select>
               </div>
               <div class="form-group">
                 <label>Cash Amount (PKR)</label>
@@ -1962,17 +1962,31 @@
      NEUNDRAJAAT & COA
   ========================================================================= */
   function populateNeundraDropdowns() {
+    const code03Accounts = db.coa.filter(c => String(c.code || "").trim().startsWith("03-"));
+
     const evSel = document.getElementById("nEvent");
     if (evSel) {
       const prevEv = evSel.value;
-      const eventAccounts = db.coa.filter(c =>
-        /wedding|walima|nikah|mehndi|event|function|family|neundra|shadi|taqreeb/i.test(`${c.title} ${c.ur || ""} ${c.code}`) ||
-        c.code.startsWith("02-")
+      const eventAccounts = code03Accounts.filter(c =>
+        !/03-01-00-|vendor|party|guest/i.test(`${c.code} ${c.title}`)
       );
-      const list = eventAccounts.length ? eventAccounts : db.coa;
-      evSel.innerHTML = `<option value="">-- Select Event from COA --</option>` +
-        list.map(c => `<option value="${escapeHtml(c.code + ' - ' + c.title)}">${escapeHtml(c.code + ' - ' + c.title)}</option>`).join("");
+      const evList = eventAccounts.length ? eventAccounts : code03Accounts;
+      evSel.innerHTML = `<option value="">-- Select 03 Event from COA --</option>` +
+        evList.map(c => `<option value="${escapeHtml(c.code + ' ' + c.title)}">${escapeHtml(c.code + ' ' + c.title)}</option>`).join("");
       if (prevEv) evSel.value = prevEv;
+    }
+
+    const personSel = document.getElementById("nPerson");
+    if (personSel) {
+      const prevPerson = personSel.value;
+      const vendorAccounts = code03Accounts.filter(c =>
+        /03-\d{2}-00-|vendor|party|anwar|guest|relative/i.test(`${c.code} ${c.title}`) ||
+        (!/wedding|walima|nikah|mehndi|event|function|shadi|taqreeb/i.test(c.title) && c.code.includes("-00-"))
+      );
+      const pList = vendorAccounts.length ? vendorAccounts : code03Accounts;
+      personSel.innerHTML = `<option value="">-- Select 03 Vendor / Guest --</option>` +
+        pList.map(c => `<option value="${escapeHtml(c.code + ' ' + c.title)}">${escapeHtml(c.code + ' ' + c.title)}</option>`).join("");
+      if (prevPerson) personSel.value = prevPerson;
     }
 
     const comboSel = document.getElementById("nGiftCombo");
