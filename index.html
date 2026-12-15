@@ -5112,5 +5112,116 @@
 })();
 </script>
   </script>
+  <script>
+(function () {
+  function recoverLocalKhataData() {
+    if (!window.state) return false;
+    let bestEntries = Object.assign({}, window.state.entries || {});
+    let bestPending = Object.assign({}, window.state.pending || {});
+    let bestInstalments = Object.assign({}, window.state.instalments || {});
+    let bestVouchers = Object.assign({}, window.state.vouchers || {});
+    const coaMap = new Map();
+    if (Array.isArray(window.DEFAULT_COA)) {
+      window.DEFAULT_COA.forEach(c => coaMap.set(c.code, c));
+    }
+    if (Array.isArray(window.state.coa)) {
+      window.state.coa.forEach(c => { if (c && c.code) coaMap.set(c.code, c); });
+    }
+
+    let foundAnyStored = false;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      const kl = k.toLowerCase();
+      if (!kl.includes("khata") && !kl.includes("coa") && !kl.includes("vault")) continue;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k) || "null");
+        if (!parsed || typeof parsed !== "object") continue;
+
+        if (Array.isArray(parsed.coa) && parsed.coa.length) {
+          parsed.coa.forEach(c => { if (c && c.code) coaMap.set(c.code, Object.assign({}, coaMap.get(c.code) || {}, c)); });
+          foundAnyStored = true;
+        }
+        if (parsed.entries && typeof parsed.entries === "object") {
+          const eKeys = Object.keys(parsed.entries);
+          if (eKeys.length > 0) {
+            bestEntries = Object.assign({}, parsed.entries, bestEntries);
+            foundAnyStored = true;
+          }
+        }
+        if (parsed.pending && typeof parsed.pending === "object") {
+          bestPending = Object.assign({}, parsed.pending, bestPending);
+        }
+        if (parsed.instalments && typeof parsed.instalments === "object") {
+          bestInstalments = Object.assign({}, parsed.instalments, bestInstalments);
+        }
+        if (parsed.vouchers && typeof parsed.vouchers === "object") {
+          bestVouchers = Object.assign({}, parsed.vouchers, bestVouchers);
+        }
+      } catch (_) {}
+    }
+
+    if (foundAnyStored) {
+      window.state.entries = bestEntries;
+      window.state.pending = bestPending;
+      window.state.instalments = bestInstalments;
+      window.state.vouchers = bestVouchers;
+      window.state.coa = Array.from(coaMap.values()).sort((a, b) =>
+        String(a.code).localeCompare(String(b.code), undefined, { numeric: true })
+      );
+      if (typeof window.saveState === "function") {
+        try { window.saveState(); } catch (_) {}
+      }
+    }
+    return foundAnyStored;
+  }
+
+  window.openView = function (viewName) {
+    try {
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      const target = document.getElementById("panel-" + viewName);
+      if (target) target.classList.add("active");
+
+      if (viewName === "dashboard" && typeof window.renderDashboard === "function") window.renderDashboard();
+      if (viewName === "instalments" && typeof window.renderInstalmentsView === "function") window.renderInstalmentsView();
+      if (viewName === "queue" && typeof window.renderQueueView === "function") window.renderQueueView();
+      if (viewName === "coa" && typeof window.renderCoaTable === "function") window.renderCoaTable();
+      if (viewName === "reports") {
+        if (typeof window.onRepMainHeadChange === "function") window.onRepMainHeadChange();
+        if (typeof window.renderReportsView === "function") window.renderReportsView();
+      }
+      if (viewName === "settings" && typeof window.renderSettingsView === "function") window.renderSettingsView();
+    } catch (err) {
+      if (typeof window.showActionNotice === "function") {
+        window.showActionNotice("Tab switched with safe fallback: " + err.message, true);
+      }
+    }
+  };
+
+  document.addEventListener("click", function (e) {
+    const navBtn = e.target.closest(".nav-item[data-view]");
+    if (!navBtn) return;
+    const v = navBtn.dataset.view;
+    if (!v) return;
+    if (v.startsWith("head-") && typeof window.openHeadWorkspace === "function") {
+      window.openHeadWorkspace(v.replace("head-", ""));
+    } else {
+      window.openView(v);
+    }
+  });
+
+  const recovered = recoverLocalKhataData();
+  if (typeof window.renderAll === "function") {
+    try { window.renderAll(); } catch (_) {}
+  }
+  if (recovered && typeof window.showActionNotice === "function") {
+    const count = Object.keys((window.state && window.state.entries) || {}).length;
+    window.showActionNotice(`Local Khata data restored (${count} entries). Tabs unlocked.`);
+  }
+})();
+</script>
 </body>
 </html>
