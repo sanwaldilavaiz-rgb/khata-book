@@ -810,8 +810,8 @@
                 </select>
               </div>
               <div class="form-group">
-                <label>Event / Family Function</label>
-                <input type="text" id="nEvent" required placeholder="e.g. Wedding / Walima" />
+                <label>Event / Family Function (From COA)</label>
+                <select id="nEvent" required></select>
               </div>
               <div class="form-group">
                 <label>Guest / Relative Name</label>
@@ -822,11 +822,21 @@
                 <input type="number" id="nAmount" min="0" step="any" required placeholder="0" />
               </div>
               <div class="form-group">
-                <label>Gift / Combo Item (Optional)</label>
-                <input type="text" id="nGift" placeholder="Suit / Ring / Blanket" />
+                <label>Gift / Combo Item (10 Items + Custom)</label>
+                <div style="display:flex; gap:6px;">
+                  <select id="nGiftCombo" style="flex:1;"></select>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnAddComboItem" title="Add new combo item">+ Add</button>
+                </div>
               </div>
               <div class="form-group">
-                <label>Remarks</label>
+                <label>Qty / UOM &amp; Item Amount</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="text" id="nGiftMeta" placeholder="e.g. 2 Suit / 1 Ring" />
+                  <input type="number" id="nGiftAmount" min="0" step="any" placeholder="Item Rs" style="max-width:95px;" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Remarks (Always Open)</label>
                 <input type="text" id="nRemarks" placeholder="Notes..." />
               </div>
               <div class="form-group">
@@ -1033,9 +1043,23 @@
     { main: "04", code: "04-50", title: "Contractor & Labour Payments", ur: "ٹھیکیدار اور مزدوری" }
   ];
 
+  const DEFAULT_COMBO_ITEMS = [
+    "Suit / Cloth",
+    "Gold Ring / Jewellery",
+    "Blanket / Quilt",
+    "Dinner Set / Crockery",
+    "Watch / Perfume",
+    "Dry Fruit / Sweets Box",
+    "Cash Envelope / Shagun",
+    "Bed Sheet / Pillow Set",
+    "Prayer Mat / Tasbeeh",
+    "Other Gift Item"
+  ];
+
   let db = {
     mainHeads: [...DEFAULT_MAIN_HEADS],
     coa: [...DEFAULT_COA],
+    comboItems: [...DEFAULT_COMBO_ITEMS],
     vouchers: [],
     loans: [],
     ibcEntries: [],
@@ -1341,6 +1365,7 @@
         const parsed = JSON.parse(raw);
         db.mainHeads = Array.isArray(parsed.mainHeads) && parsed.mainHeads.length ? parsed.mainHeads : [...DEFAULT_MAIN_HEADS];
         db.coa = Array.isArray(parsed.coa) && parsed.coa.length ? parsed.coa : [...DEFAULT_COA];
+        db.comboItems = Array.isArray(parsed.comboItems) && parsed.comboItems.length ? parsed.comboItems : [...DEFAULT_COMBO_ITEMS];
         db.vouchers = Array.isArray(parsed.vouchers) ? parsed.vouchers : [];
         db.loans = Array.isArray(parsed.loans) ? parsed.loans : [];
         db.ibcEntries = Array.isArray(parsed.ibcEntries) ? parsed.ibcEntries : [];
@@ -1936,18 +1961,63 @@
   /* =========================================================================
      NEUNDRAJAAT & COA
   ========================================================================= */
+  function populateNeundraDropdowns() {
+    const evSel = document.getElementById("nEvent");
+    if (evSel) {
+      const prevEv = evSel.value;
+      const eventAccounts = db.coa.filter(c =>
+        /wedding|walima|nikah|mehndi|event|function|family|neundra|shadi|taqreeb/i.test(`${c.title} ${c.ur || ""} ${c.code}`) ||
+        c.code.startsWith("02-")
+      );
+      const list = eventAccounts.length ? eventAccounts : db.coa;
+      evSel.innerHTML = `<option value="">-- Select Event from COA --</option>` +
+        list.map(c => `<option value="${escapeHtml(c.code + ' - ' + c.title)}">${escapeHtml(c.code + ' - ' + c.title)}</option>`).join("");
+      if (prevEv) evSel.value = prevEv;
+    }
+
+    const comboSel = document.getElementById("nGiftCombo");
+    if (comboSel) {
+      const prevCombo = comboSel.value;
+      const items = Array.isArray(db.comboItems) && db.comboItems.length ? db.comboItems : DEFAULT_COMBO_ITEMS;
+      comboSel.innerHTML = `<option value="">-- Select Gift / Combo Item --</option>` +
+        items.map(it => `<option value="${escapeHtml(it)}">${escapeHtml(it)}</option>`).join("");
+      if (prevCombo) comboSel.value = prevCombo;
+    }
+  }
+
+  document.getElementById("btnAddComboItem").addEventListener("click", () => {
+    const newItem = prompt("Enter new Gift / Combo item name to add to the list:");
+    if (!newItem) return;
+    const clean = normalizeName(newItem);
+    if (!clean) return;
+    if (!Array.isArray(db.comboItems)) db.comboItems = [...DEFAULT_COMBO_ITEMS];
+    if (!db.comboItems.includes(clean)) {
+      db.comboItems.push(clean);
+      document.getElementById("nGiftCombo").value = clean;
+      saveDb(true);
+    } else {
+      document.getElementById("nGiftCombo").value = clean;
+    }
+  });
+
   document.getElementById("neundraForm").addEventListener("submit", e => {
     e.preventDefault();
     const date = document.getElementById("nDate").value.trim();
     const type = document.getElementById("nType").value;
     const event = normalizeName(document.getElementById("nEvent").value);
     const person = normalizeName(document.getElementById("nPerson").value);
-    const amount = Number(document.getElementById("nAmount").value) || 0;
-    const gift = document.getElementById("nGift").value.trim();
+    const cashAmt = Number(document.getElementById("nAmount").value) || 0;
+    const comboItem = document.getElementById("nGiftCombo").value.trim();
+    const giftMeta = document.getElementById("nGiftMeta").value.trim();
+    const giftAmt = Number(document.getElementById("nGiftAmount").value) || 0;
+    const giftParts = [comboItem, giftMeta, giftAmt > 0 ? `(Rs ${fmtNum(giftAmt)})` : ""].filter(Boolean);
+    const gift = giftParts.join(" — ");
+    const totalAmount = cashAmt + giftAmt;
     const remarks = document.getElementById("nRemarks").value.trim();
-    db.neundra.push({ id: uid("ND"), date, type, event, person, amount, gift, remarks, updatedAt: Date.now() });
+    db.neundra.push({ id: uid("ND"), date, type, event, person, amount: totalAmount, gift, remarks, updatedAt: Date.now() });
     document.getElementById("neundraForm").reset();
     document.getElementById("nDate").value = todayDDMMYYYY();
+    populateNeundraDropdowns();
     saveDb(true);
   });
 
@@ -2332,6 +2402,7 @@
   ========================================================================= */
   function refreshAllUI() {
     populateCoaDropdowns();
+    populateNeundraDropdowns();
     updateDatalistsAndBadges();
     renderDashboard();
     renderVouchersTable();
