@@ -310,7 +310,7 @@
       font-size: 9pt;
     }
 
-    /* Neundrajaat Summary & Detail styles matching reference screenshots */
+    /* Neundrajaat Summary & Detail styles */
     .nd-taken-txt { color: #15803d; font-weight: 700; }
     .nd-given-txt { color: #c2410c; font-weight: 700; }
     .nd-person-card {
@@ -948,15 +948,15 @@
           <label>Description / Work Type</label>
           <input type="text" id="editLineDesc" />
         </div>
-        <div class="field-group">
+        <div class="field-group" id="editLineQtyWrap">
           <label>Qty</label>
           <input type="number" id="editLineQty" step="any" />
         </div>
-        <div class="field-group">
+        <div class="field-group" id="editLineUomWrap">
           <label>UOM</label>
           <input type="text" id="editLineUom" />
         </div>
-        <div class="field-group">
+        <div class="field-group" id="editLineRateWrap">
           <label>Rate</label>
           <input type="number" id="editLineRate" step="any" />
         </div>
@@ -2083,6 +2083,7 @@
       const sel = document.getElementById("hwVendorSelect");
       if (!sel) return;
       const prev = sel.value;
+      const branchCode = document.getElementById("hwBranchSelect")?.value || "ALL";
       const q = (document.getElementById("hwVendorSearch")?.value || "").trim().toLowerCase();
 
       let list = state.coa.filter(c =>
@@ -2102,6 +2103,11 @@
 
       if (prev && list.some(v => v.code === prev)) {
         sel.value = prev;
+      } else if (branchCode !== "ALL") {
+        const branchMatches = list.filter(v => v.code.startsWith(branchCode + "-"));
+        if (branchMatches.length === 1) {
+          sel.value = branchMatches[0].code;
+        }
       } else if (q && list.length === 1) {
         sel.value = list[0].code;
       }
@@ -2121,6 +2127,13 @@
       if (b === "03-01" || b === "03-02") return true;
       if (b === "ALL" && (v.startsWith("03-01") || v.startsWith("03-02"))) return true;
       return false;
+    }
+
+    function isCommissionMode(branchCode, vendorCode) {
+      if (currentHeadCode !== "01") return false;
+      const b = String(branchCode || "");
+      const v = String(vendorCode || "");
+      return b === "01-06" || b.startsWith("01-06-") || v === "01-06" || v.startsWith("01-06-");
     }
 
     function getItemCoaContext(headCode, branchCode, vendorCode) {
@@ -2296,6 +2309,7 @@
       const branchLabel = branchSel?.options[branchSel.selectedIndex]?.text || meta.title;
       const vendorCode = document.getElementById("hwVendorSelect")?.value || "";
       const vendorObj = state.coa.find(c => c.code === vendorCode && c.code.startsWith(currentHeadCode + "-"));
+      const hideQtyRate = isCommissionMode(branchCode, vendorCode);
       const vchNo = ensureVoucherNo();
       const preservedDate = (document.getElementById("lineDateInp")?.value || "").trim() || todayDDMMYYYY();
       const preservedLineEvent = isNeundra
@@ -2395,14 +2409,18 @@
           </tr>`;
         }
 
+        const qtyUomRateCells = hideQtyRate
+          ? ""
+          : `<td class="num">${e.qty ? fmtNum(e.qty) : "-"}</td>
+             <td class="ctr">${esc(e.uom || "-")}</td>
+             <td class="num">${e.rate ? fmtNum(e.rate) : "-"}</td>`;
+
         return `<tr>
           <td class="ctr no-print"><input type="checkbox" class="hw-row-chk" data-entry-id="${eid}" ${isChecked} onchange="toggleHwRowSelection(this.dataset.entryId, this.checked)" /></td>
           <td class="ctr">${idx + 1}</td>
           <td class="ctr mono">${esc(e.date)}</td>
           <td>${flowBadge} ${itemCodeTag}<strong>${esc(e.itemDescription)}</strong>${planLinkHtml}${showEvent ? ` <span style="color:var(--muted);">[${esc(e.eventName)}]</span>` : ""}</td>
-          <td class="num">${e.qty ? fmtNum(e.qty) : "-"}</td>
-          <td class="ctr">${esc(e.uom || "-")}</td>
-          <td class="num">${e.rate ? fmtNum(e.rate) : "-"}</td>
+          ${qtyUomRateCells}
           <td class="num"><strong>${fmtNum(amt)}</strong></td>
           <td class="num">${fmtNum(paid)}</td>
           <td class="ctr">${statusTag}</td>
@@ -2425,7 +2443,7 @@
         </div>`;
       } else {
         descCellHtml = `
-          <input type="text" id="lineDescInp" list="coaDescDatalist" placeholder="Select or type item description..." oninput="onCoaDescInput()" onchange="onCoaDescInput()" />
+          <input type="text" id="lineDescInp" list="coaDescDatalist" placeholder="${hideQtyRate ? "Select or type commission detail..." : "Select or type item description..."}" oninput="onCoaDescInput()" onchange="onCoaDescInput()" />
           ${coaDataListHtml}
           <div id="coaNextCodeHint" class="coa-code-hint">COA Next Code: <span class="mono">${esc(coaCtx.nextCode)}</span></div>
         `;
@@ -2453,7 +2471,7 @@
           </div>`;
       }
 
-      const colSpanEmpty = isNeundra ? 10 : 12;
+      const colSpanEmpty = isNeundra ? 10 : (hideQtyRate ? 9 : 12);
       const theadHtml = isNeundra
         ? `<tr>
             <th class="ctr no-print" style="width:26px;"><input type="checkbox" onchange="toggleAllHwRows(this.checked)" /></th>
@@ -2471,14 +2489,12 @@
             <th class="ctr no-print" style="width:26px;"><input type="checkbox" onchange="toggleAllHwRows(this.checked)" /></th>
             <th style="width:28px;">#</th>
             <th style="width:82px;">Date *</th>
-            <th style="min-width:205px;">${useCombo ? "Neundra Combo *" : "Item / Work Description (COA) *"}</th>
-            <th style="width:52px;">Qty</th>
-            <th style="width:52px;">UOM</th>
-            <th style="width:65px;">Rate</th>
-            <th style="width:82px;">Total Amt *</th>
-            <th style="width:82px;">Paid Now</th>
+            <th style="min-width:205px;">${useCombo ? "Neundra Combo *" : (hideQtyRate ? "Commission Detail (COA) *" : "Item / Work Description (COA) *")}</th>
+            ${hideQtyRate ? "" : `<th style="width:52px;">Qty</th><th style="width:52px;">UOM</th><th style="width:65px;">Rate</th>`}
+            <th style="width:95px;">Total Amt *</th>
+            <th style="width:85px;">Paid Now</th>
             <th style="width:92px;">Status</th>
-            <th style="min-width:115px;">Remarks (Detail)</th>
+            <th style="min-width:130px;">Remarks</th>
             <th class="no-print" style="width:105px;">Action</th>
           </tr>`;
 
@@ -2500,13 +2516,15 @@
             <td class="ctr"><strong>+</strong></td>
             <td><input type="text" id="lineDateInp" class="mono" value="${esc(preservedDate)}" placeholder="DD-MM-YYYY" oninput="onLineDateChange()" onchange="onLineDateChange()" /></td>
             <td>${descCellHtml}</td>
-            <td><input type="number" id="lineQtyInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
-            <td><input type="text" id="lineUomInp" placeholder="Bag/Pc" /></td>
-            <td><input type="number" id="lineRateInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
-            <td><input type="number" id="lineAmtInp" step="any" placeholder="Amount" oninput="recalcLineInstalments('count')" /></td>
+            ${hideQtyRate ? "" : `
+              <td><input type="number" id="lineQtyInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
+              <td><input type="text" id="lineUomInp" placeholder="Bag/Pc" /></td>
+              <td><input type="number" id="lineRateInp" step="any" placeholder="0" oninput="autoCalcLineAmount()" /></td>
+            `}
+            <td><input type="number" id="lineAmtInp" step="any" placeholder="Total Amount" oninput="recalcLineInstalments('count')" /></td>
             <td><input type="number" id="linePaidInp" step="any" placeholder="Paid amt" /></td>
             <td class="ctr"><span style="color:var(--muted);">Auto</span></td>
-            <td><input type="text" id="lineRemInp" placeholder="Remarks / Detail..." /></td>
+            <td><input type="text" id="lineRemInp" placeholder="Remarks..." /></td>
             <td class="ctr"><button type="button" class="btn-primary" id="btnSaveLine" onclick="saveVendorLine()">💾 Save Line</button></td>
           </tr>`;
 
@@ -2566,7 +2584,7 @@
       const desc = document.getElementById("lineDescInp");
       if (desc) desc.placeholder = document.getElementById("lineComboSel") ? "Detail..." : "Select or type item description...";
       const rem = document.getElementById("lineRemInp");
-      if (rem) rem.placeholder = "Remarks / Detail...";
+      if (rem) rem.placeholder = "Remarks...";
       onCoaDescInput();
 
       if (focusCombo) {
@@ -2762,6 +2780,7 @@
         return alert("Please select a vendor/account from this head first.");
       }
 
+      const hideQtyRate = isCommissionMode(branchCodeSel, vendorObj.code);
       const rawEvVal = isNeundra
         ? (document.getElementById("lineNeundraEventInp")?.value || "").trim()
         : "";
@@ -2801,11 +2820,11 @@
         }
       }
 
-      const qty = parseFloat(document.getElementById("lineQtyInp")?.value || "0") || 0;
-      const uom = (document.getElementById("lineUomInp")?.value || "").trim();
-      const rate = parseFloat(document.getElementById("lineRateInp")?.value || "0") || 0;
+      const qty = hideQtyRate ? 0 : (parseFloat(document.getElementById("lineQtyInp")?.value || "0") || 0);
+      const uom = hideQtyRate ? "" : (document.getElementById("lineUomInp")?.value || "").trim();
+      const rate = hideQtyRate ? 0 : (parseFloat(document.getElementById("lineRateInp")?.value || "0") || 0);
       let amount = parseFloat(document.getElementById("lineAmtInp")?.value || "0") || 0;
-      if (!amount && qty > 0 && rate > 0) amount = qty * rate;
+      if (!hideQtyRate && !amount && qty > 0 && rate > 0) amount = qty * rate;
 
       const paidRaw = isNeundra ? "" : document.getElementById("linePaidInp")?.value;
       const paidAmount = isNeundra
@@ -2818,13 +2837,13 @@
 
       if (!itemDescription) {
         (document.getElementById("lineComboSel") || document.getElementById("lineDescInp"))?.focus();
-        showActionNotice("Please select or enter Item / Work Description.", true);
-        return alert("Please select or enter Item / Work Description.");
+        showActionNotice("Please select or enter Description.", true);
+        return alert("Please select or enter Description.");
       }
       if (amount <= 0 && paidAmount <= 0 && !qty && !remarks) {
         document.getElementById("lineAmtInp")?.focus();
         showActionNotice("Please enter Total Amt or Paid Now amount.", true);
-        return alert("Please enter Amount, Paid Amount, Qty, or Remarks.");
+        return alert("Please enter Amount, Paid Amount, or Remarks.");
       }
 
       const branchCode = branchSel && branchSel.value !== "ALL" ? branchSel.value : vendorCode.split("-").slice(0, 2).join("-");
@@ -2919,15 +2938,22 @@
       const e = state.entries[entryId] || Object.values(state.entries || {}).find(x => x && getEntryKey(x) === entryId);
       if (!e) return;
       const key = getEntryKey(e, entryId);
+      const isComm = String(e.branchCode || "").startsWith("01-06") || String(e.vendorCode || "").startsWith("01-06");
       document.getElementById("editLineId").value = key;
       document.getElementById("editLineDate").value = e.date || todayDDMMYYYY();
       document.getElementById("editLineDesc").value = e.itemDescription || "";
-      document.getElementById("editLineQty").value = e.qty || "";
-      document.getElementById("editLineUom").value = e.uom || "";
-      document.getElementById("editLineRate").value = e.rate || "";
+      document.getElementById("editLineQty").value = isComm ? "" : (e.qty || "");
+      document.getElementById("editLineUom").value = isComm ? "" : (e.uom || "");
+      document.getElementById("editLineRate").value = isComm ? "" : (e.rate || "");
       document.getElementById("editLineAmt").value = e.amount || 0;
       document.getElementById("editLinePaid").value = e.paidAmount || 0;
       document.getElementById("editLineRem").value = e.remarks || "";
+
+      ["editLineQtyWrap", "editLineUomWrap", "editLineRateWrap"].forEach(wId => {
+        const w = document.getElementById(wId);
+        if (w) w.style.display = isComm ? "none" : "flex";
+      });
+
       document.getElementById("editLineModal").classList.add("open");
     }
 
@@ -2937,12 +2963,13 @@
       const id = document.getElementById("editLineId")?.value;
       const e = state.entries[id];
       if (!e) return;
+      const isComm = String(e.branchCode || "").startsWith("01-06") || String(e.vendorCode || "").startsWith("01-06");
       e.id = id;
       e.date = normalizeDate(document.getElementById("editLineDate")?.value);
       e.itemDescription = (document.getElementById("editLineDesc")?.value || "").trim() || e.itemDescription;
-      e.qty = parseFloat(document.getElementById("editLineQty")?.value || "0") || 0;
-      e.uom = (document.getElementById("editLineUom")?.value || "").trim();
-      e.rate = parseFloat(document.getElementById("editLineRate")?.value || "0") || 0;
+      e.qty = isComm ? 0 : (parseFloat(document.getElementById("editLineQty")?.value || "0") || 0);
+      e.uom = isComm ? "" : (document.getElementById("editLineUom")?.value || "").trim();
+      e.rate = isComm ? 0 : (parseFloat(document.getElementById("editLineRate")?.value || "0") || 0);
       e.amount = parseFloat(document.getElementById("editLineAmt")?.value || "0") || 0;
       e.paidAmount = parseFloat(document.getElementById("editLinePaid")?.value || "0") || 0;
       e.remarks = (document.getElementById("editLineRem")?.value || "").trim();
@@ -4223,125 +4250,98 @@
               </label>
               <span style="color:var(--muted);">${isUrdu ? "منتخب شدہ:" : "Selected:"} <strong id="repSelCount">${selectedReportIds.size}</strong></span>
             </div>
-            <button type="button" class="btn-danger" id="repBulkDelBtn" onclick="deleteSelectedEntries('report')" ${selectedReportIds.size === 0 ? "disabled" : ""}>🗑 ${isUrdu ? "منتخب شدہ ڈیلیٹ کریں" : "Delete Selected"}</button>
+            <button type="button" class="btn-danger" id="repBulkDelBtn" onclick="deleteSelectedEntries('report')" ${selectedReportIds.size === 0 ? "disabled" : ""}>🗑 ${isUrdu ? "منتخب لائنیں حذف کریں" : "Delete Selected"}</button>
           </div>
           <table>
             <thead>
               <tr>
-                <th class="no-print ctr" style="width:26px;"><input type="checkbox" onchange="toggleAllReportRows(this.checked)" /></th>
-                <th class="ctr">${isUrdu ? "تاریخ" : "Date"}</th>
-                <th>${isUrdu ? "واؤچر" : "Voucher"}</th>
-                <th>${isUrdu ? "مین ہیڈ / شاخ" : "Head / Branch"}</th>
-                <th>${isUrdu ? "وینڈر / اکاؤنٹ" : "Vendor / Account"}</th>
-                <th>${isUrdu ? "تفصیل اشیاء / کام" : "Description"}</th>
-                <th class="num">${isUrdu ? "مقدار" : "Qty"}</th>
+                <th class="ctr no-print" style="width:26px;"><input type="checkbox" onchange="toggleAllReportRows(this.checked)" /></th>
+                <th>${isUrdu ? "تاریخ" : "Date"}</th>
+                <th>${isUrdu ? "ہیڈ / شاخ" : "Head / Branch"}</th>
+                <th>${isUrdu ? "اکاؤنٹ / وینڈر" : "Account / Vendor"}</th>
+                <th>${isUrdu ? "تفصیل" : "Description"}</th>
                 <th class="num">${isUrdu ? "کل رقم" : "Total Amt"}</th>
-                <th class="num">${isUrdu ? "ادا شدہ" : "Paid"}</th>
-                <th class="num">${isUrdu ? "بقایا / ایڈوانس" : "Balance / Adv"}</th>
-                <th>${isUrdu ? "ریمارکس" : "Remarks"}</th>
-                <th class="no-print ctr">${isUrdu ? "ترمیم" : "Action"}</th>
+                <th class="num">${isUrdu ? "ادا شدہ" : "Paid Amt"}</th>
+                <th class="num">${isUrdu ? "بقایا" : "Balance"}</th>
+                <th>${isUrdu ? "کیفیت" : "Status"}</th>
+                <th class="ctr no-print" style="width:44px;">Del</th>
               </tr>
             </thead>
             <tbody>
               ${rows.map(r => {
                 const rid = esc(r.id);
-                const effPaid = r.headCode === "03" ? Number(r.amount || 0) : Number(r.paidAmount || 0);
-                const bal = Number(r.amount || 0) - effPaid;
-                const headTxt = isUrdu ? toUrduText(r.branchName || r.headTitle || "") : (r.branchName || r.headTitle || "-");
-                const vendTxt = isUrdu ? toUrduText(r.vendorName || "") : (r.vendorName || "-");
-                const descTxt = isUrdu ? toUrduText(r.itemDescription || "") : (r.itemDescription || "-");
-                const remTxt = isUrdu ? toUrduText(r.remarks || "-") : (r.remarks || "-");
-                const showEvent = r.headCode === "03" && r.eventName;
+                const isNeundraRow = r.headCode === "03";
+                const amt = Number(r.amount || 0);
+                const paid = isNeundraRow ? amt : Number(r.paidAmount || 0);
+                const bal = isNeundraRow ? 0 : (amt - paid);
+                const headTxt = isUrdu ? toUrduText(`${r.headCode} ${r.headTitle}`) : `${r.headCode} ${r.headTitle}`;
+                const vendTxt = isUrdu ? toUrduText(r.vendorName) : r.vendorName;
+                const descTxt = isUrdu ? toUrduText(r.itemDescription) : r.itemDescription;
+                const stTxt = isNeundraRow
+                  ? (r.flow === "inflow" ? (isUrdu ? "لیا" : "Taken") : (isUrdu ? "دیا" : "Given"))
+                  : (bal > 0 ? (isUrdu ? "واجب الادا" : "To Pay") : bal < 0 ? (isUrdu ? "ایڈوانس" : "Advance") : (isUrdu ? "ادا شدہ" : "Paid"));
                 const isChecked = selectedReportIds.has(r.id) ? "checked" : "";
-                const balCell = bal > 0
-                  ? `<span class="status-pill st-due">${isUrdu ? "بقایا " : "Due "}<span class="mono">${fmtNum(bal)}</span></span>`
-                  : bal < 0
-                    ? `<span class="status-pill st-adv">${isUrdu ? "ایڈوانس " : "Adv "}<span class="mono">${fmtNum(Math.abs(bal))}</span></span>`
-                    : `<span class="status-pill st-paid">${isUrdu ? "ادائیگی مکمل" : "Paid"}</span>`;
-
                 return `<tr>
-                  <td class="no-print ctr"><input type="checkbox" class="rep-row-chk" data-entry-id="${rid}" ${isChecked} onchange="toggleReportRowSelection(this.dataset.entryId, this.checked)" /></td>
-                  <td class="ctr mono">${esc(r.date)}</td>
-                  <td class="mono">${esc(r.voucherNo || "-")}</td>
-                  <td>${esc(r.headCode)} — ${esc(headTxt)}</td>
+                  <td class="ctr no-print"><input type="checkbox" class="rep-row-chk" data-entry-id="${rid}" ${isChecked} onchange="toggleReportRowSelection(this.dataset.entryId, this.checked)" /></td>
+                  <td class="mono">${esc(r.date)}</td>
+                  <td>${esc(headTxt)}</td>
                   <td><span class="mono">${esc(r.vendorCode || "")}</span> ${esc(vendTxt)}</td>
-                  <td>${r.itemCode ? `<span class="mono" style="color:var(--muted);">[${esc(r.itemCode)}]</span> ` : ""}${esc(descTxt)}${showEvent ? ` [${esc(isUrdu ? toUrduText(r.eventName) : r.eventName)}]` : ""}</td>
-                  <td class="num">${r.qty ? `${fmtNum(r.qty)} ${esc(isUrdu ? toUrduText(r.uom || "") : (r.uom || ""))}` : "-"}</td>
-                  <td class="num"><strong>${fmtNum(r.amount)}</strong></td>
-                  <td class="num">${fmtNum(effPaid)}</td>
-                  <td class="num">${balCell}</td>
-                  <td>${esc(remTxt)}</td>
-                  <td class="no-print ctr">
-                    <button type="button" data-entry-id="${rid}" onclick="openEditLineModal(this.dataset.entryId)">${isUrdu ? "ترمیم" : "Edit"}</button>
-                    <button type="button" class="btn-danger" data-entry-id="${rid}" onclick="deleteLedgerEntry(this.dataset.entryId)">✕</button>
-                  </td>
+                  <td>${esc(descTxt)}${isNeundraRow && r.eventName ? ` (${esc(isUrdu ? toUrduText(r.eventName) : r.eventName)})` : ""}</td>
+                  <td class="num">${fmtNum(amt)}</td>
+                  <td class="num">${fmtNum(paid)}</td>
+                  <td class="num"><strong>${fmtNum(Math.abs(bal))}</strong></td>
+                  <td>${stTxt}</td>
+                  <td class="ctr no-print"><button type="button" class="btn-danger" data-entry-id="${rid}" onclick="deleteLedgerEntry(this.dataset.entryId)">✕</button></td>
                 </tr>`;
-              }).join("") || `<tr><td colspan="12" class="ctr">${isUrdu ? "کوئی ریکارڈ موجود نہیں" : "No matching ledger entries."}</td></tr>`}
+              }).join("") || `<tr><td colspan="10" class="ctr">${isUrdu ? "کوئی ریکارڈ موجود نہیں" : "No matching entries."}</td></tr>`}
               <tr style="background:#e2e8f0; font-weight:700;">
                 <td class="no-print"></td>
-                <td colspan="6">${isUrdu ? "میزان کل (Total)" : "TOTAL"}</td>
+                <td colspan="4">${isUrdu ? "میزان کل" : "GRAND TOTAL"}</td>
                 <td class="num">${fmtNum(sumBilled)}</td>
                 <td class="num">${fmtNum(sumPaid)}</td>
-                <td class="num">${fmtNum(sumBilled - sumPaid)}</td>
-                <td colspan="2"></td>
+                <td class="num">${fmtNum(Math.abs(sumBilled - sumPaid))}</td>
+                <td></td>
+                <td class="no-print"></td>
               </tr>
             </tbody>
           </table>
         </div>`;
-
       updateReportBulkUi();
     }
 
     function exportLedgerExcel() {
       const mh = document.getElementById("repMainHead")?.value || "all";
-      const isUrdu = (document.getElementById("repLangSelect")?.value || "en") === "ur";
       const rows = getFilteredReportRows();
 
       if (mh === "03") {
         const styleMode = document.getElementById("repNeundraStyle")?.value || "summary";
-        const groups = buildNeundraPersonGroups(rows);
-        if (styleMode === "summary") {
-          const excelRows = groups.map((g, idx) => {
-            const nameVal = isUrdu
-              ? `${g.personName}${g.fatherName ? " ولد " + g.fatherName : ""}`
-              : `${g.personName}${g.fatherName ? " S/O " + g.fatherName : ""}`;
-            return `<tr>
-              <td>${idx + 1}</td>
-              <td style="mso-number-format:'\\@';">${esc(isUrdu ? toUrduText(nameVal) : nameVal)}</td>
-              <td style="mso-number-format:'\\@';">${esc(isUrdu ? toUrduText(g.addressDetail) : g.addressDetail)}</td>
-              <td>${g.takenTotal}</td>
-              <td>${g.givenTotal}</td>
-              <td style="mso-number-format:'\\@';">${esc(formatSignedBalance(g.takenTotal - g.givenTotal))}</td>
-            </tr>`;
-          }).join("");
-          const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>
-            <table border="1"><thead><tr><th>#</th><th>Name / Parentage</th><th>Address</th><th>Total Taken</th><th>Total Given</th><th>Balance</th></tr></thead><tbody>${excelRows}</tbody></table>
-          </body></html>`;
-          downloadFile(`Neundra_Summary_${todayDDMMYYYY()}.xls`, "\ufeff" + html, "application/vnd.ms-excel;charset=utf-8;");
-          return;
-        }
+        const isUrdu = (document.getElementById("repLangSelect")?.value || "en") === "ur";
+        const contentHtml = styleMode === "detail"
+          ? renderNeundraDetailReport(rows, isUrdu)
+          : renderNeundraSummaryReport(rows, isUrdu);
+        const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>${contentHtml}</body></html>`;
+        downloadFile(`Neundrajaat_${styleMode}_${todayDDMMYYYY()}.xls`, "\ufeff" + html, "application/vnd.ms-excel;charset=utf-8;");
+        return;
       }
 
-      const excelRows = rows.map(r => {
-        const effPaid = r.headCode === "03" ? Number(r.amount || 0) : Number(r.paidAmount || 0);
-        const bal = Number(r.amount || 0) - effPaid;
+      const trs = rows.map(r => {
+        const isNeundraRow = r.headCode === "03";
+        const paid = isNeundraRow ? Number(r.amount || 0) : Number(r.paidAmount || 0);
+        const bal = isNeundraRow ? 0 : (Number(r.amount || 0) - paid);
         return `<tr>
           <td style="mso-number-format:'\\@';">${esc(r.date)}</td>
-          <td style="mso-number-format:'\\@';">${esc(r.voucherNo || "")}</td>
-          <td style="mso-number-format:'\\@';">${esc(r.headCode)} — ${esc(r.branchName || r.headTitle || "")}</td>
+          <td style="mso-number-format:'\\@';">${esc(r.headCode)} - ${esc(r.headTitle)}</td>
           <td style="mso-number-format:'\\@';">${esc(r.vendorCode || "")}</td>
-          <td style="mso-number-format:'\\@';">${esc(r.vendorName || "")}</td>
-          <td style="mso-number-format:'\\@';">${esc(r.itemDescription || "")}</td>
-          <td>${r.qty || 0}</td>
-          <td style="mso-number-format:'\\@';">${esc(r.uom || "")}</td>
-          <td>${r.amount || 0}</td>
-          <td>${effPaid}</td>
+          <td style="mso-number-format:'\\@';">${esc(r.vendorName)}</td>
+          <td style="mso-number-format:'\\@';">${esc(r.itemDescription)}</td>
+          <td>${Number(r.amount || 0)}</td>
+          <td>${paid}</td>
           <td>${bal}</td>
           <td style="mso-number-format:'\\@';">${esc(r.remarks || "")}</td>
         </tr>`;
       }).join("");
       const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>
-        <table border="1"><thead><tr><th>Date</th><th>Voucher</th><th>Head / Branch</th><th>Account Code</th><th>Vendor / Account</th><th>Description</th><th>Qty</th><th>UOM</th><th>Total Amt</th><th>Paid</th><th>Balance / Adv</th><th>Remarks</th></tr></thead><tbody>${excelRows}</tbody></table>
+        <table border="1"><thead><tr><th>Date</th><th>Head</th><th>Code</th><th>Vendor</th><th>Description</th><th>Total Amt</th><th>Paid Amt</th><th>Balance</th><th>Remarks</th></tr></thead><tbody>${trs}</tbody></table>
       </body></html>`;
       downloadFile(`Khata_Ledger_${todayDDMMYYYY()}.xls`, "\ufeff" + html, "application/vnd.ms-excel;charset=utf-8;");
     }
@@ -4350,189 +4350,157 @@
 
     function downloadFile(filename, content, mime) {
       const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
+      a.href = URL.createObjectURL(blob);
       a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    function renderSettingsView() {
-      const isAdmin = session.role === "admin";
-      const locked = document.getElementById("settingsLockedNote");
-      const body = document.getElementById("settingsBody");
-      if (locked) locked.style.display = isAdmin ? "none" : "block";
-      if (body) body.style.display = isAdmin ? "block" : "none";
-      if (!isAdmin) return;
-      const uEl = document.getElementById("cfgFbUrl");
-      const wEl = document.getElementById("cfgWorkspace");
-      if (uEl) uEl.value = config.fbUrl;
-      if (wEl) wEl.value = config.workspace;
-      const wrap = document.getElementById("operatorsTableWrap");
-      if (wrap) {
-        wrap.innerHTML = `<table>
-          <thead><tr><th>Operator</th><th>PIN</th><th>Action</th></tr></thead>
-          <tbody>
-            ${(state.operators || []).map(op => `<tr>
-              <td>${esc(op.name)}</td>
-              <td class="mono">${esc(op.pin)}</td>
-              <td><button type="button" class="btn-danger" onclick="removeOperator('${op.id}')">Remove</button></td>
-            </tr>`).join("")}
-          </tbody>
-        </table>`;
-      }
-    }
-
-    async function saveSettings() {
-      config.fbUrl = (document.getElementById("cfgFbUrl")?.value || "").trim().replace(/\/+$/, "");
-      config.workspace = (document.getElementById("cfgWorkspace")?.value || DEFAULT_WORKSPACE).trim();
-      saveConfig();
-      await syncNow();
-    }
-
-    async function addOperatorUser() {
-      const name = (document.getElementById("opNameInp")?.value || "").trim();
-      const pin = (document.getElementById("opPinInp")?.value || "").trim();
-      if (!name || !pin) return alert("Enter operator name and PIN.");
-      state.operators.push({ id: "op_" + Date.now(), name, pin });
-      const nEl = document.getElementById("opNameInp");
-      const pEl = document.getElementById("opPinInp");
-      if (nEl) nEl.value = "";
-      if (pEl) pEl.value = "";
-      saveState();
-      renderSettingsView();
-      renderAll();
-      fbCall("/operators", "PUT", state.operators).catch(() => {});
-    }
-
-    async function removeOperator(id) {
-      state.operators = state.operators.filter(o => o.id !== id);
-      saveState();
-      renderSettingsView();
-      renderAll();
-      fbCall("/operators", "PUT", state.operators).catch(() => {});
     }
 
     function openRoleModal() {
       const sel = document.getElementById("roleSelect");
       if (!sel) return;
       sel.innerHTML = `<option value="admin">Muhammad Abbas (Admin)</option>` +
-        (state.operators || []).map(o => `<option value="${o.id}">${esc(o.name)} (Operator)</option>`).join("");
-      const pEl = document.getElementById("rolePin");
-      if (pEl) pEl.value = "";
+        (state.operators || []).map(op => `<option value="${esc(op.id)}">${esc(op.name)} (Operator)</option>`).join("");
+      const pinEl = document.getElementById("rolePin");
+      if (pinEl) pinEl.value = "";
       document.getElementById("roleModal")?.classList.add("open");
     }
-
     function closeRoleModal() { document.getElementById("roleModal")?.classList.remove("open"); }
 
     function confirmRoleSwitch() {
       const val = document.getElementById("roleSelect")?.value || "admin";
       const pin = (document.getElementById("rolePin")?.value || "").trim();
       if (val === "admin") {
-        if (pin !== "1234") return alert("Incorrect Admin PIN (default is 1234).");
+        if (pin !== "1234") return alert("Invalid Admin PIN (default is 1234).");
         session = { role: "admin", id: "admin", name: "Muhammad Abbas (Admin)" };
       } else {
         const op = (state.operators || []).find(o => o.id === val);
-        if (!op) return;
-        if (op.pin && pin !== op.pin) return alert("Incorrect Operator PIN.");
+        if (!op || pin !== op.pin) return alert("Invalid Operator PIN.");
         session = { role: "operator", id: op.id, name: op.name };
       }
       saveSession();
       closeRoleModal();
       renderAll();
-      if (document.getElementById("panel-head-workspace")?.classList.contains("active")) renderHwEntrySheet();
-      if (document.getElementById("panel-settings")?.classList.contains("active")) renderSettingsView();
+    }
+
+    function renderSettingsView() {
+      const isAdmin = session.role === "admin";
+      const lockNote = document.getElementById("settingsLockedNote");
+      const sBody = document.getElementById("settingsBody");
+      if (lockNote) lockNote.style.display = isAdmin ? "none" : "block";
+      if (sBody) sBody.style.display = isAdmin ? "block" : "none";
+      if (!isAdmin) return;
+
+      const uEl = document.getElementById("cfgFbUrl");
+      const wEl = document.getElementById("cfgWorkspace");
+      if (uEl) uEl.value = config.fbUrl;
+      if (wEl) wEl.value = config.workspace;
+
+      const wrap = document.getElementById("operatorsTableWrap");
+      if (wrap) {
+        wrap.innerHTML = `<table>
+          <thead><tr><th>Operator Name</th><th>PIN</th><th>Action</th></tr></thead>
+          <tbody>
+            ${(state.operators || []).map((op, i) => `<tr>
+              <td>${esc(op.name)}</td>
+              <td class="mono">${esc(op.pin)}</td>
+              <td><button type="button" class="btn-danger" onclick="removeOperator(${i})">Remove</button></td>
+            </tr>`).join("")}
+          </tbody>
+        </table>`;
+      }
+    }
+
+    function saveSettings() {
+      config.fbUrl = (document.getElementById("cfgFbUrl")?.value || DEFAULT_FB_URL).trim().replace(/\/+$/, "");
+      config.workspace = (document.getElementById("cfgWorkspace")?.value || DEFAULT_WORKSPACE).trim();
+      saveConfig();
+      syncNow();
+    }
+
+    async function addOperatorUser() {
+      const name = (document.getElementById("opNameInp")?.value || "").trim();
+      const pin = (document.getElementById("opPinInp")?.value || "").trim();
+      if (!name || !pin) return alert("Enter name and PIN.");
+      state.operators.push({ id: "op_" + Date.now(), name, pin });
+      saveState();
+      renderAll();
+      renderSettingsView();
+      fbCall("/operators", "PUT", state.operators).catch(() => {});
+    }
+
+    async function removeOperator(idx) {
+      state.operators.splice(idx, 1);
+      saveState();
+      renderAll();
+      renderSettingsView();
+      fbCall("/operators", "PUT", state.operators).catch(() => {});
     }
 
     function renderAll() {
-      setText("rolePill", `Role: ${session.name}`);
+      setText("rolePill", `${session.role === "admin" ? "Admin" : "Operator"}: ${session.name}`);
       const entries = Object.values(state.entries || {}).filter(Boolean);
       const pending = Object.values(state.pending || {}).filter(Boolean);
 
-      let cashIn = 0, cashOut = 0, bankIn = 0, bankOut = 0, income = 0, expense = 0, payable = 0;
-      const c01 = entries.filter(e => e.headCode === "01").length;
-      const c02 = entries.filter(e => e.headCode === "02").length;
-      const c03 = entries.filter(e => e.headCode === "03").length;
-      const c04 = entries.filter(e => e.headCode === "04").length;
+      setText("navTotalEntries", entries.length);
+      setText("cntHead01", entries.filter(e => e.headCode === "01").length);
+      setText("cntHead02", entries.filter(e => e.headCode === "02").length);
+      setText("cntHead03", entries.filter(e => e.headCode === "03").length);
+      setText("cntHead04", entries.filter(e => e.headCode === "04").length);
+      setText("cntPending", pending.length);
+      setText("cntCoa", state.coa.filter(c => !c.code.startsWith("20")).length);
+      setText("cntOps", (state.operators || []).length);
 
-      const vBalMap = new Map();
+      let cashBal = 0, bankBal = 0, totIn = 0, totOut = 0, totPay = 0;
       entries.forEach(e => {
+        const isIn = e.flow === "inflow" || e.headCode === "01";
         const amt = Number(e.amount || 0);
-        const paid = Number(e.paidAmount || 0);
-        const isBank = String(e.cashBankCode || "").startsWith("05-01-02");
-        if (e.headCode === "01") {
-          income += amt;
-          if (isBank) bankIn += amt; else cashIn += amt;
-        } else if (e.headCode === "03") {
-          if (e.flow === "inflow") {
-            income += amt;
-            if (isBank) bankIn += amt; else cashIn += amt;
-          } else {
-            expense += amt;
-            if (isBank) bankOut += amt; else cashOut += amt;
-          }
-        } else {
-          expense += amt;
-          if (isBank) bankOut += paid; else cashOut += paid;
-          const k = `${e.headCode}:${e.vendorCode || e.vendorName}`;
-          if (!vBalMap.has(k)) vBalMap.set(k, { billed: 0, paid: 0 });
-          vBalMap.get(k).billed += amt;
-          vBalMap.get(k).paid += paid;
+        const paid = e.headCode === "03" ? amt : Number(e.paidAmount || 0);
+        if (isIn) totIn += amt;
+        else {
+          totOut += amt;
+          if (amt > paid) totPay += (amt - paid);
         }
+        const delta = isIn ? paid : -paid;
+        if ((e.cashBankCode || "").startsWith("05-01-02")) bankBal += delta;
+        else cashBal += delta;
       });
 
-      vBalMap.forEach(v => {
-        if (v.billed > v.paid) payable += (v.billed - v.paid);
-      });
+      setText("kpiCash", fmtPKR(cashBal));
+      setText("kpiBank", fmtPKR(bankBal));
+      setText("kpiIncome", fmtPKR(totIn));
+      setText("kpiExpense", fmtPKR(totOut));
+      setText("kpiPayable", fmtPKR(totPay));
 
-      setText("kpiCash", fmtPKR(cashIn - cashOut));
-      setText("kpiBank", fmtPKR(bankIn - bankOut));
-      setText("kpiIncome", fmtPKR(income));
-      setText("kpiExpense", fmtPKR(expense));
-      setText("kpiPayable", fmtPKR(payable));
-
-      setText("navTotalEntries", String(entries.length));
-      setText("cntHead01", String(c01));
-      setText("cntHead02", String(c02));
-      setText("cntHead03", String(c03));
-      setText("cntHead04", String(c04));
-      setText("cntPending", String(pending.length));
-      setText("cntCoa", String(state.coa.filter(c => !c.code.startsWith("20")).length));
-      setText("cntOps", String((state.operators || []).length));
-
+      const todayNum = dateToSortNum(todayDDMMYYYY());
+      const dueAlerts = [];
       const delInstSet = new Set(Array.isArray(state.deletedInstalmentIds) ? state.deletedInstalmentIds : []);
-      let dueInstCount = 0;
       Object.values(state.instalments || {}).forEach(p => {
-        if (!p || delInstSet.has(p.id)) return;
-        if (p.planType !== "committee" && Array.isArray(p.schedule)) {
-          dueInstCount += p.schedule.filter(s => !s.paid).length;
-        }
+        if (!p || delInstSet.has(p.id) || p.planType === "committee") return;
+        (p.schedule || []).forEach(s => {
+          if (!s.paid && dateToSortNum(s.dueDate) <= todayNum) dueAlerts.push(`${p.itemName} (${s.dueDate}: ${fmtPKR(s.amount)})`);
+        });
       });
-      setText("cntDueInst", String(dueInstCount));
-
-      const alertEl = document.getElementById("dueAlertBanner");
-      if (alertEl) {
-        if (dueInstCount > 0) {
-          alertEl.style.display = "block";
-          alertEl.textContent = `Instalment Alert: ${dueInstCount} pending instalment(s) across active plans.`;
+      setText("cntDueInst", dueAlerts.length);
+      const alertBanner = document.getElementById("dueAlertBanner");
+      if (alertBanner) {
+        if (dueAlerts.length) {
+          alertBanner.style.display = "block";
+          alertBanner.textContent = `Instalment Due Alert (${dueAlerts.length}): ` + dueAlerts.slice(0, 3).join(" | ");
         } else {
-          alertEl.style.display = "none";
+          alertBanner.style.display = "none";
         }
       }
 
-      renderDashboard();
-      if (document.getElementById("panel-instalments")?.classList.contains("active")) renderInstalmentsView();
+      if (document.getElementById("panel-dashboard")?.classList.contains("active")) renderDashboard();
       if (document.getElementById("panel-queue")?.classList.contains("active")) renderQueueView();
       if (document.getElementById("panel-coa")?.classList.contains("active")) renderCoaTable();
       if (document.getElementById("panel-reports")?.classList.contains("active")) renderReportsView();
     }
 
-    ensureVoucherNo();
     renderAll();
-    setInterval(() => setText("timePill", new Date().toLocaleTimeString()), 1000);
     syncNow();
     setInterval(syncNow, 25000);
   </script>
