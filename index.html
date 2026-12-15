@@ -658,6 +658,7 @@
               <select id="loanVendorFilter" style="min-width:240px;">
                 <option value="__ALL__">-- All Loan Vendors (Combined View) --</option>
               </select>
+              <button class="btn btn-danger btn-sm" id="btnDeleteSelectedLoans">Delete Selected</button>
               <button class="btn btn-outline btn-sm" id="btnPrintLoanLedger">Print / PDF Loan Ledger</button>
             </div>
           </div>
@@ -697,6 +698,7 @@
             <table>
               <thead>
                 <tr>
+                  <th style="width:28px;"><input type="checkbox" id="chkAllLoans" /></th>
                   <th>Date</th>
                   <th>Vendor Name</th>
                   <th>Zariya / Mode</th>
@@ -826,6 +828,7 @@
               <select id="ibcPlanFilter" style="min-width:210px;">
                 <option value="__ALL__">All Plans &amp; Committees</option>
               </select>
+              <button class="btn btn-danger btn-sm" id="btnDeleteSelectedIbc">Delete Selected</button>
               <button class="btn btn-outline btn-sm" id="btnResetIbcForm">Clear Form</button>
             </div>
           </div>
@@ -833,6 +836,7 @@
             <table>
               <thead>
                 <tr>
+                  <th style="width:28px;"><input type="checkbox" id="chkAllIbc" /></th>
                   <th>Date</th>
                   <th>Category</th>
                   <th>Plan / Committee</th>
@@ -911,12 +915,16 @@
         <div class="card">
           <div class="card-header">
             <span class="card-title">Neundrajaat Register</span>
-            <input type="text" id="nSearchFilter" placeholder="Search person or event..." style="width:220px;" />
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="nSearchFilter" placeholder="Search person or event..." style="width:220px;" />
+              <button class="btn btn-danger btn-sm" id="btnDeleteSelectedNeundra">Delete Selected</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
+                  <th style="width:28px;"><input type="checkbox" id="chkAllNeundra" /></th>
                   <th>Date</th>
                   <th>Type</th>
                   <th>Event</th>
@@ -1003,6 +1011,8 @@
               <label>Report Type</label>
               <select id="repType">
                 <option value="ALL_LEDGER">All Combined Ledger (Income &amp; Expense)</option>
+                <option value="VOUCHERS_ONLY">All General Vouchers Report</option>
+                <option value="NEUNDRA_REPORT">All Neundrajaat Vouchers Report</option>
                 <option value="LOAN_VENDOR">Vendor Loan Ledger Statement</option>
                 <option value="IBC_FOLDER">Instalments &amp; BC Folder Statement</option>
               </select>
@@ -1656,7 +1666,7 @@
 
     const tbody = document.getElementById("loanLedgerTableBody");
     if (!filteredLoans.length) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#64748b; padding:16px;">No loan entries recorded yet. Add a loan transaction above.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b; padding:16px;">No loan entries recorded yet. Add a loan transaction above.</td></tr>`;
     } else {
       tbody.innerHTML = filteredLoans.map(l => {
         const amt = Number(l.amount) || 0;
@@ -1674,6 +1684,7 @@
 
         return `
           <tr>
+            <td><input type="checkbox" class="l-row-chk" value="${l.id}" /></td>
             <td>${escapeHtml(l.date)}</td>
             <td><strong>${escapeHtml(l.vendor)}</strong></td>
             <td><span class="pill pill-neutral">${escapeHtml(l.mode || "Cash")}</span></td>
@@ -1824,7 +1835,7 @@
     let totalIn = 0, totalOut = 0, runBal = 0;
     const tbody = document.getElementById("ibcTableBody");
     if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b; padding:16px;">No Instalment or BC entries yet.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:#64748b; padding:16px;">No Instalment or BC entries yet.</td></tr>`;
     } else {
       tbody.innerHTML = rows.map(r => {
         const amt = Number(r.amount) || 0;
@@ -1835,6 +1846,7 @@
         runBal += (inf - outf);
         return `
           <tr>
+            <td><input type="checkbox" class="ibc-row-chk" value="${r.id}" /></td>
             <td>${escapeHtml(r.date)}</td>
             <td><span class="pill pill-neutral">${escapeHtml(r.category)}</span></td>
             <td><strong>${escapeHtml(r.title)}</strong></td>
@@ -2114,8 +2126,23 @@
     }
   });
 
+  window.__editNeundra = function (id) {
+    const n = db.neundra.find(x => x.id === id);
+    if (!n) return;
+    document.getElementById("nEditId").value = n.id;
+    document.getElementById("nDate").value = n.date;
+    document.getElementById("nType").value = n.type;
+    document.getElementById("nEvent").value = n.event;
+    document.getElementById("nPerson").value = n.person;
+    document.getElementById("nAmount").value = n.amount;
+    document.getElementById("nRemarks").value = n.remarks || "";
+    enhanceAllAppDropdowns();
+    focusComboOrField("nAmount");
+  };
+
   document.getElementById("neundraForm").addEventListener("submit", e => {
     e.preventDefault();
+    const editId = document.getElementById("nEditId").value;
     const date = document.getElementById("nDate").value.trim();
     const type = document.getElementById("nType").value;
     const event = normalizeName(document.getElementById("nEvent").value);
@@ -2128,23 +2155,32 @@
     const gift = giftParts.join(" — ");
     const totalAmount = cashAmt + giftAmt;
     const remarks = document.getElementById("nRemarks").value.trim();
-    db.neundra.push({ id: uid("ND"), date, type, event, person, amount: totalAmount, gift, remarks, updatedAt: Date.now() });
+
+    if (editId) {
+      const idx = db.neundra.findIndex(x => x.id === editId);
+      if (idx !== -1) {
+        db.neundra[idx] = { ...db.neundra[idx], date, type, event, person, amount: totalAmount, gift: gift || db.neundra[idx].gift, remarks, updatedAt: Date.now() };
+      }
+    } else {
+      db.neundra.push({ id: uid("ND"), date, type, event, person, amount: totalAmount, gift, remarks, updatedAt: Date.now() });
+    }
+
     const keepNDate = document.getElementById("nDate").value || todayDDMMYYYY();
     const keepNType = document.getElementById("nType").value;
     const keepNEvent = document.getElementById("nEvent").value;
+    const keepNPerson = document.getElementById("nPerson").value;
     document.getElementById("nEditId").value = "";
     document.getElementById("nDate").value = keepNDate;
     document.getElementById("nType").value = keepNType;
     document.getElementById("nEvent").value = keepNEvent;
-    document.getElementById("nPerson").value = "";
+    document.getElementById("nPerson").value = keepNPerson;
     document.getElementById("nAmount").value = "";
     document.getElementById("nGiftCombo").value = "";
     document.getElementById("nGiftMeta").value = "";
     document.getElementById("nGiftAmount").value = "";
     document.getElementById("nRemarks").value = "";
-    populateNeundraDropdowns();
     saveDb(true);
-    focusComboOrField("nPerson");
+    focusComboOrField("nAmount");
   });
 
   function renderNeundraTable() {
@@ -2156,11 +2192,12 @@
 
     const tbody = document.getElementById("neundraTableBody");
     if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#64748b;">No Neundrajaat entries recorded.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b;">No Neundrajaat entries recorded.</td></tr>`;
       return;
     }
     tbody.innerHTML = rows.map(n => `
       <tr>
+        <td><input type="checkbox" class="n-row-chk" value="${n.id}" /></td>
         <td>${escapeHtml(n.date)}</td>
         <td><span class="pill ${n.type === "NDI" ? "pill-in" : "pill-out"}">${n.type}</span></td>
         <td>${escapeHtml(n.event)}</td>
@@ -2169,7 +2206,10 @@
         <td>${escapeHtml(n.remarks || "-")}</td>
         <td class="num text-green">${n.type === "NDI" ? fmtNum(n.amount) : "-"}</td>
         <td class="num text-red">${n.type === "NDO" ? fmtNum(n.amount) : "-"}</td>
-        <td><button class="btn btn-danger btn-sm" onclick="window.__deleteRecord('neundra', '${n.id}')">Del</button></td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="window.__editNeundra('${n.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="window.__deleteRecord('neundra', '${n.id}')">Del</button>
+        </td>
       </tr>
     `).join("");
   }
@@ -2242,6 +2282,41 @@
       if (src === "NEUNDRA") db.neundra = db.neundra.filter(x => x.id !== id);
     });
     saveDb(true);
+  });
+
+
+  document.getElementById("btnDeleteSelectedNeundra").addEventListener("click", () => {
+    const checked = Array.from(document.querySelectorAll(".n-row-chk:checked")).map(c => c.value);
+    if (!checked.length || !confirm(`Delete ${checked.length} selected Neundra entry(s)?`)) return;
+    checked.forEach(id => { db.deletedIds[id] = Date.now(); });
+    db.neundra = db.neundra.filter(n => !checked.includes(n.id));
+    saveDb(true);
+  });
+
+  document.getElementById("btnDeleteSelectedLoans").addEventListener("click", () => {
+    const checked = Array.from(document.querySelectorAll(".l-row-chk:checked")).map(c => c.value);
+    if (!checked.length || !confirm(`Delete ${checked.length} selected loan entry(s)?`)) return;
+    checked.forEach(id => { db.deletedIds[id] = Date.now(); });
+    db.loans = db.loans.filter(l => !checked.includes(l.id));
+    saveDb(true);
+  });
+
+  document.getElementById("btnDeleteSelectedIbc").addEventListener("click", () => {
+    const checked = Array.from(document.querySelectorAll(".ibc-row-chk:checked")).map(c => c.value);
+    if (!checked.length || !confirm(`Delete ${checked.length} selected Instalment/BC entry(s)?`)) return;
+    checked.forEach(id => { db.deletedIds[id] = Date.now(); });
+    db.ibcEntries = db.ibcEntries.filter(i => !checked.includes(i.id));
+    saveDb(true);
+  });
+
+  document.getElementById("chkAllNeundra").addEventListener("change", e => {
+    document.querySelectorAll(".n-row-chk").forEach(c => { c.checked = e.target.checked; });
+  });
+  document.getElementById("chkAllLoans").addEventListener("change", e => {
+    document.querySelectorAll(".l-row-chk").forEach(c => { c.checked = e.target.checked; });
+  });
+  document.getElementById("chkAllIbc").addEventListener("change", e => {
+    document.querySelectorAll(".ibc-row-chk").forEach(c => { c.checked = e.target.checked; });
   });
 
   document.getElementById("chkAllVouchers").addEventListener("change", e => {
@@ -2380,6 +2455,32 @@
       });
       const headers = lang === "UR" ? ["تاریخ", "قسم", "کمیٹی / قسط", "قسط نمبر", "ذریعہ", "آمدن", "ادائیگی", "بیلنس"] : ["Date", "Category", "Plan / Committee", "Qist #", "Mode", "Inflow (+)", "Outflow (-)", "Balance"];
       return { title: "Instalments & BC (Committee) Folder Report", headers, rows: mapped };
+    }
+
+    if (repType === "VOUCHERS_ONLY") {
+      const vRows = db.vouchers.slice().sort((a, b) => parseDateKey(a.date) - parseDateKey(b.date));
+      let vBal = 0;
+      const vMapped = vRows.map(v => {
+        const inf = v.type === "INFLOW" ? (Number(v.amount) || 0) : 0;
+        const outf = v.type === "OUTFLOW" ? (Number(v.amount) || 0) : 0;
+        vBal += (inf - outf);
+        return [v.voucherNo || "-", v.date, v.coaCode + (v.coaTitle ? " - " + v.coaTitle : ""), v.vendor || "-", v.mode || "Cash", inf ? fmtNum(inf) : "-", outf ? fmtNum(outf) : "-", fmtNum(vBal)];
+      });
+      const vHeaders = lang === "UR" ? ["واؤچر #", "تاریخ", "اکاؤنٹ", "وینڈر / پارٹی", "ذریعہ", "آمدن", "خرچہ", "بیلنس"] : ["Voucher #", "Date", "Account", "Vendor / Party", "Mode", "Inflow (+)", "Outflow (-)", "Balance"];
+      return { title: "Complete General Vouchers Report", headers: vHeaders, rows: vMapped };
+    }
+
+    if (repType === "NEUNDRA_REPORT") {
+      const nRows = db.neundra.slice().sort((a, b) => parseDateKey(a.date) - parseDateKey(b.date));
+      let nBal = 0;
+      const nMapped = nRows.map(n => {
+        const inf = n.type === "NDI" ? (Number(n.amount) || 0) : 0;
+        const outf = n.type === "NDO" ? (Number(n.amount) || 0) : 0;
+        nBal += (inf - outf);
+        return [n.date, n.type, n.event, n.person, n.gift || "-", n.remarks || "-", inf ? fmtNum(inf) : "-", outf ? fmtNum(outf) : "-", fmtNum(nBal)];
+      });
+      const nHeaders = lang === "UR" ? ["تاریخ", "قسم", "ایونٹ", "مہمان / وینڈر", "تحفہ / آئٹم", "ریمارکس", "آمدن", "ادائیگی", "بیلنس"] : ["Date", "Type", "Event", "Person", "Gift / Item", "Remarks", "Inflow (+)", "Outflow (-)", "Balance"];
+      return { title: "Complete Neundrajaat Vouchers Report", headers: nHeaders, rows: nMapped };
     }
 
     const all = getUnifiedLedgerEntries().slice().reverse();
