@@ -319,6 +319,68 @@
       .content { padding: 0; }
       body { background: #fff; font-size: 10pt; }
     }
+  
+    /* UNIVERSAL ANY-PART SEARCHABLE COMBO & KEYBOARD FLOW */
+    .combo-wrap { position: relative; width: 100%; }
+    .combo-input {
+      width: 100%;
+      padding: 7px 26px 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 13px;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 8px center;
+      color: var(--text);
+    }
+    .combo-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+    }
+    .combo-dropdown {
+      position: absolute;
+      top: calc(100% + 2px);
+      left: 0;
+      right: 0;
+      max-height: 230px;
+      overflow-y: auto;
+      background: #fff;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+      z-index: 999;
+      display: none;
+    }
+    .combo-dropdown.open { display: block; }
+    .combo-item {
+      padding: 6px 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text);
+    }
+    .combo-item:last-child { border-bottom: none; }
+    .combo-item:hover, .combo-item.highlighted {
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+    .combo-empty {
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #64748b;
+      font-style: italic;
+    }
+    .sticky-badge {
+      display: inline-block;
+      font-size: 10px;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 1px 5px;
+      border-radius: 3px;
+      margin-left: 4px;
+      font-weight: 600;
+    }
+
   </style>
 </head>
 <body>
@@ -462,18 +524,18 @@
             <input type="hidden" id="vEditId" />
             <div class="form-grid">
               <div class="form-group">
-                <label>Date (DD-MM-YYYY)</label>
+                <label>Date (DD-MM-YYYY) <span class="sticky-badge">Fixed</span></label>
                 <input type="text" id="vDate" placeholder="15-12-2026" required />
               </div>
               <div class="form-group">
-                <label>Entry Type</label>
+                <label>Entry Type <span class="sticky-badge">Fixed</span></label>
                 <select id="vType" required>
                   <option value="OUTFLOW">Outflow / Expense (Cr Cash/Bank)</option>
                   <option value="INFLOW">Inflow / Income (Dr Cash/Bank)</option>
                 </select>
               </div>
               <div class="form-group">
-                <label>Main Head (2-Digit)</label>
+                <label>Main Head (2-Digit) <span class="sticky-badge">Fixed</span></label>
                 <select id="vMainHead" required></select>
               </div>
               <div class="form-group">
@@ -550,7 +612,7 @@
             <input type="hidden" id="lEditId" />
             <div class="form-grid">
               <div class="form-group">
-                <label>Loan Vendor / Person Name *</label>
+                <label>Loan Vendor / Person Name * <span class="sticky-badge">Fixed</span></label>
                 <input type="text" id="lVendor" list="loanVendorDatalist" required placeholder="Enter or pick vendor..." />
               </div>
               <div class="form-group">
@@ -708,14 +770,14 @@
             <input type="hidden" id="ibcEditId" />
             <div class="form-grid">
               <div class="form-group">
-                <label>Category *</label>
+                <label>Category * <span class="sticky-badge">Fixed</span></label>
                 <select id="ibcCategory" required>
                   <option value="BC / Committee">BC / Committee</option>
                   <option value="Instalment Plan">Instalment Plan</option>
                 </select>
               </div>
               <div class="form-group">
-                <label>Plan / Committee Title *</label>
+                <label>Plan / Committee Title * <span class="sticky-badge">Fixed</span></label>
                 <input type="text" id="ibcTitle" list="ibcPlanDatalist" required placeholder="e.g. Monthly 50k BC / Car Instalment" />
               </div>
               <div class="form-group">
@@ -799,18 +861,18 @@
             <input type="hidden" id="nEditId" />
             <div class="form-grid">
               <div class="form-group">
-                <label>Date (DD-MM-YYYY)</label>
+                <label>Date (DD-MM-YYYY) <span class="sticky-badge">Fixed</span></label>
                 <input type="text" id="nDate" required />
               </div>
               <div class="form-group">
-                <label>Voucher Type</label>
+                <label>Voucher Type <span class="sticky-badge">Fixed</span></label>
                 <select id="nType">
                   <option value="NDI">NDI — Neundra Received (Inflow)</option>
                   <option value="NDO">NDO — Neundra Given Back (Outflow)</option>
                 </select>
               </div>
               <div class="form-group">
-                <label>Event / Family Function (From COA)</label>
+                <label>Event / Family Function (From COA) <span class="sticky-badge">Fixed</span></label>
                 <select id="nEvent" required></select>
               </div>
               <div class="form-group">
@@ -881,7 +943,7 @@
           <form id="coaForm">
             <div class="form-grid">
               <div class="form-group">
-                <label>Main Head (2-Digit)</label>
+                <label>Main Head (2-Digit) <span class="sticky-badge">Fixed</span></label>
                 <select id="coaMainSelect"></select>
               </div>
               <div class="form-group">
@@ -1693,6 +1755,7 @@
     document.getElementById("lRemarks").value = item.remarks || "";
     document.getElementById("loanFormTitle").textContent = "Edit Loan Entry";
     document.getElementById("btnSaveLoan").textContent = "Update Loan Entry";
+    enhanceAllAppDropdowns();
   };
 
   document.getElementById("loanForm").addEventListener("submit", e => {
@@ -1713,13 +1776,21 @@
       db.loans.push({ id: uid("LN"), vendor, date, direction, mode, amount, remarks, updatedAt: Date.now() });
     }
 
-    document.getElementById("loanForm").reset();
+    const keepLVendor = document.getElementById("lVendor").value;
+    const keepLDate = document.getElementById("lDate").value || todayDDMMYYYY();
+    const keepLMode = document.getElementById("lMode").value;
     document.getElementById("lEditId").value = "";
-    document.getElementById("lDate").value = todayDDMMYYYY();
+    document.getElementById("lVendor").value = keepLVendor;
+    document.getElementById("lDate").value = keepLDate;
+    document.getElementById("lMode").value = keepLMode;
+    document.getElementById("lAmount").value = "";
+    document.getElementById("lRemarks").value = "";
     document.getElementById("loanFormTitle").textContent = "Loan Transaction Entry (Lena / Dena)";
     document.getElementById("btnSaveLoan").textContent = "Save Loan Entry";
+    enhanceAllAppDropdowns();
     document.getElementById("loanVendorFilter").value = vendor;
     saveDb(true);
+    focusComboOrField("lDirection");
   });
 
   document.getElementById("btnResetLoanForm").addEventListener("click", () => {
@@ -1728,6 +1799,7 @@
     document.getElementById("lDate").value = todayDDMMYYYY();
     document.getElementById("loanFormTitle").textContent = "Loan Transaction Entry (Lena / Dena)";
     document.getElementById("btnSaveLoan").textContent = "Save Loan Entry";
+    enhanceAllAppDropdowns();
   });
 
   document.getElementById("loanVendorFilter").addEventListener("change", renderLoanModule);
@@ -1800,6 +1872,7 @@
     document.getElementById("ibcAmount").value = item.amount;
     document.getElementById("ibcRemarks").value = item.remarks || "";
     document.getElementById("btnSaveIbc").textContent = "Update Entry";
+    enhanceAllAppDropdowns();
   };
 
   document.getElementById("ibcForm").addEventListener("submit", e => {
@@ -1822,11 +1895,24 @@
       db.ibcEntries.push({ id: uid("IBC"), category, title, date, direction, installmentNo, mode, amount, remarks, updatedAt: Date.now() });
     }
 
-    document.getElementById("ibcForm").reset();
+    const keepIbcCat = document.getElementById("ibcCategory").value;
+    const keepIbcTitle = document.getElementById("ibcTitle").value;
+    const keepIbcDate = document.getElementById("ibcDate").value || todayDDMMYYYY();
+    const keepIbcDir = document.getElementById("ibcDirection").value;
+    const keepIbcMode = document.getElementById("ibcMode").value;
     document.getElementById("ibcEditId").value = "";
-    document.getElementById("ibcDate").value = todayDDMMYYYY();
+    document.getElementById("ibcCategory").value = keepIbcCat;
+    document.getElementById("ibcTitle").value = keepIbcTitle;
+    document.getElementById("ibcDate").value = keepIbcDate;
+    document.getElementById("ibcDirection").value = keepIbcDir;
+    document.getElementById("ibcMode").value = keepIbcMode;
+    document.getElementById("ibcInstallmentNo").value = "";
+    document.getElementById("ibcAmount").value = "";
+    document.getElementById("ibcRemarks").value = "";
     document.getElementById("btnSaveIbc").textContent = "Save to Folder";
+    enhanceAllAppDropdowns();
     saveDb(true);
+    focusComboOrField("ibcInstallmentNo");
   });
 
   document.getElementById("btnResetIbcForm").addEventListener("click", () => {
@@ -1834,6 +1920,7 @@
     document.getElementById("ibcEditId").value = "";
     document.getElementById("ibcDate").value = todayDDMMYYYY();
     document.getElementById("btnSaveIbc").textContent = "Save to Folder";
+    enhanceAllAppDropdowns();
   });
 
   document.getElementById("ibcPlanFilter").addEventListener("change", renderIbcModule);
@@ -1889,13 +1976,24 @@
       });
     }
 
-    document.getElementById("voucherForm").reset();
+    const keepVDate = document.getElementById("vDate").value || todayDDMMYYYY();
+    const keepVType = document.getElementById("vType").value;
+    const keepVHead = document.getElementById("vMainHead").value;
+    const keepVMode = document.getElementById("vMode").value;
     document.getElementById("vEditId").value = "";
-    document.getElementById("vDate").value = todayDDMMYYYY();
+    document.getElementById("vDate").value = keepVDate;
+    document.getElementById("vType").value = keepVType;
+    document.getElementById("vMainHead").value = keepVHead;
+    document.getElementById("vMode").value = keepVMode;
+    document.getElementById("vVendor").value = "";
+    document.getElementById("vAmount").value = "";
+    document.getElementById("vRemarks").value = "";
     updateSubCoaOptions();
     document.getElementById("voucherFormTitle").textContent = "New General Voucher Entry (Heads 01–04)";
     document.getElementById("btnSaveVoucher").textContent = "Save Voucher";
+    enhanceAllAppDropdowns();
     saveDb(true);
+    focusComboOrField("vCoaCode");
   });
 
   window.__editVoucher = function (id) {
@@ -1913,6 +2011,7 @@
     document.getElementById("vRemarks").value = v.remarks || "";
     document.getElementById("voucherFormTitle").textContent = "Edit Voucher (" + (v.voucherNo || "") + ")";
     document.getElementById("btnSaveVoucher").textContent = "Update Voucher";
+    enhanceAllAppDropdowns();
   };
 
   document.getElementById("btnResetVoucherForm").addEventListener("click", () => {
@@ -1922,6 +2021,7 @@
     updateSubCoaOptions();
     document.getElementById("voucherFormTitle").textContent = "New General Voucher Entry (Heads 01–04)";
     document.getElementById("btnSaveVoucher").textContent = "Save Voucher";
+    enhanceAllAppDropdowns();
   });
 
   function renderVouchersTable() {
@@ -2029,10 +2129,22 @@
     const totalAmount = cashAmt + giftAmt;
     const remarks = document.getElementById("nRemarks").value.trim();
     db.neundra.push({ id: uid("ND"), date, type, event, person, amount: totalAmount, gift, remarks, updatedAt: Date.now() });
-    document.getElementById("neundraForm").reset();
-    document.getElementById("nDate").value = todayDDMMYYYY();
+    const keepNDate = document.getElementById("nDate").value || todayDDMMYYYY();
+    const keepNType = document.getElementById("nType").value;
+    const keepNEvent = document.getElementById("nEvent").value;
+    document.getElementById("nEditId").value = "";
+    document.getElementById("nDate").value = keepNDate;
+    document.getElementById("nType").value = keepNType;
+    document.getElementById("nEvent").value = keepNEvent;
+    document.getElementById("nPerson").value = "";
+    document.getElementById("nAmount").value = "";
+    document.getElementById("nGiftCombo").value = "";
+    document.getElementById("nGiftMeta").value = "";
+    document.getElementById("nGiftAmount").value = "";
+    document.getElementById("nRemarks").value = "";
     populateNeundraDropdowns();
     saveDb(true);
+    focusComboOrField("nPerson");
   });
 
   function renderNeundraTable() {
@@ -2414,6 +2526,203 @@
   /* =========================================================================
      BOOTSTRAP
   ========================================================================= */
+
+  /* =========================================================================
+     UNIVERSAL ANY-PART SEARCHABLE COMBO & ENTER-KEY SEQUENTIAL FLOW
+  ========================================================================= */
+  const comboRegistry = new Map();
+
+  function focusComboOrField(id) {
+    setTimeout(() => {
+      const reg = comboRegistry.get(id);
+      if (reg && reg.input) {
+        reg.input.focus();
+        reg.input.select();
+        return;
+      }
+      const el = document.getElementById(id);
+      if (el) {
+        el.focus();
+        if (typeof el.select === "function") el.select();
+      }
+    }, 30);
+  }
+
+  function advanceToNextFocusable(currentEl) {
+    const container = currentEl.closest("form") || currentEl.closest(".card") || document;
+    const focusables = Array.from(container.querySelectorAll(
+      'input:not([type="hidden"]):not([disabled]), select:not([disabled]):not(.combo-hidden-select), textarea:not([disabled]), button[type="submit"]:not([disabled])'
+    )).filter(el => el.offsetParent !== null);
+
+    const idx = focusables.indexOf(currentEl);
+    if (idx !== -1 && idx + 1 < focusables.length) {
+      const next = focusables[idx + 1];
+      next.focus();
+      if (typeof next.select === "function") next.select();
+    }
+  }
+
+  function enhanceSelectToSearchableCombo(selectId, placeholderText) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+
+    let reg = comboRegistry.get(selectId);
+    if (!reg) {
+      const wrap = document.createElement("div");
+      wrap.className = "combo-wrap";
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+
+      sel.classList.add("combo-hidden-select");
+      sel.style.display = "none";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "combo-input";
+      input.autocomplete = "off";
+      input.placeholder = placeholderText || "Type any part to search...";
+
+      const dropdown = document.createElement("div");
+      dropdown.className = "combo-dropdown";
+
+      wrap.appendChild(input);
+      wrap.appendChild(dropdown);
+
+      reg = { sel, input, dropdown, highlightIdx: -1, filtered: [] };
+      comboRegistry.set(selectId, reg);
+
+      function renderDropdown(queryStr) {
+        const terms = String(queryStr || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
+        const allOpts = Array.from(sel.options).filter(o => o.value !== "");
+        reg.filtered = allOpts.filter(o => {
+          if (!terms.length) return true;
+          const hay = `${o.text} ${o.value}`.toLowerCase();
+          return terms.every(t => hay.includes(t));
+        });
+
+        reg.highlightIdx = reg.filtered.length ? 0 : -1;
+        if (!reg.filtered.length) {
+          dropdown.innerHTML = `<div class="combo-empty">No matching record found</div>`;
+        } else {
+          dropdown.innerHTML = reg.filtered.map((o, idx) =>
+            `<div class="combo-item ${idx === 0 ? "highlighted" : ""}" data-val="${escapeHtml(o.value)}" data-idx="${idx}">${escapeHtml(o.text)}</div>`
+          ).join("");
+        }
+      }
+
+      function openDropdown(showAll = false) {
+        renderDropdown(showAll ? "" : input.value);
+        dropdown.classList.add("open");
+      }
+
+      function closeDropdown() {
+        dropdown.classList.remove("open");
+      }
+
+      function commitSelection(opt, moveNext = true) {
+        if (!opt) return;
+        sel.value = opt.value;
+        input.value = opt.text;
+        closeDropdown();
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        if (moveNext) advanceToNextFocusable(input);
+      }
+
+      input.addEventListener("focus", () => {
+        openDropdown(true);
+        input.select();
+      });
+
+      input.addEventListener("click", () => {
+        openDropdown(true);
+      });
+
+      input.addEventListener("input", () => {
+        renderDropdown(input.value);
+        dropdown.classList.add("open");
+      });
+
+      input.addEventListener("keydown", e => {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (!dropdown.classList.contains("open")) openDropdown(false);
+          if (reg.filtered.length) {
+            reg.highlightIdx = (reg.highlightIdx + 1) % reg.filtered.length;
+            updateHighlight();
+          }
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (reg.filtered.length) {
+            reg.highlightIdx = (reg.highlightIdx - 1 + reg.filtered.length) % reg.filtered.length;
+            updateHighlight();
+          }
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          e.stopPropagation();
+          if (dropdown.classList.contains("open") && reg.filtered.length && reg.highlightIdx >= 0) {
+            commitSelection(reg.filtered[reg.highlightIdx], true);
+          } else {
+            closeDropdown();
+            advanceToNextFocusable(input);
+          }
+        } else if (e.key === "Escape") {
+          closeDropdown();
+        }
+      });
+
+      function updateHighlight() {
+        const items = dropdown.querySelectorAll(".combo-item");
+        items.forEach((el, idx) => {
+          el.classList.toggle("highlighted", idx === reg.highlightIdx);
+          if (idx === reg.highlightIdx) el.scrollIntoView({ block: "nearest" });
+        });
+      }
+
+      dropdown.addEventListener("mousedown", e => {
+        const itemEl = e.target.closest(".combo-item");
+        if (!itemEl) return;
+        e.preventDefault();
+        const val = itemEl.dataset.val;
+        const opt = Array.from(sel.options).find(o => o.value === val);
+        commitSelection(opt, true);
+      });
+
+      document.addEventListener("click", e => {
+        if (!wrap.contains(e.target)) closeDropdown();
+      });
+    }
+
+    // Sync visible input text with current select value
+    const selectedOpt = Array.from(sel.options).find(o => o.value === sel.value && o.value !== "");
+    reg.input.value = selectedOpt ? selectedOpt.text : "";
+  }
+
+  function enhanceAllAppDropdowns() {
+    enhanceSelectToSearchableCombo("vMainHead", "Search 2-digit Main Head...");
+    enhanceSelectToSearchableCombo("vCoaCode", "Search any part of COA code/name...");
+    enhanceSelectToSearchableCombo("vMode", "Search Payment Mode...");
+    enhanceSelectToSearchableCombo("coaMainSelect", "Search Main Head...");
+    enhanceSelectToSearchableCombo("nEvent", "Search any part of 03 Event...");
+    enhanceSelectToSearchableCombo("nPerson", "Search any part of 03 Vendor/Guest...");
+    enhanceSelectToSearchableCombo("nGiftCombo", "Search Gift / Combo item...");
+    enhanceSelectToSearchableCombo("loanVendorFilter", "Search Loan Vendor...");
+    enhanceSelectToSearchableCombo("ibcPlanFilter", "Search Committee / Instalment Plan...");
+    enhanceSelectToSearchableCombo("repEntityFilter", "Search Vendor / Plan...");
+  }
+
+  // Global Enter-key handler inside forms: move to next field instead of premature submit
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const target = e.target;
+    if (!target || target.classList.contains("combo-input")) return;
+    if (target.tagName === "BUTTON" && target.type === "submit") return;
+    const form = target.closest("form");
+    if (form && (target.tagName === "INPUT" || target.tagName === "SELECT")) {
+      e.preventDefault();
+      advanceToNextFocusable(target);
+    }
+  });
+
   function refreshAllUI() {
     populateCoaDropdowns();
     populateNeundraDropdowns();
@@ -2425,6 +2734,7 @@
     renderNeundraTable();
     renderCoaTable();
     syncReportEntityFilter();
+    enhanceAllAppDropdowns();
   }
 
   ["vDate", "lDate", "ibcDate", "nDate"].forEach(id => {
