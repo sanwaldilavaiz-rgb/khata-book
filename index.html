@@ -880,7 +880,7 @@
 
           <div class="card" style="background:#f8fafc; margin-bottom:12px;">
             <div class="card-header" style="margin-bottom:8px; padding-bottom:6px;">
-              <span class="card-title" style="font-size:13.5px;">Plan / Committee Header Setup (Vendor, Product/Title, Total Amount, Instalments &amp; Cut-off Day)</span>
+              <span class="card-title" style="font-size:13.5px;">Plan / Committee Header Setup (Start Date &amp; Month + Total Amount + Instalments)</span>
             </div>
             <div class="form-grid" id="ibcPlanSetupGrid">
               <div class="form-group">
@@ -899,20 +899,23 @@
                 <input type="text" id="ibcPlanName" placeholder="e.g. Motorbike / 100k Committee" />
               </div>
               <div class="form-group">
+                <label>Start Date &amp; Month (DD-MM-YYYY) *</label>
+                <div class="date-pair">
+                  <input type="text" id="ibcPlanStartDate" placeholder="10-03-2026" />
+                  <input type="date" id="ibcPlanStartDatePicker" title="Select Start Date & Month" />
+                </div>
+              </div>
+              <div class="form-group">
                 <label>Total Plan / BC Amount *</label>
                 <input type="number" id="ibcPlanTotal" min="1" step="any" placeholder="0" />
               </div>
               <div class="form-group">
-                <label>Proposed Instalments (Count)</label>
+                <label>Proposed Instalments (Months) *</label>
                 <input type="number" id="ibcPlanCount" min="1" step="1" placeholder="e.g. 12" />
               </div>
               <div class="form-group">
                 <label>Monthly Pay / Qist (Auto or Manual)</label>
                 <input type="number" id="ibcPlanMonthly" min="1" step="any" placeholder="Auto calculated" />
-              </div>
-              <div class="form-group">
-                <label>Cut-off Day of Month (1–28)</label>
-                <input type="number" id="ibcPlanCutoffDay" min="1" max="28" value="10" />
               </div>
               <div class="form-group">
                 <button type="button" class="btn btn-success btn-sm" id="btnCreateIbcSchedule">Save Plan &amp; Build Checklist</button>
@@ -977,19 +980,19 @@
 
           <div class="card" style="margin-top:14px;">
             <div class="card-header">
-              <span class="card-title">Monthly Instalment / Committee Checklist (Tick to Record &amp; Update Ledger)</span>
+              <span class="card-title">Monthly Instalment / Committee Schedule (Auto-Generated from Start Date &amp; Month)</span>
             </div>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th style="width:65px;">Tick</th>
+                    <th style="width:65px;">Paid</th>
                     <th>Plan / Committee</th>
                     <th>Vendor</th>
                     <th>Month / Qist #</th>
-                    <th class="date-col">Cut-off Date</th>
+                    <th class="date-col">Scheduled Date</th>
                     <th class="num">Monthly Amount</th>
-                    <th>Status</th>
+                    <th>Action / Status</th>
                   </tr>
                 </thead>
                 <tbody id="ibcChecklistBody"></tbody>
@@ -1452,6 +1455,29 @@
     return s;
   }
 
+  function parseDDMMYYYYParts(str) {
+    const clean = normalizeDateStr(str);
+    const parts = clean.split(/[-/]/).map(Number);
+    if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
+      if (parts[0] > 1000) {
+        return { year: parts[0], month: parts[1] - 1, day: parts[2] };
+      }
+      return { year: parts[2], month: parts[1] - 1, day: parts[0] };
+    }
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth(), day: now.getDate() };
+  }
+
+  function addMonthsKeepAnchorDay(startDateStr, monthOffset) {
+    const { year, month, day } = parseDDMMYYYYParts(startDateStr);
+    const targetMonthTotal = month + monthOffset;
+    const targetYear = year + Math.floor(targetMonthTotal / 12);
+    const targetMonth = ((targetMonthTotal % 12) + 12) % 12;
+    const maxDayInMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+    const safeDay = Math.min(day, maxDayInMonth);
+    return `${String(safeDay).padStart(2, "0")}-${String(targetMonth + 1).padStart(2, "0")}-${targetYear}`;
+  }
+
   function parseDateKey(str) {
     if (!str) return 0;
     const parts = String(str).trim().split(/[-/]/);
@@ -1748,6 +1774,7 @@
     db.ibcEntries = db.ibcEntries.filter(x => x && !del[x.id]);
     db.neundra = db.neundra.filter(x => x && !del[x.id]);
     db.constVouchers = (db.constVouchers || []).filter(x => x && !del[x.id]);
+    db.ibcPlans = (db.ibcPlans || []).filter(x => x && !del[x.id]);
   }
 
   function hasAnyUserData(obj) {
@@ -2161,7 +2188,9 @@
   document.getElementById("loanVendorFilter").addEventListener("change", renderLoanModule);
 
   function renderIbcModule() {
-    const plans = Array.from(new Set(db.ibcEntries.map(x => normalizeName(x.title)).filter(Boolean))).sort();
+    const planTitles = (db.ibcPlans || []).map(p => normalizeName(p.title)).filter(Boolean);
+    const entryTitles = db.ibcEntries.map(x => normalizeName(x.title)).filter(Boolean);
+    const plans = Array.from(new Set([...planTitles, ...entryTitles])).sort();
     const filterSel = document.getElementById("ibcPlanFilter");
     const prevVal = filterSel.value || "__ALL__";
     filterSel.innerHTML = `<option value="__ALL__">All Plans &amp; Committees</option>` +
@@ -2277,7 +2306,10 @@
     enhanceAllAppDropdowns();
   });
 
-  document.getElementById("ibcPlanFilter").addEventListener("change", renderIbcModule);
+  document.getElementById("ibcPlanFilter").addEventListener("change", () => {
+    renderIbcModule();
+    renderIbcChecklistAndAlerts();
+  });
 
   function populateCoaDropdowns() {
     const vMain = document.getElementById("vMainHead");
@@ -2736,7 +2768,9 @@
     const allVendors = Array.from(new Set([...loanVendors, ...db.vouchers.map(v => normalizeName(v.vendor)).filter(Boolean)])).sort();
     document.getElementById("vendorDatalist").innerHTML = allVendors.map(v => `<option value="${escapeHtml(v)}">`).join("");
 
-    const ibcPlans = Array.from(new Set(db.ibcEntries.map(x => normalizeName(x.title)).filter(Boolean))).sort();
+    const planTitles = (db.ibcPlans || []).map(p => normalizeName(p.title)).filter(Boolean);
+    const entryTitles = db.ibcEntries.map(x => normalizeName(x.title)).filter(Boolean);
+    const ibcPlans = Array.from(new Set([...planTitles, ...entryTitles])).sort();
     document.getElementById("ibcPlanDatalist").innerHTML = ibcPlans.map(p => `<option value="${escapeHtml(p)}">`).join("");
   }
 
@@ -2748,7 +2782,7 @@
       const vendors = getUniqueLoanVendors();
       sel.innerHTML = `<option value="__ALL__">All Loan Vendors</option>` + vendors.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
     } else if (repType === "IBC_FOLDER") {
-      const plans = Array.from(new Set(db.ibcEntries.map(x => normalizeName(x.title)).filter(Boolean))).sort();
+      const plans = Array.from(new Set([...(db.ibcPlans || []).map(p => normalizeName(p.title)), ...db.ibcEntries.map(x => normalizeName(x.title))].filter(Boolean))).sort();
       sel.innerHTML = `<option value="__ALL__">All Instalments &amp; BC Plans</option>` + plans.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
     } else if (repType === "CONST_VENDOR") {
       const vList = Array.from(new Set(db.constVouchers.map(c => normalizeName(c.vendor)).filter(Boolean))).sort();
@@ -3180,7 +3214,7 @@
     });
   }
 
-  ["vDate", "lDate", "ibcDate", "nDate", "cDate"].forEach(id => {
+  ["vDate", "lDate", "ibcDate", "ibcPlanStartDate", "nDate", "cDate"].forEach(id => {
     bindCalendarPair(id, id + "Picker");
   });
 
@@ -3503,13 +3537,14 @@
     const category = document.getElementById("ibcPlanType").value;
     const vendor = normalizeName(document.getElementById("ibcPlanVendor").value);
     const title = normalizeName(document.getElementById("ibcPlanName").value);
+    const startDate = normalizeDateStr(document.getElementById("ibcPlanStartDate").value || todayDDMMYYYY());
     const totalAmount = Number(document.getElementById("ibcPlanTotal").value) || 0;
     const count = Math.max(1, parseInt(document.getElementById("ibcPlanCount").value, 10) || 1);
-    const monthlyAmt = Number(document.getElementById("ibcPlanMonthly").value) || (totalAmount > 0 ? totalAmount / count : 0);
-    const cutoffDay = Math.min(28, Math.max(1, parseInt(document.getElementById("ibcPlanCutoffDay").value, 10) || 10));
+    const monthlyAmt = Number(document.getElementById("ibcPlanMonthly").value) || (totalAmount > 0 ? Math.round((totalAmount / count) * 100) / 100 : 0);
+    const anchorParts = parseDDMMYYYYParts(startDate);
 
     if (!title || monthlyAmt <= 0) {
-      alert("Please enter Plan/Committee Name and Total or Monthly Amount.");
+      alert("Please enter Product/Committee Name and Total or Monthly Amount.");
       return;
     }
 
@@ -3518,57 +3553,67 @@
       category,
       vendor: vendor || "Committee / Vendor",
       title,
+      startDate,
       totalAmount: totalAmount || (monthlyAmt * count),
       installmentCount: count,
       monthlyAmount: monthlyAmt,
-      cutoffDay,
+      cutoffDay: anchorParts.day,
       updatedAt: Date.now()
     };
     db.ibcPlans.push(plan);
     document.getElementById("ibcCategory").value = category;
     document.getElementById("ibcTitle").value = title;
     document.getElementById("ibcAmount").value = monthlyAmt;
+    document.getElementById("ibcPlanFilter").value = title;
     saveDb(true);
-    alert(`Plan "${title}" created with ${count} monthly instalments (${fmtNum(monthlyAmt)}/month, cut-off day ${cutoffDay}).`);
+    alert(`Schedule "${title}" created from ${startDate} for ${count} instalments (${fmtNum(monthlyAmt)}/month).`);
   });
 
   function renderIbcChecklistAndAlerts() {
     const now = new Date();
-    const curYear = now.getFullYear();
-    const curMonth = now.getMonth();
     const curDay = now.getDate();
+    const selectedPlanFilter = (document.getElementById("ibcPlanFilter") && document.getElementById("ibcPlanFilter").value) || "__ALL__";
 
     const alertLines = [];
     const checklistRows = [];
 
     (db.ibcPlans || []).forEach(plan => {
-      const cutoffDay = Number(plan.cutoffDay) || 10;
-      const daysUntilCutoff = cutoffDay - curDay;
+      if (selectedPlanFilter !== "__ALL__" && normalizeName(plan.title) !== selectedPlanFilter) return;
+
+      const startDateStr = normalizeDateStr(plan.startDate || todayDDMMYYYY());
+      const anchorDay = parseDDMMYYYYParts(startDateStr).day || Number(plan.cutoffDay) || 10;
+      const daysUntilCutoff = anchorDay - curDay;
       if (daysUntilCutoff >= 0 && daysUntilCutoff <= 3) {
-        alertLines.push(`3-Day Cut-Off Notice: "${plan.title}" (${plan.vendor}) cut-off is on day ${cutoffDay} (${daysUntilCutoff === 0 ? "Today!" : daysUntilCutoff + " day(s) left"}) — Monthly Amount: ${fmtNum(plan.monthlyAmount)}.`);
+        alertLines.push(`Due Notice: "${plan.title}" (${plan.vendor}) instalment date is day ${anchorDay} (${daysUntilCutoff === 0 ? "Today!" : daysUntilCutoff + " day(s) left"}) — Monthly Amount: ${fmtNum(plan.monthlyAmount)}.`);
       }
 
-      const totalQists = Number(plan.installmentCount) || 12;
-      for (let m = 1; m <= Math.min(totalQists, 24); m++) {
-        const dueDateObj = new Date(curYear, curMonth + (m - 1), cutoffDay);
-        const dueStr = `${String(dueDateObj.getDate()).padStart(2, "0")}-${String(dueDateObj.getMonth() + 1).padStart(2, "0")}-${dueDateObj.getFullYear()}`;
-        const isDone = db.ibcEntries.some(e => normalizeName(e.title) === normalizeName(plan.title) && ((e.installmentNo || "").trim() === `${m} / ${totalQists}` || (e.installmentNo || "").trim() === `Qist ${m} / ${totalQists}`));
+      const totalQists = Math.max(1, Number(plan.installmentCount) || 12);
+      for (let m = 1; m <= Math.min(totalQists, 60); m++) {
+        const dueStr = addMonthsKeepAnchorDay(startDateStr, m - 1);
+        const qNo = `${m} / ${totalQists}`;
+        const matchedEntry = db.ibcEntries.find(e =>
+          normalizeName(e.title) === normalizeName(plan.title) &&
+          ((e.installmentNo || "").trim() === qNo || (e.installmentNo || "").trim() === `Qist ${qNo}`)
+        );
+        const isReceived = matchedEntry && matchedEntry.direction === "INFLOW";
         checklistRows.push({
           planId: plan.id,
           title: plan.title,
           vendor: plan.vendor,
           category: plan.category,
-          qNo: `${m} / ${totalQists}`,
+          qNo,
           dueStr,
           amount: plan.monthlyAmount,
-          isDone
+          totalAmount: plan.totalAmount || (plan.monthlyAmount * totalQists),
+          isDone: Boolean(matchedEntry),
+          isReceived: Boolean(isReceived)
         });
       }
     });
 
     const alertBox = document.getElementById("ibcCutoffNoticeBox");
     if (alertLines.length) {
-      alertBox.innerHTML = `<strong>Upcoming Cut-Off Alerts:</strong><br/>` + alertLines.map(x => `&bull; ${escapeHtml(x)}`).join("<br/>");
+      alertBox.innerHTML = `<strong>Upcoming Instalment / Committee Alerts:</strong><br/>` + alertLines.map(x => `&bull; ${escapeHtml(x)}`).join("<br/>");
       alertBox.style.display = "block";
     } else {
       alertBox.style.display = "none";
@@ -3576,7 +3621,7 @@
 
     const chkBody = document.getElementById("ibcChecklistBody");
     if (!checklistRows.length) {
-      chkBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">Create an Instalment or Committee (BC) plan above to generate the monthly tick checklist.</td></tr>`;
+      chkBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">Enter Start Date &amp; Month, Total Amount, and Instalment Count above, then click "Save Plan &amp; Build Checklist".</td></tr>`;
       return;
     }
 
@@ -3590,7 +3635,14 @@
         <td>${escapeHtml(row.qNo)}</td>
         <td class="date-col">${escapeHtml(row.dueStr)}</td>
         <td class="num">${fmtNum(row.amount)}</td>
-        <td>${row.isDone ? `<span class="pill pill-in">Recorded &amp; Linked</span>` : `<span class="pill pill-neutral">Pending</span>`}</td>
+        <td>
+          ${row.isReceived
+            ? `<span class="pill pill-in">BC Received (${fmtNum(row.totalAmount)})</span>`
+            : row.isDone
+              ? `<span class="pill pill-in">Paid &amp; Linked</span>`
+              : `${row.category === "BC / Committee" ? `<button type="button" class="btn btn-success btn-sm ibc-recv-bc-btn" data-idx="${idx}" style="margin-right:4px;">BC Nikli (+)</button>` : ""}<span class="pill pill-neutral">Pending</span>`
+          }
+        </td>
       </tr>
     `).join("");
 
@@ -3603,12 +3655,33 @@
           id: uid("IBC"),
           category: r.category,
           title: r.title,
-          date: todayDDMMYYYY(),
+          date: r.dueStr,
           direction: "OUTFLOW",
           installmentNo: r.qNo,
           mode: "Cash",
           amount: r.amount,
-          remarks: `Checked monthly instalment (${r.vendor}) — Cut-off ${r.dueStr}`,
+          remarks: `Paid ${r.category} (${r.vendor}) — Scheduled ${r.dueStr}`,
+          updatedAt: Date.now()
+        });
+        saveDb(true);
+      });
+    });
+
+    chkBody.querySelectorAll(".ibc-recv-bc-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const r = checklistRows[Number(btn.dataset.idx)];
+        if (!r) return;
+        if (!confirm(`Record BC / Committee payout received (${fmtNum(r.totalAmount)}) for "${r.title}" on ${r.dueStr}?`)) return;
+        db.ibcEntries.push({
+          id: uid("IBC"),
+          category: r.category,
+          title: r.title,
+          date: r.dueStr,
+          direction: "INFLOW",
+          installmentNo: r.qNo,
+          mode: "Cash",
+          amount: r.totalAmount,
+          remarks: `BC Nikli / Received (${r.vendor}) — Month ${r.qNo}`,
           updatedAt: Date.now()
         });
         saveDb(true);
@@ -3978,6 +4051,7 @@
   if (!document.getElementById("vDate").value) document.getElementById("vDate").value = todayDDMMYYYY();
   if (!document.getElementById("lDate").value) document.getElementById("lDate").value = todayDDMMYYYY();
   if (!document.getElementById("ibcDate").value) document.getElementById("ibcDate").value = todayDDMMYYYY();
+  if (!document.getElementById("ibcPlanStartDate").value) document.getElementById("ibcPlanStartDate").value = todayDDMMYYYY();
   if (!document.getElementById("nDate").value) document.getElementById("nDate").value = todayDDMMYYYY();
   if (!document.getElementById("cDate").value) document.getElementById("cDate").value = todayDDMMYYYY();
 
