@@ -2078,7 +2078,7 @@
             <td class="num text-green">${fmtNum(r)}</td>
             <td class="num"><strong>${fmtNum(Math.abs(b))}</strong></td>
             <td>${pos}</td>
-            <td><button class="btn btn-primary btn-sm" onclick="window.__openVendorLoan('${escapeHtml(vName).replace(/'/g, "\'")}')">Open Ledger</button></td>
+            <td><button class="btn btn-primary btn-sm" onclick="window.__openVendorLoan('${escapeHtml(vName).replace(/'/g, "\\'")}')">Open Ledger</button></td>
           </tr>
         `;
       }).join("");
@@ -2836,7 +2836,7 @@
         return [r.date, r.category, r.title, r.installmentNo || "-", r.mode || "Cash", inf ? fmtNum(inf) : "-", outf ? fmtNum(outf) : "-", fmtNum(bal)];
       });
       const headers = lang === "UR" ? ["تاریخ", "قسم", "کمیٹی / قسط", "قسط نمبر", "ذریعہ", "آمدن", "ادائیگی", "بیلنس"] : ["Date", "Category", "Plan / Committee", "Qist #", "Mode", "Inflow (+)", "Outflow (-)", "Balance"];
-      return { title: "Instalments & BC (Committee) Folder Report", headers, rows: mapped, dateColIndex: 0 };
+      return { title: "Instalments & BC (Committee) Folder Report", headers, rows, dateColIndex: 0 };
     }
 
     if (repType === "VOUCHERS_ONLY") {
