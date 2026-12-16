@@ -2026,9 +2026,6 @@
     return rows.sort((a, b) => b.dateKey - a.dateKey);
   }
 
-  /* =========================================================
-     UNIFIED COA-LINKED VENDOR / PARTY / ITEM LISTS
-     ========================================================= */
   function getAllCoaVendorsAndParties() {
     const set = new Set();
     db.coa.forEach(c => {
@@ -2083,9 +2080,6 @@
     }
   }
 
-  /* =========================================================
-     LOAN MODULE
-     ========================================================= */
   function renderLoanModule() {
     populateLoanVendorEntryDropdown();
     const vendors = getUniqueLoanVendors();
@@ -2261,9 +2255,6 @@
 
   document.getElementById("loanVendorFilter").addEventListener("change", renderLoanModule);
 
-  /* =========================================================
-     INSTALMENTS & BC MODULE
-     ========================================================= */
   function renderIbcModule() {
     populateIbcPlanDropdowns();
     const planTitles = (db.ibcPlans || []).map(p => normalizeName(p.title)).filter(Boolean);
@@ -2422,9 +2413,6 @@
     saveDb(true);
   });
 
-  /* =========================================================
-     GENERAL VOUCHER ENTRY (HEADER FIXED + MULTI-LINE FOOTER CARRY-FORWARD)
-     ========================================================= */
   function populateCoaDropdowns() {
     const vMain = document.getElementById("vMainHead");
     const cMain = document.getElementById("coaMainSelect");
@@ -2479,7 +2467,7 @@
         if (prevC && Array.from(coaSel.options).some(o => o.value === prevC)) {
           coaSel.value = prevC;
         }
-        enhanceDynamicRowSelect(coaSel, "Search COA code or name...");
+        enhanceDynamicRowSelect(coaSel, "Search COA code or name...", head + "-");
       }
       if (vendSel) {
         const prevV = vendSel.value;
@@ -2487,7 +2475,7 @@
         if (prevV && Array.from(vendSel.options).some(o => o.value === prevV)) {
           vendSel.value = prevV;
         }
-        enhanceDynamicRowSelect(vendSel, "Search Vendor / Party...");
+        enhanceDynamicRowSelect(vendSel, "Search Vendor / Party...", "03-01-00-");
       }
     });
   }
@@ -2524,7 +2512,6 @@
     const tbody = document.getElementById("gvDetailBody");
     if (!tbody) return;
 
-    // Carry forward from previous row (Line 1 -> Line 2 -> Line 3...) unless overridden
     const existingRows = Array.from(tbody.querySelectorAll("tr"));
     const prevRow = existingRows.length ? existingRows[existingRows.length - 1] : null;
     const inheritedCoa = rowData.coaCode !== undefined ? rowData.coaCode : (prevRow ? prevRow.querySelector(".gv-r-coa")?.value : "");
@@ -2577,7 +2564,11 @@
       const isLast = allRows[allRows.length - 1] === tr;
       const val = Number(amtEl.value) || 0;
       if (isLast && val > 0 && !document.getElementById("vEditId").value) {
-        addGvDetailRow({}, { focusRemarks: false });
+        addGvDetailRow({
+          coaCode: coaSel.value,
+          vendor: vendSel.value,
+          mode: modeSel.value
+        }, { focusRemarks: false });
       }
     }
 
@@ -2619,8 +2610,8 @@
 
     tbody.appendChild(tr);
 
-    enhanceDynamicRowSelect(coaSel, "Search COA code or name...");
-    enhanceDynamicRowSelect(vendSel, "Search Vendor / Party...");
+    enhanceDynamicRowSelect(coaSel, "Search COA code or name...", head + "-");
+    enhanceDynamicRowSelect(vendSel, "Search Vendor / Party...", "03-01-00-");
     enhanceDynamicRowSelect(modeSel, "Mode...");
 
     updateGvSummaryAndNumbers();
@@ -2815,10 +2806,7 @@
       </tr>
     `).join("");
   }
-
-  document.getElementById("vSearchFilter").addEventListener("input", renderVouchersTable);
-
-  /* =========================================================
+/* =========================================================
      NEUNDRAJAAT MODULE
      ========================================================= */
   function populateNeundraDropdowns() {
@@ -3431,7 +3419,7 @@
     }
   }
 
-  function setupSearchableSelect(sel, placeholderText, regStore, regKey, allowQuickCoaHint) {
+  function setupSearchableSelect(sel, placeholderText, regStore, regKey, allowQuickCoaHint = "") {
     if (!sel) return;
 
     let reg = regStore.get(regKey);
@@ -3477,9 +3465,8 @@
             `<div class="combo-item ${idx === 0 ? "highlighted" : ""}" data-val="${escapeHtml(o.value)}" data-idx="${idx}">${escapeHtml(o.text)}</div>`
           ).join("");
         }
-        if (allowQuickCoaHint) {
-          html += `<div class="combo-add-new-row" data-action="new-coa">+ Open New COA Account (${escapeHtml(allowQuickCoaHint)}...)</div>`;
-        }
+        const hintLabel = allowQuickCoaHint ? `${allowQuickCoaHint}...` : "xx-xx-xx-xxx";
+        html += `<div class="combo-add-new-row" data-action="new-coa">+ Open New COA Account (${escapeHtml(hintLabel)})</div>`;
         dropdown.innerHTML = html;
       }
 
@@ -3673,35 +3660,52 @@
   });
 
   safeOn("btnSaveQuickCoa", "click", () => {
-    const code = document.getElementById("qCoaCode").value.trim();
-    const title = document.getElementById("qCoaTitle").value.trim();
-    const ur = document.getElementById("qCoaUr").value.trim();
+    const code = normalizeName(document.getElementById("qCoaCode").value);
+    const title = normalizeName(document.getElementById("qCoaTitle").value);
+    const ur = normalizeName(document.getElementById("qCoaUr").value);
     if (!code || !title) {
       alert("Please enter both COA Code and Title.");
       return;
     }
     const main = code.slice(0, 2) || "01";
-    const idx = db.coa.findIndex(c => c.code === code);
-    if (idx !== -1) db.coa[idx] = { main, code, title, ur };
-    else db.coa.push({ main, code, title, ur });
-    db.coa.sort((a, b) => a.code.localeCompare(b.code));
+    const fullLabel = `${code} - ${title}`;
+
+    // Remove any older duplicate rows with same code or same title so there are no stale duplicates
+    const remaining = db.coa.filter(c => c.code !== code && c.title.toLowerCase() !== title.toLowerCase());
+    remaining.push({ main, code, title, ur });
+    remaining.sort((a, b) => a.code.localeCompare(b.code));
+    db.coa = remaining;
 
     document.getElementById("quickCoaModal").classList.remove("open");
+    const targetSel = quickCoaTargetSelectEl;
+    quickCoaTargetSelectEl = null;
     saveDb(true);
 
-    if (quickCoaTargetSelectEl) {
-      const sel = quickCoaTargetSelectEl;
-      const matched = Array.from(sel.options).find(o => o.value === code || o.value.startsWith(code) || o.text.includes(code));
-      if (matched) {
-        sel.value = matched.value;
-        sel.dispatchEvent(new Event("change", { bubbles: true }));
-        const reg = dynamicSelectRegistry.get(sel) || (sel.id ? comboRegistry.get(sel.id) : null);
-        if (reg && reg.input) {
-          reg.input.value = matched.text;
-          reg.input.focus();
-        }
+    if (targetSel) {
+      const isCodeOnlySelect = targetSel.classList && targetSel.classList.contains("gv-r-coa");
+      const desiredVal = isCodeOnlySelect ? code : fullLabel;
+      let matched = Array.from(targetSel.options).find(o =>
+        o.value === code ||
+        o.value === fullLabel ||
+        o.value.startsWith(code + " ") ||
+        o.value.startsWith(code + "-") ||
+        o.text.toLowerCase().includes(title.toLowerCase())
+      );
+      if (!matched) {
+        matched = new Option(fullLabel, desiredVal);
+        targetSel.add(matched);
       }
-      quickCoaTargetSelectEl = null;
+      targetSel.value = matched.value;
+      targetSel.dispatchEvent(new Event("change", { bubbles: true }));
+      const reg = dynamicSelectRegistry.get(targetSel) || (targetSel.id ? comboRegistry.get(targetSel.id) : null);
+      if (reg && reg.input) {
+        reg.input.value = matched.text;
+        reg.input.focus();
+        reg.input.select();
+      }
+      if (targetSel.id === "cProject" || targetSel.id === "cVendor") {
+        lastConstHeaderSig = getCurrentConstHeaderSignature();
+      }
     }
   });
 
@@ -3925,14 +3929,15 @@
 
     const lines = [];
     document.querySelectorAll("#constDetailBody tr").forEach(tr => {
-      const rDate = tr.querySelector(".c-r-date").value.trim() || date;
-      const item = tr.querySelector(".c-r-item").value;
-      const uom = tr.querySelector(".c-r-uom").value.trim() || "Unit";
-      const qty = Number(tr.querySelector(".c-r-qty").value) || 0;
-      const rate = Number(tr.querySelector(".c-r-rate").value) || 0;
-      const amount = Number(tr.querySelector(".c-r-amt").value) || 0;
-      const paid = Number(tr.querySelector(".c-r-paid").value) || 0;
-      if (amount > 0 || paid > 0 || (qty > 0 && rate > 0)) {
+      const rDate = (tr.querySelector(".c-r-date")?.value || "").trim() || date;
+      const item = tr.querySelector(".c-r-item")?.value || "";
+      const uom = (tr.querySelector(".c-r-uom")?.value || "").trim() || "Unit";
+      const qty = Number(tr.querySelector(".c-r-qty")?.value) || 0;
+      const rate = Number(tr.querySelector(".c-r-rate")?.value) || 0;
+      let amount = Number(tr.querySelector(".c-r-amt")?.value) || 0;
+      if (!amount && qty > 0 && rate > 0) amount = qty * rate;
+      const paid = Number(tr.querySelector(".c-r-paid")?.value) || 0;
+      if (amount > 0 || paid > 0) {
         lines.push({ date: rDate, item, uom, qty, rate, amount, paid, balance: amount - paid });
       }
     });
@@ -4532,8 +4537,23 @@
   });
 
   document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter") {
+      const qModal = document.getElementById("quickCoaModal");
+      if (qModal && qModal.classList.contains("open")) {
+        const activeInQ = document.activeElement && qModal.contains(document.activeElement);
+        if (activeInQ && (!document.activeElement.tagName || document.activeElement.tagName !== "BUTTON")) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const saveBtn = document.getElementById("btnSaveQuickCoa");
+          if (saveBtn) saveBtn.click();
+          return;
+        }
+      }
+    }
     if (ev.key === "Escape") {
       closePdfModalNow();
+      const qModal = document.getElementById("quickCoaModal");
+      if (qModal) qModal.classList.remove("open");
     }
   });
 
@@ -4594,7 +4614,7 @@
   </div>
 </div>
 
-<div class="modal-backdrop" id="quickCoaModal">
+<div class="modal-backdrop" id="quickCoaModal" data-quick-coa="1">
   <div class="modal-card" style="max-width:460px;">
     <div class="modal-head">
       <strong>Quick Add COA Account (xx-xx-xx-xxx)</strong>
@@ -4622,3 +4642,4 @@
 
 </body>
 </html>
+  document.getElementById("vSearchFilter").addEventListener("input", renderVouchersTable);
