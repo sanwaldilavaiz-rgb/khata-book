@@ -4695,6 +4695,84 @@
   }, true);
 })();
 </script>
+  <script id="quickCoaModalFixPatch">
+(function () {
+  function valOf(id) {
+    const el = document.getElementById(id);
+    return el ? String(el.value || "").trim() : "";
+  }
+  function setElVal(id, v) {
+    const el = document.getElementById(id);
+    if (el) el.value = v;
+  }
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("#btnSaveQuickCoa") : null;
+    if (!btn) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const code = valOf("qCoaCode");
+    const title = valOf("qCoaTitle");
+    const ur = valOf("qCoaUr");
+
+    if (!code || !title) {
+      alert("براہ کرم COA Code اور Account / Item Title دونوں لکھیں۔");
+      return;
+    }
+
+    const main = (code.match(/^\d{2}/) || ["04"])[0];
+    const label = code + " - " + title;
+
+    try {
+      if (!window.db || typeof window.db !== "object") {
+        window.db = { coa: [], vouchers: [], loans: [], ibcEntries: [], ibcPlans: [], constVouchers: [], neundra: [], deletedIds: {} };
+      }
+      if (!Array.isArray(window.db.coa)) window.db.coa = [];
+
+      const filtered = window.db.coa.filter(c =>
+        String(c.code || "").trim() !== code &&
+        String(c.title || "").trim().toLowerCase() !== title.toLowerCase()
+      );
+      filtered.push({ main, code, title, ur });
+      filtered.sort((a, b) => String(a.code || "").localeCompare(String(b.code || "")));
+      window.db.coa = filtered;
+
+      if (typeof window.saveDb === "function") {
+        window.saveDb(true);
+      } else {
+        localStorage.setItem("khata_quick_coa_" + code, JSON.stringify({ main, code, title, ur, ts: Date.now() }));
+      }
+
+      if (typeof window.refreshAllUI === "function") {
+        window.refreshAllUI();
+      }
+
+      // اگر کسی مخصوص select یا input سے کھولا گیا تھا تو اس میں بھی ویلیو بٹھائیں
+      const activeCombo = document.querySelector(".combo-input:focus") || document.querySelector(".combo-input[data-quick-target='1']");
+      if (activeCombo) {
+        activeCombo.value = label;
+        activeCombo.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
+      const modal = document.getElementById("quickCoaModal");
+      if (modal) {
+        modal.classList.remove("open");
+        modal.style.display = "none";
+      }
+
+      setElVal("qCoaCode", "");
+      setElVal("qCoaTitle", "");
+      setElVal("qCoaUr", "");
+
+      alert("اکاؤنٹ محفوظ اور منتخب ہو گیا: " + label);
+    } catch (err) {
+      alert("محفوظ کرتے وقت ایرر آیا: " + err.message);
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
   document.getElementById("vSearchFilter").addEventListener("input", renderVouchersTable);
