@@ -381,6 +381,114 @@
       font-weight: 600;
     }
 
+  
+    .date-pair { display: flex; gap: 6px; align-items: center; }
+    .date-pair input[type="text"] { flex: 1; }
+    .date-pair input[type="date"] { width: 38px; padding: 5px 3px; cursor: pointer; }
+    .combo-header-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .quick-add-link {
+      font-size: 11px;
+      color: var(--accent);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 4px;
+      padding: 1px 6px;
+      cursor: pointer;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .quick-add-link:hover { background: #dbeafe; }
+    .const-detail-table th, .const-detail-table td { padding: 5px 6px; font-size: 12px; }
+    .const-detail-table input, .const-detail-table select { padding: 5px 6px; font-size: 12px; }
+    .notice-banner {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #14532d;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      display: none;
+    }
+    .alert-due-box {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 8px;
+      max-width: 960px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+    .modal-head {
+      padding: 12px 16px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-body { padding: 16px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .neundra-card-specimen {
+      border: 1.5px solid #334155;
+      border-radius: 4px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      background: #fff;
+      direction: rtl;
+      text-align: right;
+      font-family: 'Segoe UI', 'Jameel Noori Nastaleeq', Tahoma, sans-serif;
+    }
+    .neundra-person-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1.5px solid #0f172a;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .neundra-specimen-table { width: 100%; border-collapse: collapse; font-size: 10pt; direction: rtl; }
+    .neundra-specimen-table th, .neundra-specimen-table td { border: 1px solid #94a3b8; padding: 5px 8px; text-align: right; }
+    .neundra-specimen-table th { background: #f1f5f9; font-weight: 700; }
+    .ledger-specimen-box { font-family: 'Courier New', Courier, monospace; font-size: 9.5pt; color: #0f172a; }
+    .ledger-specimen-title { text-align: center; font-weight: 700; letter-spacing: 6px; font-size: 13pt; margin-bottom: 4px; }
+    .ledger-specimen-sub { text-align: center; font-size: 9.5pt; margin-bottom: 10px; }
+    .ledger-specimen-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+    .ledger-specimen-table th, .ledger-specimen-table td { border: 1px solid #64748b; padding: 3px 5px; }
+    .ledger-specimen-table th { background: #e2e8f0; text-align: center; }
+
   </style>
 </head>
 <body>
@@ -409,6 +517,10 @@
     <button class="nav-btn" data-view="instalments-bc">
       <span>Instalments &amp; BC Folder</span>
       <span class="badge-count" id="nav-count-ibc">0</span>
+    </button>
+    <button class="nav-btn" data-view="construction-04">
+      <span>Construction (04) Vouchers</span>
+      <span class="badge-count" id="nav-count-const">0</span>
     </button>
 
     <div class="nav-group-label">Special Modules</div>
@@ -525,7 +637,7 @@
             <div class="form-grid">
               <div class="form-group">
                 <label>Date (DD-MM-YYYY) <span class="sticky-badge">Fixed</span></label>
-                <input type="text" id="vDate" placeholder="15-12-2026" required />
+                <div class="date-pair"><input type="text" id="vDate" placeholder="15-12-2026" required /><input type="date" id="vDatePicker" title="Pick date" /></div>
               </div>
               <div class="form-group">
                 <label>Entry Type <span class="sticky-badge">Fixed</span></label>
@@ -617,7 +729,7 @@
               </div>
               <div class="form-group">
                 <label>Date (DD-MM-YYYY) *</label>
-                <input type="text" id="lDate" required placeholder="15-12-2026" />
+                <div class="date-pair"><input type="text" id="lDate" required placeholder="15-12-2026" /><input type="date" id="lDatePicker" title="Pick date" /></div>
               </div>
               <div class="form-group">
                 <label>Transaction Direction *</label>
@@ -768,6 +880,50 @@
             </div>
           </div>
 
+          <div class="alert-due-box" id="ibcCutoffNoticeBox" style="display:none;"></div>
+
+          <div class="card" style="background:#f8fafc; margin-bottom:12px;">
+            <div class="card-header" style="margin-bottom:8px; padding-bottom:6px;">
+              <span class="card-title" style="font-size:13.5px;">Plan / Committee Header Setup (Vendor, Product/Title, Total Amount, Instalments &amp; Cut-off Day)</span>
+            </div>
+            <div class="form-grid" id="ibcPlanSetupGrid">
+              <div class="form-group">
+                <label>Type *</label>
+                <select id="ibcPlanType">
+                  <option value="Instalment Plan">Instalment Plan</option>
+                  <option value="BC / Committee">BC / Committee</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Vendor / Organizer Name *</label>
+                <input type="text" id="ibcPlanVendor" placeholder="e.g. Honda / Qadri / BC Organizer" />
+              </div>
+              <div class="form-group">
+                <label>Product / Committee Name *</label>
+                <input type="text" id="ibcPlanName" placeholder="e.g. Motorbike / 100k Committee" />
+              </div>
+              <div class="form-group">
+                <label>Total Plan / BC Amount *</label>
+                <input type="number" id="ibcPlanTotal" min="1" step="any" placeholder="0" />
+              </div>
+              <div class="form-group">
+                <label>Proposed Instalments (Count)</label>
+                <input type="number" id="ibcPlanCount" min="1" step="1" placeholder="e.g. 12" />
+              </div>
+              <div class="form-group">
+                <label>Monthly Pay / Qist (Auto or Manual)</label>
+                <input type="number" id="ibcPlanMonthly" min="1" step="any" placeholder="Auto calculated" />
+              </div>
+              <div class="form-group">
+                <label>Cut-off Day of Month (1–28)</label>
+                <input type="number" id="ibcPlanCutoffDay" min="1" max="28" value="10" />
+              </div>
+              <div class="form-group">
+                <button type="button" class="btn btn-success btn-sm" id="btnCreateIbcSchedule">Save Plan &amp; Build Checklist</button>
+              </div>
+            </div>
+          </div>
+
           <form id="ibcForm">
             <input type="hidden" id="ibcEditId" />
             <div class="form-grid">
@@ -784,7 +940,10 @@
               </div>
               <div class="form-group">
                 <label>Date (DD-MM-YYYY) *</label>
-                <input type="text" id="ibcDate" required placeholder="15-12-2026" />
+                <div class="date-pair">
+                  <input type="text" id="ibcDate" required placeholder="15-12-2026" />
+                  <input type="date" id="ibcDatePicker" title="Pick date" />
+                </div>
               </div>
               <div class="form-group">
                 <label>Ledger Effect (Income / Expense) *</label>
@@ -819,6 +978,28 @@
               </div>
             </div>
           </form>
+
+          <div class="card" style="margin-top:14px;">
+            <div class="card-header">
+              <span class="card-title">Monthly Instalment / Committee Checklist (Tick to Record &amp; Update Ledger)</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:65px;">Tick</th>
+                    <th>Plan / Committee</th>
+                    <th>Vendor</th>
+                    <th>Month / Qist #</th>
+                    <th>Cut-off Date</th>
+                    <th class="num">Monthly Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="ibcChecklistBody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
         <div class="card">
@@ -855,6 +1036,106 @@
         </div>
       </section>
 
+
+      <!-- 4B. CONSTRUCTION (MAIN HEAD 04) VOUCHER FORM & LEDGERS -->
+      <section class="view-section" id="view-construction-04">
+        <div class="notice-banner" id="constSaveNotice"></div>
+
+        <div class="card" style="border-left: 4px solid #d97706;">
+          <div class="card-header">
+            <span class="card-title" id="constFormTitle">Construction Voucher (Main Head 04 — Project &amp; Vendor Header + Detail Lines)</span>
+            <button class="btn btn-outline btn-sm" id="btnResetConstForm">New Construction Voucher</button>
+          </div>
+
+          <form id="constructionForm">
+            <input type="hidden" id="cEditId" />
+            <div class="form-grid" style="margin-bottom:14px;">
+              <div class="form-group">
+                <label>1. Voucher Date <span class="sticky-badge">Fixed</span></label>
+                <div class="date-pair">
+                  <input type="text" id="cDate" placeholder="16-12-2026" required />
+                  <input type="date" id="cDatePicker" title="Pick backdated date" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>2. Sub-Head / Project (04-xx) <span class="sticky-badge">Fixed</span></label>
+                <select id="cProject" required></select>
+              </div>
+              <div class="form-group">
+                <label>3. Vendor Code &amp; Name <span class="sticky-badge">Fixed</span></label>
+                <select id="cVendor" required></select>
+              </div>
+              <div class="form-group">
+                <label>Voucher Ref / Notes</label>
+                <input type="text" id="cVoucherRef" placeholder="Bill / Challan / Site note..." />
+              </div>
+            </div>
+
+            <div class="card-header" style="margin-top:6px;">
+              <span class="card-title" style="font-size:13.5px;">Detail Lines (Date &rarr; 04 COA Item &rarr; UOM &rarr; Qty &rarr; Rate &rarr; Amount &rarr; Paid &rarr; Balance)</span>
+              <button type="button" class="btn btn-outline btn-sm" id="btnAddConstRow">+ Add Detail Line</button>
+            </div>
+
+            <div class="table-wrap" style="margin-bottom:12px;">
+              <table class="const-detail-table">
+                <thead>
+                  <tr>
+                    <th style="width:125px;">Date</th>
+                    <th style="min-width:190px;">Description (04 COA)</th>
+                    <th style="width:85px;">UOM</th>
+                    <th style="width:85px;" class="num">Qty</th>
+                    <th style="width:95px;" class="num">Rate</th>
+                    <th style="width:105px;" class="num">Amount</th>
+                    <th style="width:105px;" class="num">Paid / Payment</th>
+                    <th style="width:105px;" class="num">Balance</th>
+                    <th style="width:52px;">Row</th>
+                  </tr>
+                </thead>
+                <tbody id="constDetailBody"></tbody>
+              </table>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div style="font-size:13px; font-weight:700;">
+                Total Amount: <span class="text-blue" id="cSumAmount">0</span> |
+                Total Paid: <span class="text-green" id="cSumPaid">0</span> |
+                Total Balance: <span class="text-red" id="cSumBalance">0</span>
+              </div>
+              <button type="submit" class="btn btn-primary" id="btnSaveConstVoucher">Save Construction Voucher</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Saved Construction (04) Vouchers</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="cSearchFilter" placeholder="Search project, vendor, item..." style="width:220px;" />
+              <button class="btn btn-danger btn-sm" id="btnDeleteSelectedConst">Delete Selected</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:28px;"><input type="checkbox" id="chkAllConst" /></th>
+                  <th>Voucher #</th>
+                  <th>Date</th>
+                  <th>Project (04-xx)</th>
+                  <th>Vendor</th>
+                  <th>Items</th>
+                  <th class="num">Amount</th>
+                  <th class="num">Paid</th>
+                  <th class="num">Balance</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="constVouchersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- 5. NEUNDRAJAAT MODULE -->
       <section class="view-section" id="view-neundra">
         <div class="card">
@@ -866,7 +1147,7 @@
             <div class="form-grid">
               <div class="form-group">
                 <label>Date (DD-MM-YYYY) <span class="sticky-badge">Fixed</span></label>
-                <input type="text" id="nDate" required />
+                <div class="date-pair"><input type="text" id="nDate" required /><input type="date" id="nDatePicker" title="Pick date" /></div>
               </div>
               <div class="form-group">
                 <label>Voucher Type <span class="sticky-badge">Fixed</span></label>
@@ -1015,6 +1296,9 @@
                 <option value="NEUNDRA_REPORT">All Neundrajaat Vouchers Report</option>
                 <option value="LOAN_VENDOR">Vendor Loan Ledger Statement</option>
                 <option value="IBC_FOLDER">Instalments &amp; BC Folder Statement</option>
+                <option value="CONST_VENDOR">Construction (04) — Vendor-wise Ledger</option>
+                <option value="CONST_PROJECT">Construction (04) — Project-wise Ledger</option>
+                <option value="CONST_ITEM">Construction (04) — Item-wise Ledger</option>
               </select>
             </div>
             <div class="form-group">
@@ -1442,6 +1726,8 @@
         db.loans = Array.isArray(parsed.loans) ? parsed.loans : [];
         db.ibcEntries = Array.isArray(parsed.ibcEntries) ? parsed.ibcEntries : [];
         db.neundra = Array.isArray(parsed.neundra) ? parsed.neundra : [];
+        db.constVouchers = Array.isArray(parsed.constVouchers) ? parsed.constVouchers : [];
+        db.ibcPlans = Array.isArray(parsed.ibcPlans) ? parsed.ibcPlans : [];
         db.deletedIds = parsed.deletedIds && typeof parsed.deletedIds === "object" ? parsed.deletedIds : {};
         db.updatedAt = parsed.updatedAt || Date.now();
         purgeDeletedRecords();
@@ -1457,6 +1743,7 @@
     db.loans = db.loans.filter(x => x && !del[x.id]);
     db.ibcEntries = db.ibcEntries.filter(x => x && !del[x.id]);
     db.neundra = db.neundra.filter(x => x && !del[x.id]);
+    db.constVouchers = (db.constVouchers || []).filter(x => x && !del[x.id]);
   }
 
   function saveDb(pushCloud = true) {
@@ -1560,6 +1847,26 @@
   ========================================================================= */
   function getUnifiedLedgerEntries() {
     const rows = [];
+
+    (db.constVouchers || []).forEach(cv => {
+      const paidAmt = Number(cv.paid) || 0;
+      if (paidAmt > 0 || (Number(cv.amount) || 0) > 0) {
+        rows.push({
+          id: cv.id,
+          source: "Construction (04)",
+          sourceCode: "CONST",
+          date: cv.date,
+          dateKey: parseDateKey(cv.date),
+          head: "04",
+          account: `${cv.project || "04-01"} — ${(cv.lines || []).map(l => l.item).join(", ")}`,
+          vendor: cv.vendor || "-",
+          mode: `Paid: ${fmtNum(paidAmt)} / Bal: ${fmtNum(cv.balance || 0)}`,
+          remarks: cv.ref || "",
+          inflow: 0,
+          outflow: paidAmt > 0 ? paidAmt : (Number(cv.amount) || 0)
+        });
+      }
+    });
 
     db.vouchers.forEach(v => {
       const amt = Number(v.amount) || 0;
@@ -2416,6 +2723,15 @@
     } else if (repType === "IBC_FOLDER") {
       const plans = Array.from(new Set(db.ibcEntries.map(x => normalizeName(x.title)).filter(Boolean))).sort();
       sel.innerHTML = `<option value="__ALL__">All Instalments &amp; BC Plans</option>` + plans.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+    } else if (repType === "CONST_VENDOR") {
+      const vList = Array.from(new Set(db.constVouchers.map(c => normalizeName(c.vendor)).filter(Boolean))).sort();
+      sel.innerHTML = `<option value="__ALL__">All Construction Vendors</option>` + vList.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+    } else if (repType === "CONST_PROJECT") {
+      const pList = Array.from(new Set(db.constVouchers.map(c => normalizeName(c.project)).filter(Boolean))).sort();
+      sel.innerHTML = `<option value="__ALL__">All Construction Projects</option>` + pList.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+    } else if (repType === "CONST_ITEM") {
+      const iList = Array.from(new Set(db.constVouchers.flatMap(c => (c.lines || []).map(l => l.item)).filter(Boolean))).sort();
+      sel.innerHTML = `<option value="__ALL__">All Construction Items</option>` + iList.map(i => `<option value="${escapeHtml(i)}">${escapeHtml(i)}</option>`).join("");
     } else {
       sel.innerHTML = `<option value="__ALL__">All Accounts</option>`;
     }
@@ -2468,6 +2784,10 @@
       });
       const vHeaders = lang === "UR" ? ["واؤچر #", "تاریخ", "اکاؤنٹ", "وینڈر / پارٹی", "ذریعہ", "آمدن", "خرچہ", "بیلنس"] : ["Voucher #", "Date", "Account", "Vendor / Party", "Mode", "Inflow (+)", "Outflow (-)", "Balance"];
       return { title: "Complete General Vouchers Report", headers: vHeaders, rows: vMapped };
+    }
+
+    if (repType && repType.startsWith("CONST_")) {
+      return buildConstructionLedgerReport(repType, entity);
     }
 
     if (repType === "NEUNDRA_REPORT") {
@@ -2537,7 +2857,7 @@
     doc.save(`Khata_Report_${todayDDMMYYYY()}.pdf`);
   }
 
-  document.getElementById("btnExportReportPdf").addEventListener("click", exportReportPdf);
+  document.getElementById("btnExportReportPdf").addEventListener("click", openReportPreviewModal);
 
   document.getElementById("btnExportReportExcel").addEventListener("click", () => {
     const rep = buildReportData();
@@ -2824,6 +3144,740 @@
     }
   });
 
+
+  /* =========================================================================
+     EXTENDED DATA COLLECTIONS (CONSTRUCTION 04 & INSTALMENT/BC PLANS)
+  ========================================================================= */
+  db.constVouchers = Array.isArray(db.constVouchers) ? db.constVouchers : [];
+  db.ibcPlans = Array.isArray(db.ibcPlans) ? db.ibcPlans : [];
+
+  function bindCalendarPair(textId, pickerId) {
+    const txt = document.getElementById(textId);
+    const pkr = document.getElementById(pickerId);
+    if (!txt || !pkr) return;
+    pkr.addEventListener("change", () => {
+      if (!pkr.value) return;
+      const [y, m, d] = pkr.value.split("-");
+      txt.value = `${d}-${m}-${y}`;
+      txt.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
+
+  ["vDate", "lDate", "ibcDate", "nDate", "cDate"].forEach(id => {
+    bindCalendarPair(id, id + "Picker");
+  });
+
+  /* =========================================================================
+     QUICK ADD COA (xx-xx-xx-xxx) AT ANY STEP (NEW & EDIT)
+  ========================================================================= */
+  let quickCoaTargetSelectId = null;
+
+  window.__openQuickCoaForSelect = function (selectId, suggestedCode) {
+    quickCoaTargetSelectId = selectId;
+    document.getElementById("qCoaCode").value = suggestedCode || "";
+    document.getElementById("qCoaTitle").value = "";
+    document.getElementById("qCoaUr").value = "";
+    document.getElementById("quickCoaModal").classList.add("open");
+    setTimeout(() => document.getElementById("qCoaCode").focus(), 40);
+  };
+
+  document.getElementById("btnCloseQuickCoa").addEventListener("click", () => {
+    document.getElementById("quickCoaModal").classList.remove("open");
+  });
+
+  document.getElementById("btnSaveQuickCoa").addEventListener("click", () => {
+    const code = document.getElementById("qCoaCode").value.trim();
+    const title = document.getElementById("qCoaTitle").value.trim();
+    const ur = document.getElementById("qCoaUr").value.trim();
+    if (!code || !title) {
+      alert("Please enter both COA Code and Title.");
+      return;
+    }
+    const main = code.slice(0, 2) || "01";
+    const idx = db.coa.findIndex(c => c.code === code);
+    if (idx !== -1) db.coa[idx] = { main, code, title, ur };
+    else db.coa.push({ main, code, title, ur });
+    db.coa.sort((a, b) => a.code.localeCompare(b.code));
+
+    document.getElementById("quickCoaModal").classList.remove("open");
+    saveDb(true);
+
+    if (quickCoaTargetSelectId) {
+      const sel = document.getElementById(quickCoaTargetSelectId);
+      if (sel) {
+        const matched = Array.from(sel.options).find(o => o.value.startsWith(code) || o.text.includes(code));
+        if (matched) {
+          sel.value = matched.value;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+          enhanceAllAppDropdowns();
+          focusComboOrField(quickCoaTargetSelectId);
+        }
+      }
+      quickCoaTargetSelectId = null;
+    }
+  });
+
+  /* =========================================================================
+     CONSTRUCTION (MAIN HEAD 04) VOUCHER FORM & DETAIL LINES
+  ========================================================================= */
+  function getHead04Projects() {
+    const fromCoa = db.coa.filter(c => c.code.startsWith("04-"));
+    const defaults = [
+      { code: "04-01", title: "Bait ul Musa" },
+      { code: "04-02", title: "Sanwal Home" }
+    ];
+    const map = new Map();
+    defaults.forEach(d => map.set(d.code, `${d.code} ${d.title}`));
+    fromCoa.forEach(c => map.set(c.code, `${c.code} ${c.title}`));
+    return Array.from(map.entries()).map(([value, label]) => ({ value, label }));
+  }
+
+  function getHead04Items() {
+    const items = db.coa.filter(c => c.code.startsWith("04-"));
+    return items.length ? items : [{ code: "04-01-01-001", title: "Cement / Material" }];
+  }
+
+  function getConstructionVendors() {
+    const set = new Set(["Qadri Bricks", ...db.loans.map(l => l.vendor), ...db.vouchers.map(v => v.vendor), ...db.constVouchers.map(c => c.vendor)]);
+    db.coa.filter(c => /vendor|supplier|brick|contractor|04-/i.test(`${c.code} ${c.title}`)).forEach(c => set.add(`${c.code} ${c.title}`));
+    return Array.from(set).map(normalizeName).filter(Boolean).sort();
+  }
+
+  function populateConstructionDropdowns() {
+    const projSel = document.getElementById("cProject");
+    if (projSel) {
+      const prevP = projSel.value;
+      const projs = getHead04Projects();
+      projSel.innerHTML = projs.map(p => `<option value="${escapeHtml(p.label)}">${escapeHtml(p.label)}</option>`).join("");
+      if (prevP) projSel.value = prevP;
+    }
+    const vendSel = document.getElementById("cVendor");
+    if (vendSel) {
+      const prevV = vendSel.value;
+      const vends = getConstructionVendors();
+      vendSel.innerHTML = `<option value="">-- Select or Add Vendor --</option>` +
+        vends.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+      if (prevV) vendSel.value = prevV;
+    }
+  }
+
+  function addConstructionDetailRow(rowData = {}) {
+    const tbody = document.getElementById("constDetailBody");
+    const tr = document.createElement("tr");
+    const items = getHead04Items();
+    const defaultDate = rowData.date || document.getElementById("cDate").value || todayDDMMYYYY();
+    const itemOpts = items.map(it => `<option value="${escapeHtml(it.code + ' - ' + it.title)}">${escapeHtml(it.code + ' - ' + it.title)}</option>`).join("");
+
+    tr.innerHTML = `
+      <td><input type="text" class="c-r-date" value="${escapeHtml(defaultDate)}" /></td>
+      <td>
+        <div style="display:flex; gap:4px;">
+          <select class="c-r-item" style="flex:1;">${itemOpts}</select>
+          <button type="button" class="btn btn-outline btn-sm c-r-addcoa" title="Add 04 COA code">+</button>
+        </div>
+      </td>
+      <td><input type="text" class="c-r-uom" value="${escapeHtml(rowData.uom || "Bag")}" /></td>
+      <td><input type="number" class="c-r-qty num" min="0" step="any" value="${rowData.qty ?? 1}" /></td>
+      <td><input type="number" class="c-r-rate num" min="0" step="any" value="${rowData.rate ?? 0}" /></td>
+      <td><input type="number" class="c-r-amt num" min="0" step="any" value="${rowData.amount ?? 0}" /></td>
+      <td><input type="number" class="c-r-paid num" min="0" step="any" value="${rowData.paid ?? 0}" /></td>
+      <td class="num c-r-bal" style="font-weight:700;">0</td>
+      <td><button type="button" class="btn btn-danger btn-sm c-r-del">&times;</button></td>
+    `;
+
+    if (rowData.item) tr.querySelector(".c-r-item").value = rowData.item;
+
+    const qtyEl = tr.querySelector(".c-r-qty");
+    const rateEl = tr.querySelector(".c-r-rate");
+    const amtEl = tr.querySelector(".c-r-amt");
+    const paidEl = tr.querySelector(".c-r-paid");
+
+    function recalcRow(autoCalcAmt = true) {
+      const q = Number(qtyEl.value) || 0;
+      const r = Number(rateEl.value) || 0;
+      if (autoCalcAmt) amtEl.value = (q * r) || 0;
+      const a = Number(amtEl.value) || 0;
+      const p = Number(paidEl.value) || 0;
+      tr.querySelector(".c-r-bal").textContent = fmtNum(a - p);
+      recalcConstructionTotals();
+    }
+
+    qtyEl.addEventListener("input", () => recalcRow(true));
+    rateEl.addEventListener("input", () => recalcRow(true));
+    amtEl.addEventListener("input", () => recalcRow(false));
+    paidEl.addEventListener("input", () => recalcRow(false));
+    tr.querySelector(".c-r-del").addEventListener("click", () => {
+      tr.remove();
+      recalcConstructionTotals();
+    });
+    tr.querySelector(".c-r-addcoa").addEventListener("click", () => {
+      const tempId = "cRowItem_" + Math.random().toString(36).slice(2, 7);
+      const selEl = tr.querySelector(".c-r-item");
+      selEl.id = tempId;
+      window.__openQuickCoaForSelect(tempId, "04-01-01-");
+    });
+
+    tbody.appendChild(tr);
+    recalcRow(rowData.amount == null);
+  }
+
+  function recalcConstructionTotals() {
+    let totAmt = 0, totPaid = 0, totBal = 0;
+    document.querySelectorAll("#constDetailBody tr").forEach(tr => {
+      const a = Number(tr.querySelector(".c-r-amt").value) || 0;
+      const p = Number(tr.querySelector(".c-r-paid").value) || 0;
+      totAmt += a;
+      totPaid += p;
+      totBal += (a - p);
+    });
+    document.getElementById("cSumAmount").textContent = fmtNum(totAmt);
+    document.getElementById("cSumPaid").textContent = fmtNum(totPaid);
+    document.getElementById("cSumBalance").textContent = fmtNum(totBal);
+  }
+
+  document.getElementById("btnAddConstRow").addEventListener("click", () => addConstructionDetailRow({}));
+
+  function resetConstructionForm(keepHeader = true) {
+    const keepDate = keepHeader ? (document.getElementById("cDate").value || todayDDMMYYYY()) : todayDDMMYYYY();
+    const keepProj = keepHeader ? document.getElementById("cProject").value : "";
+    const keepVend = keepHeader ? document.getElementById("cVendor").value : "";
+    document.getElementById("cEditId").value = "";
+    document.getElementById("cDate").value = keepDate;
+    if (keepProj) document.getElementById("cProject").value = keepProj;
+    if (keepVend) document.getElementById("cVendor").value = keepVend;
+    document.getElementById("cVoucherRef").value = "";
+    document.getElementById("constDetailBody").innerHTML = "";
+    document.getElementById("cEditId").value = "";
+    document.getElementById("btnSaveConstVoucher").textContent = "Save Construction Voucher";
+    addConstructionDetailRow({});
+    enhanceAllAppDropdowns();
+  }
+
+  document.getElementById("btnResetConstForm").addEventListener("click", () => resetConstructionForm(false));
+
+  document.getElementById("constructionForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const editId = document.getElementById("cEditId").value;
+    const date = document.getElementById("cDate").value.trim() || todayDDMMYYYY();
+    const project = normalizeName(document.getElementById("cProject").value);
+    const vendor = normalizeName(document.getElementById("cVendor").value);
+    const ref = document.getElementById("cVoucherRef").value.trim();
+
+    const lines = [];
+    document.querySelectorAll("#constDetailBody tr").forEach(tr => {
+      const rDate = tr.querySelector(".c-r-date").value.trim() || date;
+      const item = tr.querySelector(".c-r-item").value;
+      const uom = tr.querySelector(".c-r-uom").value.trim() || "Unit";
+      const qty = Number(tr.querySelector(".c-r-qty").value) || 0;
+      const rate = Number(tr.querySelector(".c-r-rate").value) || 0;
+      const amount = Number(tr.querySelector(".c-r-amt").value) || 0;
+      const paid = Number(tr.querySelector(".c-r-paid").value) || 0;
+      if (amount > 0 || paid > 0 || qty > 0) {
+        lines.push({ date: rDate, item, uom, qty, rate, amount, paid, balance: amount - paid });
+      }
+    });
+
+    if (!lines.length) {
+      alert("Please enter at least one detail line with Amount or Paid payment.");
+      return;
+    }
+
+    const totalAmount = lines.reduce((s, x) => s + x.amount, 0);
+    const totalPaid = lines.reduce((s, x) => s + x.paid, 0);
+    const totalBalance = totalAmount - totalPaid;
+
+    const vNo = editId
+      ? ((db.constVouchers.find(x => x.id === editId) || {}).voucherNo || "CV-0001")
+      : `CV-${String(db.constVouchers.length + 1).padStart(4, "0")}`;
+
+    const record = {
+      id: editId || uid("CV"),
+      voucherNo: vNo,
+      date,
+      project,
+      vendor,
+      ref,
+      lines,
+      amount: totalAmount,
+      paid: totalPaid,
+      balance: totalBalance,
+      updatedAt: Date.now()
+    };
+
+    if (editId) {
+      const idx = db.constVouchers.findIndex(x => x.id === editId);
+      if (idx !== -1) db.constVouchers[idx] = record;
+    } else {
+      db.constVouchers.push(record);
+    }
+
+    saveDb(true);
+    resetConstructionForm(true);
+
+    const notice = document.getElementById("constSaveNotice");
+    notice.textContent = `Notice: Construction Voucher ${vNo} saved successfully! (Project: ${project || "-"} | Vendor: ${vendor || "-"} | Amount: ${fmtNum(totalAmount)} | Paid: ${fmtNum(totalPaid)} | Balance: ${fmtNum(totalBalance)})`;
+    notice.style.display = "block";
+    setTimeout(() => { notice.style.display = "none"; }, 6000);
+  });
+
+  window.__editConstVoucher = function (id) {
+    const cv = db.constVouchers.find(x => x.id === id);
+    if (!cv) return;
+    document.getElementById("cEditId").value = cv.id;
+    document.getElementById("cDate").value = cv.date;
+    document.getElementById("cProject").value = cv.project;
+    document.getElementById("cVendor").value = cv.vendor;
+    document.getElementById("cVoucherRef").value = cv.ref || "";
+    document.getElementById("constDetailBody").innerHTML = "";
+    (cv.lines || []).forEach(ln => addConstructionDetailRow(ln));
+    document.getElementById("btnSaveConstVoucher").textContent = "Update Construction Voucher";
+    enhanceAllAppDropdowns();
+  };
+
+  function renderConstructionVouchersTable() {
+    document.getElementById("nav-count-const").textContent = db.constVouchers.length;
+    const q = (document.getElementById("cSearchFilter").value || "").toLowerCase();
+    const rows = db.constVouchers
+      .filter(c => !q || `${c.voucherNo} ${c.project} ${c.vendor} ${(c.lines || []).map(l => l.item).join(" ")}`.toLowerCase().includes(q))
+      .slice()
+      .sort((a, b) => parseDateKey(b.date) - parseDateKey(a.date));
+
+    const tbody = document.getElementById("constVouchersTableBody");
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b; padding:14px;">No Construction (04) vouchers saved yet.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map(c => `
+      <tr>
+        <td><input type="checkbox" class="c-row-chk" value="${c.id}" /></td>
+        <td><strong>${escapeHtml(c.voucherNo)}</strong></td>
+        <td>${escapeHtml(c.date)}</td>
+        <td>${escapeHtml(c.project || "-")}</td>
+        <td><strong>${escapeHtml(c.vendor || "-")}</strong></td>
+        <td>${escapeHtml((c.lines || []).map(l => l.item).join(", ") || "-")}</td>
+        <td class="num">${fmtNum(c.amount)}</td>
+        <td class="num text-green">${fmtNum(c.paid)}</td>
+        <td class="num text-red"><strong>${fmtNum(c.balance)}</strong></td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="window.__editConstVoucher('${c.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="window.__deleteRecord('constVouchers', '${c.id}')">Del</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  document.getElementById("cSearchFilter").addEventListener("input", renderConstructionVouchersTable);
+  document.getElementById("btnDeleteSelectedConst").addEventListener("click", () => {
+    const checked = Array.from(document.querySelectorAll(".c-row-chk:checked")).map(c => c.value);
+    if (!checked.length || !confirm(`Delete ${checked.length} selected construction voucher(s)?`)) return;
+    checked.forEach(id => { db.deletedIds[id] = Date.now(); });
+    db.constVouchers = db.constVouchers.filter(c => !checked.includes(c.id));
+    saveDb(true);
+  });
+  document.getElementById("chkAllConst").addEventListener("change", e => {
+    document.querySelectorAll(".c-row-chk").forEach(c => { c.checked = e.target.checked; });
+  });
+
+  /* =========================================================================
+     INSTALMENTS & COMMITTEE (BC) SCHEDULE + 3-DAY CUT-OFF ALERT + CHECKLIST
+  ========================================================================= */
+  function syncMonthlyInstalmentEstimate() {
+    const tot = Number(document.getElementById("ibcPlanTotal").value) || 0;
+    const cnt = Number(document.getElementById("ibcPlanCount").value) || 0;
+    if (tot > 0 && cnt > 0) {
+      document.getElementById("ibcPlanMonthly").value = Math.round((tot / cnt) * 100) / 100;
+    }
+  }
+  document.getElementById("ibcPlanTotal").addEventListener("input", syncMonthlyInstalmentEstimate);
+  document.getElementById("ibcPlanCount").addEventListener("input", syncMonthlyInstalmentEstimate);
+
+  document.getElementById("btnCreateIbcSchedule").addEventListener("click", () => {
+    const category = document.getElementById("ibcPlanType").value;
+    const vendor = normalizeName(document.getElementById("ibcPlanVendor").value);
+    const title = normalizeName(document.getElementById("ibcPlanName").value);
+    const totalAmount = Number(document.getElementById("ibcPlanTotal").value) || 0;
+    const count = Math.max(1, parseInt(document.getElementById("ibcPlanCount").value, 10) || 1);
+    const monthlyAmt = Number(document.getElementById("ibcPlanMonthly").value) || (totalAmount > 0 ? totalAmount / count : 0);
+    const cutoffDay = Math.min(28, Math.max(1, parseInt(document.getElementById("ibcPlanCutoffDay").value, 10) || 10));
+
+    if (!title || monthlyAmt <= 0) {
+      alert("Please enter Plan/Committee Name and Total or Monthly Amount.");
+      return;
+    }
+
+    const plan = {
+      id: uid("IBCPLAN"),
+      category,
+      vendor: vendor || "Committee / Vendor",
+      title,
+      totalAmount: totalAmount || (monthlyAmt * count),
+      installmentCount: count,
+      monthlyAmount: monthlyAmt,
+      cutoffDay,
+      updatedAt: Date.now()
+    };
+    db.ibcPlans.push(plan);
+    document.getElementById("ibcCategory").value = category;
+    document.getElementById("ibcTitle").value = title;
+    document.getElementById("ibcAmount").value = monthlyAmt;
+    saveDb(true);
+    alert(`Plan "${title}" created with ${count} monthly instalments (${fmtNum(monthlyAmt)}/month, cut-off day ${cutoffDay}).`);
+  });
+
+  function renderIbcChecklistAndAlerts() {
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth();
+    const curDay = now.getDate();
+
+    const alertLines = [];
+    const checklistRows = [];
+
+    db.ibcPlans.forEach(plan => {
+      const cutoffDay = Number(plan.cutoffDay) || 10;
+      const daysUntilCutoff = cutoffDay - curDay;
+      if (daysUntilCutoff >= 0 && daysUntilCutoff <= 3) {
+        alertLines.push(`3-Day Cut-Off Notice: "${plan.title}" (${plan.vendor}) cut-off is on day ${cutoffDay} (${daysUntilCutoff === 0 ? "Today!" : daysUntilCutoff + " day(s) left"}) — Monthly Amount: ${fmtNum(plan.monthlyAmount)}.`);
+      }
+
+      const totalQists = Number(plan.installmentCount) || 12;
+      for (let m = 1; m <= Math.min(totalQists, 24); m++) {
+        const qLabel = `Qist ${m} / ${totalQists}`;
+        const dueDateObj = new Date(curYear, curMonth + (m - 1), cutoffDay);
+        const dueStr = `${String(dueDateObj.getDate()).padStart(2, "0")}-${String(dueDateObj.getMonth() + 1).padStart(2, "0")}-${dueDateObj.getFullYear()}`;
+        const isDone = db.ibcEntries.some(e => normalizeName(e.title) === normalizeName(plan.title) && (e.installmentNo || "").includes(`Qist ${m}`) || e.installmentNo === `${m} / ${totalQists}`);
+        checklistRows.push({
+          planId: plan.id,
+          title: plan.title,
+          vendor: plan.vendor,
+          category: plan.category,
+          qNo: `${m} / ${totalQists}`,
+          dueStr,
+          amount: plan.monthlyAmount,
+          isDone
+        });
+      }
+    });
+
+    const alertBox = document.getElementById("ibcCutoffNoticeBox");
+    if (alertLines.length) {
+      alertBox.innerHTML = `<strong>Upcoming Cut-Off Alerts:</strong><br/>` + alertLines.map(x => `&bull; ${escapeHtml(x)}`).join("<br/>");
+      alertBox.style.display = "block";
+    } else {
+      alertBox.style.display = "none";
+    }
+
+    const chkBody = document.getElementById("ibcChecklistBody");
+    if (!checklistRows.length) {
+      chkBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">Create an Instalment or Committee (BC) plan above to generate the monthly tick checklist.</td></tr>`;
+      return;
+    }
+
+    chkBody.innerHTML = checklistRows.map((row, idx) => `
+      <tr>
+        <td>
+          <input type="checkbox" class="ibc-tick-chk" data-idx="${idx}" ${row.isDone ? "checked disabled" : ""} />
+        </td>
+        <td><strong>${escapeHtml(row.title)}</strong></td>
+        <td>${escapeHtml(row.vendor)}</td>
+        <td>${escapeHtml(row.qNo)}</td>
+        <td>${escapeHtml(row.dueStr)}</td>
+        <td class="num">${fmtNum(row.amount)}</td>
+        <td>${row.isDone ? `<span class="pill pill-in">Recorded &amp; Linked</span>` : `<span class="pill pill-neutral">Pending</span>`}</td>
+      </tr>
+    `).join("");
+
+    chkBody.querySelectorAll(".ibc-tick-chk:not(:disabled)").forEach(chk => {
+      chk.addEventListener("change", () => {
+        if (!chk.checked) return;
+        const r = checklistRows[Number(chk.dataset.idx)];
+        if (!r) return;
+        const dir = r.category.includes("BC") ? "OUTFLOW" : "OUTFLOW";
+        db.ibcEntries.push({
+          id: uid("IBC"),
+          category: r.category,
+          title: r.title,
+          date: todayDDMMYYYY(),
+          direction: dir,
+          installmentNo: r.qNo,
+          mode: "Cash",
+          amount: r.amount,
+          remarks: `Checked monthly instalment (${r.vendor}) — Cut-off ${r.dueStr}`,
+          updatedAt: Date.now()
+        });
+        saveDb(true);
+      });
+    });
+  }
+
+  /* =========================================================================
+     ADD "+ COA" BUTTON NEXT TO COA/EVENT/GUEST SELECTS (NEW & EDIT)
+  ========================================================================= */
+  function attachQuickCoaButtons() {
+    const targets = [
+      { selId: "vCoaCode", codeHint: "01-" },
+      { selId: "nEvent", codeHint: "03-02-" },
+      { selId: "nPerson", codeHint: "03-01-00-" },
+      { selId: "cProject", codeHint: "04-" }
+    ];
+    targets.forEach(t => {
+      const sel = document.getElementById(t.selId);
+      if (!sel) return;
+      const group = sel.closest(".form-group");
+      if (!group) return;
+      const lbl = group.querySelector("label");
+      if (lbl && !lbl.querySelector(".quick-add-link")) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quick-add-link";
+        btn.textContent = "+ New COA";
+        btn.addEventListener("click", () => window.__openQuickCoaForSelect(t.selId, t.codeHint));
+        lbl.appendChild(btn);
+      }
+    });
+  }
+
+  /* =========================================================================
+     SPECIMEN-MATCHED REPORTS & PDF PREVIEW MODAL (NO DIRECT AUTO-SAVE)
+  ========================================================================= */
+  function buildConstructionLedgerReport(modeType, entityFilter) {
+    const flatLines = [];
+    db.constVouchers.forEach(cv => {
+      (cv.lines || []).forEach(ln => {
+        flatLines.push({
+          voucherNo: cv.voucherNo,
+          date: ln.date || cv.date,
+          project: cv.project || "04-01 Bait ul Musa",
+          vendor: cv.vendor || "Vendor",
+          item: ln.item || "04 Item",
+          uom: ln.uom || "Unit",
+          qty: Number(ln.qty) || 0,
+          rate: Number(ln.rate) || 0,
+          amount: Number(ln.amount) || 0,
+          paid: Number(ln.paid) || 0,
+          balance: Number(ln.balance) || ((Number(ln.amount) || 0) - (Number(ln.paid) || 0))
+        });
+      });
+    });
+
+    const filtered = flatLines.filter(r => {
+      if (!entityFilter || entityFilter === "__ALL__") return true;
+      if (modeType === "CONST_VENDOR") return r.vendor === entityFilter;
+      if (modeType === "CONST_PROJECT") return r.project === entityFilter;
+      if (modeType === "CONST_ITEM") return r.item === entityFilter;
+      return true;
+    }).sort((a, b) => parseDateKey(a.date) - parseDateKey(b.date));
+
+    let runAmt = 0, runPaid = 0, runBal = 0;
+    const rows = filtered.map(r => {
+      runAmt += r.amount;
+      runPaid += r.paid;
+      runBal += r.balance;
+      return [
+        r.date,
+        r.voucherNo,
+        modeType === "CONST_VENDOR" ? `${r.project} / ${r.item}` : modeType === "CONST_PROJECT" ? `${r.vendor} / ${r.item}` : `${r.project} (${r.vendor})`,
+        r.uom,
+        fmtNum(r.qty),
+        fmtNum(r.rate),
+        fmtNum(r.amount),
+        fmtNum(r.paid),
+        fmtNum(runBal)
+      ];
+    });
+
+    const headingMap = {
+      CONST_VENDOR: "Construction Vendor-Wise Ledger",
+      CONST_PROJECT: "Construction Project-Wise Ledger",
+      CONST_ITEM: "Construction Item-Wise Ledger"
+    };
+
+    return {
+      isSpecimenLedger: true,
+      title: `${headingMap[modeType] || "Construction Ledger"} — ${entityFilter === "__ALL__" ? "All" : entityFilter}`,
+      period: `For The Period : 01/07/2026 To 30/06/2027`,
+      headers: ["Date", "No.", "Description (Project / Vendor / Item)", "UOM", "Qty", "Rate", "Amount (Dr.)", "Paid (Cr.)", "Balance"],
+      rows,
+      totals: { amount: runAmt, paid: runPaid, balance: runBal }
+    };
+  }
+
+  function buildNeundraSpecimenHtml() {
+    const grouped = new Map();
+    db.neundra.forEach(n => {
+      const key = n.person || "Unknown Guest";
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push(n);
+    });
+
+    if (!grouped.size) {
+      return `<div style="text-align:center; padding:18px; color:#64748b;">No Neundrajaat records available.</div>`;
+    }
+
+    let html = `<div style="direction:rtl; text-align:right; font-family:'Segoe UI', Tahoma, sans-serif;">`;
+    html += `<h3 style="text-align:center; margin-bottom:12px;">رپورٹ نیوندرجات (لیا / دیا / میزان / بیلنس)</h3>`;
+
+    grouped.forEach((list, personLabel) => {
+      let sumLiya = 0, sumDiya = 0;
+      const trHtml = list.slice().sort((a, b) => parseDateKey(a.date) - parseDateKey(b.date)).map(n => {
+        const amt = Number(n.amount) || 0;
+        const isLiya = n.type === "NDI";
+        if (isLiya) sumLiya += amt; else sumDiya += amt;
+        const liyaCell = isLiya ? `${escapeHtml(n.gift ? n.gift + " — " : "نیوندرا ")}${fmtNum(amt)}` : "";
+        const diyaCell = !isLiya ? `${escapeHtml(n.gift ? n.gift + " — " : "نیوندرا ")}${fmtNum(amt)}` : "";
+        return `
+          <tr>
+            <td>${escapeHtml(n.date)}</td>
+            <td>${escapeHtml(n.event)}</td>
+            <td>${liyaCell ? `<div>${escapeHtml(isLiya ? "نیوندرا" : "")}</div><strong>${fmtNum(isLiya ? amt : 0)}</strong>` : ""}</td>
+            <td>${diyaCell ? `<div>${escapeHtml(!isLiya ? (n.gift || "نیوندرا") : "")}</div><strong>${fmtNum(!isLiya ? amt : 0)}</strong>` : ""}</td>
+            <td>${escapeHtml(n.remarks || "-")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const bal = sumLiya - sumDiya;
+      html += `
+        <div class="neundra-card-specimen">
+          <div class="neundra-person-banner">
+            <strong style="font-size:13pt;">${escapeHtml(personLabel)}</strong>
+            <span style="font-size:10.5pt; color:#334155;">ریکارڈ: ${escapeHtml(personLabel)}</span>
+          </div>
+          <table class="neundra-specimen-table">
+            <thead>
+              <tr>
+                <th>تاریخ</th>
+                <th>تقریب</th>
+                <th>لیا</th>
+                <th>دیا</th>
+                <th>ریمارکس</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${trHtml}
+              <tr style="background:#f8fafc; font-weight:700;">
+                <td colspan="2">میزان</td>
+                <td>${fmtNum(sumLiya)}</td>
+                <td>${fmtNum(sumDiya)}</td>
+                <td>بیلنس ${fmtNum(Math.abs(bal))}${bal < 0 ? " (دیا زائد)" : bal > 0 ? " (لیا زائد)" : ""}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+    return html;
+  }
+
+  let currentPreviewPayload = null;
+
+  function openReportPreviewModal() {
+    const repType = document.getElementById("repType").value;
+    const entity = document.getElementById("repEntityFilter").value;
+    const modalBody = document.getElementById("pdfModalBody");
+    const modalTitle = document.getElementById("pdfModalTitle");
+
+    if (repType === "NEUNDRA_REPORT") {
+      currentPreviewPayload = { mode: "NEUNDRA_HTML", title: "Neundrajaat Specimen Report" };
+      modalTitle.textContent = "PDF Preview — Neundrajaat Report";
+      modalBody.innerHTML = buildNeundraSpecimenHtml();
+      document.getElementById("pdfPreviewModal").classList.add("open");
+      return;
+    }
+
+    const rep = buildReportData();
+    currentPreviewPayload = { mode: "TABULAR", rep };
+    modalTitle.textContent = `PDF Preview — ${rep.title}`;
+
+    if (repType.startsWith("CONST_")) {
+      modalBody.innerHTML = `
+        <div class="ledger-specimen-box">
+          <div class="ledger-specimen-title">L E D G E R</div>
+          <div class="ledger-specimen-sub"><strong>${escapeHtml(rep.title)}</strong><br/>For The Period : 01/07/2026 To 30/06/2027</div>
+          <table class="ledger-specimen-table">
+            <thead><tr>${rep.headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
+            <tbody>
+              ${rep.rows.map(r => `<tr>${r.map((c, i) => `<td class="${i >= 4 ? "num" : ""}">${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}
+              <tr style="font-weight:700; background:#f1f5f9;">
+                <td colspan="6" style="text-align:right;">TOTAL / CLOSING</td>
+                <td class="num">${fmtNum(rep.totals ? rep.totals.amount : 0)}</td>
+                <td class="num">${fmtNum(rep.totals ? rep.totals.paid : 0)}</td>
+                <td class="num">${fmtNum(rep.totals ? rep.totals.balance : 0)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    } else {
+      modalBody.innerHTML = `
+        <div class="ledger-specimen-box">
+          <div class="ledger-specimen-title">L E D G E R</div>
+          <div class="ledger-specimen-sub"><strong>${escapeHtml(rep.title)}</strong><br/>For The Period : 01/07/2026 To 30/06/2027</div>
+          <table class="ledger-specimen-table">
+            <thead><tr>${rep.headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
+            <tbody>
+              ${rep.rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    document.getElementById("pdfPreviewModal").classList.add("open");
+  }
+
+  document.getElementById("btnClosePdfModal").addEventListener("click", () => {
+    document.getElementById("pdfPreviewModal").classList.remove("open");
+  });
+
+  document.getElementById("btnModalPrint").addEventListener("click", () => {
+    const content = document.getElementById("pdfModalBody").innerHTML;
+    const win = window.open("", "_blank");
+    win.document.write(`<html><head><title>Print Report</title><style>body{font-family:'Segoe UI',Tahoma,sans-serif;padding:18px;font-size:10pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #64748b;padding:4px 6px;}th{background:#f1f5f9;}.num{text-align:right;}.neundra-card-specimen{border:1.5px solid #334155;padding:10px;margin-bottom:14px;direction:rtl;text-align:right;}.neundra-person-banner{display:flex;justify-content:space-between;border-bottom:1.5px solid #0f172a;padding-bottom:5px;margin-bottom:6px;}</style></head><body>${content}</body></html>`);
+    win.document.close();
+    win.print();
+  });
+
+  document.getElementById("btnModalSavePdf").addEventListener("click", () => {
+    if (!window.jspdf || !window.jspdf.jsPDF) { window.print(); return; }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
+    if (currentPreviewPayload && currentPreviewPayload.mode === "TABULAR") {
+      const rep = currentPreviewPayload.rep;
+      doc.setFont("courier", "bold");
+      doc.setFontSize(12);
+      doc.text("L E D G E R", 297, 36, { align: "center" });
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.text(rep.title, 36, 54);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.text("For The Period : 01/07/2026 To 30/06/2027", 36, 68);
+      doc.autoTable({
+        startY: 78,
+        head: [rep.headers],
+        body: rep.rows,
+        styles: { fontSize: 8, cellPadding: 3, font: "courier" },
+        headStyles: { fillColor: [15, 23, 42] }
+      });
+      doc.save(`Ledger_Report_${todayDDMMYYYY()}.pdf`);
+    } else {
+      const nRows = db.neundra.map(n => [n.date, n.type, n.event, n.person, n.gift || "-", n.remarks || "-", fmtNum(n.amount)]);
+      doc.setFontSize(11);
+      doc.text("Neundrajaat Ledger Report", 36, 36);
+      doc.autoTable({
+        startY: 50,
+        head: [["Date", "Type", "Event", "Person", "Gift/Item", "Remarks", "Amount"]],
+        body: nRows,
+        styles: { fontSize: 8, cellPadding: 3 },
+        headStyles: { fillColor: [15, 23, 42] }
+      });
+      doc.save(`Neundrajaat_Report_${todayDDMMYYYY()}.pdf`);
+    }
+  });
+
   function refreshAllUI() {
     populateCoaDropdowns();
     populateNeundraDropdowns();
@@ -2834,6 +3888,11 @@
     renderIbcModule();
     renderNeundraTable();
     renderCoaTable();
+    populateConstructionDropdowns();
+    if (!document.getElementById("constDetailBody").children.length) addConstructionDetailRow({});
+    renderConstructionVouchersTable();
+    renderIbcChecklistAndAlerts();
+    attachQuickCoaButtons();
     syncReportEntityFilter();
     enhanceAllAppDropdowns();
   }
@@ -2849,5 +3908,46 @@
   initFirebaseFromConfig();
 })();
 </script>
+
+<div class="modal-backdrop" id="pdfPreviewModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="pdfModalTitle">Report Preview</strong>
+      <button type="button" class="btn btn-outline btn-sm" id="btnClosePdfModal">Close</button>
+    </div>
+    <div class="modal-body" id="pdfModalBody"></div>
+    <div class="modal-foot no-print">
+      <button type="button" class="btn btn-outline" id="btnModalPrint">Print Report</button>
+      <button type="button" class="btn btn-primary" id="btnModalSavePdf">Save as PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="quickCoaModal">
+  <div class="modal-card" style="max-width:460px;">
+    <div class="modal-head">
+      <strong>Quick Add COA Account (xx-xx-xx-xxx)</strong>
+      <button type="button" class="btn btn-outline btn-sm" id="btnCloseQuickCoa">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:10px;">
+        <label>COA Code (e.g. 04-01-01-001 or 03-01-00-105)</label>
+        <input type="text" id="qCoaCode" placeholder="04-01-01-001" required />
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label>Account / Item Title (English)</label>
+        <input type="text" id="qCoaTitle" placeholder="Enter account or item name" required />
+      </div>
+      <div class="form-group">
+        <label>Account Title (Urdu Optional)</label>
+        <input type="text" id="qCoaUr" placeholder="اردو نام (اختیاری)" />
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-primary" id="btnSaveQuickCoa">Add &amp; Select Account</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
