@@ -1244,15 +1244,15 @@
                 <input type="text" id="coaCodeInput" required placeholder="01-05" />
               </div>
               <div class="form-group">
-                <label>Account Title (English)</label>
+                <label>Account Title / Description (English)</label>
                 <input type="text" id="coaTitleEn" required placeholder="e.g. Electricity & Gas Bills" />
               </div>
               <div class="form-group">
-                <label>Account Title (Urdu Optional)</label>
+                <label>Account Title / Description (Urdu Optional)</label>
                 <input type="text" id="coaTitleUr" placeholder="بجلی اور گیس بل" />
               </div>
               <div class="form-group">
-                <button type="submit" class="btn btn-primary">Add / Update COA</button>
+                <button type="submit" class="btn btn-primary" id="btnSaveCoaMain">Add / Update COA</button>
               </div>
             </div>
           </form>
@@ -1269,7 +1269,7 @@
                 <tr>
                   <th>Main Head (2-Digit)</th>
                   <th>Account Code</th>
-                  <th>Account Title (English)</th>
+                  <th>Account Title / Description (English)</th>
                   <th>Account Title (Urdu)</th>
                   <th>Action</th>
                 </tr>
@@ -1382,6 +1382,52 @@
 <datalist id="vendorDatalist"></datalist>
 <datalist id="loanVendorDatalist"></datalist>
 <datalist id="ibcPlanDatalist"></datalist>
+
+<div class="modal-backdrop" id="pdfPreviewModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong id="pdfModalTitle">Report Preview</strong>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <select id="modalOrientationSel" style="padding:4px 8px; font-size:12px; width:auto;">
+          <option value="portrait">Portrait (Vertical)</option>
+          <option value="landscape">Landscape (Wide)</option>
+        </select>
+        <button type="button" class="btn btn-outline btn-sm" id="btnClosePdfModal">Close</button>
+      </div>
+    </div>
+    <div class="modal-body" id="pdfModalBody"></div>
+    <div class="modal-foot no-print">
+      <button type="button" class="btn btn-outline" id="btnModalPrint">Print Report</button>
+      <button type="button" class="btn btn-primary" id="btnModalSavePdf">Save as PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="quickCoaModal" data-quick-coa="1">
+  <div class="modal-card" style="max-width:460px;">
+    <div class="modal-head">
+      <strong>Quick Add COA Account (xx-xx-xx-xxx)</strong>
+      <button type="button" class="btn btn-outline btn-sm" id="btnCloseQuickCoa">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:10px;">
+        <label>COA Code (e.g. 04-01-01-001 or 03-01-00-105)</label>
+        <input type="text" id="qCoaCode" placeholder="04-01-01-001" />
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label>Account / Item Description (English)</label>
+        <input type="text" id="qCoaTitle" placeholder="Enter account or item description" />
+      </div>
+      <div class="form-group">
+        <label>Account / Item Description (Urdu Optional)</label>
+        <input type="text" id="qCoaUr" placeholder="اردو تفصیل / نام (اختیاری)" />
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-primary" id="btnSaveQuickCoa">Add &amp; Select Account</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -1798,7 +1844,8 @@
       (Array.isArray(obj.ibcEntries) && obj.ibcEntries.length > 0) ||
       (Array.isArray(obj.neundra) && obj.neundra.length > 0) ||
       (Array.isArray(obj.constVouchers) && obj.constVouchers.length > 0) ||
-      (Array.isArray(obj.ibcPlans) && obj.ibcPlans.length > 0)
+      (Array.isArray(obj.ibcPlans) && obj.ibcPlans.length > 0) ||
+      (Array.isArray(obj.coa) && obj.coa.length > DEFAULT_COA.length)
     );
   }
 
@@ -2806,7 +2853,10 @@
       </tr>
     `).join("");
   }
-/* =========================================================
+
+  safeOn("vSearchFilter", "input", renderVouchersTable);
+
+  /* =========================================================
      NEUNDRAJAAT MODULE
      ========================================================= */
   function populateNeundraDropdowns() {
@@ -2955,19 +3005,37 @@
   /* =========================================================
      COA & BULK DELETE
      ========================================================= */
+  function saveCoaEntryFromMainForm() {
+    const mainSelect = document.getElementById("coaMainSelect").value;
+    const code = normalizeName(document.getElementById("coaCodeInput").value);
+    const title = normalizeName(document.getElementById("coaTitleEn").value);
+    const ur = normalizeName(document.getElementById("coaTitleUr").value);
+
+    if (!code || !title) {
+      alert("Please enter both Account Code and Account Title / Description.");
+      return;
+    }
+
+    const main = (code.match(/^\d{2}/) || [mainSelect || "01"])[0];
+    const idx = db.coa.findIndex(c => String(c.code || "").trim() === code);
+    if (idx !== -1) {
+      db.coa[idx] = { main, code, title, ur };
+    } else {
+      db.coa.push({ main, code, title, ur });
+    }
+    db.coa.sort((a, b) => String(a.code || "").localeCompare(String(b.code || "")));
+
+    document.getElementById("coaCodeInput").value = "";
+    document.getElementById("coaTitleEn").value = "";
+    document.getElementById("coaTitleUr").value = "";
+    saveDb(true);
+    const codeEl = document.getElementById("coaCodeInput");
+    if (codeEl) codeEl.focus();
+  }
+
   document.getElementById("coaForm").addEventListener("submit", e => {
     e.preventDefault();
-    const main = document.getElementById("coaMainSelect").value;
-    const code = document.getElementById("coaCodeInput").value.trim();
-    const title = document.getElementById("coaTitleEn").value.trim();
-    const ur = document.getElementById("coaTitleUr").value.trim();
-    if (!code || !title) return;
-    const idx = db.coa.findIndex(c => c.code === code);
-    if (idx !== -1) db.coa[idx] = { main, code, title, ur };
-    else db.coa.push({ main, code, title, ur });
-    db.coa.sort((a, b) => a.code.localeCompare(b.code));
-    document.getElementById("coaForm").reset();
-    saveDb(true);
+    saveCoaEntryFromMainForm();
   });
 
   function renderCoaTable() {
@@ -2975,7 +3043,7 @@
     const rows = db.coa.filter(c => !q || `${c.code} ${c.title} ${c.ur}`.toLowerCase().includes(q));
     document.getElementById("coaTableBody").innerHTML = rows.map(c => `
       <tr>
-        <td><strong>${escapeHtml(c.code.slice(0, 2))}</strong></td>
+        <td><strong>${escapeHtml(String(c.code || "").slice(0, 2))}</strong></td>
         <td>${escapeHtml(c.code)}</td>
         <td>${escapeHtml(c.title)}</td>
         <td>${escapeHtml(c.ur || "-")}</td>
@@ -3193,7 +3261,7 @@
         return [r.date, r.category, r.title, r.installmentNo || "-", r.mode || "Cash", inf ? fmtNum(inf) : "-", outf ? fmtNum(outf) : "-", fmtNum(bal)];
       });
       const headers = lang === "UR" ? ["تاریخ", "قسم", "کمیٹی / قسط", "قسط نمبر", "ذریعہ", "آمدن", "ادائیگی", "بیلنس"] : ["Date", "Category", "Plan / Committee", "Qist #", "Mode", "Inflow (+)", "Outflow (-)", "Balance"];
-      return { title: "Instalments & BC (Committee) Folder Report", headers, rows, dateColIndex: 0 };
+      return { title: "Instalments & BC (Committee) Folder Report", headers, rows: mapped, dateColIndex: 0 };
     }
 
     if (repType === "VOUCHERS_ONLY") {
@@ -3637,12 +3705,28 @@
      ========================================================= */
   let quickCoaTargetSelectEl = null;
 
+  function openQuickModalNow() {
+    const m = document.getElementById("quickCoaModal");
+    if (m) {
+      m.style.display = "flex";
+      m.classList.add("open");
+    }
+  }
+
+  function closeQuickModalNow() {
+    const m = document.getElementById("quickCoaModal");
+    if (m) {
+      m.classList.remove("open");
+      m.style.display = "none";
+    }
+  }
+
   window.__openQuickCoaForElement = function (selectEl, suggestedCode) {
     quickCoaTargetSelectEl = selectEl || null;
     document.getElementById("qCoaCode").value = suggestedCode || "";
     document.getElementById("qCoaTitle").value = "";
     document.getElementById("qCoaUr").value = "";
-    document.getElementById("quickCoaModal").classList.add("open");
+    openQuickModalNow();
     setTimeout(() => document.getElementById("qCoaCode").focus(), 40);
   };
 
@@ -3655,28 +3739,25 @@
   safeOn("btnQuickNewIbcProduct", "click", () => window.__openQuickCoaForSelect("ibcPlanName", "01-"));
   safeOn("btnQuickNewConstVendor", "click", () => window.__openQuickCoaForSelect("cVendor", "04-"));
 
-  safeOn("btnCloseQuickCoa", "click", () => {
-    document.getElementById("quickCoaModal").classList.remove("open");
-  });
+  safeOn("btnCloseQuickCoa", "click", closeQuickModalNow);
 
-  safeOn("btnSaveQuickCoa", "click", () => {
+  function saveQuickCoaModalNow() {
     const code = normalizeName(document.getElementById("qCoaCode").value);
     const title = normalizeName(document.getElementById("qCoaTitle").value);
     const ur = normalizeName(document.getElementById("qCoaUr").value);
     if (!code || !title) {
-      alert("Please enter both COA Code and Title.");
+      alert("Please enter both COA Code and Account / Item Description.");
       return;
     }
-    const main = code.slice(0, 2) || "01";
+    const main = (code.match(/^\d{2}/) || ["01"])[0];
     const fullLabel = `${code} - ${title}`;
 
-    // Remove any older duplicate rows with same code or same title so there are no stale duplicates
-    const remaining = db.coa.filter(c => c.code !== code && c.title.toLowerCase() !== title.toLowerCase());
+    const remaining = db.coa.filter(c => String(c.code || "").trim() !== code && String(c.title || "").trim().toLowerCase() !== title.toLowerCase());
     remaining.push({ main, code, title, ur });
-    remaining.sort((a, b) => a.code.localeCompare(b.code));
+    remaining.sort((a, b) => String(a.code || "").localeCompare(String(b.code || "")));
     db.coa = remaining;
 
-    document.getElementById("quickCoaModal").classList.remove("open");
+    closeQuickModalNow();
     const targetSel = quickCoaTargetSelectEl;
     quickCoaTargetSelectEl = null;
     saveDb(true);
@@ -3707,7 +3788,9 @@
         lastConstHeaderSig = getCurrentConstHeaderSignature();
       }
     }
-  });
+  }
+
+  safeOn("btnSaveQuickCoa", "click", saveQuickCoaModalNow);
 
   /* =========================================================
      CONSTRUCTION (04) VOUCHER — HEADER FIXED + FOOTER CARRY-FORWARD
@@ -3796,7 +3879,6 @@
     const tbody = document.getElementById("constDetailBody");
     if (!tbody) return;
 
-    // Carry forward Line 1 -> Line 2 -> Line 3... (Date, 04 Item, UOM, Rate) unless overridden
     const existingRows = Array.from(tbody.querySelectorAll("tr"));
     const prevRow = existingRows.length ? existingRows[existingRows.length - 1] : null;
     const defaultDate = rowData.date || (prevRow ? prevRow.querySelector(".c-r-date")?.value : "") || document.getElementById("cDate").value || todayDDMMYYYY();
@@ -4544,16 +4626,14 @@
         if (activeInQ && (!document.activeElement.tagName || document.activeElement.tagName !== "BUTTON")) {
           ev.preventDefault();
           ev.stopPropagation();
-          const saveBtn = document.getElementById("btnSaveQuickCoa");
-          if (saveBtn) saveBtn.click();
+          saveQuickCoaModalNow();
           return;
         }
       }
     }
     if (ev.key === "Escape") {
       closePdfModalNow();
-      const qModal = document.getElementById("quickCoaModal");
-      if (qModal) qModal.classList.remove("open");
+      closeQuickModalNow();
     }
   });
 
@@ -4593,186 +4673,5 @@
   initFirebaseFromConfig();
 })();
 </script>
-
-<div class="modal-backdrop" id="pdfPreviewModal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <strong id="pdfModalTitle">Report Preview</strong>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <select id="modalOrientationSel" style="padding:4px 8px; font-size:12px; width:auto;">
-          <option value="portrait">Portrait (Vertical)</option>
-          <option value="landscape">Landscape (Wide)</option>
-        </select>
-        <button type="button" class="btn btn-outline btn-sm" id="btnClosePdfModal">Close</button>
-      </div>
-    </div>
-    <div class="modal-body" id="pdfModalBody"></div>
-    <div class="modal-foot no-print">
-      <button type="button" class="btn btn-outline" id="btnModalPrint">Print Report</button>
-      <button type="button" class="btn btn-primary" id="btnModalSavePdf">Save as PDF</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="quickCoaModal" data-quick-coa="1">
-  <div class="modal-card" style="max-width:460px;">
-    <div class="modal-head">
-      <strong>Quick Add COA Account (xx-xx-xx-xxx)</strong>
-      <button type="button" class="btn btn-outline btn-sm" id="btnCloseQuickCoa">Close</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-group" style="margin-bottom:10px;">
-        <label>COA Code (e.g. 04-01-01-001 or 03-01-00-105)</label>
-        <input type="text" id="qCoaCode" placeholder="04-01-01-001" required />
-      </div>
-      <div class="form-group" style="margin-bottom:10px;">
-        <label>Account / Item Title (English)</label>
-        <input type="text" id="qCoaTitle" placeholder="Enter account or item name" required />
-      </div>
-      <div class="form-group">
-        <label>Account Title (Urdu Optional)</label>
-        <input type="text" id="qCoaUr" placeholder="اردو نام (اختیاری)" />
-      </div>
-    </div>
-    <div class="modal-foot">
-      <button type="button" class="btn btn-primary" id="btnSaveQuickCoa">Add &amp; Select Account</button>
-    </div>
-  </div>
-</div>
-<script id="coaFixPatch">
-(function () {
-  function getVal(id) {
-    const el = document.getElementById(id);
-    return el ? String(el.value || "").trim() : "";
-  }
-  function setVal(id, v) {
-    const el = document.getElementById(id);
-    if (el) el.value = v;
-  }
-
-  document.addEventListener("submit", function (e) {
-    const form = e.target;
-    if (!form || form.id !== "coaForm") return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-
-    const code = getVal("coaCodeInput");
-    const title = getVal("coaTitleEn");
-    const ur = getVal("coaTitleUr");
-    const mainSelect = getVal("coaMainSelect");
-    const main = (code.match(/^\d{2}/) || [mainSelect || "01"])[0];
-
-    if (!code || !title) {
-      alert("براہ کرم Account Code اور Account Title (Description) دونوں لکھیں۔");
-      return;
-    }
-
-    try {
-      if (window.db && Array.isArray(window.db.coa)) {
-        const idx = window.db.coa.findIndex(c => String(c.code).trim() === code);
-        const item = { main, code, title, ur };
-        if (idx !== -1) window.db.coa[idx] = item;
-        else window.db.coa.push(item);
-        window.db.coa.sort((a, b) => String(a.code).localeCompare(String(b.code)));
-      }
-      if (typeof window.saveDb === "function") {
-        window.saveDb(true);
-      } else {
-        localStorage.setItem("khata_coa_patch_backup", JSON.stringify({ main, code, title, ur, savedAt: Date.now() }));
-      }
-      if (typeof window.refreshAllUI === "function") {
-        window.refreshAllUI();
-      }
-      setVal("coaCodeInput", "");
-      setVal("coaTitleEn", "");
-      setVal("coaTitleUr", "");
-      const codeInput = document.getElementById("coaCodeInput");
-      if (codeInput) codeInput.focus();
-      alert("COA محفوظ ہو گیا: " + code + " — " + title);
-    } catch (err) {
-      alert("محفوظ کرتے وقت مسئلہ آیا: " + err.message);
-    }
-  }, true);
-})();
-</script>
-  <script id="quickCoaModalFixPatch">
-(function () {
-  function valOf(id) {
-    const el = document.getElementById(id);
-    return el ? String(el.value || "").trim() : "";
-  }
-  function setElVal(id, v) {
-    const el = document.getElementById(id);
-    if (el) el.value = v;
-  }
-
-  document.addEventListener("click", function (e) {
-    const btn = e.target && e.target.closest ? e.target.closest("#btnSaveQuickCoa") : null;
-    if (!btn) return;
-
-    e.preventDefault();
-    e.stopImmediatePropagation();
-
-    const code = valOf("qCoaCode");
-    const title = valOf("qCoaTitle");
-    const ur = valOf("qCoaUr");
-
-    if (!code || !title) {
-      alert("براہ کرم COA Code اور Account / Item Title دونوں لکھیں۔");
-      return;
-    }
-
-    const main = (code.match(/^\d{2}/) || ["04"])[0];
-    const label = code + " - " + title;
-
-    try {
-      if (!window.db || typeof window.db !== "object") {
-        window.db = { coa: [], vouchers: [], loans: [], ibcEntries: [], ibcPlans: [], constVouchers: [], neundra: [], deletedIds: {} };
-      }
-      if (!Array.isArray(window.db.coa)) window.db.coa = [];
-
-      const filtered = window.db.coa.filter(c =>
-        String(c.code || "").trim() !== code &&
-        String(c.title || "").trim().toLowerCase() !== title.toLowerCase()
-      );
-      filtered.push({ main, code, title, ur });
-      filtered.sort((a, b) => String(a.code || "").localeCompare(String(b.code || "")));
-      window.db.coa = filtered;
-
-      if (typeof window.saveDb === "function") {
-        window.saveDb(true);
-      } else {
-        localStorage.setItem("khata_quick_coa_" + code, JSON.stringify({ main, code, title, ur, ts: Date.now() }));
-      }
-
-      if (typeof window.refreshAllUI === "function") {
-        window.refreshAllUI();
-      }
-
-      // اگر کسی مخصوص select یا input سے کھولا گیا تھا تو اس میں بھی ویلیو بٹھائیں
-      const activeCombo = document.querySelector(".combo-input:focus") || document.querySelector(".combo-input[data-quick-target='1']");
-      if (activeCombo) {
-        activeCombo.value = label;
-        activeCombo.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-
-      const modal = document.getElementById("quickCoaModal");
-      if (modal) {
-        modal.classList.remove("open");
-        modal.style.display = "none";
-      }
-
-      setElVal("qCoaCode", "");
-      setElVal("qCoaTitle", "");
-      setElVal("qCoaUr", "");
-
-      alert("اکاؤنٹ محفوظ اور منتخب ہو گیا: " + label);
-    } catch (err) {
-      alert("محفوظ کرتے وقت ایرر آیا: " + err.message);
-    }
-  }, true);
-})();
-</script>
 </body>
 </html>
-  document.getElementById("vSearchFilter").addEventListener("input", renderVouchersTable);
