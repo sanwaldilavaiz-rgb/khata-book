@@ -1716,7 +1716,14 @@
   ========================================================================= */
   function loadLocalDb() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const safeRaw = localStorage.getItem("KHATA_SUITE_SAFE_BACKUP_V2");
+        if (safeRaw) {
+          raw = safeRaw;
+          localStorage.setItem(STORAGE_KEY, safeRaw);
+        }
+      }
       if (raw) {
         const parsed = JSON.parse(raw);
         db.mainHeads = Array.isArray(parsed.mainHeads) && parsed.mainHeads.length ? parsed.mainHeads : [...DEFAULT_MAIN_HEADS];
@@ -1746,12 +1753,29 @@
     db.constVouchers = (db.constVouchers || []).filter(x => x && !del[x.id]);
   }
 
+  function hasAnyUserData(obj) {
+    if (!obj || typeof obj !== "object") return false;
+    return (
+      (Array.isArray(obj.vouchers) && obj.vouchers.length > 0) ||
+      (Array.isArray(obj.loans) && obj.loans.length > 0) ||
+      (Array.isArray(obj.ibcEntries) && obj.ibcEntries.length > 0) ||
+      (Array.isArray(obj.neundra) && obj.neundra.length > 0) ||
+      (Array.isArray(obj.constVouchers) && obj.constVouchers.length > 0) ||
+      (Array.isArray(obj.ibcPlans) && obj.ibcPlans.length > 0)
+    );
+  }
+
   function saveDb(pushCloud = true) {
     db.updatedAt = Date.now();
     purgeDeletedRecords();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    const serialized = JSON.stringify(db);
+    localStorage.setItem(STORAGE_KEY, serialized);
+    if (hasAnyUserData(db)) {
+      localStorage.setItem("KHATA_SUITE_SAFE_BACKUP_V2", serialized);
+    }
     refreshAllUI();
     if (pushCloud && firebaseDbRef && !isApplyingRemote) {
+      if (!hasAnyUserData(db)) return;
       firebaseDbRef.set(db).catch(err => console.warn("Firebase push warning:", err));
     }
   }
@@ -1770,8 +1794,16 @@
 
   function initFirebaseFromConfig() {
     try {
-      const raw = localStorage.getItem(FB_CFG_KEY);
-      if (!raw) return;
+      let raw = localStorage.getItem(FB_CFG_KEY);
+      if (!raw) {
+        const defaultCfg = {
+          databaseURL: "https://khata-book-abbas-default-rtdb.asia-southeast1.firebasedatabase.app",
+          apiKey: "",
+          path: "khata_book_unified_v8"
+        };
+        localStorage.setItem(FB_CFG_KEY, JSON.stringify(defaultCfg));
+        raw = JSON.stringify(defaultCfg);
+      }
       const cfg = JSON.parse(raw);
       document.getElementById("fbDbUrl").value = cfg.databaseURL || "";
       document.getElementById("fbApiKey").value = cfg.apiKey || "";
@@ -1791,7 +1823,11 @@
 
       firebaseDbRef.on("value", snap => {
         const remote = snap.val();
-        if (!remote) return;
+        if (!remote || typeof remote !== "object") {
+          const p = document.getElementById("syncStatusPill");
+          if (p) { p.textContent = "Firebase Connected (Empty Cloud)"; p.classList.add("online"); }
+          return;
+        }
         isApplyingRemote = true;
         const mergedDeleted = { ...(db.deletedIds || {}), ...(remote.deletedIds || {}) };
         db.deletedIds = mergedDeleted;
@@ -1799,9 +1835,22 @@
         db.loans = mergeArrayById(db.loans, remote.loans, mergedDeleted);
         db.ibcEntries = mergeArrayById(db.ibcEntries, remote.ibcEntries, mergedDeleted);
         db.neundra = mergeArrayById(db.neundra, remote.neundra, mergedDeleted);
+        db.constVouchers = mergeArrayById(db.constVouchers || [], remote.constVouchers || [], mergedDeleted);
+        db.ibcPlans = mergeArrayById(db.ibcPlans || [], remote.ibcPlans || [], mergedDeleted);
+        if (Array.isArray(remote.coa) && remote.coa.length) {
+          const coaMap = new Map(db.coa.map(c => [c.code, c]));
+          remote.coa.forEach(c => { if (c && c.code && !coaMap.has(c.code)) coaMap.set(c.code, c); });
+          db.coa = Array.from(coaMap.values()).sort((a, b) => a.code.localeCompare(b.code));
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        const p = document.getElementById("syncStatusPill");
+        if (p) { p.textContent = "Firebase Synced (Live)"; p.classList.add("online"); }
         refreshAllUI();
         isApplyingRemote = false;
+      }, err => {
+        console.warn("Firebase read error:", err);
+        const p = document.getElementById("syncStatusPill");
+        if (p) { p.textContent = "Local Storage Active (Firebase Permission/Network)"; p.classList.remove("online"); }
       });
     } catch (e) {
       console.warn("Firebase init skipped:", e);
@@ -2677,7 +2726,7 @@
     if (!recent.length) {
       tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#64748b;">No ledger activity yet. Click "Restore Firebase JSON" above to load your backup.</td></tr>`;
     } else {
-      const colMap = { VOUCHER: "vouchers", LOAN: "loans", IBC: "ibcEntries", NEUNDRA: "neundra" };
+      const colMap = { VOUCHER: "vouchers", LOAN: "loans", IBC: "ibcEntries", NEUNDRA: "neundra", CONST: "constVouchers" };
       tbody.innerHTML = recent.map(r => `
         <tr>
           <td><input type="checkbox" class="recent-chk" value="${r.id}" data-src="${r.sourceCode}" /></td>
@@ -3545,7 +3594,7 @@
         const qLabel = `Qist ${m} / ${totalQists}`;
         const dueDateObj = new Date(curYear, curMonth + (m - 1), cutoffDay);
         const dueStr = `${String(dueDateObj.getDate()).padStart(2, "0")}-${String(dueDateObj.getMonth() + 1).padStart(2, "0")}-${dueDateObj.getFullYear()}`;
-        const isDone = db.ibcEntries.some(e => normalizeName(e.title) === normalizeName(plan.title) && (e.installmentNo || "").includes(`Qist ${m}`) || e.installmentNo === `${m} / ${totalQists}`);
+        const isDone = db.ibcEntries.some(e => normalizeName(e.title) === normalizeName(plan.title) && ((e.installmentNo || "").trim() === `${m} / ${totalQists}` || (e.installmentNo || "").trim() === `Qist ${m} / ${totalQists}`));
         checklistRows.push({
           planId: plan.id,
           title: plan.title,
