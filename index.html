@@ -4639,7 +4639,62 @@
     </div>
   </div>
 </div>
+<script id="coaFixPatch">
+(function () {
+  function getVal(id) {
+    const el = document.getElementById(id);
+    return el ? String(el.value || "").trim() : "";
+  }
+  function setVal(id, v) {
+    const el = document.getElementById(id);
+    if (el) el.value = v;
+  }
 
+  document.addEventListener("submit", function (e) {
+    const form = e.target;
+    if (!form || form.id !== "coaForm") return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const code = getVal("coaCodeInput");
+    const title = getVal("coaTitleEn");
+    const ur = getVal("coaTitleUr");
+    const mainSelect = getVal("coaMainSelect");
+    const main = (code.match(/^\d{2}/) || [mainSelect || "01"])[0];
+
+    if (!code || !title) {
+      alert("براہ کرم Account Code اور Account Title (Description) دونوں لکھیں۔");
+      return;
+    }
+
+    try {
+      if (window.db && Array.isArray(window.db.coa)) {
+        const idx = window.db.coa.findIndex(c => String(c.code).trim() === code);
+        const item = { main, code, title, ur };
+        if (idx !== -1) window.db.coa[idx] = item;
+        else window.db.coa.push(item);
+        window.db.coa.sort((a, b) => String(a.code).localeCompare(String(b.code)));
+      }
+      if (typeof window.saveDb === "function") {
+        window.saveDb(true);
+      } else {
+        localStorage.setItem("khata_coa_patch_backup", JSON.stringify({ main, code, title, ur, savedAt: Date.now() }));
+      }
+      if (typeof window.refreshAllUI === "function") {
+        window.refreshAllUI();
+      }
+      setVal("coaCodeInput", "");
+      setVal("coaTitleEn", "");
+      setVal("coaTitleUr", "");
+      const codeInput = document.getElementById("coaCodeInput");
+      if (codeInput) codeInput.focus();
+      alert("COA محفوظ ہو گیا: " + code + " — " + title);
+    } catch (err) {
+      alert("محفوظ کرتے وقت مسئلہ آیا: " + err.message);
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
   document.getElementById("vSearchFilter").addEventListener("input", renderVouchersTable);
