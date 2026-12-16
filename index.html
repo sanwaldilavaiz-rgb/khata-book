@@ -851,11 +851,10 @@
         <div class="card" style="border-left: 4px solid var(--accent);">
           <div class="card-header">
             <span class="card-title">Dedicated Instalments &amp; BC (Committee) Folder</span>
-            <span class="pill pill-neutral">Separate Folder • Auto-Linked to Main Income &amp; Expense Ledger</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-danger btn-sm" id="btnPurgeAllIbcData">Delete All Plans &amp; Entries (Fresh Start)</button>
+            </div>
           </div>
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-            All Instalment and Committee (BC) entries stay organized inside this dedicated folder away from general vouchers, while their cash inflows and outflows automatically update your main Income, Expense, and Net Balance.
-          </p>
 
           <div class="kpi-grid">
             <div class="kpi-box">
@@ -880,11 +879,12 @@
 
           <div class="card" style="background:#f8fafc; margin-bottom:12px;">
             <div class="card-header" style="margin-bottom:8px; padding-bottom:6px;">
-              <span class="card-title" style="font-size:13.5px;">Plan / Committee Header Setup (Start Date &amp; Month + Total Amount + Instalments)</span>
+              <span class="card-title" style="font-size:13.5px;">New Instalment / BC Voucher (Vendor + Product + Start Date + Total Amount + Instalments)</span>
+              <button type="button" class="btn btn-outline btn-sm" id="btnClearPlanSetupForm">Clear Form</button>
             </div>
             <div class="form-grid" id="ibcPlanSetupGrid">
               <div class="form-group">
-                <label>Type *</label>
+                <label>Category *</label>
                 <select id="ibcPlanType">
                   <option value="Instalment Plan">Instalment Plan</option>
                   <option value="BC / Committee">BC / Committee</option>
@@ -892,107 +892,58 @@
               </div>
               <div class="form-group">
                 <label>Vendor / Organizer Name *</label>
-                <input type="text" id="ibcPlanVendor" placeholder="e.g. Honda / Qadri / BC Organizer" />
+                <input type="text" id="ibcPlanVendor" placeholder="e.g. Naeem Electronics" />
               </div>
               <div class="form-group">
                 <label>Product / Committee Name *</label>
-                <input type="text" id="ibcPlanName" placeholder="e.g. Motorbike / 100k Committee" />
+                <input type="text" id="ibcPlanName" placeholder="e.g. Air Conditioner 1 Ton" />
               </div>
               <div class="form-group">
-                <label>Start Date &amp; Month (DD-MM-YYYY) *</label>
+                <label>Plan Start Date (DD-MM-YYYY) *</label>
                 <div class="date-pair">
-                  <input type="text" id="ibcPlanStartDate" placeholder="10-03-2026" />
-                  <input type="date" id="ibcPlanStartDatePicker" title="Select Start Date & Month" />
+                  <input type="text" id="ibcPlanStartDate" placeholder="16-01-2027" />
+                  <input type="date" id="ibcPlanStartDatePicker" title="Select Start Date" />
                 </div>
               </div>
               <div class="form-group">
-                <label>Total Plan / BC Amount *</label>
+                <label>Total Amount (PKR) *</label>
                 <input type="number" id="ibcPlanTotal" min="1" step="any" placeholder="0" />
               </div>
               <div class="form-group">
-                <label>Proposed Instalments (Months) *</label>
+                <label>No. of Instalments *</label>
                 <input type="number" id="ibcPlanCount" min="1" step="1" placeholder="e.g. 12" />
               </div>
               <div class="form-group">
-                <label>Monthly Pay / Qist (Auto or Manual)</label>
+                <label>Monthly Qist (Auto / Edit)</label>
                 <input type="number" id="ibcPlanMonthly" min="1" step="any" placeholder="Auto calculated" />
               </div>
               <div class="form-group">
-                <button type="button" class="btn btn-success btn-sm" id="btnCreateIbcSchedule">Save Plan &amp; Build Checklist</button>
+                <button type="button" class="btn btn-success" id="btnCreateIbcSchedule">Save Voucher &amp; Build Schedule</button>
               </div>
             </div>
           </div>
 
-          <form id="ibcForm">
-            <input type="hidden" id="ibcEditId" />
-            <div class="form-grid">
-              <div class="form-group">
-                <label>Category * <span class="sticky-badge">Fixed</span></label>
-                <select id="ibcCategory" required>
-                  <option value="BC / Committee">BC / Committee</option>
-                  <option value="Instalment Plan">Instalment Plan</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Plan / Committee Title * <span class="sticky-badge">Fixed</span></label>
-                <input type="text" id="ibcTitle" list="ibcPlanDatalist" required placeholder="e.g. Monthly 50k BC / Car Instalment" />
-              </div>
-              <div class="form-group">
-                <label>Date (DD-MM-YYYY) *</label>
-                <div class="date-pair">
-                  <input type="text" id="ibcDate" required placeholder="15-12-2026" />
-                  <input type="date" id="ibcDatePicker" title="Pick date" />
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Ledger Effect (Income / Expense) *</label>
-                <select id="ibcDirection" required>
-                  <option value="OUTFLOW">Paid / Qist Di (Expense / Outflow)</option>
-                  <option value="INFLOW">Received / BC Nikli (Income / Inflow)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Instalment / Month #</label>
-                <input type="text" id="ibcInstallmentNo" placeholder="e.g. 04 / 12" />
-              </div>
-              <div class="form-group">
-                <label>Payment Mode</label>
-                <select id="ibcMode">
-                  <option value="Cash">Cash</option>
-                  <option value="Bank Transfer">Bank Transfer</option>
-                  <option value="Online / Mobile Wallet">Online / Mobile Wallet</option>
-                  <option value="Cheque">Cheque</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Amount (PKR) *</label>
-                <input type="number" id="ibcAmount" min="1" step="any" required placeholder="0" />
-              </div>
-              <div class="form-group">
-                <label>Notes / Organizer</label>
-                <input type="text" id="ibcRemarks" placeholder="Organizer name or receipt note" />
-              </div>
-              <div class="form-group">
-                <button type="submit" class="btn btn-primary" id="btnSaveIbc">Save to Folder</button>
-              </div>
-            </div>
-          </form>
-
-          <div class="card" style="margin-top:14px;">
+          <div class="card" style="margin-top:10px;">
             <div class="card-header">
-              <span class="card-title">Monthly Instalment / Committee Schedule (Auto-Generated from Start Date &amp; Month)</span>
+              <span class="card-title">Saved Plans &amp; Monthly Schedule (Tick Box to Mark Paid)</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <select id="ibcPlanFilter" style="min-width:210px;">
+                  <option value="__ALL__">All Plans &amp; Committees</option>
+                </select>
+                <button type="button" class="btn btn-danger btn-sm" id="btnDeleteSelectedPlanOnly">Delete Selected Plan</button>
+              </div>
             </div>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th style="width:65px;">Paid</th>
-                    <th>Plan / Committee</th>
+                    <th style="width:65px;">Tick Paid</th>
+                    <th>Product / Plan</th>
                     <th>Vendor</th>
-                    <th>Month / Qist #</th>
-                    <th class="date-col">Scheduled Date</th>
+                    <th>Qist #</th>
+                    <th class="date-col">Due Date</th>
                     <th class="num">Monthly Amount</th>
-                    <th>Action / Status</th>
+                    <th>Status / Action</th>
                   </tr>
                 </thead>
                 <tbody id="ibcChecklistBody"></tbody>
@@ -1003,15 +954,25 @@
 
         <div class="card">
           <div class="card-header">
-            <span class="card-title">Instalments &amp; BC Folder Ledger</span>
+            <span class="card-title">Instalments &amp; BC Paid Ledger (Auto-Updated on Tick)</span>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <select id="ibcPlanFilter" style="min-width:210px;">
-                <option value="__ALL__">All Plans &amp; Committees</option>
-              </select>
               <button class="btn btn-danger btn-sm" id="btnDeleteSelectedIbc">Delete Selected</button>
               <button class="btn btn-outline btn-sm" id="btnResetIbcForm">Clear Form</button>
             </div>
           </div>
+          <form id="ibcForm" style="display:none;">
+            <input type="hidden" id="ibcEditId" />
+            <input type="text" id="ibcCategory" value="Instalment Plan" />
+            <input type="text" id="ibcTitle" />
+            <input type="text" id="ibcDate" />
+            <input type="date" id="ibcDatePicker" />
+            <input type="text" id="ibcDirection" value="OUTFLOW" />
+            <input type="text" id="ibcInstallmentNo" />
+            <input type="text" id="ibcMode" value="Cash" />
+            <input type="number" id="ibcAmount" />
+            <input type="text" id="ibcRemarks" />
+            <button type="submit" id="btnSaveIbc">Save</button>
+          </form>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1371,7 +1332,6 @@
 <datalist id="vendorDatalist"></datalist>
 <datalist id="loanVendorDatalist"></datalist>
 <datalist id="ibcPlanDatalist"></datalist>
-
 <script>
 (function () {
   "use strict";
@@ -1428,6 +1388,7 @@
 
   let firebaseDbRef = null;
   let isApplyingRemote = false;
+  let allowEmptyCloudPush = false;
 
   function safeOn(id, evName, fn) {
     const el = document.getElementById(id);
@@ -1568,6 +1529,7 @@
       if (!amt) return;
 
       const id = String(item.id || item._id || uid("IMP"));
+      if (db.deletedIds && db.deletedIds[id]) return;
       const date = normalizeDateStr(item.date || item.txDate || item.createdAt);
       const vendor = normalizeName(item.vendor || item.party || item.person || item.name || "");
       const mode = item.mode || item.paymentMode || item.method || "Cash";
@@ -1655,7 +1617,7 @@
     toArray(payload.loans).forEach(l => {
       if (!l || !l.amount) return;
       const id = String(l.id || uid("LN"));
-      if (existingLIds.has(id)) return;
+      if (existingLIds.has(id) || (db.deletedIds && db.deletedIds[id])) return;
       db.loans.push({
         id,
         vendor: normalizeName(l.vendor || l.party || l.name || "Loan Vendor"),
@@ -1673,7 +1635,7 @@
     [...toArray(payload.ibcEntries), ...toArray(payload.instalments), ...toArray(payload.bc)].forEach(b => {
       if (!b || !b.amount) return;
       const id = String(b.id || uid("IBC"));
-      if (existingIIds.has(id)) return;
+      if (existingIIds.has(id) || (db.deletedIds && db.deletedIds[id])) return;
       db.ibcEntries.push({
         id,
         category: b.category || "BC / Committee",
@@ -1693,7 +1655,7 @@
     toArray(payload.neundra).forEach(n => {
       if (!n || !n.amount) return;
       const id = String(n.id || uid("ND"));
-      if (existingNIds.has(id)) return;
+      if (existingNIds.has(id) || (db.deletedIds && db.deletedIds[id])) return;
       db.neundra.push({
         id,
         date: normalizeDateStr(n.date),
@@ -1794,13 +1756,15 @@
     purgeDeletedRecords();
     const serialized = JSON.stringify(db);
     localStorage.setItem(STORAGE_KEY, serialized);
-    if (hasAnyUserData(db)) {
+    if (hasAnyUserData(db) || allowEmptyCloudPush) {
       localStorage.setItem("KHATA_SUITE_SAFE_BACKUP_V2", serialized);
     }
     refreshAllUI();
     if (pushCloud && firebaseDbRef && !isApplyingRemote) {
-      if (!hasAnyUserData(db)) return;
-      firebaseDbRef.set(db).catch(err => console.warn("Firebase push warning:", err));
+      if (!hasAnyUserData(db) && !allowEmptyCloudPush) return;
+      firebaseDbRef.set(db)
+        .then(() => { allowEmptyCloudPush = false; })
+        .catch(err => console.warn("Firebase push warning:", err));
     }
   }
 
@@ -2206,7 +2170,7 @@
     let totalIn = 0, totalOut = 0, runBal = 0;
     const tbody = document.getElementById("ibcTableBody");
     if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:#64748b; padding:16px;">No Instalment or BC entries yet.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:#64748b; padding:16px;">No Instalment or BC entries yet. Tick any instalment above to record payment.</td></tr>`;
     } else {
       tbody.innerHTML = rows.map(r => {
         const amt = Number(r.amount) || 0;
@@ -2277,38 +2241,71 @@
     } else {
       db.ibcEntries.push({ id: uid("IBC"), category, title, date, direction, installmentNo, mode, amount, remarks, updatedAt: Date.now() });
     }
-
-    const keepIbcCat = document.getElementById("ibcCategory").value;
-    const keepIbcTitle = document.getElementById("ibcTitle").value;
-    const keepIbcDate = document.getElementById("ibcDate").value || todayDDMMYYYY();
-    const keepIbcDir = document.getElementById("ibcDirection").value;
-    const keepIbcMode = document.getElementById("ibcMode").value;
-    document.getElementById("ibcEditId").value = "";
-    document.getElementById("ibcCategory").value = keepIbcCat;
-    document.getElementById("ibcTitle").value = keepIbcTitle;
-    document.getElementById("ibcDate").value = keepIbcDate;
-    document.getElementById("ibcDirection").value = keepIbcDir;
-    document.getElementById("ibcMode").value = keepIbcMode;
-    document.getElementById("ibcInstallmentNo").value = "";
-    document.getElementById("ibcAmount").value = "";
-    document.getElementById("ibcRemarks").value = "";
-    document.getElementById("btnSaveIbc").textContent = "Save to Folder";
-    enhanceAllAppDropdowns();
     saveDb(true);
-    focusComboOrField("ibcInstallmentNo");
   });
 
   document.getElementById("btnResetIbcForm").addEventListener("click", () => {
-    document.getElementById("ibcForm").reset();
-    document.getElementById("ibcEditId").value = "";
-    document.getElementById("ibcDate").value = todayDDMMYYYY();
-    document.getElementById("btnSaveIbc").textContent = "Save to Folder";
+    document.getElementById("ibcPlanFilter").value = "__ALL__";
     enhanceAllAppDropdowns();
+    renderIbcModule();
+    renderIbcChecklistAndAlerts();
   });
 
   document.getElementById("ibcPlanFilter").addEventListener("change", () => {
     renderIbcModule();
     renderIbcChecklistAndAlerts();
+  });
+
+  function clearPlanSetupFormNow() {
+    document.getElementById("ibcPlanType").value = "Instalment Plan";
+    document.getElementById("ibcPlanVendor").value = "";
+    document.getElementById("ibcPlanName").value = "";
+    document.getElementById("ibcPlanStartDate").value = todayDDMMYYYY();
+    const pkr = document.getElementById("ibcPlanStartDatePicker");
+    if (pkr) pkr.value = "";
+    document.getElementById("ibcPlanTotal").value = "";
+    document.getElementById("ibcPlanCount").value = "";
+    document.getElementById("ibcPlanMonthly").value = "";
+    const vendorInput = document.getElementById("ibcPlanVendor");
+    if (vendorInput) vendorInput.focus();
+  }
+
+  safeOn("btnClearPlanSetupForm", "click", clearPlanSetupFormNow);
+
+  safeOn("btnPurgeAllIbcData", "click", () => {
+    if (!confirm("Delete ALL Instalment / BC plans and entries permanently (both local and Firebase)?")) return;
+    (db.ibcPlans || []).forEach(p => { if (p && p.id) db.deletedIds[p.id] = Date.now(); });
+    (db.ibcEntries || []).forEach(e => { if (e && e.id) db.deletedIds[e.id] = Date.now(); });
+    db.ibcPlans = [];
+    db.ibcEntries = [];
+    allowEmptyCloudPush = true;
+    clearPlanSetupFormNow();
+    saveDb(true);
+    alert("All previous Instalments & BC plans and entries have been cleared. You can now enter Voucher 1, Voucher 2, and Voucher 3 fresh.");
+  });
+
+  safeOn("btnDeleteSelectedPlanOnly", "click", () => {
+    const selTitle = document.getElementById("ibcPlanFilter").value;
+    if (!selTitle || selTitle === "__ALL__") {
+      alert("Please select a specific plan from the dropdown first.");
+      return;
+    }
+    if (!confirm(`Delete plan "${selTitle}" and its entries?`)) return;
+    (db.ibcPlans || []).forEach(p => {
+      if (normalizeName(p.title) === normalizeName(selTitle) && p.id) {
+        db.deletedIds[p.id] = Date.now();
+      }
+    });
+    db.ibcPlans = (db.ibcPlans || []).filter(p => normalizeName(p.title) !== normalizeName(selTitle));
+    (db.ibcEntries || []).forEach(e => {
+      if (normalizeName(e.title) === normalizeName(selTitle) && e.id) {
+        db.deletedIds[e.id] = Date.now();
+      }
+    });
+    db.ibcEntries = (db.ibcEntries || []).filter(e => normalizeName(e.title) !== normalizeName(selTitle));
+    allowEmptyCloudPush = true;
+    document.getElementById("ibcPlanFilter").value = "__ALL__";
+    saveDb(true);
   });
 
   function populateCoaDropdowns() {
@@ -2630,6 +2627,7 @@
     if (!confirm("Delete this entry permanently?")) return;
     db.deletedIds[id] = Date.now();
     if (Array.isArray(db[collectionName])) db[collectionName] = db[collectionName].filter(item => item.id !== id);
+    if (!hasAnyUserData(db)) allowEmptyCloudPush = true;
     saveDb(true);
   };
 
@@ -2677,6 +2675,7 @@
     if (!checked.length || !confirm(`Delete ${checked.length} selected Instalment/BC entry(s)?`)) return;
     checked.forEach(id => { db.deletedIds[id] = Date.now(); });
     db.ibcEntries = db.ibcEntries.filter(i => !checked.includes(i.id));
+    if (!hasAnyUserData(db)) allowEmptyCloudPush = true;
     saveDb(true);
   });
 
@@ -3561,12 +3560,9 @@
       updatedAt: Date.now()
     };
     db.ibcPlans.push(plan);
-    document.getElementById("ibcCategory").value = category;
-    document.getElementById("ibcTitle").value = title;
-    document.getElementById("ibcAmount").value = monthlyAmt;
-    document.getElementById("ibcPlanFilter").value = title;
+    document.getElementById("ibcPlanFilter").value = "__ALL__";
+    clearPlanSetupFormNow();
     saveDb(true);
-    alert(`Schedule "${title}" created from ${startDate} for ${count} instalments (${fmtNum(monthlyAmt)}/month).`);
   });
 
   function renderIbcChecklistAndAlerts() {
@@ -3621,7 +3617,7 @@
 
     const chkBody = document.getElementById("ibcChecklistBody");
     if (!checklistRows.length) {
-      chkBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">Enter Start Date &amp; Month, Total Amount, and Instalment Count above, then click "Save Plan &amp; Build Checklist".</td></tr>`;
+      chkBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">Enter Vendor, Product, Start Date, Total Amount, and No. of Instalments above, then click "Save Voucher &amp; Build Schedule".</td></tr>`;
       return;
     }
 
@@ -3797,14 +3793,12 @@
         const amt = Number(n.amount) || 0;
         const isLiya = n.type === "NDI";
         if (isLiya) sumLiya += amt; else sumDiya += amt;
-        const liyaCell = isLiya ? `${escapeHtml(n.gift ? n.gift + " — " : "نیوندرا ")}${fmtNum(amt)}` : "";
-        const diyaCell = !isLiya ? `${escapeHtml(n.gift ? n.gift + " — " : "نیوندرا ")}${fmtNum(amt)}` : "";
         return `
           <tr>
             <td class="date-col">${escapeHtml(n.date)}</td>
             <td>${escapeHtml(n.event)}</td>
-            <td>${liyaCell ? `<div>${escapeHtml(isLiya ? "نیوندرا" : "")}</div><strong>${fmtNum(isLiya ? amt : 0)}</strong>` : ""}</td>
-            <td>${diyaCell ? `<div>${escapeHtml(!isLiya ? (n.gift || "نیوندرا") : "")}</div><strong>${fmtNum(!isLiya ? amt : 0)}</strong>` : ""}</td>
+            <td>${isLiya ? `<div>نیوندرا</div><strong>${fmtNum(amt)}</strong>` : ""}</td>
+            <td>${!isLiya ? `<div>${escapeHtml(n.gift || "نیوندرا")}</div><strong>${fmtNum(amt)}</strong>` : ""}</td>
             <td>${escapeHtml(n.remarks || "-")}</td>
           </tr>
         `;
