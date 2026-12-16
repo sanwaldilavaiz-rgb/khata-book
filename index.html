@@ -1030,7 +1030,7 @@
             </div>
 
             <div class="card-header" style="margin-top:6px;">
-              <span class="card-title" style="font-size:13.5px;">Detail Lines (Date &rarr; 04 COA Item &rarr; UOM &rarr; Qty &rarr; Rate &rarr; Amount &rarr; Paid &rarr; Balance)</span>
+              <span class="card-title" style="font-size:13.5px;">Detail Lines (Date &rarr; 04 COA Item &rarr; UOM &rarr; Qty &rarr; Rate &rarr; Amount &rarr; Paid &rarr; Balance — Auto-adds next line while header stays same)</span>
               <button type="button" class="btn btn-outline btn-sm" id="btnAddConstRow">+ Add Detail Line</button>
             </div>
 
@@ -1332,6 +1332,7 @@
 <datalist id="vendorDatalist"></datalist>
 <datalist id="loanVendorDatalist"></datalist>
 <datalist id="ibcPlanDatalist"></datalist>
+
 <script>
 (function () {
   "use strict";
@@ -2077,7 +2078,7 @@
             <td class="num text-green">${fmtNum(r)}</td>
             <td class="num"><strong>${fmtNum(Math.abs(b))}</strong></td>
             <td>${pos}</td>
-            <td><button class="btn btn-primary btn-sm" onclick="window.__openVendorLoan('${escapeHtml(vName).replace(/'/g, "\\'")}')">Open Ledger</button></td>
+            <td><button class="btn btn-primary btn-sm" onclick="window.__openVendorLoan('${escapeHtml(vName).replace(/'/g, "\'")}')">Open Ledger</button></td>
           </tr>
         `;
       }).join("");
@@ -3287,6 +3288,33 @@
     return Array.from(set).map(normalizeName).filter(Boolean).sort();
   }
 
+  function getCurrentConstHeaderSignature() {
+    const d = (document.getElementById("cDate")?.value || "").trim();
+    const p = normalizeName(document.getElementById("cProject")?.value || "");
+    const v = normalizeName(document.getElementById("cVendor")?.value || "");
+    const r = (document.getElementById("cVoucherRef")?.value || "").trim();
+    return `${d}||${p}||${v}||${r}`;
+  }
+
+  let lastConstHeaderSig = "";
+
+  function ensureNextConstructionLineIfNeeded(tr) {
+    const tbody = document.getElementById("constDetailBody");
+    if (!tbody || !tr) return;
+    const rows = Array.from(tbody.querySelectorAll("tr"));
+    const isLastRow = rows[rows.length - 1] === tr;
+    const amt = Number(tr.querySelector(".c-r-amt")?.value) || 0;
+    const paid = Number(tr.querySelector(".c-r-paid")?.value) || 0;
+    const qty = Number(tr.querySelector(".c-r-qty")?.value) || 0;
+    const hasLineValue = amt > 0 || paid > 0 || qty > 1;
+    const headerUnchanged = !lastConstHeaderSig || getCurrentConstHeaderSignature() === lastConstHeaderSig;
+
+    if (isLastRow && hasLineValue && headerUnchanged) {
+      lastConstHeaderSig = getCurrentConstHeaderSignature();
+      addConstructionDetailRow({}, { focusItem: false });
+    }
+  }
+
   function populateConstructionDropdowns() {
     const projSel = document.getElementById("cProject");
     if (projSel) {
@@ -3303,9 +3331,10 @@
         vends.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
       if (prevV) vendSel.value = prevV;
     }
+    lastConstHeaderSig = getCurrentConstHeaderSignature();
   }
 
-  function addConstructionDetailRow(rowData = {}) {
+  function addConstructionDetailRow(rowData = {}, opts = {}) {
     const tbody = document.getElementById("constDetailBody");
     if (!tbody) return;
     const tr = document.createElement("tr");
@@ -3337,7 +3366,7 @@
     const amtEl = tr.querySelector(".c-r-amt");
     const paidEl = tr.querySelector(".c-r-paid");
 
-    function recalcRow(autoCalcAmt = true) {
+    function recalcRow(autoCalcAmt = true, maybeSpawnNext = false) {
       const q = Number(qtyEl.value) || 0;
       const r = Number(rateEl.value) || 0;
       if (autoCalcAmt) amtEl.value = (q * r) || 0;
@@ -3345,14 +3374,21 @@
       const p = Number(paidEl.value) || 0;
       tr.querySelector(".c-r-bal").textContent = fmtNum(a - p);
       recalcConstructionTotals();
+      if (maybeSpawnNext) {
+        ensureNextConstructionLineIfNeeded(tr);
+      }
     }
 
-    qtyEl.addEventListener("input", () => recalcRow(true));
-    rateEl.addEventListener("input", () => recalcRow(true));
-    amtEl.addEventListener("input", () => recalcRow(false));
-    paidEl.addEventListener("input", () => recalcRow(false));
+    qtyEl.addEventListener("input", () => recalcRow(true, false));
+    rateEl.addEventListener("input", () => recalcRow(true, false));
+    amtEl.addEventListener("input", () => recalcRow(false, true));
+    paidEl.addEventListener("input", () => recalcRow(false, true));
+    amtEl.addEventListener("change", () => recalcRow(false, true));
+    paidEl.addEventListener("change", () => recalcRow(false, true));
+
     tr.querySelector(".c-r-del").addEventListener("click", () => {
       tr.remove();
+      if (!tbody.querySelector("tr")) addConstructionDetailRow({});
       recalcConstructionTotals();
     });
     tr.querySelector(".c-r-addcoa").addEventListener("click", () => {
@@ -3363,8 +3399,24 @@
     });
 
     tbody.appendChild(tr);
-    recalcRow(rowData.amount == null);
+    lastConstHeaderSig = getCurrentConstHeaderSignature();
+    recalcRow(rowData.amount == null, false);
+    if (opts.focusItem) {
+      const itSel = tr.querySelector(".c-r-item");
+      if (itSel) itSel.focus();
+    }
   }
+
+  ["cDate", "cProject", "cVendor", "cVoucherRef"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("change", () => {
+      const newSig = getCurrentConstHeaderSignature();
+      if (lastConstHeaderSig && newSig !== lastConstHeaderSig) {
+        lastConstHeaderSig = newSig;
+      }
+    });
+  });
 
   function recalcConstructionTotals() {
     let totAmt = 0, totPaid = 0, totBal = 0;
@@ -3380,7 +3432,7 @@
     document.getElementById("cSumBalance").textContent = fmtNum(totBal);
   }
 
-  safeOn("btnAddConstRow", "click", () => addConstructionDetailRow({}));
+  safeOn("btnAddConstRow", "click", () => addConstructionDetailRow({}, { focusItem: true }));
 
   function resetConstructionForm(keepHeader = true) {
     const keepDate = keepHeader ? (document.getElementById("cDate").value || todayDDMMYYYY()) : todayDDMMYYYY();
@@ -3394,6 +3446,7 @@
     document.getElementById("constDetailBody").innerHTML = "";
     document.getElementById("btnSaveConstVoucher").textContent = "Save Construction Voucher";
     addConstructionDetailRow({});
+    lastConstHeaderSig = getCurrentConstHeaderSignature();
     enhanceAllAppDropdowns();
   }
 
@@ -3416,7 +3469,7 @@
       const rate = Number(tr.querySelector(".c-r-rate").value) || 0;
       const amount = Number(tr.querySelector(".c-r-amt").value) || 0;
       const paid = Number(tr.querySelector(".c-r-paid").value) || 0;
-      if (amount > 0 || paid > 0 || qty > 0) {
+      if (amount > 0 || paid > 0 || (qty > 0 && rate > 0)) {
         lines.push({ date: rDate, item, uom, qty, rate, amount, paid, balance: amount - paid });
       }
     });
@@ -3459,7 +3512,7 @@
     resetConstructionForm(true);
 
     const notice = document.getElementById("constSaveNotice");
-    notice.textContent = `Notice: Construction Voucher ${vNo} saved successfully! (Project: ${project || "-"} | Vendor: ${vendor || "-"} | Amount: ${fmtNum(totalAmount)} | Paid: ${fmtNum(totalPaid)} | Balance: ${fmtNum(totalBalance)})`;
+    notice.textContent = `Notice: Construction Voucher ${vNo} saved successfully! (Project: ${project || "-"} | Vendor: ${vendor || "-"} | Lines: ${lines.length} | Amount: ${fmtNum(totalAmount)} | Paid: ${fmtNum(totalPaid)} | Balance: ${fmtNum(totalBalance)})`;
     notice.style.display = "block";
     setTimeout(() => { notice.style.display = "none"; }, 6000);
   });
@@ -3474,6 +3527,7 @@
     document.getElementById("cVoucherRef").value = cv.ref || "";
     document.getElementById("constDetailBody").innerHTML = "";
     (cv.lines || []).forEach(ln => addConstructionDetailRow(ln));
+    addConstructionDetailRow({});
     document.getElementById("btnSaveConstVoucher").textContent = "Update Construction Voucher";
     enhanceAllAppDropdowns();
   };
