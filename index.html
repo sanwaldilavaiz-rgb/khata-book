@@ -1427,6 +1427,13 @@
   let firebaseDbRef = null;
   let isApplyingRemote = false;
 
+    function safeOn(id, evName, fn) {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    el.addEventListener(evName, fn);
+    return el;
+  }
+
   function uid(prefix) {
     return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
   }
@@ -1818,7 +1825,7 @@
       }
       firebaseDbRef = firebase.database().ref(cfg.path || "khata_book_unified_v8");
       const pill = document.getElementById("syncStatusPill");
-      pill.textContent = "Firebase Connected";
+      pill.textContent = "Firebase Synced (Live)";
       pill.classList.add("online");
 
       firebaseDbRef.on("value", snap => {
@@ -3230,11 +3237,11 @@
     setTimeout(() => document.getElementById("qCoaCode").focus(), 40);
   };
 
-  document.getElementById("btnCloseQuickCoa").addEventListener("click", () => {
+  safeOn("btnCloseQuickCoa", "click", () => {
     document.getElementById("quickCoaModal").classList.remove("open");
   });
 
-  document.getElementById("btnSaveQuickCoa").addEventListener("click", () => {
+  safeOn("btnSaveQuickCoa", "click", () => {
     const code = document.getElementById("qCoaCode").value.trim();
     const title = document.getElementById("qCoaTitle").value.trim();
     const ur = document.getElementById("qCoaUr").value.trim();
@@ -3384,7 +3391,7 @@
     document.getElementById("cSumBalance").textContent = fmtNum(totBal);
   }
 
-  document.getElementById("btnAddConstRow").addEventListener("click", () => addConstructionDetailRow({}));
+  safeOn("btnAddConstRow", "click", () => addConstructionDetailRow({}));
 
   function resetConstructionForm(keepHeader = true) {
     const keepDate = keepHeader ? (document.getElementById("cDate").value || todayDDMMYYYY()) : todayDDMMYYYY();
@@ -3402,9 +3409,9 @@
     enhanceAllAppDropdowns();
   }
 
-  document.getElementById("btnResetConstForm").addEventListener("click", () => resetConstructionForm(false));
+  safeOn("btnResetConstForm", "click", () => resetConstructionForm(false));
 
-  document.getElementById("constructionForm").addEventListener("submit", e => {
+  safeOn("constructionForm", "submit", e => {
     e.preventDefault();
     const editId = document.getElementById("cEditId").value;
     const date = document.getElementById("cDate").value.trim() || todayDDMMYYYY();
@@ -3515,15 +3522,15 @@
     `).join("");
   }
 
-  document.getElementById("cSearchFilter").addEventListener("input", renderConstructionVouchersTable);
-  document.getElementById("btnDeleteSelectedConst").addEventListener("click", () => {
+  safeOn("cSearchFilter", "input", renderConstructionVouchersTable);
+  safeOn("btnDeleteSelectedConst", "click", () => {
     const checked = Array.from(document.querySelectorAll(".c-row-chk:checked")).map(c => c.value);
     if (!checked.length || !confirm(`Delete ${checked.length} selected construction voucher(s)?`)) return;
     checked.forEach(id => { db.deletedIds[id] = Date.now(); });
     db.constVouchers = db.constVouchers.filter(c => !checked.includes(c.id));
     saveDb(true);
   });
-  document.getElementById("chkAllConst").addEventListener("change", e => {
+  safeOn("chkAllConst", "change", e => {
     document.querySelectorAll(".c-row-chk").forEach(c => { c.checked = e.target.checked; });
   });
 
@@ -3537,10 +3544,10 @@
       document.getElementById("ibcPlanMonthly").value = Math.round((tot / cnt) * 100) / 100;
     }
   }
-  document.getElementById("ibcPlanTotal").addEventListener("input", syncMonthlyInstalmentEstimate);
-  document.getElementById("ibcPlanCount").addEventListener("input", syncMonthlyInstalmentEstimate);
+  safeOn("ibcPlanTotal", "input", syncMonthlyInstalmentEstimate);
+  safeOn("ibcPlanCount", "input", syncMonthlyInstalmentEstimate);
 
-  document.getElementById("btnCreateIbcSchedule").addEventListener("click", () => {
+  safeOn("btnCreateIbcSchedule", "click", () => {
     const category = document.getElementById("ibcPlanType").value;
     const vendor = normalizeName(document.getElementById("ibcPlanVendor").value);
     const title = normalizeName(document.getElementById("ibcPlanName").value);
@@ -3877,11 +3884,11 @@
     document.getElementById("pdfPreviewModal").classList.add("open");
   }
 
-  document.getElementById("btnClosePdfModal").addEventListener("click", () => {
+  safeOn("btnClosePdfModal", "click", () => {
     document.getElementById("pdfPreviewModal").classList.remove("open");
   });
 
-  document.getElementById("btnModalPrint").addEventListener("click", () => {
+  safeOn("btnModalPrint", "click", () => {
     const content = document.getElementById("pdfModalBody").innerHTML;
     const win = window.open("", "_blank");
     win.document.write(`<html><head><title>Print Report</title><style>body{font-family:'Segoe UI',Tahoma,sans-serif;padding:18px;font-size:10pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #64748b;padding:4px 6px;}th{background:#f1f5f9;}.num{text-align:right;}.neundra-card-specimen{border:1.5px solid #334155;padding:10px;margin-bottom:14px;direction:rtl;text-align:right;}.neundra-person-banner{display:flex;justify-content:space-between;border-bottom:1.5px solid #0f172a;padding-bottom:5px;margin-bottom:6px;}</style></head><body>${content}</body></html>`);
@@ -3889,7 +3896,7 @@
     win.print();
   });
 
-  document.getElementById("btnModalSavePdf").addEventListener("click", () => {
+  safeOn("btnModalSavePdf", "click", () => {
     if (!window.jspdf || !window.jspdf.jsPDF) { window.print(); return; }
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
