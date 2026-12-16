@@ -3884,23 +3884,7 @@
     document.getElementById("pdfPreviewModal").classList.add("open");
   }
 
-  safeOn("btnClosePdfModal", "click", () => {
-    document.getElementById("pdfPreviewModal").classList.remove("open");
-  });
-
-  safeOn("btnModalPrint", "click", () => {
-    const content = document.getElementById("pdfModalBody").innerHTML;
-    const win = window.open("", "_blank");
-    win.document.write(`<html><head><title>Print Report</title><style>body{font-family:'Segoe UI',Tahoma,sans-serif;padding:18px;font-size:10pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #64748b;padding:4px 6px;}th{background:#f1f5f9;}.num{text-align:right;}.neundra-card-specimen{border:1.5px solid #334155;padding:10px;margin-bottom:14px;direction:rtl;text-align:right;}.neundra-person-banner{display:flex;justify-content:space-between;border-bottom:1.5px solid #0f172a;padding-bottom:5px;margin-bottom:6px;}</style></head><body>${content}</body></html>`);
-    win.document.close();
-    win.print();
-  });
-
-  safeOn("btnModalSavePdf", "click", () => {
-    if (!window.jspdf || !window.jspdf.jsPDF) { window.print(); return; }
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
-    if (currentPreviewPayload && currentPreviewPayload.mode === "TABULAR") {
+  if (currentPreviewPayload && currentPreviewPayload.mode === "TABULAR") {
       const rep = currentPreviewPayload.rep;
       doc.setFont("courier", "bold");
       doc.setFontSize(12);
@@ -3956,6 +3940,167 @@
   ["vDate", "lDate", "ibcDate", "nDate"].forEach(id => {
     const el = document.getElementById(id);
     if (el && !el.value) el.value = todayDDMMYYYY();
+  });
+
+
+  function closePdfModalNow() {
+    const m = document.getElementById("pdfPreviewModal");
+    if (m) {
+      m.classList.remove("open");
+      m.style.display = "none";
+    }
+  }
+
+  function openPdfModalNow() {
+    const m = document.getElementById("pdfPreviewModal");
+    if (m) {
+      m.style.display = "flex";
+      m.classList.add("open");
+    }
+  }
+
+  // Override openReportPreviewModal cleanly so display:flex and class "open" always work
+  openReportPreviewModal = function () {
+    const repTypeEl = document.getElementById("repType");
+    const entityEl = document.getElementById("repEntityFilter");
+    const modalBody = document.getElementById("pdfModalBody");
+    const modalTitle = document.getElementById("pdfModalTitle");
+    if (!repTypeEl || !modalBody || !modalTitle) return;
+
+    const repType = repTypeEl.value;
+    const entity = entityEl ? entityEl.value : "__ALL__";
+
+    if (repType === "NEUNDRA_REPORT") {
+      currentPreviewPayload = { mode: "NEUNDRA_HTML", title: "Neundrajaat Specimen Report" };
+      modalTitle.textContent = "PDF Preview — Neundrajaat Report";
+      modalBody.innerHTML = buildNeundraSpecimenHtml();
+      openPdfModalNow();
+      return;
+    }
+
+    const rep = buildReportData();
+    currentPreviewPayload = { mode: "TABULAR", rep };
+    modalTitle.textContent = "PDF Preview — " + rep.title;
+
+    if (repType.startsWith("CONST_")) {
+      modalBody.innerHTML = `
+        <div class="ledger-specimen-box">
+          <div class="ledger-specimen-title">L E D G E R</div>
+          <div class="ledger-specimen-sub"><strong>${escapeHtml(rep.title)}</strong><br/>For The Period : 01/07/2026 To 30/06/2027</div>
+          <table class="ledger-specimen-table">
+            <thead><tr>${rep.headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
+            <tbody>
+              ${rep.rows.map(r => `<tr>${r.map((c, i) => `<td class="${i >= 4 ? "num" : ""}">${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}
+              <tr style="font-weight:700; background:#f1f5f9;">
+                <td colspan="6" style="text-align:right;">TOTAL / CLOSING</td>
+                <td class="num">${fmtNum(rep.totals ? rep.totals.amount : 0)}</td>
+                <td class="num">${fmtNum(rep.totals ? rep.totals.paid : 0)}</td>
+                <td class="num">${fmtNum(rep.totals ? rep.totals.balance : 0)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    } else {
+      modalBody.innerHTML = `
+        <div class="ledger-specimen-box">
+          <div class="ledger-specimen-title">L E D G E R</div>
+          <div class="ledger-specimen-sub"><strong>${escapeHtml(rep.title)}</strong><br/>For The Period : 01/07/2026 To 30/06/2027</div>
+          <table class="ledger-specimen-table">
+            <thead><tr>${rep.headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
+            <tbody>
+              ${rep.rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    openPdfModalNow();
+  };
+
+  // Delegated click handler so modal buttons & backdrop always respond even after re-renders
+  document.addEventListener("click", function (ev) {
+    const target = ev.target;
+    if (!target) return;
+
+    if (target.id === "btnClosePdfModal" || target.closest("#btnClosePdfModal")) {
+      ev.preventDefault();
+      closePdfModalNow();
+      return;
+    }
+
+    if (target.id === "pdfPreviewModal") {
+      closePdfModalNow();
+      return;
+    }
+
+    if (target.id === "btnModalPrint" || target.closest("#btnModalPrint")) {
+      ev.preventDefault();
+      const bodyEl = document.getElementById("pdfModalBody");
+      const content = bodyEl ? bodyEl.innerHTML : "";
+      const win = window.open("", "_blank");
+      if (win) {
+        win.document.write(`<html><head><title>Print Report</title><style>body{font-family:'Segoe UI',Tahoma,sans-serif;padding:18px;font-size:10pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #64748b;padding:4px 6px;}th{background:#f1f5f9;}.num{text-align:right;}.neundra-card-specimen{border:1.5px solid #334155;padding:10px;margin-bottom:14px;direction:rtl;text-align:right;}.neundra-person-banner{display:flex;justify-content:space-between;border-bottom:1.5px solid #0f172a;padding-bottom:5px;margin-bottom:6px;}</style></head><body>${content}</body></html>`);
+        win.document.close();
+        win.print();
+      } else {
+        window.print();
+      }
+      return;
+    }
+
+    if (target.id === "btnModalSavePdf" || target.closest("#btnModalSavePdf")) {
+      ev.preventDefault();
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          window.print();
+          return;
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
+        if (currentPreviewPayload && currentPreviewPayload.mode === "TABULAR") {
+          const rep = currentPreviewPayload.rep;
+          doc.setFont("courier", "bold");
+          doc.setFontSize(12);
+          doc.text("L E D G E R", 297, 36, { align: "center" });
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(10);
+          doc.text(rep.title, 36, 54);
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(8.5);
+          doc.text("For The Period : 01/07/2026 To 30/06/2027", 36, 68);
+          doc.autoTable({
+            startY: 78,
+            head: [rep.headers],
+            body: rep.rows,
+            styles: { fontSize: 8, cellPadding: 3, font: "courier" },
+            headStyles: { fillColor: [15, 23, 42] }
+          });
+          doc.save(`Ledger_Report_${todayDDMMYYYY()}.pdf`);
+        } else {
+          const nRows = (db.neundra || []).map(n => [n.date, n.type, n.event, n.person, n.gift || "-", n.remarks || "-", fmtNum(n.amount)]);
+          doc.setFontSize(11);
+          doc.text("Neundrajaat Ledger Report", 36, 36);
+          doc.autoTable({
+            startY: 50,
+            head: [["Date", "Type", "Event", "Person", "Gift/Item", "Remarks", "Amount"]],
+            body: nRows,
+            styles: { fontSize: 8, cellPadding: 3 },
+            headStyles: { fillColor: [15, 23, 42] }
+          });
+          doc.save(`Neundrajaat_Report_${todayDDMMYYYY()}.pdf`);
+        }
+      } catch (e) {
+        alert("PDF save issue: " + e.message);
+      }
+    }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") {
+      closePdfModalNow();
+    }
   });
 
   loadLocalDb();
