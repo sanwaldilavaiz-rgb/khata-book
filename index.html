@@ -745,37 +745,31 @@
         </div>
       </section>
 
-      <!-- LOAN LEDGER -->
+      <!-- LOAN LEDGER (MULTI-ROW VOUCHER ENTRY + EDIT + STATEMENT) -->
       <section class="view-section" id="view-loan-ledger">
-        <div class="card">
+        <div class="notice-banner" id="loanSaveNotice"></div>
+
+        <div class="card" style="border-left: 4px solid var(--accent);">
           <div class="card-header">
-            <span class="card-title" id="loanFormTitle">Loan Transaction Entry (Lena / Dena)</span>
-            <button class="btn btn-outline btn-sm" id="btnResetLoanForm">Clear Form</button>
+            <span class="card-title" id="loanFormTitle">Loan Voucher Entry (Fixed Header + Multi-Row Date-Wise Entries)</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btnResetLoanForm">New / Clear Loan Voucher</button>
           </div>
+
           <form id="loanForm">
             <input type="hidden" id="lEditId" />
-            <div class="form-grid">
+
+            <!-- FIXED HEADER -->
+            <div class="form-grid" style="margin-bottom:14px; background:#f8fafc; padding:10px; border-radius:6px; border:1px solid #e2e8f0;">
               <div class="form-group">
                 <label>
-                  <span>Loan Vendor / Person Name * <span class="sticky-badge">Fixed</span></span>
+                  <span>1. Loan Vendor / Person Name * <span class="sticky-badge">Fixed</span></span>
                   <button type="button" class="quick-add-link" id="btnQuickNewLoanVendor">+ New COA</button>
                 </label>
                 <select id="lVendor" required></select>
               </div>
               <div class="form-group">
-                <label>Date (DD-MM-YYYY) *</label>
-                <div class="date-pair"><input type="text" id="lDate" required placeholder="16-12-2026" /><input type="date" id="lDatePicker" title="Pick date" /></div>
-              </div>
-              <div class="form-group">
-                <label>Transaction Direction *</label>
-                <select id="lDirection" required>
-                  <option value="GIVEN">Diya / Loan Given (Lena / Receivable)</option>
-                  <option value="RECEIVED">Liya / Loan Received or Repaid (Dena / Inflow)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Kis Zariye Se (Payment Mode) *</label>
-                <select id="lMode" required>
+                <label>2. Default Kis Zariye Se (Payment Mode) <span class="sticky-badge">Fixed</span></label>
+                <select id="lDefaultMode">
                   <option value="Cash">Cash</option>
                   <option value="Bank Transfer">Bank Transfer</option>
                   <option value="Cheque">Cheque</option>
@@ -784,16 +778,43 @@
                 </select>
               </div>
               <div class="form-group">
-                <label>Amount (PKR) *</label>
-                <input type="number" id="lAmount" min="1" step="any" required placeholder="0" />
+                <label>3. Default Reference / Diary Note (Optional)</label>
+                <input type="text" id="lHeaderNote" placeholder="e.g. Old Diary Page 12..." />
               </div>
-              <div class="form-group">
-                <label>Remarks / Reference / Detail <span class="must-star">*</span></label>
-                <input type="text" id="lRemarks" required placeholder="e.g. Bank ref, return instalment..." />
+            </div>
+
+            <!-- MULTI-ROW DATE-WISE DETAIL TABLE -->
+            <div class="card-header" style="margin-top:4px;">
+              <span class="card-title" style="font-size:13.5px;">Date-Wise Loan Transactions (Press Enter in Remarks to Add Next Row Automatically)</span>
+              <button type="button" class="btn btn-outline btn-sm" id="btnAddLoanRow">+ Add Next Row</button>
+            </div>
+
+            <div class="table-wrap" style="margin-bottom:12px;">
+              <table class="const-detail-table">
+                <thead>
+                  <tr>
+                    <th style="width:36px; text-align:center;">#</th>
+                    <th class="date-col" style="width:122px;">Date (DD-MM-YYYY)</th>
+                    <th style="min-width:210px;">Transaction Direction (Diya / Liya)</th>
+                    <th style="width:155px;">Kis Zariye Se (Mode)</th>
+                    <th style="width:120px;" class="num">Amount (PKR)</th>
+                    <th style="min-width:200px;">Remarks / Reference / Detail <span class="must-star">*</span></th>
+                    <th style="width:46px;">Row</th>
+                  </tr>
+                </thead>
+                <tbody id="loanDetailBody"></tbody>
+              </table>
+            </div>
+
+            <!-- LIVE SUMMARY & SAVE BUTTON -->
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#f8fafc; padding:10px 12px; border-radius:6px; border:1px solid #cbd5e1;">
+              <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:13px; font-weight:700;">
+                <span>Rows: <span class="text-blue" id="lVoucherRowCount">1</span></span>
+                <span>Total Diya (Given): <span class="text-red" id="lVoucherTotalGiven">0</span></span>
+                <span>Total Liya (Received): <span class="text-green" id="lVoucherTotalReceived">0</span></span>
+                <span>Net Voucher Balance: <span class="text-blue" id="lVoucherNetBal">0 (Settled)</span></span>
               </div>
-              <div class="form-group">
-                <button type="submit" class="btn btn-primary" id="btnSaveLoan">Save Loan Entry</button>
-              </div>
+              <button type="submit" class="btn btn-primary" id="btnSaveLoan">Save All Loan Entries</button>
             </div>
           </form>
         </div>
@@ -884,7 +905,6 @@
           </div>
         </div>
       </section>
-
       <!-- INSTALMENTS & BC -->
       <section class="view-section" id="view-instalments-bc">
         <div class="card" style="border-left: 4px solid var(--accent);">
@@ -2123,6 +2143,170 @@
     if (prev && list.includes(prev)) sel.value = prev;
   }
 
+  /* =========================================================
+     MULTI-ROW LOAN VOUCHER ENGINE (FIXED HEADER + DATE-WISE ROWS)
+     ========================================================= */
+  function buildLoanModeOptionsHtml() {
+    return `
+      <option value="Cash">Cash</option>
+      <option value="Bank Transfer">Bank Transfer</option>
+      <option value="Cheque">Cheque</option>
+      <option value="Online / Mobile App">Online / Mobile App</option>
+      <option value="Adjustment / Goods">Adjustment / Goods</option>
+    `;
+  }
+
+  function buildLoanDirectionOptionsHtml() {
+    return `
+      <option value="GIVEN">Diya / Loan Given (Lena / Receivable)</option>
+      <option value="RECEIVED">Liya / Loan Received or Repaid (Dena / Inflow)</option>
+    `;
+  }
+
+  function updateLoanVoucherLiveSummary() {
+    const rows = Array.from(document.querySelectorAll("#loanDetailBody tr"));
+    let totalGiven = 0;
+    let totalReceived = 0;
+
+    rows.forEach((tr, idx) => {
+      const numCell = tr.querySelector(".l-r-num");
+      if (numCell) numCell.textContent = String(idx + 1);
+      const dir = tr.querySelector(".l-r-dir")?.value || "GIVEN";
+      const amt = Number(tr.querySelector(".l-r-amt")?.value) || 0;
+      if (dir === "GIVEN") totalGiven += amt;
+      else totalReceived += amt;
+    });
+
+    const net = totalGiven - totalReceived;
+    const rowCntEl = document.getElementById("lVoucherRowCount");
+    const givEl = document.getElementById("lVoucherTotalGiven");
+    const recEl = document.getElementById("lVoucherTotalReceived");
+    const netEl = document.getElementById("lVoucherNetBal");
+
+    if (rowCntEl) rowCntEl.textContent = String(rows.length);
+    if (givEl) givEl.textContent = fmtNum(totalGiven);
+    if (recEl) recEl.textContent = fmtNum(totalReceived);
+    if (netEl) {
+      netEl.textContent = net > 0
+        ? `${fmtNum(net)} (Lena / Given Extra)`
+        : net < 0
+          ? `${fmtNum(Math.abs(net))} (Dena / Received Extra)`
+          : `0 (Settled)`;
+    }
+  }
+
+  function addLoanDetailRow(rowData = {}, opts = {}) {
+    const tbody = document.getElementById("loanDetailBody");
+    if (!tbody) return;
+
+    const existingRows = Array.from(tbody.querySelectorAll("tr"));
+    const prevRow = existingRows.length ? existingRows[existingRows.length - 1] : null;
+    const inheritedDate = rowData.date || (prevRow ? prevRow.querySelector(".l-r-date")?.value : "") || todayDDMMYYYY();
+    const inheritedDir = rowData.direction !== undefined ? rowData.direction : (prevRow ? prevRow.querySelector(".l-r-dir")?.value : "GIVEN");
+    const inheritedMode = rowData.mode !== undefined ? rowData.mode : (prevRow ? prevRow.querySelector(".l-r-mode")?.value : (document.getElementById("lDefaultMode")?.value || "Cash"));
+    const headerNote = (document.getElementById("lHeaderNote")?.value || "").trim();
+    const defaultRemarks = rowData.remarks !== undefined ? rowData.remarks : (headerNote ? `${headerNote} ` : "");
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="l-r-num" style="font-weight:700; text-align:center;">${existingRows.length + 1}</td>
+      <td><input type="text" class="l-r-date" value="${escapeHtml(inheritedDate)}" placeholder="DD-MM-YYYY" /></td>
+      <td><select class="l-r-dir">${buildLoanDirectionOptionsHtml()}</select></td>
+      <td><select class="l-r-mode">${buildLoanModeOptionsHtml()}</select></td>
+      <td><input type="number" class="l-r-amt num" min="0" step="any" placeholder="0" value="${rowData.amount ?? ""}" /></td>
+      <td><input type="text" class="l-r-rem" placeholder="e.g. Diary pg 4, cash/bank ref..." value="${escapeHtml(defaultRemarks)}" /></td>
+      <td><button type="button" class="btn btn-danger btn-sm l-r-del">&times;</button></td>
+    `;
+
+    const dateEl = tr.querySelector(".l-r-date");
+    const dirSel = tr.querySelector(".l-r-dir");
+    const modeSel = tr.querySelector(".l-r-mode");
+    const amtEl = tr.querySelector(".l-r-amt");
+    const remEl = tr.querySelector(".l-r-rem");
+
+    if (inheritedDir) dirSel.value = inheritedDir;
+    if (inheritedMode) modeSel.value = inheritedMode;
+
+    function checkAutoAddNextLoanRow() {
+      const allRows = Array.from(tbody.querySelectorAll("tr"));
+      const isLast = allRows[allRows.length - 1] === tr;
+      const val = Number(amtEl.value) || 0;
+      if (isLast && val > 0 && !document.getElementById("lEditId").value) {
+        addLoanDetailRow({
+          date: dateEl.value,
+          direction: dirSel.value,
+          mode: modeSel.value
+        }, { focusDate: false });
+      }
+    }
+
+    dirSel.addEventListener("change", updateLoanVoucherLiveSummary);
+    amtEl.addEventListener("input", updateLoanVoucherLiveSummary);
+    amtEl.addEventListener("change", () => {
+      updateLoanVoucherLiveSummary();
+      checkAutoAddNextLoanRow();
+    });
+
+    remEl.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        checkAutoAddNextLoanRow();
+        const nextTr = tr.nextElementSibling;
+        if (nextTr) {
+          const nextAmt = nextTr.querySelector(".l-r-amt");
+          if (nextAmt) { nextAmt.focus(); nextAmt.select(); }
+        }
+      }
+    });
+
+    tr.querySelector(".l-r-del").addEventListener("click", () => {
+      tr.remove();
+      if (!tbody.querySelector("tr")) addLoanDetailRow({});
+      updateLoanVoucherLiveSummary();
+    });
+
+    tbody.appendChild(tr);
+
+    enhanceDynamicRowSelect(dirSel, "Search Diya / Liya...");
+    enhanceDynamicRowSelect(modeSel, "Search Mode...");
+
+    updateLoanVoucherLiveSummary();
+    if (opts.focusDate && dateEl) {
+      dateEl.focus();
+      dateEl.select();
+    }
+  }
+
+  safeOn("btnAddLoanRow", "click", () => addLoanDetailRow({}, { focusDate: true }));
+
+  safeOn("lDefaultMode", "change", () => {
+    const defMode = document.getElementById("lDefaultMode").value;
+    document.querySelectorAll("#loanDetailBody tr").forEach(tr => {
+      const mSel = tr.querySelector(".l-r-mode");
+      if (mSel) {
+        mSel.value = defMode;
+        enhanceDynamicRowSelect(mSel, "Search Mode...");
+      }
+    });
+  });
+
+  function resetLoanVoucherForm(keepVendorAndMode = true) {
+    const keepVendor = keepVendorAndMode ? document.getElementById("lVendor").value : "";
+    const keepMode = keepVendorAndMode ? document.getElementById("lDefaultMode").value : "Cash";
+    const keepNote = keepVendorAndMode ? document.getElementById("lHeaderNote").value : "";
+
+    document.getElementById("lEditId").value = "";
+    document.getElementById("lVendor").value = keepVendor;
+    document.getElementById("lDefaultMode").value = keepMode;
+    document.getElementById("lHeaderNote").value = keepNote;
+    document.getElementById("loanDetailBody").innerHTML = "";
+    document.getElementById("loanFormTitle").textContent = "Loan Voucher Entry (Fixed Header + Multi-Row Date-Wise Entries)";
+    document.getElementById("btnSaveLoan").textContent = "Save All Loan Entries";
+    addLoanDetailRow({});
+    enhanceAllAppDropdowns();
+  }
+
   function populateIbcPlanDropdowns() {
     const vendSel = document.getElementById("ibcPlanVendor");
     if (vendSel) {
@@ -2168,7 +2352,7 @@
 
     const tbody = document.getElementById("loanLedgerTableBody");
     if (!filteredLoans.length) {
-      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b; padding:16px;">No loan entries recorded yet. Add a loan transaction above.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b; padding:16px;">No loan entries recorded yet. Add one or more date-wise rows above.</td></tr>`;
     } else {
       tbody.innerHTML = filteredLoans.map(l => {
         const amt = Number(l.amount) || 0;
@@ -2266,62 +2450,122 @@
       lVendSel.add(new Option(item.vendor, item.vendor));
     }
     lVendSel.value = item.vendor;
-    document.getElementById("lDate").value = item.date;
-    document.getElementById("lDirection").value = item.direction;
-    document.getElementById("lMode").value = item.mode || "Cash";
-    document.getElementById("lAmount").value = item.amount;
-    document.getElementById("lRemarks").value = item.remarks || "";
+    document.getElementById("lDefaultMode").value = item.mode || "Cash";
+    document.getElementById("loanDetailBody").innerHTML = "";
+    addLoanDetailRow({
+      date: item.date,
+      direction: item.direction,
+      mode: item.mode || "Cash",
+      amount: item.amount,
+      remarks: item.remarks || ""
+    });
     document.getElementById("loanFormTitle").textContent = "Edit Loan Entry";
     document.getElementById("btnSaveLoan").textContent = "Update Loan Entry";
     enhanceAllAppDropdowns();
+    document.getElementById("loanForm").scrollIntoView({ behavior: "smooth" });
   };
 
   document.getElementById("loanForm").addEventListener("submit", e => {
     e.preventDefault();
     const editId = document.getElementById("lEditId").value;
     const vendor = normalizeName(document.getElementById("lVendor").value);
-    const date = document.getElementById("lDate").value.trim();
-    const direction = document.getElementById("lDirection").value;
-    const mode = document.getElementById("lMode").value;
-    const amount = Number(document.getElementById("lAmount").value) || 0;
-    const remarks = document.getElementById("lRemarks").value.trim();
-    if (!vendor || !date || amount <= 0) return;
-    if (!remarks) {
-      alert("Remarks / Detail is mandatory for every Loan entry.");
-      document.getElementById("lRemarks").focus();
+    const defaultMode = document.getElementById("lDefaultMode").value || "Cash";
+
+    if (!vendor) {
+      alert("Please select Loan Vendor / Person Name.");
+      return;
+    }
+
+    const validRows = [];
+    let missingRemarksInput = null;
+
+    document.querySelectorAll("#loanDetailBody tr").forEach(tr => {
+      const rowDate = normalizeDateStr((tr.querySelector(".l-r-date")?.value || "").trim() || todayDDMMYYYY());
+      const direction = tr.querySelector(".l-r-dir")?.value || "GIVEN";
+      const mode = tr.querySelector(".l-r-mode")?.value || defaultMode;
+      const amount = Number(tr.querySelector(".l-r-amt")?.value) || 0;
+      const remInput = tr.querySelector(".l-r-rem");
+      const remarks = remInput?.value.trim() || "";
+
+      if (amount > 0) {
+        if (!remarks && !missingRemarksInput) {
+          missingRemarksInput = remInput;
+        }
+        validRows.push({ date: rowDate, direction, mode, amount, remarks });
+      }
+    });
+
+    if (!validRows.length) {
+      alert("Please enter an Amount greater than 0 in at least one row.");
+      return;
+    }
+
+    if (missingRemarksInput) {
+      alert("Remarks / Detail is mandatory for every Loan entry row.");
+      missingRemarksInput.focus();
       return;
     }
 
     if (editId) {
+      const first = validRows[0];
       const idx = db.loans.findIndex(x => x.id === editId);
-      if (idx !== -1) db.loans[idx] = { ...db.loans[idx], vendor, date, direction, mode, amount, remarks, updatedAt: Date.now() };
+      if (idx !== -1) {
+        db.loans[idx] = {
+          ...db.loans[idx],
+          vendor,
+          date: first.date,
+          direction: first.direction,
+          mode: first.mode,
+          amount: first.amount,
+          remarks: first.remarks,
+          updatedAt: Date.now()
+        };
+      }
+      for (let i = 1; i < validRows.length; i++) {
+        const r = validRows[i];
+        db.loans.push({
+          id: uid("LN"),
+          vendor,
+          date: r.date,
+          direction: r.direction,
+          mode: r.mode,
+          amount: r.amount,
+          remarks: r.remarks,
+          updatedAt: Date.now()
+        });
+      }
     } else {
-      db.loans.push({ id: uid("LN"), vendor, date, direction, mode, amount, remarks, updatedAt: Date.now() });
+      validRows.forEach(r => {
+        db.loans.push({
+          id: uid("LN"),
+          vendor,
+          date: r.date,
+          direction: r.direction,
+          mode: r.mode,
+          amount: r.amount,
+          remarks: r.remarks,
+          updatedAt: Date.now()
+        });
+      });
     }
 
-    const keepLVendor = document.getElementById("lVendor").value;
-    const keepLDate = document.getElementById("lDate").value || todayDDMMYYYY();
-    const keepLMode = document.getElementById("lMode").value;
-    document.getElementById("lEditId").value = "";
-    document.getElementById("lVendor").value = keepLVendor;
-    document.getElementById("lDate").value = keepLDate;
-    document.getElementById("lMode").value = keepLMode;
-    document.getElementById("lAmount").value = "";
-    document.getElementById("lRemarks").value = "";
-    document.getElementById("loanFormTitle").textContent = "Loan Transaction Entry (Lena / Dena)";
-    document.getElementById("btnSaveLoan").textContent = "Save Loan Entry";
+    const totalGivenSaved = validRows.reduce((s, x) => s + (x.direction === "GIVEN" ? x.amount : 0), 0);
+    const totalRecSaved = validRows.reduce((s, x) => s + (x.direction === "RECEIVED" ? x.amount : 0), 0);
+
     document.getElementById("loanVendorFilter").value = vendor;
     saveDb(true);
-    focusComboOrField("lDirection");
+    resetLoanVoucherForm(true);
+
+    const notice = document.getElementById("loanSaveNotice");
+    if (notice) {
+      notice.textContent = `Saved ${validRows.length} date-wise loan entry(s) for ${vendor} (Diya: ${fmtNum(totalGivenSaved)} | Liya: ${fmtNum(totalRecSaved)}).`;
+      notice.style.display = "block";
+      setTimeout(() => { notice.style.display = "none"; }, 5000);
+    }
   });
 
   document.getElementById("btnResetLoanForm").addEventListener("click", () => {
-    document.getElementById("loanForm").reset();
-    document.getElementById("lEditId").value = "";
-    document.getElementById("lDate").value = todayDDMMYYYY();
-    document.getElementById("loanFormTitle").textContent = "Loan Transaction Entry (Lena / Dena)";
-    document.getElementById("btnSaveLoan").textContent = "Save Loan Entry";
-    enhanceAllAppDropdowns();
+    resetLoanVoucherForm(false);
   });
 
   document.getElementById("loanVendorFilter").addEventListener("change", renderLoanModule);
@@ -3709,8 +3953,7 @@
     enhanceSelectToSearchableCombo("vMainHead", "Search 2-digit Main Head...");
     enhanceSelectToSearchableCombo("vMode", "Search Payment Mode...");
     enhanceSelectToSearchableCombo("lVendor", "Search Loan Vendor / COA...", "03-01-00-");
-    enhanceSelectToSearchableCombo("lDirection", "Search Given / Received...");
-    enhanceSelectToSearchableCombo("lMode", "Search Payment Mode...");
+    enhanceSelectToSearchableCombo("lDefaultMode", "Search Default Payment Mode...");
     enhanceSelectToSearchableCombo("loanVendorFilter", "Search Loan Vendor...");
     enhanceSelectToSearchableCombo("ibcPlanType", "Search Category...");
     enhanceSelectToSearchableCombo("ibcPlanVendor", "Search Vendor / Organizer...", "03-01-00-");
@@ -3754,7 +3997,7 @@
     });
   }
 
-  ["vDate", "lDate", "ibcDate", "ibcPlanStartDate", "nDate", "cDate"].forEach(id => {
+  ["vDate", "ibcDate", "ibcPlanStartDate", "nDate", "cDate"].forEach(id => {
     bindCalendarPair(id, id + "Picker");
   });
 
@@ -4768,7 +5011,6 @@
   window.refreshAllUI = refreshAllUI;
 
   if (!document.getElementById("vDate").value) document.getElementById("vDate").value = todayDDMMYYYY();
-  if (!document.getElementById("lDate").value) document.getElementById("lDate").value = todayDDMMYYYY();
   if (!document.getElementById("ibcDate").value) document.getElementById("ibcDate").value = todayDDMMYYYY();
   if (!document.getElementById("ibcPlanStartDate").value) document.getElementById("ibcPlanStartDate").value = todayDDMMYYYY();
   if (!document.getElementById("nDate").value) document.getElementById("nDate").value = todayDDMMYYYY();
@@ -4777,6 +5019,7 @@
   loadLocalDb();
   scanLegacyLocalStorage(false);
   addGvDetailRow({});
+  addLoanDetailRow({});
   addConstructionDetailRow({});
   refreshAllUI();
   initFirebaseFromConfig();
