@@ -194,7 +194,7 @@
     }
 
     .form-group { display: flex; flex-direction: column; gap: 4px; }
-    .form-group label { font-size: 12px; font-weight: 600; color: #334155; }
+    .form-group label { font-size: 12px; font-weight: 600; color: #334155; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 
     input, select, textarea {
       width: 100%;
@@ -342,17 +342,14 @@
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
     }
     .combo-dropdown {
-      position: absolute;
-      top: calc(100% + 2px);
-      left: 0;
-      right: 0;
-      max-height: 230px;
+      position: fixed;
+      max-height: 250px;
       overflow-y: auto;
       background: #fff;
-      border: 1px solid #94a3b8;
+      border: 1px solid #64748b;
       border-radius: 6px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
-      z-index: 999;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.24);
+      z-index: 9999;
       display: none;
     }
     .combo-dropdown.open { display: block; }
@@ -374,6 +371,18 @@
       font-size: 12px;
       color: #64748b;
       font-style: italic;
+    }
+    .combo-add-new-row {
+      padding: 7px 10px;
+      font-size: 12px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 700;
+      cursor: pointer;
+      border-top: 1px solid #bfdbfe;
+    }
+    .combo-add-new-row:hover {
+      background: #dbeafe;
     }
     .sticky-badge {
       display: inline-block;
@@ -399,11 +408,12 @@
       cursor: pointer;
       font-weight: 700;
       white-space: nowrap;
-      margin-left: 6px;
+      margin-left: auto;
     }
     .quick-add-link:hover { background: #dbeafe; }
     .const-detail-table th, .const-detail-table td { padding: 5px 6px; font-size: 12px; }
     .const-detail-table input, .const-detail-table select { padding: 5px 6px; font-size: 12px; }
+    .const-detail-table .combo-input { padding: 5px 22px 5px 6px; font-size: 12px; }
     .notice-banner {
       background: #dcfce7;
       border: 1px solid #86efac;
@@ -567,6 +577,7 @@
         </div>
       </div>
 
+      <!-- DASHBOARD -->
       <section class="view-section active" id="view-dashboard">
         <div class="kpi-grid">
           <div class="kpi-box">
@@ -624,40 +635,40 @@
         </div>
       </section>
 
+      <!-- GENERAL VOUCHER ENTRY (MULTI-LINE HEADER + FOOTER CARRY-FORWARD) -->
       <section class="view-section" id="view-voucher-entry">
+        <div class="notice-banner" id="gvSaveNotice"></div>
+
         <div class="card">
           <div class="card-header">
-            <span class="card-title" id="voucherFormTitle">New General Voucher Entry (Heads 01–04)</span>
-            <button class="btn btn-outline btn-sm" id="btnResetVoucherForm">Clear Form</button>
+            <span class="card-title" id="voucherFormTitle">General Voucher Entry (Header Fixed + Multi-Line Footer Carry-Forward)</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btnResetVoucherForm">New / Clear Voucher</button>
           </div>
+
           <form id="voucherForm">
             <input type="hidden" id="vEditId" />
-            <div class="form-grid">
+            <!-- HEADER SECTION (Fixed across lines) -->
+            <div class="form-grid" style="margin-bottom:14px; background:#f8fafc; padding:10px; border-radius:6px; border:1px solid #e2e8f0;">
               <div class="form-group">
-                <label>Date (DD-MM-YYYY) <span class="sticky-badge">Fixed</span></label>
-                <div class="date-pair"><input type="text" id="vDate" placeholder="15-12-2026" required /><input type="date" id="vDatePicker" title="Pick date" /></div>
+                <label>1. Voucher Date (DD-MM-YYYY) <span class="sticky-badge">Fixed</span></label>
+                <div class="date-pair">
+                  <input type="text" id="vDate" placeholder="16-12-2026" required />
+                  <input type="date" id="vDatePicker" title="Pick date" />
+                </div>
               </div>
               <div class="form-group">
-                <label>Entry Type <span class="sticky-badge">Fixed</span></label>
+                <label>2. Entry Type <span class="sticky-badge">Fixed</span></label>
                 <select id="vType" required>
                   <option value="OUTFLOW">Outflow / Expense (Cr Cash/Bank)</option>
                   <option value="INFLOW">Inflow / Income (Dr Cash/Bank)</option>
                 </select>
               </div>
               <div class="form-group">
-                <label>Main Head (2-Digit) <span class="sticky-badge">Fixed</span></label>
+                <label>3. Main Head (2-Digit) <span class="sticky-badge">Fixed</span></label>
                 <select id="vMainHead" required></select>
               </div>
               <div class="form-group">
-                <label>Sub / Detail Account (COA)</label>
-                <select id="vCoaCode" required></select>
-              </div>
-              <div class="form-group">
-                <label>Vendor / Party (Optional)</label>
-                <input type="text" id="vVendor" list="vendorDatalist" placeholder="Select or type party..." />
-              </div>
-              <div class="form-group">
-                <label>Payment Mode</label>
+                <label>4. Default Payment Mode <span class="sticky-badge">Fixed</span></label>
                 <select id="vMode">
                   <option value="Cash">Cash</option>
                   <option value="Bank Transfer">Bank Transfer</option>
@@ -666,17 +677,37 @@
                   <option value="Adjustment">Adjustment</option>
                 </select>
               </div>
-              <div class="form-group">
-                <label>Amount (PKR)</label>
-                <input type="number" id="vAmount" min="1" step="any" required placeholder="0" />
+            </div>
+
+            <!-- FOOTER / DETAIL LINES SECTION (First line values carry forward to next line automatically) -->
+            <div class="card-header" style="margin-top:4px;">
+              <span class="card-title" style="font-size:13.5px;">Voucher Detail Lines (Line 1 COA / Party / Mode automatically copies to Line 2, 3... — Edit if different)</span>
+              <button type="button" class="btn btn-outline btn-sm" id="btnAddGvRow">+ Add Next Line</button>
+            </div>
+
+            <div class="table-wrap" style="margin-bottom:12px;">
+              <table class="const-detail-table">
+                <thead>
+                  <tr>
+                    <th style="width:42px;">#</th>
+                    <th style="min-width:240px;">Sub / Detail Account (COA) <button type="button" class="quick-add-link" id="btnGvHeaderNewCoa">+ New COA</button></th>
+                    <th style="min-width:190px;">Vendor / Party <button type="button" class="quick-add-link" id="btnGvHeaderNewVendor">+ New Vendor</button></th>
+                    <th style="width:140px;">Payment Mode</th>
+                    <th style="width:120px;" class="num">Amount (PKR)</th>
+                    <th style="min-width:170px;">Remarks / Description</th>
+                    <th style="width:52px;">Row</th>
+                  </tr>
+                </thead>
+                <tbody id="gvDetailBody"></tbody>
+              </table>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div style="font-size:13.5px; font-weight:700;">
+                Total Voucher Lines: <span class="text-blue" id="gvLineCount">1</span> |
+                Total Amount: <span class="text-green" id="gvTotalAmount">0</span> PKR
               </div>
-              <div class="form-group">
-                <label>Remarks / Description</label>
-                <input type="text" id="vRemarks" placeholder="Bill #, details..." />
-              </div>
-              <div class="form-group">
-                <button type="submit" class="btn btn-primary" id="btnSaveVoucher">Save Voucher</button>
-              </div>
+              <button type="submit" class="btn btn-primary" id="btnSaveVoucher">Save Voucher</button>
             </div>
           </form>
         </div>
@@ -711,6 +742,7 @@
         </div>
       </section>
 
+      <!-- LOAN LEDGER -->
       <section class="view-section" id="view-loan-ledger">
         <div class="card">
           <div class="card-header">
@@ -721,12 +753,15 @@
             <input type="hidden" id="lEditId" />
             <div class="form-grid">
               <div class="form-group">
-                <label>Loan Vendor / Person Name * <span class="sticky-badge">Fixed</span></label>
-                <input type="text" id="lVendor" list="loanVendorDatalist" required placeholder="Enter or pick vendor..." />
+                <label>
+                  <span>Loan Vendor / Person Name * <span class="sticky-badge">Fixed</span></span>
+                  <button type="button" class="quick-add-link" id="btnQuickNewLoanVendor">+ New COA</button>
+                </label>
+                <select id="lVendor" required></select>
               </div>
               <div class="form-group">
                 <label>Date (DD-MM-YYYY) *</label>
-                <div class="date-pair"><input type="text" id="lDate" required placeholder="15-12-2026" /><input type="date" id="lDatePicker" title="Pick date" /></div>
+                <div class="date-pair"><input type="text" id="lDate" required placeholder="16-12-2026" /><input type="date" id="lDatePicker" title="Pick date" /></div>
               </div>
               <div class="form-group">
                 <label>Transaction Direction *</label>
@@ -847,6 +882,7 @@
         </div>
       </section>
 
+      <!-- INSTALMENTS & BC -->
       <section class="view-section" id="view-instalments-bc">
         <div class="card" style="border-left: 4px solid var(--accent);">
           <div class="card-header">
@@ -891,12 +927,18 @@
                 </select>
               </div>
               <div class="form-group">
-                <label>Vendor / Organizer Name *</label>
-                <input type="text" id="ibcPlanVendor" placeholder="e.g. Naeem Electronics" />
+                <label>
+                  <span>Vendor / Organizer Name *</span>
+                  <button type="button" class="quick-add-link" id="btnQuickNewIbcVendor">+ New COA</button>
+                </label>
+                <select id="ibcPlanVendor"></select>
               </div>
               <div class="form-group">
-                <label>Product / Committee Name *</label>
-                <input type="text" id="ibcPlanName" placeholder="e.g. Air Conditioner 1 Ton" />
+                <label>
+                  <span>Product / Committee Name *</span>
+                  <button type="button" class="quick-add-link" id="btnQuickNewIbcProduct">+ New COA</button>
+                </label>
+                <select id="ibcPlanName"></select>
               </div>
               <div class="form-group">
                 <label>Plan Start Date (DD-MM-YYYY) *</label>
@@ -996,18 +1038,19 @@
         </div>
       </section>
 
+      <!-- CONSTRUCTION (04) -->
       <section class="view-section" id="view-construction-04">
         <div class="notice-banner" id="constSaveNotice"></div>
 
         <div class="card" style="border-left: 4px solid #d97706;">
           <div class="card-header">
-            <span class="card-title" id="constFormTitle">Construction Voucher (Main Head 04 — Project &amp; Vendor Header + Detail Lines)</span>
+            <span class="card-title" id="constFormTitle">Construction Voucher (Main Head 04 — Header Fixed + Footer Carry-Forward)</span>
             <button class="btn btn-outline btn-sm" id="btnResetConstForm">New Construction Voucher</button>
           </div>
 
           <form id="constructionForm">
             <input type="hidden" id="cEditId" />
-            <div class="form-grid" style="margin-bottom:14px;">
+            <div class="form-grid" style="margin-bottom:14px; background:#f8fafc; padding:10px; border-radius:6px; border:1px solid #e2e8f0;">
               <div class="form-group">
                 <label>1. Voucher Date <span class="sticky-badge">Fixed</span></label>
                 <div class="date-pair">
@@ -1020,7 +1063,10 @@
                 <select id="cProject" required></select>
               </div>
               <div class="form-group">
-                <label>3. Vendor Code &amp; Name <span class="sticky-badge">Fixed</span></label>
+                <label>
+                  <span>3. Vendor Code &amp; Name <span class="sticky-badge">Fixed</span></span>
+                  <button type="button" class="quick-add-link" id="btnQuickNewConstVendor">+ New COA</button>
+                </label>
                 <select id="cVendor" required></select>
               </div>
               <div class="form-group">
@@ -1030,7 +1076,7 @@
             </div>
 
             <div class="card-header" style="margin-top:6px;">
-              <span class="card-title" style="font-size:13.5px;">Detail Lines (Date &rarr; 04 COA Item &rarr; UOM &rarr; Qty &rarr; Rate &rarr; Amount &rarr; Paid &rarr; Balance — Auto-adds next line while header stays same)</span>
+              <span class="card-title" style="font-size:13.5px;">Detail Lines (Line 1 Item / UOM / Rate automatically copies to Line 2, 3... — Edit if different)</span>
               <button type="button" class="btn btn-outline btn-sm" id="btnAddConstRow">+ Add Detail Line</button>
             </div>
 
@@ -1039,7 +1085,7 @@
                 <thead>
                   <tr>
                     <th class="date-col" style="width:125px;">Date</th>
-                    <th style="min-width:190px;">Description (04 COA)</th>
+                    <th style="min-width:210px;">Description (04 COA)</th>
                     <th style="width:85px;">UOM</th>
                     <th style="width:85px;" class="num">Qty</th>
                     <th style="width:95px;" class="num">Rate</th>
@@ -1094,6 +1140,7 @@
         </div>
       </section>
 
+      <!-- NEUNDRAJAAT -->
       <section class="view-section" id="view-neundra">
         <div class="card">
           <div class="card-header">
@@ -1180,6 +1227,7 @@
         </div>
       </section>
 
+      <!-- COA -->
       <section class="view-section" id="view-coa">
         <div class="card">
           <div class="card-header">
@@ -1232,6 +1280,7 @@
         </div>
       </section>
 
+      <!-- REPORTS -->
       <section class="view-section" id="view-reports">
         <div class="card no-print">
           <div class="card-header">
@@ -1285,6 +1334,7 @@
         <div class="report-preview" id="reportPreviewBox"></div>
       </section>
 
+      <!-- SYNC & BACKUP -->
       <section class="view-section" id="view-sync-settings">
         <div class="card" style="border-left: 4px solid #16a34a;">
           <div class="card-header">
@@ -1848,7 +1898,7 @@
 
   const VIEW_TITLES = {
     "dashboard": "Dashboard & Overall Financial Summary",
-    "voucher-entry": "General Voucher Entry (Heads 01–04)",
+    "voucher-entry": "General Voucher Entry (Header Fixed + Footer Carry-Forward)",
     "loan-ledger": "Loan Ledger (Vendor Header, Summary & Running Balance)",
     "instalments-bc": "Dedicated Folder: Instalments & BC (Committee)",
     "construction-04": "Construction (Main Head 04) Vouchers & Ledgers",
@@ -1976,13 +2026,68 @@
     return rows.sort((a, b) => b.dateKey - a.dateKey);
   }
 
+  /* =========================================================
+     UNIFIED COA-LINKED VENDOR / PARTY / ITEM LISTS
+     ========================================================= */
+  function getAllCoaVendorsAndParties() {
+    const set = new Set();
+    db.coa.forEach(c => {
+      const label = `${c.code} - ${c.title}`;
+      if (/-00-|vendor|party|supplier|contractor|loan|brick|guest|relative/i.test(label) || c.code.startsWith("03-") || c.code.startsWith("04-")) {
+        set.add(label);
+      }
+    });
+    db.loans.forEach(l => { if (l.vendor) set.add(normalizeName(l.vendor)); });
+    db.vouchers.forEach(v => { if (v.vendor) set.add(normalizeName(v.vendor)); });
+    (db.constVouchers || []).forEach(c => { if (c.vendor) set.add(normalizeName(c.vendor)); });
+    (db.ibcPlans || []).forEach(p => { if (p.vendor) set.add(normalizeName(p.vendor)); });
+    return Array.from(set).filter(Boolean).sort((a, b) => a.localeCompare(b));
+  }
+
   function getUniqueLoanVendors() {
     const set = new Set();
     db.loans.forEach(l => { if (l.vendor) set.add(normalizeName(l.vendor)); });
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }
 
+  function populateLoanVendorEntryDropdown() {
+    const sel = document.getElementById("lVendor");
+    if (!sel) return;
+    const prev = sel.value;
+    const list = getAllCoaVendorsAndParties();
+    sel.innerHTML = `<option value="">-- Select Loan Vendor / COA Party --</option>` +
+      list.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+    if (prev && list.includes(prev)) sel.value = prev;
+  }
+
+  function populateIbcPlanDropdowns() {
+    const vendSel = document.getElementById("ibcPlanVendor");
+    if (vendSel) {
+      const prevV = vendSel.value;
+      const vList = getAllCoaVendorsAndParties();
+      vendSel.innerHTML = `<option value="">-- Select Vendor / Organizer (COA) --</option>` +
+        vList.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+      if (prevV && vList.includes(prevV)) vendSel.value = prevV;
+    }
+
+    const prodSel = document.getElementById("ibcPlanName");
+    if (prodSel) {
+      const prevP = prodSel.value;
+      const set = new Set();
+      db.coa.forEach(c => set.add(`${c.code} - ${c.title}`));
+      (db.ibcPlans || []).forEach(p => { if (p.title) set.add(normalizeName(p.title)); });
+      const pList = Array.from(set).sort((a, b) => a.localeCompare(b));
+      prodSel.innerHTML = `<option value="">-- Select Product / Committee (COA) --</option>` +
+        pList.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+      if (prevP && pList.includes(prevP)) prodSel.value = prevP;
+    }
+  }
+
+  /* =========================================================
+     LOAN MODULE
+     ========================================================= */
   function renderLoanModule() {
+    populateLoanVendorEntryDropdown();
     const vendors = getUniqueLoanVendors();
     const filterSel = document.getElementById("loanVendorFilter");
     const currentVal = filterSel.value || "__ALL__";
@@ -2088,6 +2193,7 @@
   window.__openVendorLoan = function (vendorName) {
     document.getElementById("loanVendorFilter").value = vendorName;
     renderLoanModule();
+    enhanceAllAppDropdowns();
     document.getElementById("loanHeaderVendorName").scrollIntoView({ behavior: "smooth" });
   };
 
@@ -2095,7 +2201,11 @@
     const item = db.loans.find(x => x.id === id);
     if (!item) return;
     document.getElementById("lEditId").value = item.id;
-    document.getElementById("lVendor").value = item.vendor;
+    const lVendSel = document.getElementById("lVendor");
+    if (!Array.from(lVendSel.options).some(o => o.value === item.vendor)) {
+      lVendSel.add(new Option(item.vendor, item.vendor));
+    }
+    lVendSel.value = item.vendor;
     document.getElementById("lDate").value = item.date;
     document.getElementById("lDirection").value = item.direction;
     document.getElementById("lMode").value = item.mode || "Cash";
@@ -2135,7 +2245,6 @@
     document.getElementById("lRemarks").value = "";
     document.getElementById("loanFormTitle").textContent = "Loan Transaction Entry (Lena / Dena)";
     document.getElementById("btnSaveLoan").textContent = "Save Loan Entry";
-    enhanceAllAppDropdowns();
     document.getElementById("loanVendorFilter").value = vendor;
     saveDb(true);
     focusComboOrField("lDirection");
@@ -2152,7 +2261,11 @@
 
   document.getElementById("loanVendorFilter").addEventListener("change", renderLoanModule);
 
+  /* =========================================================
+     INSTALMENTS & BC MODULE
+     ========================================================= */
   function renderIbcModule() {
+    populateIbcPlanDropdowns();
     const planTitles = (db.ibcPlans || []).map(p => normalizeName(p.title)).filter(Boolean);
     const entryTitles = db.ibcEntries.map(x => normalizeName(x.title)).filter(Boolean);
     const plans = Array.from(new Set([...planTitles, ...entryTitles])).sort();
@@ -2267,8 +2380,8 @@
     document.getElementById("ibcPlanTotal").value = "";
     document.getElementById("ibcPlanCount").value = "";
     document.getElementById("ibcPlanMonthly").value = "";
-    const vendorInput = document.getElementById("ibcPlanVendor");
-    if (vendorInput) vendorInput.focus();
+    enhanceAllAppDropdowns();
+    focusComboOrField("ibcPlanVendor");
   }
 
   safeOn("btnClearPlanSetupForm", "click", clearPlanSetupFormNow);
@@ -2282,7 +2395,7 @@
     allowEmptyCloudPush = true;
     clearPlanSetupFormNow();
     saveDb(true);
-    alert("All previous Instalments & BC plans and entries have been cleared. You can now enter Voucher 1, Voucher 2, and Voucher 3 fresh.");
+    alert("All previous Instalments & BC plans and entries have been cleared.");
   });
 
   safeOn("btnDeleteSelectedPlanOnly", "click", () => {
@@ -2309,6 +2422,9 @@
     saveDb(true);
   });
 
+  /* =========================================================
+     GENERAL VOUCHER ENTRY (HEADER FIXED + MULTI-LINE FOOTER CARRY-FORWARD)
+     ========================================================= */
   function populateCoaDropdowns() {
     const vMain = document.getElementById("vMainHead");
     const cMain = document.getElementById("coaMainSelect");
@@ -2319,68 +2435,332 @@
     cMain.innerHTML = opts;
     if (prevVMain) vMain.value = prevVMain;
     if (prevCMain) cMain.value = prevCMain;
-    updateSubCoaOptions();
+    refreshAllGvRowDropdowns();
   }
 
-  function updateSubCoaOptions() {
-    const selectedHead = document.getElementById("vMainHead").value || "01";
-    const subSel = document.getElementById("vCoaCode");
-    const prevSub = subSel.value;
-    const matching = db.coa.filter(c => c.code.startsWith(selectedHead + "-"));
-    subSel.innerHTML = matching.map(c => `<option value="${c.code}">${c.code} - ${escapeHtml(c.title)}</option>`).join("");
-    if (prevSub && matching.some(c => c.code === prevSub)) subSel.value = prevSub;
+  function getMatchingCoaForMainHead(headCode) {
+    const h = headCode || document.getElementById("vMainHead").value || "01";
+    const matching = db.coa.filter(c => c.code.startsWith(h + "-"));
+    return matching.length ? matching : db.coa;
   }
 
-  document.getElementById("vMainHead").addEventListener("change", updateSubCoaOptions);
+  function buildGvCoaOptionsHtml(headCode) {
+    const list = getMatchingCoaForMainHead(headCode);
+    return list.map(c => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)} - ${escapeHtml(c.title)}</option>`).join("");
+  }
+
+  function buildGvVendorOptionsHtml() {
+    const list = getAllCoaVendorsAndParties();
+    return `<option value="">-- Optional Vendor / Party --</option>` +
+      list.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+  }
+
+  function buildGvModeOptionsHtml() {
+    return `
+      <option value="Cash">Cash</option>
+      <option value="Bank Transfer">Bank Transfer</option>
+      <option value="Online / JazzCash / EasyPaisa">Online / Mobile Wallet</option>
+      <option value="Cheque">Cheque</option>
+      <option value="Adjustment">Adjustment</option>
+    `;
+  }
+
+  function refreshAllGvRowDropdowns() {
+    const head = document.getElementById("vMainHead").value || "01";
+    const coaHtml = buildGvCoaOptionsHtml(head);
+    const vendHtml = buildGvVendorOptionsHtml();
+
+    document.querySelectorAll("#gvDetailBody tr").forEach(tr => {
+      const coaSel = tr.querySelector(".gv-r-coa");
+      const vendSel = tr.querySelector(".gv-r-vendor");
+      if (coaSel) {
+        const prevC = coaSel.value;
+        coaSel.innerHTML = coaHtml;
+        if (prevC && Array.from(coaSel.options).some(o => o.value === prevC)) {
+          coaSel.value = prevC;
+        }
+        enhanceDynamicRowSelect(coaSel, "Search COA code or name...");
+      }
+      if (vendSel) {
+        const prevV = vendSel.value;
+        vendSel.innerHTML = vendHtml;
+        if (prevV && Array.from(vendSel.options).some(o => o.value === prevV)) {
+          vendSel.value = prevV;
+        }
+        enhanceDynamicRowSelect(vendSel, "Search Vendor / Party...");
+      }
+    });
+  }
+
+  document.getElementById("vMainHead").addEventListener("change", () => {
+    refreshAllGvRowDropdowns();
+  });
+
+  document.getElementById("vMode").addEventListener("change", () => {
+    const headerMode = document.getElementById("vMode").value;
+    document.querySelectorAll("#gvDetailBody tr").forEach(tr => {
+      const mSel = tr.querySelector(".gv-r-mode");
+      if (mSel) {
+        mSel.value = headerMode;
+        enhanceDynamicRowSelect(mSel, "Mode...");
+      }
+    });
+  });
+
+  function updateGvSummaryAndNumbers() {
+    const rows = Array.from(document.querySelectorAll("#gvDetailBody tr"));
+    let total = 0;
+    rows.forEach((tr, idx) => {
+      const numCell = tr.querySelector(".gv-r-num");
+      if (numCell) numCell.textContent = String(idx + 1);
+      const amt = Number(tr.querySelector(".gv-r-amt")?.value) || 0;
+      total += amt;
+    });
+    document.getElementById("gvLineCount").textContent = String(rows.length);
+    document.getElementById("gvTotalAmount").textContent = fmtNum(total);
+  }
+
+  function addGvDetailRow(rowData = {}, opts = {}) {
+    const tbody = document.getElementById("gvDetailBody");
+    if (!tbody) return;
+
+    // Carry forward from previous row (Line 1 -> Line 2 -> Line 3...) unless overridden
+    const existingRows = Array.from(tbody.querySelectorAll("tr"));
+    const prevRow = existingRows.length ? existingRows[existingRows.length - 1] : null;
+    const inheritedCoa = rowData.coaCode !== undefined ? rowData.coaCode : (prevRow ? prevRow.querySelector(".gv-r-coa")?.value : "");
+    const inheritedVendor = rowData.vendor !== undefined ? rowData.vendor : (prevRow ? prevRow.querySelector(".gv-r-vendor")?.value : "");
+    const inheritedMode = rowData.mode !== undefined ? rowData.mode : (prevRow ? prevRow.querySelector(".gv-r-mode")?.value : (document.getElementById("vMode")?.value || "Cash"));
+
+    const head = document.getElementById("vMainHead").value || "01";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="gv-r-num" style="font-weight:700; text-align:center;">${existingRows.length + 1}</td>
+      <td>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <select class="gv-r-coa" style="flex:1;">${buildGvCoaOptionsHtml(head)}</select>
+          <button type="button" class="btn btn-outline btn-sm gv-r-newcoa" title="Open New COA Code">+COA</button>
+        </div>
+      </td>
+      <td>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <select class="gv-r-vendor" style="flex:1;">${buildGvVendorOptionsHtml()}</select>
+          <button type="button" class="btn btn-outline btn-sm gv-r-newvend" title="Open New Vendor COA">+V</button>
+        </div>
+      </td>
+      <td><select class="gv-r-mode">${buildGvModeOptionsHtml()}</select></td>
+      <td><input type="number" class="gv-r-amt num" min="0" step="any" placeholder="0" value="${rowData.amount ?? ""}" /></td>
+      <td><input type="text" class="gv-r-rem" placeholder="Details..." value="${escapeHtml(rowData.remarks || "")}" /></td>
+      <td><button type="button" class="btn btn-danger btn-sm gv-r-del">&times;</button></td>
+    `;
+
+    const coaSel = tr.querySelector(".gv-r-coa");
+    const vendSel = tr.querySelector(".gv-r-vendor");
+    const modeSel = tr.querySelector(".gv-r-mode");
+    const amtEl = tr.querySelector(".gv-r-amt");
+    const remEl = tr.querySelector(".gv-r-rem");
+
+    if (inheritedCoa && Array.from(coaSel.options).some(o => o.value === inheritedCoa)) {
+      coaSel.value = inheritedCoa;
+    }
+    if (inheritedVendor) {
+      if (!Array.from(vendSel.options).some(o => o.value === inheritedVendor)) {
+        vendSel.add(new Option(inheritedVendor, inheritedVendor));
+      }
+      vendSel.value = inheritedVendor;
+    }
+    if (inheritedMode) {
+      modeSel.value = inheritedMode;
+    }
+
+    function checkAutoAddNextGvLine() {
+      const allRows = Array.from(tbody.querySelectorAll("tr"));
+      const isLast = allRows[allRows.length - 1] === tr;
+      const val = Number(amtEl.value) || 0;
+      if (isLast && val > 0 && !document.getElementById("vEditId").value) {
+        addGvDetailRow({}, { focusRemarks: false });
+      }
+    }
+
+    amtEl.addEventListener("input", () => {
+      updateGvSummaryAndNumbers();
+    });
+    amtEl.addEventListener("change", () => {
+      updateGvSummaryAndNumbers();
+      checkAutoAddNextGvLine();
+    });
+
+    remEl.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        checkAutoAddNextGvLine();
+        const nextTr = tr.nextElementSibling;
+        if (nextTr) {
+          const nextAmt = nextTr.querySelector(".gv-r-amt");
+          if (nextAmt) { nextAmt.focus(); nextAmt.select(); }
+        }
+      }
+    });
+
+    tr.querySelector(".gv-r-del").addEventListener("click", () => {
+      tr.remove();
+      if (!tbody.querySelector("tr")) addGvDetailRow({});
+      updateGvSummaryAndNumbers();
+    });
+
+    tr.querySelector(".gv-r-newcoa").addEventListener("click", () => {
+      const hCode = document.getElementById("vMainHead").value || "01";
+      window.__openQuickCoaForElement(coaSel, hCode + "-");
+    });
+
+    tr.querySelector(".gv-r-newvend").addEventListener("click", () => {
+      window.__openQuickCoaForElement(vendSel, "03-01-00-");
+    });
+
+    tbody.appendChild(tr);
+
+    enhanceDynamicRowSelect(coaSel, "Search COA code or name...");
+    enhanceDynamicRowSelect(vendSel, "Search Vendor / Party...");
+    enhanceDynamicRowSelect(modeSel, "Mode...");
+
+    updateGvSummaryAndNumbers();
+    if (opts.focusCoa) {
+      const ci = coaSel.parentElement.querySelector(".combo-input");
+      if (ci) { ci.focus(); ci.select(); }
+    }
+  }
+
+  safeOn("btnAddGvRow", "click", () => addGvDetailRow({}, { focusCoa: true }));
+
+  safeOn("btnGvHeaderNewCoa", "click", () => {
+    const firstCoa = document.querySelector("#gvDetailBody tr .gv-r-coa");
+    const hCode = document.getElementById("vMainHead").value || "01";
+    window.__openQuickCoaForElement(firstCoa, hCode + "-");
+  });
+
+  safeOn("btnGvHeaderNewVendor", "click", () => {
+    const firstVend = document.querySelector("#gvDetailBody tr .gv-r-vendor");
+    window.__openQuickCoaForElement(firstVend, "03-01-00-");
+  });
+
+  function resetGeneralVoucherForm(keepHeader = true) {
+    const keepDate = keepHeader ? (document.getElementById("vDate").value || todayDDMMYYYY()) : todayDDMMYYYY();
+    const keepType = keepHeader ? document.getElementById("vType").value : "OUTFLOW";
+    const keepHead = keepHeader ? document.getElementById("vMainHead").value : "01";
+    const keepMode = keepHeader ? document.getElementById("vMode").value : "Cash";
+
+    document.getElementById("vEditId").value = "";
+    document.getElementById("vDate").value = keepDate;
+    document.getElementById("vType").value = keepType;
+    document.getElementById("vMainHead").value = keepHead;
+    document.getElementById("vMode").value = keepMode;
+
+    document.getElementById("gvDetailBody").innerHTML = "";
+    document.getElementById("voucherFormTitle").textContent = "General Voucher Entry (Header Fixed + Multi-Line Footer Carry-Forward)";
+    document.getElementById("btnSaveVoucher").textContent = "Save Voucher";
+    addGvDetailRow({});
+    enhanceAllAppDropdowns();
+  }
+
+  document.getElementById("btnResetVoucherForm").addEventListener("click", () => resetGeneralVoucherForm(false));
 
   document.getElementById("voucherForm").addEventListener("submit", e => {
     e.preventDefault();
     const editId = document.getElementById("vEditId").value;
-    const date = document.getElementById("vDate").value.trim();
+    const date = document.getElementById("vDate").value.trim() || todayDDMMYYYY();
     const type = document.getElementById("vType").value;
     const mainHead = document.getElementById("vMainHead").value;
-    const coaCode = document.getElementById("vCoaCode").value;
-    const coaObj = db.coa.find(c => c.code === coaCode);
-    const vendor = normalizeName(document.getElementById("vVendor").value);
-    const mode = document.getElementById("vMode").value;
-    const amount = Number(document.getElementById("vAmount").value) || 0;
-    const remarks = document.getElementById("vRemarks").value.trim();
-    if (!date || amount <= 0) return;
+
+    const validLines = [];
+    document.querySelectorAll("#gvDetailBody tr").forEach(tr => {
+      const coaCode = tr.querySelector(".gv-r-coa")?.value || "";
+      const coaObj = db.coa.find(c => c.code === coaCode);
+      const vendor = normalizeName(tr.querySelector(".gv-r-vendor")?.value || "");
+      const mode = tr.querySelector(".gv-r-mode")?.value || document.getElementById("vMode").value || "Cash";
+      const amount = Number(tr.querySelector(".gv-r-amt")?.value) || 0;
+      const remarks = tr.querySelector(".gv-r-rem")?.value.trim() || "";
+      if (amount > 0) {
+        validLines.push({
+          coaCode,
+          coaTitle: coaObj ? coaObj.title : "",
+          vendor,
+          mode,
+          amount,
+          remarks
+        });
+      }
+    });
+
+    if (!validLines.length) {
+      alert("Please enter Amount in at least one voucher line.");
+      return;
+    }
 
     if (editId) {
+      const first = validLines[0];
       const idx = db.vouchers.findIndex(x => x.id === editId);
       if (idx !== -1) {
-        db.vouchers[idx] = { ...db.vouchers[idx], date, type, mainHead, coaCode, coaTitle: coaObj ? coaObj.title : "", vendor, mode, amount, remarks, updatedAt: Date.now() };
+        db.vouchers[idx] = {
+          ...db.vouchers[idx],
+          date,
+          type,
+          mainHead,
+          coaCode: first.coaCode,
+          coaTitle: first.coaTitle,
+          vendor: first.vendor,
+          mode: first.mode,
+          amount: first.amount,
+          remarks: first.remarks,
+          updatedAt: Date.now()
+        };
+      }
+      for (let i = 1; i < validLines.length; i++) {
+        const ln = validLines[i];
+        const seq = String(db.vouchers.length + 1).padStart(4, "0");
+        db.vouchers.push({
+          id: uid("VCH"),
+          voucherNo: `${type === "INFLOW" ? "RV" : "PV"}-${seq}`,
+          date,
+          type,
+          mainHead,
+          coaCode: ln.coaCode,
+          coaTitle: ln.coaTitle,
+          vendor: ln.vendor,
+          mode: ln.mode,
+          amount: ln.amount,
+          remarks: ln.remarks,
+          updatedAt: Date.now()
+        });
       }
     } else {
-      const seq = String(db.vouchers.length + 1).padStart(4, "0");
-      db.vouchers.push({
-        id: uid("VCH"),
-        voucherNo: `${type === "INFLOW" ? "RV" : "PV"}-${seq}`,
-        date, type, mainHead, coaCode,
-        coaTitle: coaObj ? coaObj.title : "",
-        vendor, mode, amount, remarks, updatedAt: Date.now()
+      const baseSeq = db.vouchers.length + 1;
+      const vNo = `${type === "INFLOW" ? "RV" : "PV"}-${String(baseSeq).padStart(4, "0")}`;
+      validLines.forEach(ln => {
+        db.vouchers.push({
+          id: uid("VCH"),
+          voucherNo: vNo,
+          date,
+          type,
+          mainHead,
+          coaCode: ln.coaCode,
+          coaTitle: ln.coaTitle,
+          vendor: ln.vendor,
+          mode: ln.mode,
+          amount: ln.amount,
+          remarks: ln.remarks,
+          updatedAt: Date.now()
+        });
       });
     }
 
-    const keepVDate = document.getElementById("vDate").value || todayDDMMYYYY();
-    const keepVType = document.getElementById("vType").value;
-    const keepVHead = document.getElementById("vMainHead").value;
-    const keepVMode = document.getElementById("vMode").value;
-    document.getElementById("vEditId").value = "";
-    document.getElementById("vDate").value = keepVDate;
-    document.getElementById("vType").value = keepVType;
-    document.getElementById("vMainHead").value = keepVHead;
-    document.getElementById("vMode").value = keepVMode;
-    document.getElementById("vVendor").value = "";
-    document.getElementById("vAmount").value = "";
-    document.getElementById("vRemarks").value = "";
-    updateSubCoaOptions();
-    document.getElementById("voucherFormTitle").textContent = "New General Voucher Entry (Heads 01–04)";
-    document.getElementById("btnSaveVoucher").textContent = "Save Voucher";
-    enhanceAllAppDropdowns();
+    const totalSavedAmt = validLines.reduce((s, x) => s + x.amount, 0);
     saveDb(true);
-    focusComboOrField("vCoaCode");
+    resetGeneralVoucherForm(true);
+
+    const notice = document.getElementById("gvSaveNotice");
+    notice.textContent = `Saved ${validLines.length} line(s) in General Voucher (${date}) — Total: ${fmtNum(totalSavedAmt)} PKR!`;
+    notice.style.display = "block";
+    setTimeout(() => { notice.style.display = "none"; }, 5000);
   });
 
   window.__editVoucher = function (id) {
@@ -2390,26 +2770,19 @@
     document.getElementById("vDate").value = v.date;
     document.getElementById("vType").value = v.type;
     document.getElementById("vMainHead").value = v.mainHead || "01";
-    updateSubCoaOptions();
-    document.getElementById("vCoaCode").value = v.coaCode;
-    document.getElementById("vVendor").value = v.vendor || "";
     document.getElementById("vMode").value = v.mode || "Cash";
-    document.getElementById("vAmount").value = v.amount;
-    document.getElementById("vRemarks").value = v.remarks || "";
+    document.getElementById("gvDetailBody").innerHTML = "";
+    addGvDetailRow({
+      coaCode: v.coaCode,
+      vendor: v.vendor || "",
+      mode: v.mode || "Cash",
+      amount: v.amount,
+      remarks: v.remarks || ""
+    });
     document.getElementById("voucherFormTitle").textContent = "Edit Voucher (" + (v.voucherNo || "") + ")";
     document.getElementById("btnSaveVoucher").textContent = "Update Voucher";
     enhanceAllAppDropdowns();
   };
-
-  document.getElementById("btnResetVoucherForm").addEventListener("click", () => {
-    document.getElementById("voucherForm").reset();
-    document.getElementById("vEditId").value = "";
-    document.getElementById("vDate").value = todayDDMMYYYY();
-    updateSubCoaOptions();
-    document.getElementById("voucherFormTitle").textContent = "New General Voucher Entry (Heads 01–04)";
-    document.getElementById("btnSaveVoucher").textContent = "Save Voucher";
-    enhanceAllAppDropdowns();
-  });
 
   function renderVouchersTable() {
     const q = (document.getElementById("vSearchFilter").value || "").toLowerCase();
@@ -2445,6 +2818,9 @@
 
   document.getElementById("vSearchFilter").addEventListener("input", renderVouchersTable);
 
+  /* =========================================================
+     NEUNDRAJAAT MODULE
+     ========================================================= */
   function populateNeundraDropdowns() {
     const code03Accounts = db.coa.filter(c => String(c.code || "").trim().startsWith("03-"));
 
@@ -2588,6 +2964,9 @@
 
   document.getElementById("nSearchFilter").addEventListener("input", renderNeundraTable);
 
+  /* =========================================================
+     COA & BULK DELETE
+     ========================================================= */
   document.getElementById("coaForm").addEventListener("submit", e => {
     e.preventDefault();
     const main = document.getElementById("coaMainSelect").value;
@@ -2761,17 +3140,6 @@
     document.getElementById("nav-count-const").textContent = (db.constVouchers || []).length;
     document.getElementById("nav-count-neundra").textContent = db.neundra.length;
     document.getElementById("nav-count-coa").textContent = db.coa.length;
-
-    const loanVendors = getUniqueLoanVendors();
-    document.getElementById("loanVendorDatalist").innerHTML = loanVendors.map(v => `<option value="${escapeHtml(v)}">`).join("");
-
-    const allVendors = Array.from(new Set([...loanVendors, ...db.vouchers.map(v => normalizeName(v.vendor)).filter(Boolean)])).sort();
-    document.getElementById("vendorDatalist").innerHTML = allVendors.map(v => `<option value="${escapeHtml(v)}">`).join("");
-
-    const planTitles = (db.ibcPlans || []).map(p => normalizeName(p.title)).filter(Boolean);
-    const entryTitles = db.ibcEntries.map(x => normalizeName(x.title)).filter(Boolean);
-    const ibcPlans = Array.from(new Set([...planTitles, ...entryTitles])).sort();
-    document.getElementById("ibcPlanDatalist").innerHTML = ibcPlans.map(p => `<option value="${escapeHtml(p)}">`).join("");
   }
 
   function syncReportEntityFilter() {
@@ -2802,6 +3170,7 @@
   document.getElementById("repType").addEventListener("change", () => {
     syncReportEntityFilter();
     renderReportPreview();
+    enhanceAllAppDropdowns();
   });
 
   safeOn("repEntityFilter", "change", renderReportPreview);
@@ -2923,6 +3292,7 @@
     syncReportEntityFilter();
     document.getElementById("repEntityFilter").value = v;
     switchView("reports");
+    enhanceAllAppDropdowns();
     openReportPreviewModal();
   });
 
@@ -3010,7 +3380,26 @@
   document.getElementById("btnExportBackup").addEventListener("click", downloadBackupJson);
   document.getElementById("btnDownloadJsonFull").addEventListener("click", downloadBackupJson);
 
+  /* =========================================================
+     UNIVERSAL SEARCHABLE DROPDOWN ENGINE (BOTH BY ID & BY ELEMENT)
+     Works inside scrollable tables too (position: fixed) + "+ Open New COA Code"
+     ========================================================= */
   const comboRegistry = new Map();
+  const dynamicSelectRegistry = new WeakMap();
+
+  function positionFixedDropdown(inputEl, dropdownEl) {
+    const rect = inputEl.getBoundingClientRect();
+    dropdownEl.style.left = Math.max(6, rect.left) + "px";
+    dropdownEl.style.width = Math.max(220, rect.width) + "px";
+    const spaceBelow = window.innerHeight - rect.bottom;
+    if (spaceBelow < 180 && rect.top > 200) {
+      dropdownEl.style.top = "auto";
+      dropdownEl.style.bottom = (window.innerHeight - rect.top + 2) + "px";
+    } else {
+      dropdownEl.style.bottom = "auto";
+      dropdownEl.style.top = (rect.bottom + 2) + "px";
+    }
+  }
 
   function focusComboOrField(id) {
     setTimeout(() => {
@@ -3042,11 +3431,10 @@
     }
   }
 
-  function enhanceSelectToSearchableCombo(selectId, placeholderText) {
-    const sel = document.getElementById(selectId);
+  function setupSearchableSelect(sel, placeholderText, regStore, regKey, allowQuickCoaHint) {
     if (!sel) return;
 
-    let reg = comboRegistry.get(selectId);
+    let reg = regStore.get(regKey);
     if (!reg) {
       const wrap = document.createElement("div");
       wrap.className = "combo-wrap";
@@ -3064,12 +3452,12 @@
 
       const dropdown = document.createElement("div");
       dropdown.className = "combo-dropdown";
+      document.body.appendChild(dropdown);
 
       wrap.appendChild(input);
-      wrap.appendChild(dropdown);
 
       reg = { sel, input, dropdown, highlightIdx: -1, filtered: [] };
-      comboRegistry.set(selectId, reg);
+      regStore.set(regKey, reg);
 
       function renderDropdown(queryStr) {
         const terms = String(queryStr || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -3081,17 +3469,26 @@
         });
 
         reg.highlightIdx = reg.filtered.length ? 0 : -1;
+        let html = "";
         if (!reg.filtered.length) {
-          dropdown.innerHTML = `<div class="combo-empty">No matching record found</div>`;
+          html += `<div class="combo-empty">No matching record found</div>`;
         } else {
-          dropdown.innerHTML = reg.filtered.map((o, idx) =>
+          html += reg.filtered.map((o, idx) =>
             `<div class="combo-item ${idx === 0 ? "highlighted" : ""}" data-val="${escapeHtml(o.value)}" data-idx="${idx}">${escapeHtml(o.text)}</div>`
           ).join("");
         }
+        if (allowQuickCoaHint) {
+          html += `<div class="combo-add-new-row" data-action="new-coa">+ Open New COA Account (${escapeHtml(allowQuickCoaHint)}...)</div>`;
+        }
+        dropdown.innerHTML = html;
       }
 
       function openDropdown(showAll = false) {
+        document.querySelectorAll(".combo-dropdown.open").forEach(d => {
+          if (d !== dropdown) d.classList.remove("open");
+        });
         renderDropdown(showAll ? "" : input.value);
+        positionFixedDropdown(input, dropdown);
         dropdown.classList.add("open");
       }
 
@@ -3119,6 +3516,7 @@
 
       input.addEventListener("input", () => {
         renderDropdown(input.value);
+        positionFixedDropdown(input, dropdown);
         dropdown.classList.add("open");
       });
 
@@ -3159,6 +3557,13 @@
       }
 
       dropdown.addEventListener("mousedown", e => {
+        const newCoaBtn = e.target.closest(".combo-add-new-row");
+        if (newCoaBtn) {
+          e.preventDefault();
+          closeDropdown();
+          window.__openQuickCoaForElement(sel, allowQuickCoaHint);
+          return;
+        }
         const itemEl = e.target.closest(".combo-item");
         if (!itemEl) return;
         e.preventDefault();
@@ -3168,7 +3573,7 @@
       });
 
       document.addEventListener("click", e => {
-        if (!wrap.contains(e.target)) closeDropdown();
+        if (!wrap.contains(e.target) && !dropdown.contains(e.target)) closeDropdown();
       });
     }
 
@@ -3176,17 +3581,39 @@
     reg.input.value = selectedOpt ? selectedOpt.text : "";
   }
 
+  function enhanceSelectToSearchableCombo(selectId, placeholderText, allowQuickCoaHint = "") {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    setupSearchableSelect(sel, placeholderText, comboRegistry, selectId, allowQuickCoaHint);
+  }
+
+  function enhanceDynamicRowSelect(selEl, placeholderText, allowQuickCoaHint = "") {
+    if (!selEl) return;
+    setupSearchableSelect(selEl, placeholderText, dynamicSelectRegistry, selEl, allowQuickCoaHint);
+  }
+
   function enhanceAllAppDropdowns() {
     enhanceSelectToSearchableCombo("vMainHead", "Search 2-digit Main Head...");
-    enhanceSelectToSearchableCombo("vCoaCode", "Search any part of COA code/name...");
     enhanceSelectToSearchableCombo("vMode", "Search Payment Mode...");
-    enhanceSelectToSearchableCombo("coaMainSelect", "Search Main Head...");
-    enhanceSelectToSearchableCombo("nEvent", "Search any part of 03 Event...");
-    enhanceSelectToSearchableCombo("nPerson", "Search any part of 03 Vendor/Guest...");
-    enhanceSelectToSearchableCombo("nGiftCombo", "Search Gift / Combo item...");
+    enhanceSelectToSearchableCombo("lVendor", "Search Loan Vendor / COA...", "03-01-00-");
+    enhanceSelectToSearchableCombo("lDirection", "Search Given / Received...");
+    enhanceSelectToSearchableCombo("lMode", "Search Payment Mode...");
     enhanceSelectToSearchableCombo("loanVendorFilter", "Search Loan Vendor...");
+    enhanceSelectToSearchableCombo("ibcPlanType", "Search Category...");
+    enhanceSelectToSearchableCombo("ibcPlanVendor", "Search Vendor / Organizer...", "03-01-00-");
+    enhanceSelectToSearchableCombo("ibcPlanName", "Search Product / Committee...", "01-");
     enhanceSelectToSearchableCombo("ibcPlanFilter", "Search Committee / Instalment Plan...");
+    enhanceSelectToSearchableCombo("cProject", "Search Project (04-xx)...", "04-");
+    enhanceSelectToSearchableCombo("cVendor", "Search Construction Vendor...", "04-");
+    enhanceSelectToSearchableCombo("nType", "Search NDI / NDO...");
+    enhanceSelectToSearchableCombo("nEvent", "Search any part of 03 Event...", "03-02-");
+    enhanceSelectToSearchableCombo("nPerson", "Search any part of 03 Vendor/Guest...", "03-01-00-");
+    enhanceSelectToSearchableCombo("nGiftCombo", "Search Gift / Combo item...");
+    enhanceSelectToSearchableCombo("coaMainSelect", "Search Main Head...");
+    enhanceSelectToSearchableCombo("repType", "Search Report Type...");
     enhanceSelectToSearchableCombo("repEntityFilter", "Search Vendor / Plan...");
+    enhanceSelectToSearchableCombo("repOrientation", "Portrait / Landscape...");
+    enhanceSelectToSearchableCombo("repLang", "English / Urdu...");
   }
 
   document.addEventListener("keydown", e => {
@@ -3218,16 +3645,28 @@
     bindCalendarPair(id, id + "Picker");
   });
 
-  let quickCoaTargetSelectId = null;
+  /* =========================================================
+     QUICK ADD NEW COA CODE MODAL (WORKS FROM EVERY DROPDOWN & ROW)
+     ========================================================= */
+  let quickCoaTargetSelectEl = null;
 
-  window.__openQuickCoaForSelect = function (selectId, suggestedCode) {
-    quickCoaTargetSelectId = selectId;
+  window.__openQuickCoaForElement = function (selectEl, suggestedCode) {
+    quickCoaTargetSelectEl = selectEl || null;
     document.getElementById("qCoaCode").value = suggestedCode || "";
     document.getElementById("qCoaTitle").value = "";
     document.getElementById("qCoaUr").value = "";
     document.getElementById("quickCoaModal").classList.add("open");
     setTimeout(() => document.getElementById("qCoaCode").focus(), 40);
   };
+
+  window.__openQuickCoaForSelect = function (selectId, suggestedCode) {
+    window.__openQuickCoaForElement(document.getElementById(selectId), suggestedCode);
+  };
+
+  safeOn("btnQuickNewLoanVendor", "click", () => window.__openQuickCoaForSelect("lVendor", "03-01-00-"));
+  safeOn("btnQuickNewIbcVendor", "click", () => window.__openQuickCoaForSelect("ibcPlanVendor", "03-01-00-"));
+  safeOn("btnQuickNewIbcProduct", "click", () => window.__openQuickCoaForSelect("ibcPlanName", "01-"));
+  safeOn("btnQuickNewConstVendor", "click", () => window.__openQuickCoaForSelect("cVendor", "04-"));
 
   safeOn("btnCloseQuickCoa", "click", () => {
     document.getElementById("quickCoaModal").classList.remove("open");
@@ -3250,21 +3689,25 @@
     document.getElementById("quickCoaModal").classList.remove("open");
     saveDb(true);
 
-    if (quickCoaTargetSelectId) {
-      const sel = document.getElementById(quickCoaTargetSelectId);
-      if (sel) {
-        const matched = Array.from(sel.options).find(o => o.value.startsWith(code) || o.text.includes(code));
-        if (matched) {
-          sel.value = matched.value;
-          sel.dispatchEvent(new Event("change", { bubbles: true }));
-          enhanceAllAppDropdowns();
-          focusComboOrField(quickCoaTargetSelectId);
+    if (quickCoaTargetSelectEl) {
+      const sel = quickCoaTargetSelectEl;
+      const matched = Array.from(sel.options).find(o => o.value === code || o.value.startsWith(code) || o.text.includes(code));
+      if (matched) {
+        sel.value = matched.value;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        const reg = dynamicSelectRegistry.get(sel) || (sel.id ? comboRegistry.get(sel.id) : null);
+        if (reg && reg.input) {
+          reg.input.value = matched.text;
+          reg.input.focus();
         }
       }
-      quickCoaTargetSelectId = null;
+      quickCoaTargetSelectEl = null;
     }
   });
 
+  /* =========================================================
+     CONSTRUCTION (04) VOUCHER — HEADER FIXED + FOOTER CARRY-FORWARD
+     ========================================================= */
   function getHead04Projects() {
     const fromCoa = db.coa.filter(c => c.code.startsWith("04-"));
     const defaults = [
@@ -3331,35 +3774,57 @@
         vends.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
       if (prevV) vendSel.value = prevV;
     }
+    const items = getHead04Items();
+    const itemOpts = items.map(it => `<option value="${escapeHtml(it.code + ' - ' + it.title)}">${escapeHtml(it.code + ' - ' + it.title)}</option>`).join("");
+    document.querySelectorAll("#constDetailBody tr").forEach(tr => {
+      const itSel = tr.querySelector(".c-r-item");
+      if (itSel) {
+        const prevIt = itSel.value;
+        itSel.innerHTML = itemOpts;
+        if (prevIt && Array.from(itSel.options).some(o => o.value === prevIt)) itSel.value = prevIt;
+        enhanceDynamicRowSelect(itSel, "Search 04 COA Item...", "04-");
+      }
+    });
     lastConstHeaderSig = getCurrentConstHeaderSignature();
   }
 
   function addConstructionDetailRow(rowData = {}, opts = {}) {
     const tbody = document.getElementById("constDetailBody");
     if (!tbody) return;
+
+    // Carry forward Line 1 -> Line 2 -> Line 3... (Date, 04 Item, UOM, Rate) unless overridden
+    const existingRows = Array.from(tbody.querySelectorAll("tr"));
+    const prevRow = existingRows.length ? existingRows[existingRows.length - 1] : null;
+    const defaultDate = rowData.date || (prevRow ? prevRow.querySelector(".c-r-date")?.value : "") || document.getElementById("cDate").value || todayDDMMYYYY();
+    const inheritedItem = rowData.item !== undefined ? rowData.item : (prevRow ? prevRow.querySelector(".c-r-item")?.value : "");
+    const inheritedUom = rowData.uom !== undefined ? rowData.uom : (prevRow ? prevRow.querySelector(".c-r-uom")?.value : "Bag");
+    const inheritedRate = rowData.rate !== undefined ? rowData.rate : (prevRow ? prevRow.querySelector(".c-r-rate")?.value : 0);
+
     const tr = document.createElement("tr");
     const items = getHead04Items();
-    const defaultDate = rowData.date || document.getElementById("cDate").value || todayDDMMYYYY();
     const itemOpts = items.map(it => `<option value="${escapeHtml(it.code + ' - ' + it.title)}">${escapeHtml(it.code + ' - ' + it.title)}</option>`).join("");
 
     tr.innerHTML = `
       <td><input type="text" class="c-r-date" value="${escapeHtml(defaultDate)}" /></td>
       <td>
-        <div style="display:flex; gap:4px;">
+        <div style="display:flex; gap:4px; align-items:center;">
           <select class="c-r-item" style="flex:1;">${itemOpts}</select>
-          <button type="button" class="btn btn-outline btn-sm c-r-addcoa" title="Add 04 COA code">+</button>
+          <button type="button" class="btn btn-outline btn-sm c-r-addcoa" title="Add 04 COA code">+COA</button>
         </div>
       </td>
-      <td><input type="text" class="c-r-uom" value="${escapeHtml(rowData.uom || "Bag")}" /></td>
+      <td><input type="text" class="c-r-uom" value="${escapeHtml(inheritedUom || "Bag")}" /></td>
       <td><input type="number" class="c-r-qty num" min="0" step="any" value="${rowData.qty ?? 1}" /></td>
-      <td><input type="number" class="c-r-rate num" min="0" step="any" value="${rowData.rate ?? 0}" /></td>
+      <td><input type="number" class="c-r-rate num" min="0" step="any" value="${inheritedRate ?? 0}" /></td>
       <td><input type="number" class="c-r-amt num" min="0" step="any" value="${rowData.amount ?? 0}" /></td>
       <td><input type="number" class="c-r-paid num" min="0" step="any" value="${rowData.paid ?? 0}" /></td>
       <td class="num c-r-bal" style="font-weight:700;">0</td>
       <td><button type="button" class="btn btn-danger btn-sm c-r-del">&times;</button></td>
     `;
 
-    if (rowData.item) tr.querySelector(".c-r-item").value = rowData.item;
+    const itemSel = tr.querySelector(".c-r-item");
+    if (inheritedItem && Array.from(itemSel.options).some(o => o.value === inheritedItem)) {
+      itemSel.value = inheritedItem;
+    }
 
     const qtyEl = tr.querySelector(".c-r-qty");
     const rateEl = tr.querySelector(".c-r-rate");
@@ -3392,18 +3857,16 @@
       recalcConstructionTotals();
     });
     tr.querySelector(".c-r-addcoa").addEventListener("click", () => {
-      const tempId = "cRowItem_" + Math.random().toString(36).slice(2, 7);
-      const selEl = tr.querySelector(".c-r-item");
-      selEl.id = tempId;
-      window.__openQuickCoaForSelect(tempId, "04-01-01-");
+      window.__openQuickCoaForElement(itemSel, "04-01-01-");
     });
 
     tbody.appendChild(tr);
+    enhanceDynamicRowSelect(itemSel, "Search 04 COA Item...", "04-");
     lastConstHeaderSig = getCurrentConstHeaderSignature();
     recalcRow(rowData.amount == null, false);
     if (opts.focusItem) {
-      const itSel = tr.querySelector(".c-r-item");
-      if (itSel) itSel.focus();
+      const ci = itemSel.parentElement.querySelector(".combo-input");
+      if (ci) { ci.focus(); ci.select(); }
     }
   }
 
@@ -3597,7 +4060,7 @@
     const anchorParts = parseDDMMYYYYParts(startDate);
 
     if (!title || monthlyAmt <= 0) {
-      alert("Please enter Product/Committee Name and Total or Monthly Amount.");
+      alert("Please select Product/Committee Name and enter Total or Monthly Amount.");
       return;
     }
 
@@ -3671,7 +4134,7 @@
 
     const chkBody = document.getElementById("ibcChecklistBody");
     if (!checklistRows.length) {
-      chkBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">Enter Vendor, Product, Start Date, Total Amount, and No. of Instalments above, then click "Save Voucher &amp; Build Schedule".</td></tr>`;
+      chkBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">Select Vendor &amp; Product from COA, enter Start Date, Total Amount, and No. of Instalments above, then click "Save Voucher &amp; Build Schedule".</td></tr>`;
       return;
     }
 
@@ -3741,7 +4204,6 @@
 
   function attachQuickCoaButtons() {
     const targets = [
-      { selId: "vCoaCode", codeHint: "01-" },
       { selId: "nEvent", codeHint: "03-02-" },
       { selId: "nPerson", codeHint: "03-01-00-" },
       { selId: "cProject", codeHint: "04-" }
@@ -4105,6 +4567,7 @@
 
   loadLocalDb();
   scanLegacyLocalStorage(false);
+  addGvDetailRow({});
   addConstructionDetailRow({});
   refreshAllUI();
   initFirebaseFromConfig();
