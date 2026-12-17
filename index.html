@@ -5290,5 +5290,43 @@
   initFirebaseFromConfig();
 })();
 </script>
+  document.addEventListener("keydown", function (e) {
+  const isSingleCopy = (e.altKey && (e.key === "d" || e.key === "D")) || (e.ctrlKey && e.key === "'");
+  if (!isSingleCopy) return;
+
+  const active = document.activeElement;
+  const tr = active && active.closest ? active.closest("tr") : null;
+  const tbody = tr && tr.parentElement ? tr.parentElement : null;
+  if (!tbody) return;
+
+  const rows = Array.from(tbody.querySelectorAll("tr"));
+  const rowIdx = rows.indexOf(tr);
+  if (rowIdx <= 0) return;
+
+  const prevTr = rows[rowIdx - 1];
+  const td = active.closest("td");
+  const cellIdx = td ? Array.from(tr.children).indexOf(td) : -1;
+  const prevTd = cellIdx >= 0 ? prevTr.children[cellIdx] : null;
+  const prevControl = prevTd ? prevTd.querySelector("select, input:not([type='hidden']), textarea") : null;
+  if (!prevControl) return;
+
+  e.preventDefault();
+  e.stopPropagation();
+
+  if (active.classList.contains("combo-input")) {
+    const currSel = td.querySelector("select");
+    const prevSel = prevTd.querySelector("select");
+    if (currSel && prevSel) {
+      currSel.value = prevSel.value;
+      const opt = Array.from(currSel.options).find(o => o.value === prevSel.value);
+      active.value = opt ? opt.text : prevControl.value;
+      currSel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  } else {
+    active.value = prevControl.value;
+    active.dispatchEvent(new Event("input", { bubbles: true }));
+    active.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+});
 </body>
 </html>
