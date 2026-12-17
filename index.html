@@ -2462,7 +2462,16 @@
 
     updateLoanVoucherLiveSummary();
     if (opts.focusFirst) {
-      focusFirstFieldOfRow(tr);
+    const dInput = tr.querySelector(".l-r-date");
+      document.querySelectorAll(".combo-dropdown.open").forEach(dd => dd.classList.remove("open"));
+      if (dInput) {
+        setTimeout(() => {
+          dInput.focus();
+          if (typeof dInput.select === "function") dInput.select();
+        }, 50);
+      } else {
+        focusFirstFieldOfRow(tr);
+      }
     }
   }
 
