@@ -2477,7 +2477,7 @@
 
   safeOn("btnAddLoanRow", "click", () => {
     const rows = Array.from(document.querySelectorAll("#loanDetailBody tr"));
-    const snap = rows.length ? extractLoanRowValues(rows[0]) : {};
+    const snap = rows.length ? extractLoanRowValues(rows[-1]) : {};
     addLoanDetailRow({
       date: snap.date,
       direction: snap.direction,
