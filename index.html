@@ -683,7 +683,7 @@
           <div class="card-header">
             <span class="card-title" id="voucherFormTitle">General Voucher Entry (First Line Fixed Until Changed • New Line Starts at First Field • Shortcut: Alt+C Copy Above)</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <span class="shortcut-hint">Alt+C = Copy Row Above</span>
+              <span class="shortcut-hint">Alt+C = Copy Row Above | Alt+D = Copy Field</span>
               <button type="button" class="btn btn-outline btn-sm" id="btnResetVoucherForm">New / Clear Voucher</button>
             </div>
           </div>
@@ -797,7 +797,7 @@
           <div class="card-header">
             <span class="card-title" id="loanFormTitle">Loan Voucher Entry (First Line Fixed Until Changed • Remarks Optional • Alt+C Copy Above)</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <span class="shortcut-hint">Alt+C = Copy Row Above</span>
+              <span class="shortcut-hint">Alt+C = Copy Row Above | Alt+D = Copy Field</span>
               <button type="button" class="btn btn-outline btn-sm" id="btnResetLoanForm">New / Clear Loan Voucher</button>
             </div>
           </div>
@@ -955,6 +955,7 @@
           </div>
         </div>
       </section>
+
       <!-- INSTALMENTS & BC -->
       <section class="view-section" id="view-instalments-bc">
         <div class="card" style="border-left: 4px solid var(--accent);">
@@ -1124,7 +1125,7 @@
           <div class="card-header">
             <span class="card-title" id="constFormTitle">Construction Voucher (Main Head 04 — First Line Fixed Until Changed • Remarks Optional • Alt+C Copy Above)</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <span class="shortcut-hint">Alt+C = Copy Row Above</span>
+              <span class="shortcut-hint">Alt+C = Copy Row Above | Alt+D = Copy Field</span>
               <button class="btn btn-outline btn-sm" id="btnResetConstForm">New Construction Voucher</button>
             </div>
           </div>
@@ -1608,7 +1609,6 @@
     </div>
   </div>
 </div>
-
 <script>
 (function () {
   "use strict";
@@ -1816,7 +1816,7 @@
       const rawType = String(item.type || item.direction || item.voucherType || "").toUpperCase();
 
       const isLoan = rawType.includes("LOAN") || head === "LN" || /loan|qarz|udhar/i.test(`${item.category || ""} ${item.coaTitle || ""} ${coaCode}`);
-      const isIbc = rawType.includes("BC") || rawType.includes("INSTAL") || head === "BC" || /instal|committee|bc|qist/i.test(`${item.category || ""} ${item.coaTitle || ""}`);
+      const isIbc = rawType.includes("BC") || rawType.includes("INSTAL") || head === "BC" || /instal|committee|\bbc\b|qist/i.test(`${item.category || ""} ${item.coaTitle || ""}`);
       const isNeundra = rawType === "NDI" || rawType === "NDO" || /neundra/i.test(`${item.category || ""}`);
 
       if (isNeundra) {
@@ -2293,11 +2293,20 @@
     if (prev && list.includes(prev)) sel.value = prev;
   }
 
-  /* =========================================================
-     MULTI-ROW HELPER: FIRST LINE FIXED UNTIL CHANGED + COPY ABOVE + START AT FIRST FIELD
-     ========================================================= */
   function focusFirstFieldOfRow(tr) {
     if (!tr) return;
+    const isLoanRow = tr.closest && tr.closest("#loanDetailBody");
+    if (isLoanRow) {
+      const dInput = tr.querySelector(".l-r-date");
+      if (dInput) {
+        document.querySelectorAll(".combo-dropdown.open").forEach(dd => dd.classList.remove("open"));
+        setTimeout(() => {
+          dInput.focus();
+          if (typeof dInput.select === "function") dInput.select();
+        }, 40);
+        return;
+      }
+    }
     const firstCombo = tr.querySelector(".combo-input");
     const firstInput = tr.querySelector('input:not([type="hidden"]):not([disabled])');
     const firstSelect = tr.querySelector("select:not([disabled]):not(.combo-hidden-select)");
@@ -2310,15 +2319,6 @@
     }
   }
 
-  function getFirstRowSnapshot(tbodySelector, extractorFn) {
-    const firstTr = document.querySelector(`${tbodySelector} tr`);
-    if (!firstTr) return null;
-    return extractorFn(firstTr);
-  }
-
-  /* =========================================================
-     MULTI-ROW LOAN VOUCHER ENGINE
-     ========================================================= */
   function buildLoanModeOptionsHtml() {
     return `
       <option value="Cash">Cash</option>
@@ -2383,12 +2383,12 @@
     if (!tbody) return;
 
     const existingRows = Array.from(tbody.querySelectorAll("tr"));
-    const firstSnap = existingRows.length ? extractLoanRowValues(existingRows[0]) : null;
-    const inheritedDate = rowData.date || (firstSnap ? firstSnap.date : "") || todayDDMMYYYY();
-    const inheritedDir = rowData.direction !== undefined ? rowData.direction : (firstSnap ? firstSnap.direction : "GIVEN");
-    const inheritedMode = rowData.mode !== undefined ? rowData.mode : (firstSnap ? firstSnap.mode : (document.getElementById("lDefaultMode")?.value || "Cash"));
+    const prevSnap = existingRows.length ? extractLoanRowValues(existingRows[existingRows.length - 1]) : null;
+    const inheritedDate = rowData.date || (prevSnap ? prevSnap.date : "") || todayDDMMYYYY();
+    const inheritedDir = rowData.direction !== undefined ? rowData.direction : (prevSnap ? prevSnap.direction : "GIVEN");
+    const inheritedMode = rowData.mode !== undefined ? rowData.mode : (prevSnap ? prevSnap.mode : (document.getElementById("lDefaultMode")?.value || "Cash"));
     const headerNote = (document.getElementById("lHeaderNote")?.value || "").trim();
-    const defaultRemarks = rowData.remarks !== undefined ? rowData.remarks : (firstSnap && firstSnap.remarks ? firstSnap.remarks : (headerNote ? `${headerNote} ` : ""));
+    const defaultRemarks = rowData.remarks !== undefined ? rowData.remarks : (prevSnap && prevSnap.remarks ? prevSnap.remarks : (headerNote ? `${headerNote} ` : ""));
 
     const tr = document.createElement("tr");
     tr.innerHTML = `
@@ -2404,7 +2404,6 @@
       </td>
     `;
 
-    const dateEl = tr.querySelector(".l-r-date");
     const dirSel = tr.querySelector(".l-r-dir");
     const modeSel = tr.querySelector(".l-r-mode");
     const amtEl = tr.querySelector(".l-r-amt");
@@ -2418,7 +2417,7 @@
       const isLast = allRows[allRows.length - 1] === tr;
       const val = Number(amtEl.value) || 0;
       if (isLast && val > 0 && !document.getElementById("lEditId").value) {
-        const snap = extractLoanRowValues(allRows[0]);
+        const snap = extractLoanRowValues(tr);
         addLoanDetailRow({
           date: snap.date,
           direction: snap.direction,
@@ -2462,22 +2461,13 @@
 
     updateLoanVoucherLiveSummary();
     if (opts.focusFirst) {
-    const dInput = tr.querySelector(".l-r-date");
-      document.querySelectorAll(".combo-dropdown.open").forEach(dd => dd.classList.remove("open"));
-      if (dInput) {
-        setTimeout(() => {
-          dInput.focus();
-          if (typeof dInput.select === "function") dInput.select();
-        }, 50);
-      } else {
-        focusFirstFieldOfRow(tr);
-      }
+      focusFirstFieldOfRow(tr);
     }
   }
 
   safeOn("btnAddLoanRow", "click", () => {
     const rows = Array.from(document.querySelectorAll("#loanDetailBody tr"));
-    const snap = rows.length ? extractLoanRowValues(rows[-1]) : {};
+    const snap = rows.length ? extractLoanRowValues(rows[rows.length - 1]) : {};
     addLoanDetailRow({
       date: snap.date,
       direction: snap.direction,
@@ -2641,7 +2631,7 @@
             <td class="num text-green">${fmtNum(r)}</td>
             <td class="num"><strong>${fmtNum(Math.abs(b))}</strong></td>
             <td>${pos}</td>
-            <td><button class="btn btn-primary btn-sm" onclick="window.__openVendorLoan('${escapeHtml(vName).replace(/'/g, "\'")}')">Open Ledger</button></td>
+            <td><button class="btn btn-primary btn-sm" onclick="window.__openVendorLoan('${escapeHtml(vName).replace(/'/g, "\\'")}')">Open Ledger</button></td>
           </tr>
         `;
       }).join("");
@@ -3049,12 +3039,12 @@
     if (!tbody) return;
 
     const existingRows = Array.from(tbody.querySelectorAll("tr"));
-    const firstSnap = existingRows.length ? extractGvRowValues(existingRows[0]) : null;
-    const inheritedDate = rowData.date || (firstSnap ? firstSnap.date : "") || document.getElementById("vDate").value || todayDDMMYYYY();
-    const inheritedCoa = rowData.coaCode !== undefined ? rowData.coaCode : (firstSnap ? firstSnap.coaCode : "");
-    const inheritedVendor = rowData.vendor !== undefined ? rowData.vendor : (firstSnap ? firstSnap.vendor : "");
-    const inheritedMode = rowData.mode !== undefined ? rowData.mode : (firstSnap ? firstSnap.mode : (document.getElementById("vMode")?.value || "Cash"));
-    const inheritedRemarks = rowData.remarks !== undefined ? rowData.remarks : (firstSnap ? firstSnap.remarks : "");
+    const prevSnap = existingRows.length ? extractGvRowValues(existingRows[existingRows.length - 1]) : null;
+    const inheritedDate = rowData.date || (prevSnap ? prevSnap.date : "") || document.getElementById("vDate").value || todayDDMMYYYY();
+    const inheritedCoa = rowData.coaCode !== undefined ? rowData.coaCode : (prevSnap ? prevSnap.coaCode : "");
+    const inheritedVendor = rowData.vendor !== undefined ? rowData.vendor : (prevSnap ? prevSnap.vendor : "");
+    const inheritedMode = rowData.mode !== undefined ? rowData.mode : (prevSnap ? prevSnap.mode : (document.getElementById("vMode")?.value || "Cash"));
+    const inheritedRemarks = rowData.remarks !== undefined ? rowData.remarks : (prevSnap ? prevSnap.remarks : "");
 
     const head = document.getElementById("vMainHead").value || "01";
     const tr = document.createElement("tr");
@@ -3082,7 +3072,6 @@
       </td>
     `;
 
-    const dateEl = tr.querySelector(".gv-r-date");
     const coaSel = tr.querySelector(".gv-r-coa");
     const vendSel = tr.querySelector(".gv-r-vendor");
     const modeSel = tr.querySelector(".gv-r-mode");
@@ -3107,7 +3096,7 @@
       const isLast = allRows[allRows.length - 1] === tr;
       const val = Number(amtEl.value) || 0;
       if (isLast && val > 0 && !document.getElementById("vEditId").value) {
-        const snap = extractGvRowValues(allRows[0]);
+        const snap = extractGvRowValues(tr);
         addGvDetailRow({
           date: snap.date,
           coaCode: snap.coaCode,
@@ -3169,7 +3158,7 @@
 
   safeOn("btnAddGvRow", "click", () => {
     const rows = Array.from(document.querySelectorAll("#gvDetailBody tr"));
-    const snap = rows.length ? extractGvRowValues(rows[0]) : {};
+    const snap = rows.length ? extractGvRowValues(rows[rows.length - 1]) : {};
     addGvDetailRow({
       date: snap.date,
       coaCode: snap.coaCode,
@@ -3274,6 +3263,51 @@
         e.preventDefault();
         copyRowAboveInTable(tbody, activeTr, "CONST");
       }
+    }
+  });
+
+  // Single-Field Copy Shortcut: Alt + D or Ctrl + '
+  document.addEventListener("keydown", function (e) {
+    const isSingleCopy = (e.altKey && (e.key === "d" || e.key === "D")) || (e.ctrlKey && e.key === "'");
+    if (!isSingleCopy) return;
+
+    const active = document.activeElement;
+    if (!active) return;
+    const tr = active.closest ? active.closest("tr") : null;
+    if (!tr || !tr.parentElement) return;
+    const tbody = tr.parentElement;
+    if (!["loanDetailBody", "gvDetailBody", "constDetailBody"].includes(tbody.id)) return;
+
+    const rows = Array.from(tbody.querySelectorAll("tr"));
+    const rowIdx = rows.indexOf(tr);
+    if (rowIdx <= 0) return;
+
+    const prevTr = rows[rowIdx - 1];
+    const td = active.closest("td");
+    if (!td) return;
+    const cellIdx = Array.from(tr.children).indexOf(td);
+    const prevTd = prevTr.children[cellIdx];
+    if (!prevTd) return;
+
+    const prevControl = prevTd.querySelector("select, input:not([type='hidden']), textarea");
+    if (!prevControl) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (active.classList.contains("combo-input")) {
+      const currSel = td.querySelector("select");
+      const prevSel = prevTd.querySelector("select");
+      if (currSel && prevSel) {
+        currSel.value = prevSel.value;
+        const opt = Array.from(currSel.options).find(o => o.value === prevSel.value);
+        active.value = opt ? opt.text : prevControl.value;
+        currSel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    } else {
+      active.value = prevControl.value;
+      active.dispatchEvent(new Event("input", { bubbles: true }));
+      active.dispatchEvent(new Event("change", { bubbles: true }));
     }
   });
 
@@ -3752,8 +3786,8 @@
         <td>${escapeHtml(c.title)}</td>
         <td>${escapeHtml(c.ur || "-")}</td>
         <td style="white-space:nowrap;">
-          <button class="btn btn-outline btn-sm" onclick="window.__editCoa('${escapeHtml(c.code).replace(/'/g, "\'")}')">Edit</button>
-          <button class="btn btn-danger btn-sm" onclick="window.__deleteCoa('${escapeHtml(c.code).replace(/'/g, "\'")}')">Remove</button>
+          <button class="btn btn-outline btn-sm" onclick="window.__editCoa('${escapeHtml(c.code).replace(/'/g, "\\'")}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="window.__deleteCoa('${escapeHtml(c.code).replace(/'/g, "\\'")}')">Remove</button>
         </td>
       </tr>
     `).join("");
@@ -4013,9 +4047,47 @@
     return { title: "Complete Combined Income & Expense Ledger", headers, rows: mapped, dateColIndex: 0 };
   }
 
+  function parseReportNum(txt) {
+    if (!txt) return null;
+    const cleaned = String(txt).replace(/,/g, "").trim();
+    if (cleaned === "" || cleaned === "-" || cleaned === "—") return null;
+    if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return null;
+    return parseFloat(cleaned);
+  }
+
+  function buildGrandTotalRowHtml(rep) {
+    if (!rep || !rep.rows || !rep.rows.length || !rep.headers || !rep.headers.length) return "";
+    const colCount = rep.headers.length;
+    const dIdx = typeof rep.dateColIndex === "number" ? rep.dateColIndex : 0;
+    const sums = new Array(colCount).fill(0);
+    const hasNum = new Array(colCount).fill(false);
+
+    rep.rows.forEach(r => {
+      for (let c = 0; c < colCount; c++) {
+        if (c === dIdx) continue;
+        const val = parseReportNum(r[c]);
+        if (val !== null) {
+          sums[c] += val;
+          hasNum[c] = true;
+        }
+      }
+    });
+
+    if (!hasNum.some(Boolean)) return "";
+
+    return `<tr class="auto-total-row" style="font-weight:800; background:#e2e8f0; border-top:2px solid #334155;">` +
+      rep.headers.map((_, c) => {
+        if (c === 0) return `<td><strong>TOTAL</strong></td>`;
+        if (hasNum[c]) return `<td class="num"><strong>${fmtNum(sums[c])}</strong></td>`;
+        return `<td></td>`;
+      }).join("") +
+      `</tr>`;
+  }
+
   function renderReportPreview() {
     const rep = buildReportData();
     const dIdx = typeof rep.dateColIndex === "number" ? rep.dateColIndex : 0;
+    const totalRowHtml = buildGrandTotalRowHtml(rep);
     document.getElementById("reportPreviewBox").innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #cbd5e1; padding-bottom:6px;">
         <strong>${escapeHtml(rep.title)}</strong>
@@ -4026,7 +4098,7 @@
           <thead><tr>${rep.headers.map((h, i) => `<th class="${i === dIdx ? "date-col" : ""}">${escapeHtml(h)}</th>`).join("")}</tr></thead>
           <tbody>
             ${rep.rows.length
-              ? rep.rows.map(r => `<tr>${r.map((c, i) => `<td class="${i === dIdx ? "date-col" : ""}">${escapeHtml(c)}</td>`).join("")}</tr>`).join("")
+              ? rep.rows.map(r => `<tr>${r.map((c, i) => `<td class="${i === dIdx ? "date-col" : ""}">${escapeHtml(c)}</td>`).join("")}</tr>`).join("") + totalRowHtml
               : `<tr><td colspan="${rep.headers.length}" style="text-align:center;">No records available.</td></tr>`}
           </tbody>
         </table>
@@ -4504,7 +4576,7 @@
   safeOn("btnSaveQuickCoa", "click", saveQuickCoaModalNow);
 
   /* =========================================================
-     CONSTRUCTION (04) VOUCHER — FIRST LINE FIXED UNTIL CHANGED + REMARKS OPTIONAL
+     CONSTRUCTION (04) VOUCHER — 2ND LAST ROW CARRY + REMARKS OPTIONAL
      ========================================================= */
   function getHead04Projects() {
     const fromCoa = db.coa.filter(c => c.code.startsWith("04-"));
@@ -4565,7 +4637,7 @@
 
     if (isLastRow && hasLineValue && headerUnchanged) {
       lastConstHeaderSig = getCurrentConstHeaderSignature();
-      const snap = extractConstRowValues(rows[0]);
+      const snap = extractConstRowValues(tr);
       addConstructionDetailRow({
         date: snap.date,
         item: snap.item,
@@ -4611,12 +4683,12 @@
     if (!tbody) return;
 
     const existingRows = Array.from(tbody.querySelectorAll("tr"));
-    const firstSnap = existingRows.length ? extractConstRowValues(existingRows[0]) : null;
-    const defaultDate = rowData.date || (firstSnap ? firstSnap.date : "") || document.getElementById("cDate").value || todayDDMMYYYY();
-    const inheritedItem = rowData.item !== undefined ? rowData.item : (firstSnap ? firstSnap.item : "");
-    const inheritedUom = rowData.uom !== undefined ? rowData.uom : (firstSnap ? firstSnap.uom : "Bag");
-    const inheritedRate = rowData.rate !== undefined ? rowData.rate : (firstSnap ? firstSnap.rate : 0);
-    const inheritedRemarks = rowData.remarks !== undefined ? rowData.remarks : (firstSnap ? firstSnap.remarks : "");
+    const prevSnap = existingRows.length ? extractConstRowValues(existingRows[existingRows.length - 1]) : null;
+    const defaultDate = rowData.date || (prevSnap ? prevSnap.date : "") || document.getElementById("cDate").value || todayDDMMYYYY();
+    const inheritedItem = rowData.item !== undefined ? rowData.item : (prevSnap ? prevSnap.item : "");
+    const inheritedUom = rowData.uom !== undefined ? rowData.uom : (prevSnap ? prevSnap.uom : "Bag");
+    const inheritedRate = rowData.rate !== undefined ? rowData.rate : (prevSnap ? prevSnap.rate : 0);
+    const inheritedRemarks = rowData.remarks !== undefined ? rowData.remarks : (prevSnap ? prevSnap.remarks : "");
 
     const tr = document.createElement("tr");
     const items = getHead04Items();
@@ -4733,7 +4805,7 @@
 
   safeOn("btnAddConstRow", "click", () => {
     const rows = Array.from(document.querySelectorAll("#constDetailBody tr"));
-    const snap = rows.length ? extractConstRowValues(rows[0]) : {};
+    const snap = rows.length ? extractConstRowValues(rows[rows.length - 1]) : {};
     addConstructionDetailRow({
       date: snap.date,
       item: snap.item,
@@ -5115,6 +5187,7 @@
     } else if (rep.type === "VENDOR_LEDGER_SPECIMEN") {
       document.getElementById("pdfModalBody").innerHTML = renderVendorSpecimenHtml(rep);
     } else {
+      const totalRowHtml = buildGrandTotalRowHtml(rep);
       document.getElementById("pdfModalBody").innerHTML = `
         <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:12px; color:#475569;">
           <span><strong>${escapeHtml(rep.title)}</strong></span>
@@ -5124,7 +5197,7 @@
           <table>
             <thead><tr>${rep.headers.map((h, i) => `<th class="${i === dIdx ? "date-col" : ""}">${escapeHtml(h)}</th>`).join("")}</tr></thead>
             <tbody>
-              ${rep.rows.map(r => `<tr>${r.map((c, i) => `<td class="${i === dIdx ? "date-col" : ""}">${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}
+              ${rep.rows.map(r => `<tr>${r.map((c, i) => `<td class="${i === dIdx ? "date-col" : ""}">${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}${totalRowHtml}
             </tbody>
           </table>
         </div>
@@ -5290,43 +5363,5 @@
   initFirebaseFromConfig();
 })();
 </script>
-  document.addEventListener("keydown", function (e) {
-  const isSingleCopy = (e.altKey && (e.key === "d" || e.key === "D")) || (e.ctrlKey && e.key === "'");
-  if (!isSingleCopy) return;
-
-  const active = document.activeElement;
-  const tr = active && active.closest ? active.closest("tr") : null;
-  const tbody = tr && tr.parentElement ? tr.parentElement : null;
-  if (!tbody) return;
-
-  const rows = Array.from(tbody.querySelectorAll("tr"));
-  const rowIdx = rows.indexOf(tr);
-  if (rowIdx <= 0) return;
-
-  const prevTr = rows[rowIdx - 1];
-  const td = active.closest("td");
-  const cellIdx = td ? Array.from(tr.children).indexOf(td) : -1;
-  const prevTd = cellIdx >= 0 ? prevTr.children[cellIdx] : null;
-  const prevControl = prevTd ? prevTd.querySelector("select, input:not([type='hidden']), textarea") : null;
-  if (!prevControl) return;
-
-  e.preventDefault();
-  e.stopPropagation();
-
-  if (active.classList.contains("combo-input")) {
-    const currSel = td.querySelector("select");
-    const prevSel = prevTd.querySelector("select");
-    if (currSel && prevSel) {
-      currSel.value = prevSel.value;
-      const opt = Array.from(currSel.options).find(o => o.value === prevSel.value);
-      active.value = opt ? opt.text : prevControl.value;
-      currSel.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  } else {
-    active.value = prevControl.value;
-    active.dispatchEvent(new Event("input", { bubbles: true }));
-    active.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-});
 </body>
 </html>
