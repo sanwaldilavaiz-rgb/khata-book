@@ -675,7 +675,7 @@
         </div>
       </section>
 
-      <!-- GENERAL VOUCHER ENTRY (MULTI-LINE HEADER + FOOTER CARRY-FORWARD) -->
+      <!-- GENERAL VOUCHER ENTRY -->
       <section class="view-section" id="view-voucher-entry">
         <div class="notice-banner" id="gvSaveNotice"></div>
 
@@ -690,7 +690,6 @@
 
           <form id="voucherForm">
             <input type="hidden" id="vEditId" />
-            <!-- HEADER SECTION (Fixed across lines) -->
             <div class="form-grid" style="margin-bottom:14px; background:#f8fafc; padding:10px; border-radius:6px; border:1px solid #e2e8f0;">
               <div class="form-group">
                 <label>1. Voucher Date (DD-MM-YYYY) <span class="sticky-badge">Fixed</span></label>
@@ -722,7 +721,6 @@
               </div>
             </div>
 
-            <!-- FOOTER / DETAIL LINES SECTION -->
             <div class="card-header" style="margin-top:4px;">
               <span class="card-title" style="font-size:13.5px;">Voucher Detail Lines (First Line Data Fixed Until Changed • Remarks Optional)</span>
               <div style="display:flex; gap:6px;">
@@ -789,7 +787,7 @@
         </div>
       </section>
 
-      <!-- LOAN LEDGER (MULTI-ROW VOUCHER ENTRY + EDIT + STATEMENT) -->
+      <!-- LOAN LEDGER -->
       <section class="view-section" id="view-loan-ledger">
         <div class="notice-banner" id="loanSaveNotice"></div>
 
@@ -805,7 +803,6 @@
           <form id="loanForm">
             <input type="hidden" id="lEditId" />
 
-            <!-- FIXED HEADER -->
             <div class="form-grid" style="margin-bottom:14px; background:#f8fafc; padding:10px; border-radius:6px; border:1px solid #e2e8f0;">
               <div class="form-group">
                 <label>
@@ -830,7 +827,6 @@
               </div>
             </div>
 
-            <!-- MULTI-ROW DATE-WISE DETAIL TABLE -->
             <div class="card-header" style="margin-top:4px;">
               <span class="card-title" style="font-size:13.5px;">Date-Wise Loan Transactions (New Line Starts at First Field • Remarks Optional)</span>
               <div style="display:flex; gap:6px;">
@@ -856,7 +852,6 @@
               </table>
             </div>
 
-            <!-- LIVE SUMMARY & SAVE BUTTON -->
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#f8fafc; padding:10px 12px; border-radius:6px; border:1px solid #cbd5e1;">
               <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:13px; font-weight:700;">
                 <span>Rows: <span class="text-blue" id="lVoucherRowCount">1</span></span>
@@ -1314,7 +1309,7 @@
         </div>
       </section>
 
-      <!-- COA (4-STAGE xx-xx-xx-xxx CODE & DESCRIPTION COLUMNS + EDIT & REMOVE) -->
+      <!-- COA -->
       <section class="view-section" id="view-coa">
         <div class="card">
           <div class="card-header">
@@ -1324,7 +1319,6 @@
           <form id="coaForm">
             <input type="hidden" id="coaEditOriginalCode" />
 
-            <!-- 4 STAGES OF xx-xx-xx-xxx WITH SEPARATE CODE & DESCRIPTION COLUMNS -->
             <div class="stage-grid">
               <div class="stage-box">
                 <div class="stage-box-title">Stage 1: Main Head (xx)</div>
@@ -1552,7 +1546,6 @@
   </div>
 </div>
 
-<!-- ENHANCED QUICK COA MODAL WITH xx-xx-xx-xxx STAGES (CODE + DESCRIPTION) -->
 <div class="modal-backdrop" id="quickCoaModal" data-quick-coa="1">
   <div class="modal-card" style="max-width:620px;">
     <div class="modal-head">
@@ -1609,6 +1602,7 @@
     </div>
   </div>
 </div>
+
 <script>
 (function () {
   "use strict";
@@ -2144,7 +2138,11 @@
     if (activeBtn) activeBtn.classList.add("active");
     document.getElementById("topbarTitle").textContent = VIEW_TITLES[viewId] || "Khata Book Suite";
     document.getElementById("sidebar").classList.remove("open");
-    if (viewId === "reports") renderReportPreview();
+    if (viewId === "reports") {
+      syncReportEntityFilter();
+      enhanceAllAppDropdowns();
+      renderReportPreview();
+    }
   }
 
   document.querySelectorAll(".nav-btn").forEach(btn => {
@@ -2280,6 +2278,12 @@
   function getUniqueLoanVendors() {
     const set = new Set();
     db.loans.forEach(l => { if (l.vendor) set.add(normalizeName(l.vendor)); });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }
+
+  function getUniqueNeundraPersons() {
+    const set = new Set();
+    db.neundra.forEach(n => { if (n.person) set.add(normalizeName(n.person)); });
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }
 
@@ -3948,6 +3952,9 @@
     if (repType === "LOAN_VENDOR") {
       const vendors = getUniqueLoanVendors();
       sel.innerHTML = `<option value="__ALL__">All Loan Vendors</option>` + vendors.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+    } else if (repType === "NEUNDRA_REPORT") {
+      const persons = getUniqueNeundraPersons();
+      sel.innerHTML = `<option value="__ALL__">All Vendors / Guests (03)</option>` + persons.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
     } else if (repType === "IBC_FOLDER") {
       const plans = Array.from(new Set([...(db.ibcPlans || []).map(p => normalizeName(p.title)), ...db.ibcEntries.map(x => normalizeName(x.title))].filter(Boolean))).sort();
       sel.innerHTML = `<option value="__ALL__">All Instalments &amp; BC Plans</option>` + plans.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
@@ -3964,6 +3971,7 @@
       sel.innerHTML = `<option value="__ALL__">All Accounts</option>`;
     }
     if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+    else sel.value = "__ALL__";
   }
 
   document.getElementById("repType").addEventListener("change", () => {
@@ -3982,16 +3990,96 @@
     const lang = document.getElementById("repLang").value;
 
     if (repType === "LOAN_VENDOR") {
-      const rows = db.loans.filter(l => entity === "__ALL__" || normalizeName(l.vendor) === entity).slice().sort((a, b) => parseDateKey(a.date) - parseDateKey(b.date));
+      const isSingleVendor = entity && entity !== "__ALL__";
+      const rows = db.loans
+        .filter(l => !isSingleVendor || normalizeName(l.vendor) === normalizeName(entity))
+        .slice()
+        .sort((a, b) => parseDateKey(a.date) - parseDateKey(b.date) || (a.updatedAt || 0) - (b.updatedAt || 0));
+
+      let totalGiven = 0;
+      let totalReceived = 0;
       let bal = 0;
+
       const mapped = rows.map(r => {
         const g = r.direction === "GIVEN" ? Number(r.amount) || 0 : 0;
         const rec = r.direction === "RECEIVED" ? Number(r.amount) || 0 : 0;
+        totalGiven += g;
+        totalReceived += rec;
         bal += (g - rec);
+        if (isSingleVendor) {
+          return [r.date, r.mode || "Cash", g ? fmtNum(g) : "-", rec ? fmtNum(rec) : "-", fmtNum(bal), r.remarks || "-"];
+        }
         return [r.date, r.vendor, r.mode || "Cash", g ? fmtNum(g) : "-", rec ? fmtNum(rec) : "-", fmtNum(bal), r.remarks || "-"];
       });
-      const headers = lang === "UR" ? ["تاریخ", "وینڈر", "ذریعہ", "دیا", "لیا", "بیلنس", "ریمارکس"] : ["Date", "Vendor", "Mode", "Given (-)", "Received (+)", "Running Balance", "Remarks"];
-      return { title: entity === "__ALL__" ? "Consolidated Vendor Loan Statement" : `Loan Ledger Statement — Vendor: ${entity}`, headers, rows: mapped, dateColIndex: 0 };
+
+      const netBalance = totalGiven - totalReceived;
+      const headers = isSingleVendor
+        ? (lang === "UR" ? ["تاریخ", "ذریعہ", "دیا (-)", "لیا (+)", "بیلنس", "ریمارکس"] : ["Date", "Mode", "Given (-)", "Received (+)", "Running Balance", "Remarks"])
+        : (lang === "UR" ? ["تاریخ", "وینڈر", "ذریعہ", "دیا (-)", "لیا (+)", "بیلنس", "ریمارکس"] : ["Date", "Vendor", "Mode", "Given (-)", "Received (+)", "Running Balance", "Remarks"]);
+
+      const balColIdx = isSingleVendor ? 4 : 5;
+      const customTotalRow = new Array(headers.length).fill("");
+      customTotalRow[0] = "TOTAL";
+      const givenColIdx = isSingleVendor ? 2 : 3;
+      const recColIdx = isSingleVendor ? 3 : 4;
+      customTotalRow[givenColIdx] = fmtNum(totalGiven);
+      customTotalRow[recColIdx] = fmtNum(totalReceived);
+      customTotalRow[balColIdx] = fmtNum(netBalance);
+
+      return {
+        title: !isSingleVendor ? "Consolidated Vendor Loan Statement" : `Loan Ledger Statement — Vendor: ${entity}`,
+        headers,
+        rows: mapped,
+        dateColIndex: 0,
+        customTotalRow,
+        numericCols: new Set([givenColIdx, recColIdx, balColIdx])
+      };
+    }
+
+    if (repType === "NEUNDRA_REPORT") {
+      const isSinglePerson = entity && entity !== "__ALL__";
+      const nRows = db.neundra
+        .filter(n => !isSinglePerson || normalizeName(n.person) === normalizeName(entity))
+        .slice()
+        .sort((a, b) => parseDateKey(a.date) - parseDateKey(b.date) || (a.updatedAt || 0) - (b.updatedAt || 0));
+
+      let totalIn = 0;
+      let totalOut = 0;
+      let nBal = 0;
+
+      const nMapped = nRows.map(n => {
+        const inf = n.type === "NDI" ? (Number(n.amount) || 0) : 0;
+        const outf = n.type === "NDO" ? (Number(n.amount) || 0) : 0;
+        totalIn += inf;
+        totalOut += outf;
+        nBal += (inf - outf);
+        if (isSinglePerson) {
+          return [n.date, n.type, n.event, n.gift || "-", inf ? fmtNum(inf) : "-", outf ? fmtNum(outf) : "-", fmtNum(nBal), n.remarks || "-"];
+        }
+        return [n.date, n.type, n.event, n.person, n.gift || "-", inf ? fmtNum(inf) : "-", outf ? fmtNum(outf) : "-", fmtNum(nBal), n.remarks || "-"];
+      });
+
+      const nHeaders = isSinglePerson
+        ? (lang === "UR" ? ["تاریخ", "قسم", "ایونٹ", "تحفہ / آئٹم", "آمدن (+)", "ادائیگی (-)", "بیلنس", "ریمارکس"] : ["Date", "Type", "Event", "Gift / Item", "Inflow (+)", "Outflow (-)", "Balance", "Remarks"])
+        : (lang === "UR" ? ["تاریخ", "قسم", "ایونٹ", "مہمان / وینڈر", "تحفہ / آئٹم", "آمدن (+)", "ادائیگی (-)", "بیلنس", "ریمارکس"] : ["Date", "Type", "Event", "Person", "Gift / Item", "Inflow (+)", "Outflow (-)", "Balance", "Remarks"]);
+
+      const inColIdx = isSinglePerson ? 4 : 5;
+      const outColIdx = isSinglePerson ? 5 : 6;
+      const balColIdx = isSinglePerson ? 6 : 7;
+      const customTotalRow = new Array(nHeaders.length).fill("");
+      customTotalRow[0] = "TOTAL";
+      customTotalRow[inColIdx] = fmtNum(totalIn);
+      customTotalRow[outColIdx] = fmtNum(totalOut);
+      customTotalRow[balColIdx] = fmtNum(totalIn - totalOut);
+
+      return {
+        title: !isSinglePerson ? "Complete Neundrajaat (03) Vouchers Report" : `Neundrajaat (03) Report — ${entity}`,
+        headers: nHeaders,
+        rows: nMapped,
+        dateColIndex: 0,
+        customTotalRow,
+        numericCols: new Set([inColIdx, outColIdx, balColIdx])
+      };
     }
 
     if (repType === "IBC_FOLDER") {
@@ -4024,19 +4112,6 @@
       return buildConstructionLedgerReport(repType, entity);
     }
 
-    if (repType === "NEUNDRA_REPORT") {
-      const nRows = db.neundra.slice().sort((a, b) => parseDateKey(a.date) - parseDateKey(b.date));
-      let nBal = 0;
-      const nMapped = nRows.map(n => {
-        const inf = n.type === "NDI" ? (Number(n.amount) || 0) : 0;
-        const outf = n.type === "NDO" ? (Number(n.amount) || 0) : 0;
-        nBal += (inf - outf);
-        return [n.date, n.type, n.event, n.person, n.gift || "-", inf ? fmtNum(inf) : "-", outf ? fmtNum(outf) : "-", fmtNum(nBal), n.remarks || "-"];
-      });
-      const nHeaders = lang === "UR" ? ["تاریخ", "قسم", "ایونٹ", "مہمان / وینڈر", "تحفہ / آئٹم", "آمدن", "ادائیگی", "بیلنس", "ریمارکس"] : ["Date", "Type", "Event", "Person", "Gift / Item", "Inflow (+)", "Outflow (-)", "Balance", "Remarks"];
-      return { title: "Complete Neundrajaat (03) Vouchers Report", headers: nHeaders, rows: nMapped, dateColIndex: 0 };
-    }
-
     const all = getUnifiedLedgerEntries().slice().reverse();
     let run = 0;
     const mapped = all.map(r => {
@@ -4057,6 +4132,15 @@
 
   function buildGrandTotalRowHtml(rep) {
     if (!rep || !rep.rows || !rep.rows.length || !rep.headers || !rep.headers.length) return "";
+    if (Array.isArray(rep.customTotalRow)) {
+      return `<tr class="auto-total-row" style="font-weight:800; background:#e2e8f0; border-top:2px solid #334155;">` +
+        rep.customTotalRow.map((val, c) => {
+          const isNumCol = rep.numericCols && rep.numericCols.has(c);
+          return `<td class="${isNumCol ? "num" : ""}"><strong>${escapeHtml(val)}</strong></td>`;
+        }).join("") +
+        `</tr>`;
+    }
+
     const colCount = rep.headers.length;
     const dIdx = typeof rep.dateColIndex === "number" ? rep.dateColIndex : 0;
     const sums = new Array(colCount).fill(0);
@@ -4098,7 +4182,11 @@
           <thead><tr>${rep.headers.map((h, i) => `<th class="${i === dIdx ? "date-col" : ""}">${escapeHtml(h)}</th>`).join("")}</tr></thead>
           <tbody>
             ${rep.rows.length
-              ? rep.rows.map(r => `<tr>${r.map((c, i) => `<td class="${i === dIdx ? "date-col" : ""}">${escapeHtml(c)}</td>`).join("")}</tr>`).join("") + totalRowHtml
+              ? rep.rows.map(r => `<tr>${r.map((c, i) => {
+                  const isNumCol = rep.numericCols && rep.numericCols.has(i);
+                  const cls = `${i === dIdx ? "date-col" : ""} ${isNumCol ? "num" : ""}`.trim();
+                  return `<td class="${cls}">${escapeHtml(c)}</td>`;
+                }).join("")}</tr>`).join("") + totalRowHtml
               : `<tr><td colspan="${rep.headers.length}" style="text-align:center;">No records available.</td></tr>`}
           </tbody>
         </table>
@@ -4138,7 +4226,8 @@
   document.getElementById("btnExportReportExcel").addEventListener("click", () => {
     const rep = buildReportData();
     if (!window.XLSX) return;
-    const ws = XLSX.utils.aoa_to_sheet([rep.headers, ...rep.rows]);
+    const extraRows = Array.isArray(rep.customTotalRow) ? [rep.customTotalRow] : [];
+    const ws = XLSX.utils.aoa_to_sheet([rep.headers, ...rep.rows, ...extraRows]);
     Object.keys(ws).forEach(addr => {
       if (addr[0] === "!") return;
       ws[addr].t = "s";
@@ -4218,7 +4307,7 @@
   document.getElementById("btnDownloadJsonFull").addEventListener("click", downloadBackupJson);
 
   /* =========================================================
-     UNIVERSAL SEARCHABLE DROPDOWN ENGINE
+     UNIVERSAL SEARCHABLE DROPDOWN ENGINE (WITH CODE MATCHING)
      ========================================================= */
   const comboRegistry = new Map();
   const dynamicSelectRegistry = new WeakMap();
@@ -4284,7 +4373,7 @@
       input.type = "text";
       input.className = "combo-input";
       input.autocomplete = "off";
-      input.placeholder = placeholderText || "Type any part to search...";
+      input.placeholder = placeholderText || "Type code or name to search...";
 
       const dropdown = document.createElement("div");
       dropdown.className = "combo-dropdown";
@@ -4296,12 +4385,14 @@
       regStore.set(regKey, reg);
 
       function renderDropdown(queryStr) {
-        const terms = String(queryStr || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
+        const rawQ = String(queryStr || "").toLowerCase().trim();
+        const terms = rawQ.split(/\s+/).filter(Boolean);
         const allOpts = Array.from(sel.options).filter(o => o.value !== "");
         reg.filtered = allOpts.filter(o => {
           if (!terms.length) return true;
           const hay = `${o.text} ${o.value}`.toLowerCase();
-          return terms.every(t => hay.includes(t));
+          const compactHay = hay.replace(/[^a-z0-9]/g, "");
+          return terms.every(t => hay.includes(t) || compactHay.includes(t.replace(/[^a-z0-9]/g, "")));
         });
 
         reg.highlightIdx = reg.filtered.length ? 0 : -1;
@@ -4432,7 +4523,7 @@
     enhanceSelectToSearchableCombo("vMode", "Search Payment Mode...");
     enhanceSelectToSearchableCombo("lVendor", "Search Loan Vendor / COA...", "03-01-00-");
     enhanceSelectToSearchableCombo("lDefaultMode", "Search Default Payment Mode...");
-    enhanceSelectToSearchableCombo("loanVendorFilter", "Search Loan Vendor...");
+    enhanceSelectToSearchableCombo("loanVendorFilter", "Search Loan Vendor code or name...");
     enhanceSelectToSearchableCombo("ibcPlanType", "Search Category...");
     enhanceSelectToSearchableCombo("ibcPlanVendor", "Search Vendor / Organizer...", "03-01-00-");
     enhanceSelectToSearchableCombo("ibcPlanName", "Search Product / Committee...", "01-");
@@ -4445,7 +4536,7 @@
     enhanceSelectToSearchableCombo("nGiftCombo", "Search Gift / Combo item...");
     enhanceSelectToSearchableCombo("coaMainSelect", "Search Main Head...");
     enhanceSelectToSearchableCombo("repType", "Search Report Type...");
-    enhanceSelectToSearchableCombo("repEntityFilter", "Search Vendor / Plan...");
+    enhanceSelectToSearchableCombo("repEntityFilter", "Search Vendor code, name or plan...");
     enhanceSelectToSearchableCombo("repOrientation", "Portrait / Landscape...");
     enhanceSelectToSearchableCombo("repLang", "English / Urdu...");
   }
@@ -4480,7 +4571,7 @@
   });
 
   /* =========================================================
-     QUICK ADD NEW COA CODE MODAL (ALWAYS PERSISTS TO COA)
+     QUICK ADD NEW COA CODE MODAL
      ========================================================= */
   let quickCoaTargetSelectEl = null;
 
@@ -4576,7 +4667,7 @@
   safeOn("btnSaveQuickCoa", "click", saveQuickCoaModalNow);
 
   /* =========================================================
-     CONSTRUCTION (04) VOUCHER — 2ND LAST ROW CARRY + REMARKS OPTIONAL
+     CONSTRUCTION (04) VOUCHER
      ========================================================= */
   function getHead04Projects() {
     const fromCoa = db.coa.filter(c => c.code.startsWith("04-"));
@@ -4745,7 +4836,7 @@
     paidEl.addEventListener("input", () => recalcRow(false, true));
     amtEl.addEventListener("change", () => recalcRow(false, true));
     paidEl.addEventListener("change", () => recalcRow(false, true));
-
+    remEl.addEventListener("input", () => recalcRow(false, false));
     remEl.addEventListener("keydown", e => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -4758,6 +4849,10 @@
       }
     });
 
+    tr.querySelector(".c-r-addcoa").addEventListener("click", () => {
+      window.__openQuickCoaForElement(itemSel, "04-");
+    });
+
     tr.querySelector(".c-r-copy").addEventListener("click", () => copyRowAboveInTable(tbody, tr, "CONST"));
 
     tr.querySelector(".c-r-del").addEventListener("click", () => {
@@ -4765,42 +4860,30 @@
       if (!tbody.querySelector("tr")) addConstructionDetailRow({});
       recalcConstructionTotals();
     });
-    tr.querySelector(".c-r-addcoa").addEventListener("click", () => {
-      window.__openQuickCoaForElement(itemSel, "04-01-01-");
-    });
 
     tbody.appendChild(tr);
     enhanceDynamicRowSelect(itemSel, "Search 04 COA Item...", "04-");
-    lastConstHeaderSig = getCurrentConstHeaderSignature();
-    recalcRow(rowData.amount == null, false);
+    recalcRow(false, false);
+
     if (opts.focusFirst) {
       focusFirstFieldOfRow(tr);
     }
   }
 
-  ["cDate", "cProject", "cVendor", "cVoucherRef"].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener("change", () => {
-      const newSig = getCurrentConstHeaderSignature();
-      if (lastConstHeaderSig && newSig !== lastConstHeaderSig) {
-        lastConstHeaderSig = newSig;
-      }
-    });
-  });
-
   function recalcConstructionTotals() {
-    let totAmt = 0, totPaid = 0, totBal = 0;
+    let sumAmt = 0, sumPaid = 0, sumBal = 0;
     document.querySelectorAll("#constDetailBody tr").forEach(tr => {
-      const a = Number(tr.querySelector(".c-r-amt").value) || 0;
-      const p = Number(tr.querySelector(".c-r-paid").value) || 0;
-      totAmt += a;
-      totPaid += p;
-      totBal += (a - p);
+      const a = Number(tr.querySelector(".c-r-amt")?.value) || 0;
+      const p = Number(tr.querySelector(".c-r-paid")?.value) || 0;
+      const b = a - p;
+      tr.querySelector(".c-r-bal").textContent = fmtNum(b);
+      sumAmt += a;
+      sumPaid += p;
+      sumBal += b;
     });
-    document.getElementById("cSumAmount").textContent = fmtNum(totAmt);
-    document.getElementById("cSumPaid").textContent = fmtNum(totPaid);
-    document.getElementById("cSumBalance").textContent = fmtNum(totBal);
+    document.getElementById("cSumAmount").textContent = fmtNum(sumAmt);
+    document.getElementById("cSumPaid").textContent = fmtNum(sumPaid);
+    document.getElementById("cSumBalance").textContent = fmtNum(sumBal);
   }
 
   safeOn("btnAddConstRow", "click", () => {
@@ -4827,16 +4910,20 @@
     const keepDate = keepHeader ? (document.getElementById("cDate").value || todayDDMMYYYY()) : todayDDMMYYYY();
     const keepProj = keepHeader ? document.getElementById("cProject").value : "";
     const keepVend = keepHeader ? document.getElementById("cVendor").value : "";
+    const keepRef = keepHeader ? document.getElementById("cVoucherRef").value : "";
+
     document.getElementById("cEditId").value = "";
     document.getElementById("cDate").value = keepDate;
     if (keepProj) document.getElementById("cProject").value = keepProj;
     if (keepVend) document.getElementById("cVendor").value = keepVend;
-    document.getElementById("cVoucherRef").value = "";
+    document.getElementById("cVoucherRef").value = keepRef;
     document.getElementById("constDetailBody").innerHTML = "";
+    document.getElementById("constFormTitle").textContent = "Construction Voucher (Main Head 04 — First Line Fixed Until Changed • Remarks Optional • Alt+C Copy Above)";
     document.getElementById("btnSaveConstVoucher").textContent = "Save Construction Voucher";
     addConstructionDetailRow({});
-    lastConstHeaderSig = getCurrentConstHeaderSignature();
+    recalcConstructionTotals();
     enhanceAllAppDropdowns();
+    lastConstHeaderSig = getCurrentConstHeaderSignature();
   }
 
   safeOn("btnResetConstForm", "click", () => resetConstructionForm(false));
@@ -4845,268 +4932,281 @@
     e.preventDefault();
     const editId = document.getElementById("cEditId").value;
     const date = document.getElementById("cDate").value.trim() || todayDDMMYYYY();
-    const project = normalizeName(document.getElementById("cProject").value);
-    const vendor = normalizeName(document.getElementById("cVendor").value);
+    const project = normalizeName(document.getElementById("cProject").value || "04-01");
+    const vendor = normalizeName(document.getElementById("cVendor").value || "Construction Vendor");
     const ref = document.getElementById("cVoucherRef").value.trim();
 
     const lines = [];
     document.querySelectorAll("#constDetailBody tr").forEach(tr => {
-      const rDate = normalizeDateStr((tr.querySelector(".c-r-date")?.value || "").trim() || date);
-      const item = tr.querySelector(".c-r-item")?.value || "";
-      const uom = (tr.querySelector(".c-r-uom")?.value || "").trim() || "Unit";
+      const lineDate = normalizeDateStr(tr.querySelector(".c-r-date")?.value.trim() || date);
+      const item = normalizeName(tr.querySelector(".c-r-item")?.value || "");
+      const uom = (tr.querySelector(".c-r-uom")?.value || "Bag").trim();
       const qty = Number(tr.querySelector(".c-r-qty")?.value) || 0;
       const rate = Number(tr.querySelector(".c-r-rate")?.value) || 0;
-      let amount = Number(tr.querySelector(".c-r-amt")?.value) || 0;
-      if (!amount && qty > 0 && rate > 0) amount = qty * rate;
+      const amount = Number(tr.querySelector(".c-r-amt")?.value) || (qty * rate);
       const paid = Number(tr.querySelector(".c-r-paid")?.value) || 0;
-      const remInput = tr.querySelector(".c-r-rem");
-      const remarks = remInput?.value.trim() || "";
+      const balance = amount - paid;
+      const remEl = tr.querySelector(".c-r-rem");
+      const remarks = remEl?.value.trim() || "";
       if (amount > 0 || paid > 0) {
-        lines.push({ date: rDate, item, uom, qty, rate, amount, paid, balance: amount - paid, remarks });
+        lines.push({ date: lineDate, item: item || "Material", uom, qty, rate, amount, paid, balance, remarks });
       }
     });
 
     if (!lines.length) {
-      alert("Please enter at least one detail line with Amount or Paid payment.");
+      alert("Please enter Amount or Paid in at least one detail line.");
       return;
     }
 
-    const totalAmount = lines.reduce((s, x) => s + x.amount, 0);
-    const totalPaid = lines.reduce((s, x) => s + x.paid, 0);
+    const totalAmount = lines.reduce((s, l) => s + l.amount, 0);
+    const totalPaid = lines.reduce((s, l) => s + l.paid, 0);
     const totalBalance = totalAmount - totalPaid;
-
-    const vNo = editId
-      ? ((db.constVouchers.find(x => x.id === editId) || {}).voucherNo || "CV-0001")
-      : `CV-${String(db.constVouchers.length + 1).padStart(4, "0")}`;
-
-    const record = {
-      id: editId || uid("CV"),
-      voucherNo: vNo,
-      date,
-      project,
-      vendor,
-      ref,
-      lines,
-      amount: totalAmount,
-      paid: totalPaid,
-      balance: totalBalance,
-      updatedAt: Date.now()
-    };
 
     if (editId) {
       const idx = db.constVouchers.findIndex(x => x.id === editId);
-      if (idx !== -1) db.constVouchers[idx] = record;
+      if (idx !== -1) {
+        db.constVouchers[idx] = {
+          ...db.constVouchers[idx],
+          date, project, vendor, ref, lines,
+          amount: totalAmount, paid: totalPaid, balance: totalBalance,
+          updatedAt: Date.now()
+        };
+      }
     } else {
-      db.constVouchers.push(record);
+      const vNo = `CV-04-${String((db.constVouchers || []).length + 1).padStart(4, "0")}`;
+      db.constVouchers.push({
+        id: uid("CV04"),
+        voucherNo: vNo,
+        date, project, vendor, ref, lines,
+        amount: totalAmount, paid: totalPaid, balance: totalBalance,
+        updatedAt: Date.now()
+      });
     }
 
     saveDb(true);
     resetConstructionForm(true);
 
     const notice = document.getElementById("constSaveNotice");
-    notice.textContent = `Notice: Construction Voucher ${vNo} saved successfully! (Project: ${project || "-"} | Vendor: ${vendor || "-"} | Lines: ${lines.length} | Amount: ${fmtNum(totalAmount)} | Paid: ${fmtNum(totalPaid)} | Balance: ${fmtNum(totalBalance)})`;
-    notice.style.display = "block";
-    setTimeout(() => { notice.style.display = "none"; }, 6000);
+    if (notice) {
+      notice.textContent = `Saved Construction Voucher for ${project} — ${vendor} (${lines.length} line(s), Total: ${fmtNum(totalAmount)}, Paid: ${fmtNum(totalPaid)}, Balance: ${fmtNum(totalBalance)})!`;
+      notice.style.display = "block";
+      setTimeout(() => { notice.style.display = "none"; }, 5000);
+    }
   });
 
   window.__editConstVoucher = function (id) {
-    const cv = db.constVouchers.find(x => x.id === id);
+    const cv = (db.constVouchers || []).find(x => x.id === id);
     if (!cv) return;
+    switchView("construction-04");
     document.getElementById("cEditId").value = cv.id;
     document.getElementById("cDate").value = cv.date;
-    document.getElementById("cProject").value = cv.project;
-    document.getElementById("cVendor").value = cv.vendor;
+    const pSel = document.getElementById("cProject");
+    if (!Array.from(pSel.options).some(o => o.value === cv.project)) pSel.add(new Option(cv.project, cv.project));
+    pSel.value = cv.project;
+    const vSel = document.getElementById("cVendor");
+    if (!Array.from(vSel.options).some(o => o.value === cv.vendor)) vSel.add(new Option(cv.vendor, cv.vendor));
+    vSel.value = cv.vendor;
     document.getElementById("cVoucherRef").value = cv.ref || "";
     document.getElementById("constDetailBody").innerHTML = "";
     (cv.lines || []).forEach(ln => addConstructionDetailRow(ln));
-    addConstructionDetailRow({});
+    recalcConstructionTotals();
+    document.getElementById("constFormTitle").textContent = `Edit Construction Voucher (${cv.voucherNo || cv.id})`;
     document.getElementById("btnSaveConstVoucher").textContent = "Update Construction Voucher";
     enhanceAllAppDropdowns();
   };
 
-  function renderConstructionVouchersTable() {
-    document.getElementById("nav-count-const").textContent = (db.constVouchers || []).length;
-    const q = (document.getElementById("cSearchFilter").value || "").toLowerCase();
-    const rows = (db.constVouchers || [])
-      .filter(c => {
-        const combRem = getConstCombinedRemarks(c);
-        return !q || `${c.voucherNo} ${c.date} ${c.project} ${c.vendor} ${(c.lines || []).map(l => l.item).join(" ")} ${combRem}`.toLowerCase().includes(q);
-      })
+  function renderConstructionTable() {
+    const q = (document.getElementById("cSearchFilter")?.value || "").toLowerCase();
+    const list = (db.constVouchers || [])
+      .filter(cv => !q || `${cv.voucherNo} ${cv.date} ${cv.project} ${cv.vendor} ${cv.ref} ${getConstCombinedRemarks(cv)} ${(cv.lines || []).map(l => l.item).join(" ")}`.toLowerCase().includes(q))
       .slice()
       .sort((a, b) => parseDateKey(b.date) - parseDateKey(a.date));
 
     const tbody = document.getElementById("constVouchersTableBody");
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:#64748b; padding:14px;">No Construction (04) vouchers saved yet.</td></tr>`;
+    if (!tbody) return;
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:#64748b;">No Construction (04) vouchers recorded yet.</td></tr>`;
       return;
     }
-    tbody.innerHTML = rows.map(c => {
-      const combRem = getConstCombinedRemarks(c);
+
+    tbody.innerHTML = list.map(cv => {
+      const itemsStr = (cv.lines || []).map(l => `${l.item} (${l.qty} ${l.uom})`).join(", ");
+      const combRem = getConstCombinedRemarks(cv);
       return `
-      <tr>
-        <td><input type="checkbox" class="c-row-chk" value="${c.id}" /></td>
-        <td><strong>${escapeHtml(c.voucherNo)}</strong></td>
-        <td class="date-col">${escapeHtml(c.date)}</td>
-        <td>${escapeHtml(c.project || "-")}</td>
-        <td><strong>${escapeHtml(c.vendor || "-")}</strong></td>
-        <td>${escapeHtml((c.lines || []).map(l => l.item).join(", ") || "-")}</td>
-        <td class="num">${fmtNum(c.amount)}</td>
-        <td class="num text-green">${fmtNum(c.paid)}</td>
-        <td class="num text-red"><strong>${fmtNum(c.balance)}</strong></td>
-        <td>${escapeHtml(combRem || "-")}</td>
-        <td>
-          <button class="btn btn-outline btn-sm" onclick="window.__editConstVoucher('${c.id}')">Edit</button>
-          <button class="btn btn-danger btn-sm" onclick="window.__deleteRecord('constVouchers', '${c.id}')">Del</button>
-        </td>
-      </tr>
-    `;
+        <tr>
+          <td><input type="checkbox" class="c-row-chk" value="${cv.id}" /></td>
+          <td><strong>${escapeHtml(cv.voucherNo || "-")}</strong></td>
+          <td class="date-col">${escapeHtml(cv.date)}</td>
+          <td>${escapeHtml(cv.project)}</td>
+          <td><strong>${escapeHtml(cv.vendor)}</strong></td>
+          <td>${escapeHtml(itemsStr || "-")}</td>
+          <td class="num text-blue">${fmtNum(cv.amount)}</td>
+          <td class="num text-green">${fmtNum(cv.paid)}</td>
+          <td class="num text-red"><strong>${fmtNum(cv.balance)}</strong></td>
+          <td>${escapeHtml(combRem || "-")}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-outline btn-sm" onclick="window.__editConstVoucher('${cv.id}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="window.__deleteRecord('constVouchers', '${cv.id}')">Del</button>
+          </td>
+        </tr>
+      `;
     }).join("");
   }
 
-  safeOn("cSearchFilter", "input", renderConstructionVouchersTable);
+  safeOn("cSearchFilter", "input", renderConstructionTable);
+
   safeOn("btnDeleteSelectedConst", "click", () => {
     const checked = Array.from(document.querySelectorAll(".c-row-chk:checked")).map(c => c.value);
     if (!checked.length || !confirm(`Delete ${checked.length} selected Construction voucher(s)?`)) return;
     checked.forEach(id => { db.deletedIds[id] = Date.now(); });
-    db.constVouchers = db.constVouchers.filter(c => !checked.includes(c.id));
+    db.constVouchers = (db.constVouchers || []).filter(c => !checked.includes(c.id));
     saveDb(true);
   });
+
   safeOn("chkAllConst", "change", e => {
     document.querySelectorAll(".c-row-chk").forEach(c => { c.checked = e.target.checked; });
   });
 
   function buildConstructionLedgerReport(repType, entity) {
-    const lang = document.getElementById("repLang").value;
-    const rowsOut = [];
-    let runBal = 0;
-
-    (db.constVouchers || []).slice().sort((a, b) => parseDateKey(a.date) - parseDateKey(b.date)).forEach(cv => {
-      const lines = cv.lines && cv.lines.length ? cv.lines : [{ date: cv.date, item: "-", uom: "", qty: 0, rate: 0, amount: cv.amount || 0, paid: cv.paid || 0, balance: cv.balance || 0, remarks: cv.ref || "" }];
-      lines.forEach(ln => {
-        const matchVendor = repType !== "CONST_VENDOR" || entity === "__ALL__" || normalizeName(cv.vendor) === entity;
-        const matchProj = repType !== "CONST_PROJECT" || entity === "__ALL__" || normalizeName(cv.project) === entity;
-        const matchItem = repType !== "CONST_ITEM" || entity === "__ALL__" || ln.item === entity;
+    const rows = [];
+    (db.constVouchers || []).forEach(cv => {
+      const combRem = getConstCombinedRemarks(cv);
+      (cv.lines || []).forEach(ln => {
+        const matchVendor = repType !== "CONST_VENDOR" || entity === "__ALL__" || normalizeName(cv.vendor) === normalizeName(entity);
+        const matchProj = repType !== "CONST_PROJECT" || entity === "__ALL__" || normalizeName(cv.project) === normalizeName(entity);
+        const matchItem = repType !== "CONST_ITEM" || entity === "__ALL__" || normalizeName(ln.item) === normalizeName(entity);
         if (matchVendor && matchProj && matchItem) {
-          const amt = Number(ln.amount) || 0;
-          const paid = Number(ln.paid) || 0;
-          runBal += (amt - paid);
-          const mergedRem = [cv.ref, ln.remarks].map(s => (s || "").trim()).filter(Boolean).join(" | ") || "-";
-          rowsOut.push([ln.date || cv.date, cv.voucherNo, cv.project || "-", cv.vendor || "-", ln.item || "-", ln.uom || "-", fmtNum(ln.qty || 0), fmtNum(ln.rate || 0), fmtNum(amt), fmtNum(paid), fmtNum(runBal), mergedRem]);
+          rows.push([
+            ln.date || cv.date,
+            cv.voucherNo || "-",
+            cv.project,
+            cv.vendor,
+            ln.item,
+            `${ln.qty} ${ln.uom}`,
+            fmtNum(ln.rate),
+            fmtNum(ln.amount),
+            fmtNum(ln.paid),
+            fmtNum(ln.balance),
+            ln.remarks || combRem || "-"
+          ]);
         }
       });
     });
 
-    const headers = lang === "UR"
-      ? ["تاریخ", "واؤچر #", "پروجیکٹ", "وینڈر", "آئٹم", "یونٹ", "مقدار", "ریٹ", "رقم", "ادائیگی", "بیلنس", "ریمارکس"]
-      : ["Date", "Voucher #", "Project", "Vendor", "Item", "UOM", "Qty", "Rate", "Amount", "Paid", "Balance", "Remarks"];
-    const titleMap = { CONST_VENDOR: "Construction (04) — Vendor-wise Ledger", CONST_PROJECT: "Construction (04) — Project-wise Ledger", CONST_ITEM: "Construction (04) — Item-wise Ledger" };
-    return { title: titleMap[repType] || "Construction (04) Ledger", headers, rows: rowsOut, dateColIndex: 0 };
+    const titleMap = {
+      CONST_VENDOR: `Construction (04) — Vendor-wise Ledger (${entity === "__ALL__" ? "All Vendors" : entity})`,
+      CONST_PROJECT: `Construction (04) — Project-wise Ledger (${entity === "__ALL__" ? "All Projects" : entity})`,
+      CONST_ITEM: `Construction (04) — Item-wise Ledger (${entity === "__ALL__" ? "All Items" : entity})`
+    };
+
+    return {
+      title: titleMap[repType] || "Construction (04) Ledger",
+      headers: ["Date", "Voucher #", "Project", "Vendor", "Item", "Qty/UOM", "Rate", "Amount", "Paid", "Balance", "Remarks"],
+      rows,
+      dateColIndex: 0
+    };
   }
 
   /* =========================================================
-     INSTALMENTS & BC SCHEDULE + PAID TICK SYNC
+     INSTALMENTS & BC SCHEDULE + CHECKLIST
      ========================================================= */
-  function autoCalcPlanMonthly() {
+  function syncMonthlyInstalmentEstimate() {
     const tot = Number(document.getElementById("ibcPlanTotal")?.value) || 0;
     const cnt = Number(document.getElementById("ibcPlanCount")?.value) || 0;
     const mEl = document.getElementById("ibcPlanMonthly");
-    if (mEl && tot > 0 && cnt > 0) mEl.value = Math.round((tot / cnt) * 100) / 100;
+    if (mEl && tot > 0 && cnt > 0) {
+      mEl.value = Math.round((tot / cnt) * 100) / 100;
+    }
   }
 
-  safeOn("ibcPlanTotal", "input", autoCalcPlanMonthly);
-  safeOn("ibcPlanCount", "input", autoCalcPlanMonthly);
+  safeOn("ibcPlanTotal", "input", syncMonthlyInstalmentEstimate);
+  safeOn("ibcPlanCount", "input", syncMonthlyInstalmentEstimate);
 
   safeOn("btnCreateIbcSchedule", "click", () => {
-    const type = document.getElementById("ibcPlanType").value || "Instalment Plan";
-    const vendor = normalizeName(document.getElementById("ibcPlanVendor").value);
-    const name = normalizeName(document.getElementById("ibcPlanName").value);
-    const startDate = normalizeDateStr(document.getElementById("ibcPlanStartDate").value.trim() || todayDDMMYYYY());
+    const cat = document.getElementById("ibcPlanType").value || "Instalment Plan";
+    const vendor = normalizeName(document.getElementById("ibcPlanVendor").value || "");
+    const title = normalizeName(document.getElementById("ibcPlanName").value || "");
+    const startDate = normalizeDateStr(document.getElementById("ibcPlanStartDate").value || todayDDMMYYYY());
     const totalAmt = Number(document.getElementById("ibcPlanTotal").value) || 0;
     const count = parseInt(document.getElementById("ibcPlanCount").value, 10) || 0;
-    let monthly = Number(document.getElementById("ibcPlanMonthly").value) || 0;
-    const planRemarks = (document.getElementById("ibcPlanRemarks")?.value || "").trim();
+    const monthly = Number(document.getElementById("ibcPlanMonthly").value) || (count > 0 ? Math.round((totalAmt / count) * 100) / 100 : 0);
+    const remarks = (document.getElementById("ibcPlanRemarks")?.value || "").trim();
 
-    if (!name || count < 1 || (totalAmt <= 0 && monthly <= 0)) {
-      alert("Please select/enter Plan/Committee Name, No. of Instalments, and Total Amount.");
+    if (!title || count <= 0 || monthly <= 0) {
+      alert("Please enter Product / Committee Name, No. of Instalments, and Total or Monthly Amount.");
       return;
     }
-    if (!monthly && totalAmt > 0) monthly = Math.round((totalAmt / count) * 100) / 100;
-    const effectiveTotal = totalAmt > 0 ? totalAmt : monthly * count;
 
     const schedule = [];
     for (let i = 1; i <= count; i++) {
-      const isLast = i === count;
-      const qAmt = isLast ? Math.max(0, Math.round((effectiveTotal - monthly * (count - 1)) * 100) / 100) : monthly;
       schedule.push({
         qistNo: i,
         dueDate: addMonthsKeepAnchorDay(startDate, i - 1),
-        amount: qAmt,
+        amount: monthly,
         paid: false,
-        entryId: null
+        entryId: null,
+        remarks
       });
     }
 
     if (!Array.isArray(db.ibcPlans)) db.ibcPlans = [];
-    const newPlan = {
-      id: uid("PLAN"),
-      type,
+    db.ibcPlans.push({
+      id: uid("IBCPLAN"),
+      category: cat,
       vendor,
-      title: name,
+      title,
       startDate,
-      totalAmount: effectiveTotal,
+      totalAmount: totalAmt || (monthly * count),
       count,
       monthly,
-      remarks: planRemarks,
+      remarks,
       schedule,
       updatedAt: Date.now()
-    };
-    db.ibcPlans.push(newPlan);
-    document.getElementById("ibcPlanFilter").value = name;
-    clearPlanSetupFormNow();
+    });
+
     saveDb(true);
-    alert(`Saved "${name}" (${count} monthly instalments starting ${startDate}). Tick any row below when paid.`);
+    clearPlanSetupFormNow();
+    alert(`Schedule created for "${title}" (${count} instalments starting ${startDate}). Tick any row to mark paid!`);
   });
 
-  window.__toggleIbcQistPaid = function (planId, qistNo, checked) {
+  window.__toggleInstalmentPaid = function (planId, qistIdx, isChecked) {
     const plan = (db.ibcPlans || []).find(p => p.id === planId);
-    if (!plan) return;
-    const item = (plan.schedule || []).find(s => Number(s.qistNo) === Number(qistNo));
-    if (!item) return;
+    if (!plan || !plan.schedule || !plan.schedule[qistIdx]) return;
+    const item = plan.schedule[qistIdx];
+    const isBc = /bc|committee/i.test(plan.category);
+    const dir = isBc ? "INFLOW" : "OUTFLOW";
 
-    if (checked) {
-      if (item.paid && item.entryId) return;
-      const entryId = uid("IBC");
-      const isBc = /bc|committee/i.test(plan.type);
-      const isInflow = isBc && /inflow|receive|kameti in/i.test(plan.remarks || "");
-      const combinedRemarks = [
-        plan.vendor ? `Vendor: ${plan.vendor}` : "",
-        `Due: ${item.dueDate}`,
-        plan.remarks || ""
-      ].filter(Boolean).join(" | ");
-
-      db.ibcEntries.push({
-        id: entryId,
-        category: plan.type,
-        title: plan.title,
-        date: todayDDMMYYYY(),
-        direction: isInflow ? "INFLOW" : "OUTFLOW",
-        installmentNo: `${item.qistNo}/${plan.count}`,
-        mode: "Cash",
-        amount: item.amount,
-        remarks: combinedRemarks,
-        updatedAt: Date.now()
-      });
-      item.paid = true;
-      item.entryId = entryId;
-    } else {
-      if (item.entryId) {
-        db.deletedIds[item.entryId] = Date.now();
-        db.ibcEntries = db.ibcEntries.filter(e => e.id !== item.entryId);
+    if (isChecked) {
+      if (!item.paid) {
+        const entryId = uid("IBC");
+        db.ibcEntries.push({
+          id: entryId,
+          category: plan.category,
+          title: plan.title,
+          date: item.dueDate || todayDDMMYYYY(),
+          direction: dir,
+          installmentNo: `${item.qistNo}/${plan.count}`,
+          mode: "Cash",
+          amount: item.amount,
+          remarks: item.remarks || plan.remarks || `${plan.vendor ? plan.vendor + " — " : ""}${plan.title} Qist #${item.qistNo}`,
+          updatedAt: Date.now()
+        });
+        item.paid = true;
+        item.entryId = entryId;
+        plan.updatedAt = Date.now();
       }
-      item.paid = false;
-      item.entryId = null;
+    } else {
+      if (item.paid) {
+        if (item.entryId) {
+          db.deletedIds[item.entryId] = Date.now();
+          db.ibcEntries = db.ibcEntries.filter(e => e.id !== item.entryId);
+        }
+        item.paid = false;
+        item.entryId = null;
+        plan.updatedAt = Date.now();
+      }
     }
-    plan.updatedAt = Date.now();
+    if (!hasAnyUserData(db)) allowEmptyCloudPush = true;
     saveDb(true);
   };
 
@@ -5114,241 +5214,267 @@
     const box = document.getElementById("ibcCutoffNoticeBox");
     const tbody = document.getElementById("ibcChecklistBody");
     if (!tbody) return;
+
     const plans = db.ibcPlans || [];
-    if (!plans.length) {
-      if (box) box.style.display = "none";
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b; padding:12px;">No instalment/BC schedules created yet.</td></tr>`;
-      return;
-    }
+    const selPlanTitle = document.getElementById("ibcPlanFilter")?.value || "__ALL__";
+    const visiblePlans = plans.filter(p => selPlanTitle === "__ALL__" || normalizeName(p.title) === normalizeName(selPlanTitle));
 
-    const filterTitle = document.getElementById("ibcPlanFilter")?.value || "__ALL__";
-    const visiblePlans = plans.filter(p => filterTitle === "__ALL__" || normalizeName(p.title) === normalizeName(filterTitle));
-
-    const now = new Date();
-    const todayNum = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+    const todayKey = parseDateKey(todayDDMMYYYY());
     const dueAlerts = [];
-    const flatRows = [];
+    const rowsHtml = [];
 
-    visiblePlans.forEach(p => {
-      (p.schedule || []).forEach(s => {
-        const linkedExists = s.entryId && db.ibcEntries.some(e => e.id === s.entryId);
-        const isPaid = Boolean(s.paid && linkedExists);
-        const dueNum = parseDateKey(s.dueDate);
-        if (!isPaid && dueNum > 0 && dueNum <= todayNum) {
-          dueAlerts.push(`${p.title} (Qist #${s.qistNo}/${p.count}) — Due ${s.dueDate} — PKR ${fmtNum(s.amount)}`);
+    visiblePlans.forEach(plan => {
+      (plan.schedule || []).forEach((st, idx) => {
+        const dueKey = parseDateKey(st.dueDate);
+        if (!st.paid && dueKey > 0 && dueKey <= todayKey) {
+          dueAlerts.push(`${plan.title} — Qist #${st.qistNo} (${st.dueDate}): ${fmtNum(st.amount)}`);
         }
-        flatRows.push({ plan: p, item: s, isPaid });
+        const safeTitle = escapeHtml(plan.title).replace(/'/g, "\\'");
+        rowsHtml.push(`
+          <tr style="${st.paid ? "background:#f0fdf4;" : ""}">
+            <td style="text-align:center;">
+              <input type="checkbox" ${st.paid ? "checked" : ""} onchange="window.__toggleInstalmentPaid('${plan.id}', ${idx}, this.checked)" />
+            </td>
+            <td><strong>${escapeHtml(plan.title)}</strong> <span class="pill pill-neutral">${escapeHtml(plan.category)}</span></td>
+            <td>${escapeHtml(plan.vendor || "-")}</td>
+            <td><strong>#${st.qistNo}</strong> / ${plan.count}</td>
+            <td class="date-col">${escapeHtml(st.dueDate)}</td>
+            <td class="num"><strong>${fmtNum(st.amount)}</strong></td>
+            <td>${escapeHtml(st.remarks || plan.remarks || "-")}</td>
+            <td>
+              ${st.paid
+                ? `<span class="pill pill-in">Paid &amp; Posted</span>`
+                : `<span class="pill pill-out">Unpaid</span> <button type="button" class="btn btn-outline btn-sm" onclick="window.__toggleInstalmentPaid('${plan.id}', ${idx}, true)">Mark Paid</button>`}
+              <button type="button" class="btn btn-danger btn-sm" onclick="window.__deleteIbcPlan('${plan.id}', '${safeTitle}')" title="Delete entire plan">Del Plan</button>
+            </td>
+          </tr>
+        `);
       });
     });
 
     if (box) {
       if (dueAlerts.length) {
         box.style.display = "block";
-        box.innerHTML = `<strong>Due Instalments / Committees (${dueAlerts.length}):</strong><br>${dueAlerts.map(a => "• " + escapeHtml(a)).join("<br>")}`;
+        box.innerHTML = `<strong>Instalments / BC Due or Up to Today (${dueAlerts.length}):</strong> ${dueAlerts.slice(0, 6).join(" • ")}${dueAlerts.length > 6 ? ` (+${dueAlerts.length - 6} more)` : ""}`;
       } else {
         box.style.display = "none";
       }
     }
 
-    if (!flatRows.length) {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b; padding:12px;">No schedule rows for selected filter.</td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = flatRows.map(({ plan, item, isPaid }) => `
-      <tr style="${isPaid ? "background:#f0fdf4;" : ""}">
-        <td style="text-align:center;">
-          <input type="checkbox" ${isPaid ? "checked" : ""} onchange="window.__toggleIbcQistPaid('${plan.id}', ${item.qistNo}, this.checked)" />
-        </td>
-        <td><strong>${escapeHtml(plan.title)}</strong> <span style="font-size:11px; color:#64748b;">(${escapeHtml(plan.type)})</span></td>
-        <td>${escapeHtml(plan.vendor || "-")}</td>
-        <td>#${item.qistNo} of ${plan.count}</td>
-        <td class="date-col">${escapeHtml(item.dueDate)}</td>
-        <td class="num"><strong>${fmtNum(item.amount)}</strong></td>
-        <td>${escapeHtml(plan.remarks || "-")}</td>
-        <td>${isPaid ? `<span class="pill pill-in">Paid &amp; Posted</span>` : `<span class="pill pill-out">Pending</span>`}</td>
-      </tr>
-    `).join("");
+    tbody.innerHTML = rowsHtml.length
+      ? rowsHtml.join("")
+      : `<tr><td colspan="8" style="text-align:center; color:#64748b;">No schedule created yet. Enter plan details above and click "Save Voucher &amp; Build Schedule".</td></tr>`;
   }
+
+  window.__deleteIbcPlan = function (planId, planTitle) {
+    if (!confirm(`Delete entire plan "${planTitle || planId}" and its linked entries?`)) return;
+    const plan = (db.ibcPlans || []).find(p => p.id === planId);
+    if (plan) {
+      db.deletedIds[plan.id] = Date.now();
+      (plan.schedule || []).forEach(st => {
+        if (st.entryId) {
+          db.deletedIds[st.entryId] = Date.now();
+          db.ibcEntries = db.ibcEntries.filter(e => e.id !== st.entryId);
+        }
+      });
+      db.ibcEntries = db.ibcEntries.filter(e => normalizeName(e.title) !== normalizeName(plan.title));
+    }
+    db.ibcPlans = (db.ibcPlans || []).filter(p => p.id !== planId);
+    if (!hasAnyUserData(db)) allowEmptyCloudPush = true;
+    saveDb(true);
+  };
 
   /* =========================================================
      REPORT PREVIEW MODAL & PDF / PRINT
      ========================================================= */
-  function openReportPreviewModal() {
-    const rep = buildReportData();
-    const orient = document.getElementById("repOrientation").value || "portrait";
-    const modalOrient = document.getElementById("modalOrientationSel");
-    if (modalOrient) modalOrient.value = orient;
-    document.getElementById("pdfModalTitle").textContent = rep.title;
-    const dIdx = typeof rep.dateColIndex === "number" ? rep.dateColIndex : 0;
+  function buildSpecimenHtmlForCurrentReport(rep) {
+    const repType = document.getElementById("repType")?.value || "";
+    const entity = document.getElementById("repEntityFilter")?.value || "__ALL__";
 
-    if (rep.type === "NEUNDRA_CARDS") {
-      document.getElementById("pdfModalBody").innerHTML = renderNeundraCardsHtml(rep.groups);
-    } else if (rep.type === "VENDOR_LEDGER_SPECIMEN") {
-      document.getElementById("pdfModalBody").innerHTML = renderVendorSpecimenHtml(rep);
-    } else {
-      const totalRowHtml = buildGrandTotalRowHtml(rep);
-      document.getElementById("pdfModalBody").innerHTML = `
-        <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:12px; color:#475569;">
-          <span><strong>${escapeHtml(rep.title)}</strong></span>
-          <span>Date: ${todayDDMMYYYY()} | Orientation: ${orient.toUpperCase()}</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr>${rep.headers.map((h, i) => `<th class="${i === dIdx ? "date-col" : ""}">${escapeHtml(h)}</th>`).join("")}</tr></thead>
-            <tbody>
-              ${rep.rows.map(r => `<tr>${r.map((c, i) => `<td class="${i === dIdx ? "date-col" : ""}">${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}${totalRowHtml}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-
-    const m = document.getElementById("pdfPreviewModal");
-    m.style.display = "flex";
-    m.classList.add("open");
-  }
-
-  function closeReportPreviewModal() {
-    const m = document.getElementById("pdfPreviewModal");
-    m.classList.remove("open");
-    m.style.display = "none";
-  }
-
-  safeOn("btnClosePdfModal", "click", closeReportPreviewModal);
-
-  safeOn("modalOrientationSel", "change", () => {
-    const val = document.getElementById("modalOrientationSel").value;
-    const repOrient = document.getElementById("repOrientation");
-    if (repOrient) repOrient.value = val;
-    openReportPreviewModal();
-  });
-
-  safeOn("btnModalPrint", "click", () => {
-    const orient = document.getElementById("modalOrientationSel")?.value || document.getElementById("repOrientation")?.value || "portrait";
-    const bodyHtml = document.getElementById("pdfModalBody").innerHTML;
-    const titleText = document.getElementById("pdfModalTitle").textContent;
-    const win = window.open("", "_blank", "width=900,height=700");
-    if (!win) {
-      triggerDirectPrintWithOrientation();
-      return;
-    }
-    win.document.write(`
-      <!DOCTYPE html><html><head><title>${escapeHtml(titleText)}</title>
-      <style>
-        @page { size: A4 ${orient}; margin: 10mm; }
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 10pt; color: #0f172a; margin: 0; padding: 8px; }
-        table { width: 100%; border-collapse: collapse; font-size: 9pt; }
-        th, td { border: 1px solid #64748b; padding: 4px 6px; text-align: left; }
-        th { background: #f1f5f9; }
-        .date-col { min-width: 105px !important; white-space: nowrap !important; }
-        .neundra-card-specimen { border: 1.5px solid #334155; padding: 10px; margin-bottom: 14px; direction: rtl; text-align: right; page-break-inside: avoid; }
-        .neundra-person-banner { display: flex; justify-content: space-between; border-bottom: 1.5px solid #0f172a; padding-bottom: 4px; margin-bottom: 6px; font-weight: 700; }
-        .neundra-specimen-table { width: 100%; border-collapse: collapse; direction: rtl; }
-        .neundra-specimen-table th, .neundra-specimen-table td { border: 1px solid #94a3b8; padding: 4px 6px; text-align: right; }
-      </style></head><body>${bodyHtml}</body></html>
-    `);
-    win.document.close();
-    win.focus();
-    setTimeout(() => { win.print(); }, 250);
-  });
-
-  safeOn("btnModalSavePdf", "click", () => {
-    const rep = buildReportData();
-    const orient = document.getElementById("modalOrientationSel")?.value || document.getElementById("repOrientation")?.value || "portrait";
-    if (!window.jspdf || !window.jspdf.jsPDF) {
-      triggerDirectPrintWithOrientation();
-      return;
-    }
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: orient === "landscape" ? "l" : "p", unit: "mm", format: "a4" });
-    doc.setFontSize(13);
-    doc.text(rep.title || "Khata Report", 14, 14);
-    doc.setFontSize(9);
-    doc.text(`Generated: ${todayDDMMYYYY()}`, 14, 20);
-    const bodyRows = rep.rows && rep.rows.length ? rep.rows : [["No records available"]];
-    const dIdx = typeof rep.dateColIndex === "number" ? rep.dateColIndex : 0;
-    const colStyles = {};
-    colStyles[dIdx] = { cellWidth: 24 };
-    doc.autoTable({
-      head: [rep.headers],
-      body: bodyRows,
-      startY: 24,
-      styles: { fontSize: 8, cellPadding: 2 },
-      headStyles: { fillColor: [15, 23, 42] },
-      columnStyles: colStyles
-    });
-    doc.save(`Khata_Report_${todayDDMMYYYY()}.pdf`);
-  });
-
-  function renderNeundraCardsHtml(groups) {
-    if (!groups || !groups.length) return `<p style="text-align:center; color:#64748b;">No Neundrajaat records available.</p>`;
-    return groups.map(g => {
-      const rowsHtml = g.items.map(it => `
-        <tr>
-          <td>${escapeHtml(it.date)}</td>
-          <td>${escapeHtml(it.event)}</td>
-          <td>${escapeHtml(it.type === "NDI" ? "وصول (NDI)" : "واپسی (NDO)")}</td>
-          <td>${escapeHtml(it.gift || "-")}</td>
-          <td>${it.type === "NDI" ? fmtNum(it.amount) : "-"}</td>
-          <td>${it.type === "NDO" ? fmtNum(it.amount) : "-"}</td>
-          <td>${escapeHtml(it.remarks || "-")}</td>
-        </tr>
-      `).join("");
-      return `
-        <div class="neundra-card-specimen">
-          <div class="neundra-person-banner">
-            <span>نام: ${escapeHtml(g.person)}</span>
-            <span>نیوندرا وصول: ${fmtNum(g.totalIn)} | واپسی: ${fmtNum(g.totalOut)} | بیلنس: ${fmtNum(g.totalIn - g.totalOut)}</span>
+    if (repType === "NEUNDRA_REPORT" && entity === "__ALL__" && db.neundra.length > 0) {
+      const byPerson = new Map();
+      db.neundra.forEach(n => {
+        const key = normalizeName(n.person) || "Guest";
+        if (!byPerson.has(key)) byPerson.set(key, []);
+        byPerson.get(key).push(n);
+      });
+      let cardsHtml = `<div style="text-align:center; font-weight:700; font-size:14pt; margin-bottom:12px;">نیوندرا جات — تفصیلی کھاتہ (Neundrajaat Ledger)</div>`;
+      byPerson.forEach((list, personName) => {
+        let totIn = 0, totOut = 0;
+        const rowsHtml = list.slice().sort((a, b) => parseDateKey(a.date) - parseDateKey(b.date)).map(n => {
+          const amt = Number(n.amount) || 0;
+          if (n.type === "NDI") totIn += amt; else totOut += amt;
+          return `
+            <tr>
+              <td>${escapeHtml(n.date)}</td>
+              <td>${escapeHtml(n.type)}</td>
+              <td>${escapeHtml(n.event)}</td>
+              <td>${escapeHtml(n.gift || "-")}</td>
+              <td>${n.type === "NDI" ? fmtNum(amt) : "-"}</td>
+              <td>${n.type === "NDO" ? fmtNum(amt) : "-"}</td>
+              <td>${escapeHtml(n.remarks || "-")}</td>
+            </tr>
+          `;
+        }).join("");
+        const net = totIn - totOut;
+        cardsHtml += `
+          <div class="neundra-card-specimen">
+            <div class="neundra-person-banner">
+              <strong style="font-size:12pt;">${escapeHtml(personName)}</strong>
+              <span style="font-size:10pt;">آمدن: <strong>${fmtNum(totIn)}</strong> | ادائیگی: <strong>${fmtNum(totOut)}</strong> | بیلنس: <strong>${fmtNum(net)}</strong></span>
+            </div>
+            <table class="neundra-specimen-table">
+              <thead>
+                <tr>
+                  <th>تاریخ</th><th>قسم</th><th>تقریب / ایونٹ</th><th>تحفہ / آئٹم</th><th>آمدن (+)</th><th>ادائیگی (-)</th><th>ریمارکس</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
           </div>
-          <table class="neundra-specimen-table">
-            <thead>
-              <tr><th>تاریخ</th><th>تقریب / ایونٹ</th><th>قسم</th><th>تحفہ / آئٹم</th><th>وصول (+)</th><th>واپسی (-)</th><th>ریمارکس</th></tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
+        `;
+      });
+      return cardsHtml;
+    }
+
+    if (repType === "LOAN_VENDOR") {
+      const dIdx = typeof rep.dateColIndex === "number" ? rep.dateColIndex : 0;
+      const totalRowHtml = buildGrandTotalRowHtml(rep);
+      const bodyRows = rep.rows.map(r =>
+        `<tr>${r.map((c, idx) => `<td class="${idx === dIdx ? "date-col" : ""}" style="text-align:${idx === 0 || idx === 1 ? "left" : (idx >= rep.headers.length - 2 && idx === rep.headers.length - 1 ? "left" : "right")};">${escapeHtml(c)}</td>`).join("")}</tr>`
+      ).join("") + totalRowHtml;
+
+      return `
+        <div class="ledger-specimen-box">
+          <div class="ledger-specimen-title">${escapeHtml(rep.title.toUpperCase())}</div>
+          <div class="ledger-specimen-sub">Generated: ${todayDDMMYYYY()} &nbsp;|&nbsp; Currency: PKR</div>
+          <table class="ledger-specimen-table">
+            <thead><tr>${rep.headers.map((h, idx) => `<th class="${idx === dIdx ? "date-col" : ""}">${escapeHtml(h)}</th>`).join("")}</tr></thead>
+            <tbody>${bodyRows || `<tr><td colspan="${rep.headers.length}" style="text-align:center;">No records</td></tr>`}</tbody>
           </table>
         </div>
       `;
-    }).join("");
-  }
+    }
 
-  function renderVendorSpecimenHtml(rep) {
+    const dIdx = typeof rep.dateColIndex === "number" ? rep.dateColIndex : 0;
+    const totalRowHtml = buildGrandTotalRowHtml(rep);
     return `
-      <div class="ledger-specimen-box">
-        <div class="ledger-specimen-title">L E D G E R</div>
-        <div class="ledger-specimen-sub"><strong>${escapeHtml(rep.title)}</strong> &nbsp;|&nbsp; Date: ${todayDDMMYYYY()}</div>
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px solid #cbd5e1; padding-bottom:6px;">
+          <strong>${escapeHtml(rep.title)}</strong>
+          <span>Date: ${todayDDMMYYYY()}</span>
+        </div>
         <table class="ledger-specimen-table">
-          <thead><tr>${rep.headers.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
+          <thead><tr>${rep.headers.map((h, idx) => `<th class="${idx === dIdx ? "date-col" : ""}">${escapeHtml(h)}</th>`).join("")}</tr></thead>
           <tbody>
-            ${rep.rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}
+            ${rep.rows.map(r => `<tr>${r.map((c, idx) => {
+              const isNumCol = rep.numericCols && rep.numericCols.has(idx);
+              return `<td class="${idx === dIdx ? "date-col" : ""} ${isNumCol ? "num" : ""}">${escapeHtml(c)}</td>`;
+            }).join("")}</tr>`).join("") + totalRowHtml}
           </tbody>
         </table>
       </div>
     `;
   }
 
+  function applyModalOrientationStyle(orient) {
+    let tag = document.getElementById("dynamicPrintOrientStyle");
+    if (!tag) {
+      tag = document.createElement("style");
+      tag.id = "dynamicPrintOrientStyle";
+      document.head.appendChild(tag);
+    }
+    tag.textContent = `@media print { @page { size: A4 ${orient}; margin: 10mm; } .date-col { min-width: 105px !important; white-space: nowrap !important; } }`;
+  }
+
+  function openReportPreviewModal() {
+    const rep = buildReportData();
+    const orient = document.getElementById("repOrientation")?.value || "portrait";
+    const modalOrient = document.getElementById("modalOrientationSel");
+    if (modalOrient) modalOrient.value = orient;
+    applyModalOrientationStyle(orient);
+
+    document.getElementById("pdfModalTitle").textContent = rep.title;
+    document.getElementById("pdfModalBody").innerHTML = buildSpecimenHtmlForCurrentReport(rep);
+    const modal = document.getElementById("pdfPreviewModal");
+    modal.style.display = "flex";
+    modal.classList.add("open");
+  }
+
+  function closeReportPreviewModal() {
+    const modal = document.getElementById("pdfPreviewModal");
+    if (modal) {
+      modal.classList.remove("open");
+      modal.style.display = "none";
+    }
+  }
+
+  safeOn("btnClosePdfModal", "click", closeReportPreviewModal);
+  safeOn("modalOrientationSel", "change", e => {
+    const val = e.target.value;
+    const repOrient = document.getElementById("repOrientation");
+    if (repOrient) repOrient.value = val;
+    applyModalOrientationStyle(val);
+    renderReportPreview();
+  });
+
+  safeOn("btnModalPrint", "click", () => {
+    const val = document.getElementById("modalOrientationSel")?.value || "portrait";
+    applyModalOrientationStyle(val);
+    window.print();
+  });
+
+  safeOn("btnModalSavePdf", "click", () => {
+    const rep = buildReportData();
+    const orient = document.getElementById("modalOrientationSel")?.value || "portrait";
+    if (window.jspdf && window.jspdf.jsPDF) {
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: orient === "landscape" ? "l" : "p", unit: "pt", format: "a4" });
+        doc.setFontSize(13);
+        doc.text(rep.title, 40, 40);
+        doc.setFontSize(9);
+        doc.text(`Generated: ${todayDDMMYYYY()}`, 40, 56);
+        const bodyWithTotal = Array.isArray(rep.customTotalRow) ? [...rep.rows, rep.customTotalRow] : rep.rows;
+        doc.autoTable({
+          head: [rep.headers],
+          body: bodyWithTotal,
+          startY: 68,
+          styles: { fontSize: 8, cellPadding: 4 },
+          headStyles: { fillColor: [15, 23, 42] }
+        });
+        doc.save(`${rep.title.replace(/[^a-z0-9]+/gi, "_")}_${todayDDMMYYYY()}.pdf`);
+        return;
+      } catch (err) {
+        console.warn("jsPDF fallback to print:", err);
+      }
+    }
+    applyModalOrientationStyle(orient);
+    window.print();
+  });
+
   function refreshAllUI() {
+    updateDatalistsAndBadges();
     populateCoaDropdowns();
     populateNeundraDropdowns();
-    populateIbcPlanDropdowns();
-    populateConstructionDropdowns();
     renderDashboard();
     renderVouchersTable();
     renderLoanModule();
     renderIbcModule();
     renderIbcChecklistAndAlerts();
+    populateConstructionDropdowns();
+    renderConstructionTable();
     renderNeundraTable();
-    renderConstructionVouchersTable();
     renderCoaTable();
     syncReportEntityFilter();
-    updateDatalistsAndBadges();
+    renderReportPreview();
     enhanceAllAppDropdowns();
   }
 
   loadLocalDb();
-  if (!hasAnyUserData(db)) {
-    scanLegacyLocalStorage(false);
-  }
+  scanLegacyLocalStorage(false);
+  initFirebaseFromConfig();
+
   document.getElementById("vDate").value = todayDDMMYYYY();
   document.getElementById("ibcDate").value = todayDDMMYYYY();
   document.getElementById("ibcPlanStartDate").value = todayDDMMYYYY();
@@ -5360,7 +5486,6 @@
   if (!document.querySelector("#constDetailBody tr")) addConstructionDetailRow({});
 
   refreshAllUI();
-  initFirebaseFromConfig();
 })();
 </script>
 </body>
